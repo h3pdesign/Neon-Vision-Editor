@@ -1074,9 +1074,9 @@ extension ContentView {
     }
 
     /// Applies a line transform to the selected lines, or to the whole
-    /// document without a multi-line selection, like Sort Lines.
+    /// document when nothing is selected.
     func transformSelectedLinesOrDocument(_ transform: EditorLineTransform) {
-        if hasMultiLineEditorSelection {
+        if hasEditorSelection {
             transformSelectedLines(transform)
             return
         }
@@ -1094,6 +1094,14 @@ extension ContentView {
             transform: transform
         ) else { return nil }
         return (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
+    }
+
+    /// True for any non-empty selection, including one within a single line,
+    /// so a selection is never widened to the whole document.
+    private var hasEditorSelection: Bool {
+        guard currentSelectionSnapshotTabID == viewModel.selectedTabID,
+              let range = currentSelectionSnapshotRange else { return false }
+        return range.length > 0
     }
 
     private var hasMultiLineEditorSelection: Bool {

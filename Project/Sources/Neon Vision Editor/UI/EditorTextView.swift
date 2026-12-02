@@ -320,7 +320,23 @@ func editorLineTransform(
         default:
             bodies = bodies.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
-        guard !bodies.isEmpty else { return nil }
+        if bodies.isEmpty {
+            // Only blank lines: remove them together with one adjacent line
+            // break, so no empty line is left behind.
+            var removal = block
+            if NSMaxRange(block) < nsText.length {
+                removal.length += 1
+            } else if block.location > 0 {
+                let lineBreakLength = editorLineBreakBeforeIsCRLF(in: nsText, at: block.location) ? 2 : 1
+                removal = NSRange(location: block.location - lineBreakLength, length: block.length + lineBreakLength)
+            }
+            result = EditorLineMoveResult(
+                replacementRange: removal,
+                replacement: "",
+                selectedRange: NSRange(location: removal.location, length: 0)
+            )
+            break
+        }
         let lineEnds = split.map(\.lineEnd)
         let replacement = bodies.enumerated().map { index, body in
             body + (index == bodies.count - 1 ? lineEnds[lineEnds.count - 1] : lineEnds[index])

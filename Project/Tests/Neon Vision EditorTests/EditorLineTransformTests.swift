@@ -203,6 +203,12 @@ final class EditorLineTransformTests: XCTestCase {
         XCTAssertEqual(output.text, "a\n\tb\nc")
     }
 
+    func testRemoveBlankLinesRemovesBlankOnlyBlockWithItsLineBreak() throws {
+        XCTAssertEqual(try apply(.removeBlankLines, to: "a\n\n \nb", selection: NSRange(location: 2, length: 2)).text, "a\nb")
+        XCTAssertEqual(try apply(.removeBlankLines, to: "a\r\n\r\n ", selection: NSRange(location: 3, length: 3)).text, "a")
+        XCTAssertEqual(ContentView.documentLineTransform("\n  \n\t\n", transform: .removeBlankLines), "")
+    }
+
     func testLineTransformsWithoutMultiLineSelectionChangeNothing() {
         XCTAssertNil(editorLineTransform(in: "b\na", selectedRange: NSRange(location: 0, length: 0), transform: .reverse))
     }

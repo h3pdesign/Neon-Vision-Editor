@@ -6,7 +6,13 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Added
+
+- On the Mac, the Toggle Sidebar toolbar button has a menu with the table of contents, so you can jump to a heading while the sidebar is hidden ([#1117](https://github.com/h3pdesign/Neon-Vision-Editor/issues/1117)).
+
 ### Fixes
+
+- On the Mac, an AI suggestion in the middle of a line appears in a small bubble below the line, so it no longer covers the text after the caret ([#1116](https://github.com/h3pdesign/Neon-Vision-Editor/issues/1116)). At the end of a line it still appears inline.
 
 - Check MeierScript Syntax accepts a shebang such as `#!/usr/bin/env meierscript` on the first line. Before, it reported the `#` as an error.
 - A file without the `.meierscript` extension opens as MeierScript when its first line is a MeierScript shebang.
@@ -19,7 +25,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Maintenance
 
-- Development version 2.2.8 (build 1177).
+- Development version 2.2.8 (build 1179).
 
 ## [v2.2.7] - 2026-11-24
 

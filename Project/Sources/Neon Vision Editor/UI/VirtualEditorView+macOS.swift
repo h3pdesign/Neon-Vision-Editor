@@ -10,6 +10,21 @@ struct VirtualEditorHexColorLiteral: Equatable {
     let color: NSColor
 }
 
+/// Where the AI ghost text goes: inline after the caret, or in a bubble on
+/// the next row when text follows the caret on the same row (#1116).
+enum VirtualEditorInlineSuggestionPlacement {
+    static func usesBubble(trailingText: String) -> Bool {
+        !trailingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Baseline for the bubble in flipped canvas coordinates: one row below
+    /// the caret's row, or one row above when the canvas ends below it.
+    static func bubbleBaseline(rowBaseline: CGFloat, lineHeight: CGFloat, descent: CGFloat, maxY: CGFloat) -> CGFloat {
+        let below = rowBaseline + lineHeight
+        return below + descent + 3 <= maxY ? below : rowBaseline - lineHeight
+    }
+}
+
 enum VirtualEditorHexColorPreview {
     private static let supportedLanguages: Set<String> = ["css", "html", "xml", "svg"]
     private static let literalRegex = try! NSRegularExpression(pattern: "#[0-9A-Fa-f]{3,8}")
@@ -2094,19 +2109,56 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             row.coreTextStringIndex(forViewportOffset: local),
             nil
         ))
+        let fragmentEnd = viewportLineOriginStartUTF16 + row.fragment.absoluteStartUTF16 + row.fragment.lengthUTF16
+        let trailingText = fragmentEnd > inlineSuggestionLocation
+            ? (try? document?.text(inUTF16Range: NSRange(
+                location: inlineSuggestionLocation,
+                length: fragmentEnd - inlineSuggestionLocation
+            ))) ?? ""
+            : ""
+        // Text after the caret would sit under the ghost text and neither
+        // could be read (#1116): show the suggestion in a bubble on the next
+        // row instead, unless the word list already shows the candidates.
+        let usesBubble = VirtualEditorInlineSuggestionPlacement.usesBubble(trailingText: trailingText)
+        if usesBubble, isCompletionListVisible { return }
         let line = CTLineCreateWithAttributedString(NSAttributedString(
             string: inlineSuggestionReplacesPrefix
                 ? " \u{2192} " + SystemWordCompletion.previewLine(forPhrase: inlineSuggestion)
                 : inlineSuggestion,
             attributes: [
                 .font: editorFont,
-                .foregroundColor: NSColor.secondaryLabelColor.withAlphaComponent(0.6)
+                .foregroundColor: usesBubble
+                    ? NSColor.secondaryLabelColor
+                    : NSColor.secondaryLabelColor.withAlphaComponent(0.6)
             ]
         ))
+        let originX = gutterWidth + Geometry.gutterTextInset + x
+        var baseline = row.baseline
+        if usesBubble {
+            baseline = VirtualEditorInlineSuggestionPlacement.bubbleBaseline(
+                rowBaseline: row.baseline,
+                lineHeight: lineHeight,
+                descent: -editorFont.descender,
+                maxY: bounds.maxY
+            )
+            let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+            let bubble = NSRect(
+                x: originX - 5,
+                y: baseline - editorFont.ascender - 3,
+                width: width + 10,
+                height: editorFont.ascender - editorFont.descender + 6
+            )
+            let path = NSBezierPath(roundedRect: bubble, xRadius: 5, yRadius: 5)
+            NSColor(resolvedEditorTheme.background).setFill()
+            path.fill()
+            NSColor.separatorColor.setStroke()
+            path.lineWidth = 1
+            path.stroke()
+        }
         VirtualEditorCoreTextDrawing.draw(
             line,
             in: context,
-            at: CGPoint(x: gutterWidth + Geometry.gutterTextInset + x, y: row.baseline),
+            at: CGPoint(x: originX, y: baseline),
             flippedCoordinates: isFlipped
         )
     }

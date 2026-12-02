@@ -701,4 +701,12 @@ final class ContentViewLayoutTests: XCTestCase {
             )
         )
     }
+
+    func testTableOfContentsMenuEntriesSkipPlaceholdersAndKeepLines() {
+        let entries = SidebarView.menuEntries(content: "# Title\n\ntext\n\n## Part\n", language: "markdown")
+        XCTAssertEqual(entries.map(\.title), ["Title", "Part"])
+        XCTAssertEqual(entries.map(\.line), [1, 5])
+        XCTAssertEqual(entries.last?.menuTitle, "    Part")
+        XCTAssertTrue(SidebarView.menuEntries(content: "", language: "markdown").isEmpty)
+    }
 }

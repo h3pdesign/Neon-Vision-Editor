@@ -833,8 +833,19 @@ extension ContentView {
     // toolbar layout block so every platform can resolve the same action.
     @ViewBuilder
     private var toggleSidebarControl: some View {
+        Group {
+#if os(macOS)
+        TableOfContentsToolbarMenu(
+            content: sidebarTOCContent,
+            language: currentLanguage,
+            toggleSidebar: { toggleSidebarFromToolbar() },
+            jumpToLine: { line in moveEditorFromMinimap(to: line, tabID: viewModel.selectedTabID) }
+        )
+#else
         Button(action: { toggleSidebarFromToolbar() }) {
             Image(systemName: "sidebar.left")
+        }
+#endif
         }
         .help("Toggle Sidebar (Cmd+Opt+S)")
         .accessibilityLabel("Table of Contents")

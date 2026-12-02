@@ -591,6 +591,21 @@ final class WindowTranslucencyTests: XCTestCase {
         XCTAssertFalse(VirtualEditorHexColorPreview.isSupported(language: "swift"))
     }
 
+    func testInlineSuggestionMovesToBubbleOnlyWhenTextFollowsCaret() {
+        XCTAssertFalse(VirtualEditorInlineSuggestionPlacement.usesBubble(trailingText: ""))
+        XCTAssertFalse(VirtualEditorInlineSuggestionPlacement.usesBubble(trailingText: "   \n"))
+        XCTAssertTrue(VirtualEditorInlineSuggestionPlacement.usesBubble(trailingText: " world\n"))
+
+        XCTAssertEqual(
+            VirtualEditorInlineSuggestionPlacement.bubbleBaseline(rowBaseline: 40, lineHeight: 20, descent: 4, maxY: 200),
+            60
+        )
+        XCTAssertEqual(
+            VirtualEditorInlineSuggestionPlacement.bubbleBaseline(rowBaseline: 190, lineHeight: 20, descent: 4, maxY: 200),
+            170
+        )
+    }
+
     func testVirtualEditorHexColorPreviewPreservesShortFormOnlyWhenRepresentable() {
         let white = NSColor.white
         let black = NSColor.black

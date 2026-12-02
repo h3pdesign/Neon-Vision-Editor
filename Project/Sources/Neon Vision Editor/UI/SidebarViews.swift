@@ -2777,3 +2777,77 @@ enum ProjectSidebarExpansionStore {
         return stored
     }
 }
+
+// MARK: - Table of Contents Menu
+
+/// One jump target of the table of contents, as listed in the toolbar menu.
+nonisolated struct TableOfContentsMenuEntry: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let line: Int
+    let level: Int
+
+    /// Indents nested headings so the menu keeps the outline's hierarchy.
+    var menuTitle: String {
+        String(repeating: "    ", count: min(max(level - 1, 0), 5)) + title
+    }
+}
+
+extension SidebarView {
+    /// The table of contents without placeholders, for places other than the
+    /// sidebar, such as the macOS toolbar menu (#1117).
+    nonisolated static func menuEntries(content: String, language: String) -> [TableOfContentsMenuEntry] {
+        generateTableOfContents(content: content, language: language).compactMap { item in
+            guard let line = item.line, line > 0 else { return nil }
+            return TableOfContentsMenuEntry(id: item.id, title: item.title, line: line, level: item.level)
+        }
+    }
+}
+
+#if os(macOS)
+/// The Toggle Sidebar toolbar button: a click still toggles the sidebar, and
+/// its menu lists the table of contents, so it works with the sidebar hidden (#1117).
+struct TableOfContentsToolbarMenu: View {
+    let content: String
+    let language: String
+    let toggleSidebar: () -> Void
+    let jumpToLine: (Int) -> Void
+    @State private var entries: [TableOfContentsMenuEntry] = []
+    @State private var refreshTask: Task<Void, Never>?
+
+    var body: some View {
+        Menu {
+            if entries.isEmpty {
+                Text("No headers found")
+            } else {
+                ForEach(entries) { entry in
+                    Button(entry.menuTitle) { jumpToLine(entry.line) }
+                }
+            }
+        } label: {
+            Image(systemName: "sidebar.left")
+        } primaryAction: {
+            toggleSidebar()
+        }
+        .onAppear { scheduleRefresh() }
+        .onChange(of: content) { _, _ in scheduleRefresh() }
+        .onChange(of: language) { _, _ in scheduleRefresh() }
+        .onDisappear { refreshTask?.cancel() }
+    }
+
+    private func scheduleRefresh() {
+        refreshTask?.cancel()
+        let snapshotContent = content
+        let snapshotLanguage = language
+        refreshTask = Task(priority: .utility) {
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            guard !Task.isCancelled else { return }
+            let generated = await Task.detached(priority: .utility) {
+                SidebarView.menuEntries(content: snapshotContent, language: snapshotLanguage)
+            }.value
+            guard !Task.isCancelled else { return }
+            entries = generated
+        }
+    }
+}
+#endif

@@ -18,10 +18,22 @@ enum VirtualEditorInlineSuggestionPlacement {
     }
 
     /// Baseline for the bubble in flipped canvas coordinates: one row below
-    /// the caret's row, or one row above when the canvas ends below it.
-    static func bubbleBaseline(rowBaseline: CGFloat, lineHeight: CGFloat, descent: CGFloat, maxY: CGFloat) -> CGFloat {
+    /// the caret's row, one row above when the canvas ends below it, or the
+    /// caret's own row when neither fits (a one-line canvas), where the
+    /// opaque bubble still keeps the suggestion readable.
+    static func bubbleBaseline(
+        rowBaseline: CGFloat,
+        lineHeight: CGFloat,
+        ascent: CGFloat,
+        descent: CGFloat,
+        minY: CGFloat,
+        maxY: CGFloat
+    ) -> CGFloat {
         let below = rowBaseline + lineHeight
-        return below + descent + 3 <= maxY ? below : rowBaseline - lineHeight
+        if below + descent + 3 <= maxY { return below }
+        let above = rowBaseline - lineHeight
+        if above - ascent - 3 >= minY { return above }
+        return rowBaseline
     }
 }
 
@@ -2138,7 +2150,9 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             baseline = VirtualEditorInlineSuggestionPlacement.bubbleBaseline(
                 rowBaseline: row.baseline,
                 lineHeight: lineHeight,
+                ascent: editorFont.ascender,
                 descent: -editorFont.descender,
+                minY: bounds.minY,
                 maxY: bounds.maxY
             )
             let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))

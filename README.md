@@ -389,7 +389,7 @@ Platform-specific availability is tracked in the [Platform Matrix](#platform-mat
 - Every editable macOS document uses the native AppKit/Core Text virtual renderer. It draws bounded visual rows, caches line layouts, and preserves caret and selection positions as the viewport moves. Eligible large local files use disk-backed storage with indexing prepared in the background before the editor takes ownership. iOS/iPadOS/visionOS use a separate `UITextView` input and rendering path over the shared tab/document model.
 - Files at **100 MB or more** open as a clearly marked, read-only **Partial Open**. Neon reads only the first 4 MB, ending at a line boundary where possible; it never loads the full file into the editor buffer or permits saving the partial content over the source.
 - Broad Swift 6-ready syntax highlighting (including TeX/LaTeX and Typst/CeTZ), official Emmet 2 abbreviation expansion for markup and stylesheets, inline completion with Tab-to-accept, and regex Find/Replace with Replace All.
-- On macOS, clickable gutter swatches for HEX colors in CSS, HTML, XML, SVG, and JSON/JSONC open a native color picker. Changes update the source through the normal edit/undo path, preserving short and alpha forms when representable.
+- On macOS, clickable gutter swatches for HEX colors in CSS, HTML, XML, SVG, and JSON/JSONC/JSON5 open a native color picker. Changes update the source through the normal edit/undo path, preserving short and alpha forms when representable.
 - On supported iPads and Apple Pencil hardware, hover previews the caret and Pencil dragging selects text. Double-tap/squeeze undo follows the system's Pencil preferences.
 - Optional Code Minimap gives a compact file overview, click-to-jump navigation, and a draggable viewport marker without changing the default editor surface.
 - Invisible-character markers on iPhone and iPad render in a lightweight overlay so spaces, tabs, and newlines stay aligned while scrolling.
@@ -534,7 +534,7 @@ Neon Vision Editor shares its editor core across macOS, iPhone, iPad, and Apple 
 | Capability | macOS | iPhone | iPad | Apple Vision Pro | Notes |
 |---|---|---|---|---|---|
 | Emmet 2 | Native editor | Native editor | Native editor | Native editor | Local abbreviation expansion in supported markup/stylesheet contexts; uses configured indentation. |
-| HEX color picker | Gutter swatch and native picker | -- | -- | -- | CSS/HTML/XML/SVG/JSON; source edits preserve representable short and alpha formats. |
+| HEX color picker | Gutter swatch and native picker | -- | -- | -- | CSS/HTML/XML/SVG/JSON/JSONC/JSON5; source edits preserve representable short and alpha formats. |
 | Apple Pencil editing | -- | -- | Hover caret, drag selection, preference-aware undo | -- | Requires compatible iPad/Pencil hardware and enabled system preferences. |
 | Saved AI chats | Sidebar | Compact presentation | Sidebar | Adaptive presentation | Explicit context; optional providers; credentials in Keychain. |
 | JSON/XML structure folding | Gutter triangle, Editor menu | Chevron, text menu | Chevron, text menu, keyboard | Shares the iPad editor; not separately verified | Fold All / Unfold All use `Option+Shift+Cmd+Left/Right` with a hardware keyboard. |

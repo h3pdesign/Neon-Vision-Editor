@@ -2721,6 +2721,12 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             guard let self,
                   let replacement = VirtualEditorHexColorPreview.replacement(for: color, preserving: state.literal.token),
                   replacement != state.literal.token else { return }
+            // The document may have changed while the picker was open; never write
+            // over text that is no longer the literal the picker was opened for.
+            guard (try? self.document?.text(inUTF16Range: state.literal.range)) == state.literal.token else {
+                self.colorPickerPopover?.close()
+                return
+            }
             self.selection = state.literal.range
             self.absoluteCaret = state.literal.range.location
             guard self.replaceSelection(with: replacement) else { return }

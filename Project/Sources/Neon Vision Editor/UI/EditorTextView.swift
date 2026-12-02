@@ -135,6 +135,17 @@ enum EditorLineTransform: String {
     case sort
     case sortUnique
     case join
+    case reverse
+    case removeDuplicates
+    case removeBlankLines
+    case titleCase
+    case camelCase
+    case snakeCase
+    case kebabCase
+    case base64Encode
+    case base64Decode
+    case urlEncode
+    case urlDecode
 }
 
 struct EditorCommentDelimiters: Equatable {
@@ -294,6 +305,54 @@ func editorLineTransform(
             selectedRange: NSRange(location: block.location, length: (replacement as NSString).length)
         )
 
+    case .reverse, .removeDuplicates, .removeBlankLines:
+        guard lines.count > 1 else { return nil }
+        // Like Sort Lines, keep each position's line ending so the last line
+        // of a CRLF document without a final line break keeps its form.
+        let split = lines.map(editorSplitCarriageReturn)
+        var bodies = split.map(\.body)
+        switch transform {
+        case .reverse:
+            bodies.reverse()
+        case .removeDuplicates:
+            var seen = Set<String>()
+            bodies = bodies.filter { seen.insert($0).inserted }
+        default:
+            bodies = bodies.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
+        guard !bodies.isEmpty else { return nil }
+        let lineEnds = split.map(\.lineEnd)
+        let replacement = bodies.enumerated().map { index, body in
+            body + (index == bodies.count - 1 ? lineEnds[lineEnds.count - 1] : lineEnds[index])
+        }.joined(separator: "\n")
+        result = EditorLineMoveResult(
+            replacementRange: block,
+            replacement: replacement,
+            selectedRange: NSRange(location: block.location, length: (replacement as NSString).length)
+        )
+
+    case .titleCase, .camelCase, .snakeCase, .kebabCase,
+         .base64Encode, .base64Decode, .urlEncode, .urlDecode:
+        // Without a selection, identifier styles change the word at the
+        // caret and the other transforms change the caret line.
+        let target: NSRange
+        if selection.length > 0 {
+            target = selection
+        } else if [EditorLineTransform.camelCase, .snakeCase, .kebabCase, .titleCase].contains(transform) {
+            guard let word = editorIdentifierRange(in: nsText, at: selection.location) else { return nil }
+            target = word
+        } else {
+            let lineBody = editorSplitCarriageReturn(blockText).body
+            target = NSRange(location: block.location, length: (lineBody as NSString).length)
+        }
+        guard target.length > 0,
+              let converted = editorTextTransform(nsText.substring(with: target), transform: transform) else { return nil }
+        let convertedLength = (converted as NSString).length
+        let selectedRange = selection.length > 0
+            ? NSRange(location: target.location, length: convertedLength)
+            : NSRange(location: target.location + convertedLength, length: 0)
+        result = EditorLineMoveResult(replacementRange: target, replacement: converted, selectedRange: selectedRange)
+
     case .join:
         var joinBlock = block
         if lines.count < 2 {
@@ -412,6 +471,107 @@ func editorLineTransform(
 
     guard nsText.substring(with: result.replacementRange) != result.replacement else { return nil }
     return result
+}
+
+/// The run of letters, digits, `_` and `-` around `location`, or nil when the
+/// caret is not next to one.
+private func editorIdentifierRange(in text: NSString, at location: Int) -> NSRange? {
+    func isIdentifierCharacter(_ index: Int) -> Bool {
+        guard index >= 0, index < text.length else { return false }
+        let character = text.character(at: index)
+        if character == 95 || character == 45 { return true }
+        guard let scalar = Unicode.Scalar(character) else { return false }
+        return CharacterSet.alphanumerics.contains(scalar)
+    }
+    var start = min(max(0, location), text.length)
+    var end = start
+    while isIdentifierCharacter(start - 1) { start -= 1 }
+    while isIdentifierCharacter(end) { end += 1 }
+    return end > start ? NSRange(location: start, length: end - start) : nil
+}
+
+/// Splits an identifier or phrase into words at spaces,
+/// punctuation, `_`, `-` and camelCase boundaries, so `HTTPServer_url` gives
+/// `HTTP`, `Server`, `url`.
+func editorIdentifierWords(_ text: String) -> [String] {
+    var words: [String] = []
+    var current = ""
+    let characters = Array(text)
+    for (index, character) in characters.enumerated() {
+        guard character.isLetter || character.isNumber else {
+            if !current.isEmpty { words.append(current); current = "" }
+            continue
+        }
+        if let previous = current.last {
+            let next = index + 1 < characters.count ? characters[index + 1] : nil
+            let lowerToUpper = (previous.isLowercase || previous.isNumber) && character.isUppercase
+            let acronymEnd = previous.isUppercase && character.isUppercase && (next?.isLowercase ?? false)
+            if lowerToUpper || acronymEnd {
+                words.append(current)
+                current = ""
+            }
+        }
+        current.append(character)
+    }
+    if !current.isEmpty { words.append(current) }
+    return words
+}
+
+/// Converts text for the Transform commands. Returns nil when the text cannot
+/// be converted, such as invalid Base64, so the document stays unchanged.
+func editorTextTransform(_ text: String, transform: EditorLineTransform) -> String? {
+    switch transform {
+    case .titleCase:
+        return text.localizedCapitalized
+    case .camelCase, .snakeCase, .kebabCase:
+        // Convert each line on its own and keep its indentation, trailing
+        // spaces and line ending.
+        return text.components(separatedBy: "\n").map { line -> String in
+            let (body, lineEnd) = editorSplitCarriageReturn(line)
+            let leading = body.prefix { $0 == " " || $0 == "\t" }
+            let rest = body.dropFirst(leading.count)
+            var core = rest
+            while let last = core.last, last == " " || last == "\t" {
+                core = core.dropLast()
+            }
+            let trailing = rest.suffix(rest.count - core.count)
+            let words = editorIdentifierWords(String(core))
+            guard !words.isEmpty else { return line }
+            let converted: String
+            switch transform {
+            case .camelCase:
+                converted = words.enumerated().map { index, word in
+                    index == 0 ? word.lowercased() : word.prefix(1).uppercased() + word.dropFirst().lowercased()
+                }.joined()
+            case .snakeCase:
+                converted = words.map { $0.lowercased() }.joined(separator: "_")
+            default:
+                converted = words.map { $0.lowercased() }.joined(separator: "-")
+            }
+            return String(leading) + converted + String(trailing) + lineEnd
+        }.joined(separator: "\n")
+    case .base64Encode:
+        return Data(text.utf8).base64EncodedString()
+    case .base64Decode:
+        var compact = text.filter { !$0.isWhitespace }
+        // Accept URL-safe Base64 and missing padding.
+        compact = compact.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        let remainder = compact.count % 4
+        if remainder == 1 { return nil }
+        if remainder > 0 { compact += String(repeating: "=", count: 4 - remainder) }
+        guard let data = Data(base64Encoded: compact),
+              let decoded = String(data: data, encoding: .utf8) else { return nil }
+        return decoded
+    case .urlEncode:
+        // Percent-encode everything except RFC 3986 unreserved characters.
+        var allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+        allowed.insert(charactersIn: "-._~")
+        return text.addingPercentEncoding(withAllowedCharacters: allowed)
+    case .urlDecode:
+        return text.removingPercentEncoding
+    default:
+        return nil
+    }
 }
 
 func htmlAutoCloseInsertion(

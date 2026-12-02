@@ -92,6 +92,17 @@ extension ContentView {
             .init(id: "cmd:copy_reference", title: "Copy Editor Reference", subtitle: "Copy the current file, line, and column", isPinned: false, canTogglePin: false),
             .init(id: "cmd:sort_lines", title: "Sort Lines", subtitle: "Sort selected lines alphabetically", isPinned: false, canTogglePin: false),
             .init(id: "cmd:sort_unique_lines", title: "Sort and Deduplicate Lines", subtitle: "Sort lines and remove duplicate entries", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:reverse_lines", title: "Reverse Lines", subtitle: "Reverse the order of the selected lines", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:remove_duplicate_lines", title: "Remove Duplicate Lines", subtitle: "Remove repeated lines and keep their order", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:remove_blank_lines", title: "Remove Blank Lines", subtitle: "Remove empty and whitespace-only lines", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:title_case", title: "Convert to Title Case", subtitle: "Capitalize each word of the selection", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:camel_case", title: "Convert to camelCase", subtitle: "Convert the selection or the word at the caret", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:snake_case", title: "Convert to snake_case", subtitle: "Convert the selection or the word at the caret", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:kebab_case", title: "Convert to kebab-case", subtitle: "Convert the selection or the word at the caret", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:base64_encode", title: "Base64 Encode", subtitle: "Encode the selection or the current line as Base64", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:base64_decode", title: "Base64 Decode", subtitle: "Decode Base64 in the selection or the current line", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:url_encode", title: "URL Encode", subtitle: "Percent-encode the selection or the current line", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:url_decode", title: "URL Decode", subtitle: "Decode percent-encoding in the selection or the current line", isPinned: false, canTogglePin: false),
             .init(id: "cmd:trim_whitespace", title: "Trim Trailing Whitespace", subtitle: "Remove trailing whitespace from all lines", isPinned: false, canTogglePin: false),
             .init(id: "cmd:join_lines", title: "Join Lines", subtitle: "Join selected lines into a single line", isPinned: false, canTogglePin: false),
             .init(id: "cmd:folder_compare", title: "Folder Compare…", subtitle: "Compare two folders and review changes", isPinned: false, canTogglePin: false),
@@ -359,6 +370,28 @@ extension ContentView {
             sortSelectedLines()
         case "cmd:sort_unique_lines":
             sortSelectedLinesUniquely()
+        case "cmd:reverse_lines":
+            transformSelectedLinesOrDocument(.reverse)
+        case "cmd:remove_duplicate_lines":
+            transformSelectedLinesOrDocument(.removeDuplicates)
+        case "cmd:remove_blank_lines":
+            transformSelectedLinesOrDocument(.removeBlankLines)
+        case "cmd:title_case":
+            transformSelectedLines(.titleCase)
+        case "cmd:camel_case":
+            transformSelectedLines(.camelCase)
+        case "cmd:snake_case":
+            transformSelectedLines(.snakeCase)
+        case "cmd:kebab_case":
+            transformSelectedLines(.kebabCase)
+        case "cmd:base64_encode":
+            transformSelectedLines(.base64Encode)
+        case "cmd:base64_decode":
+            transformSelectedLines(.base64Decode)
+        case "cmd:url_encode":
+            transformSelectedLines(.urlEncode)
+        case "cmd:url_decode":
+            transformSelectedLines(.urlDecode)
         case "cmd:trim_whitespace":
             trimTrailingWhitespaceInDocument()
         case "cmd:join_lines":
@@ -1038,6 +1071,29 @@ extension ContentView {
         }
         guard !requiresMaterializedEditorTransform() else { return }
         currentContentBinding.wrappedValue = Self.sortedUniqueLines(currentContentBinding.wrappedValue)
+    }
+
+    /// Applies a line transform to the selected lines, or to the whole
+    /// document without a multi-line selection, like Sort Lines.
+    func transformSelectedLinesOrDocument(_ transform: EditorLineTransform) {
+        if hasMultiLineEditorSelection {
+            transformSelectedLines(transform)
+            return
+        }
+        guard !requiresMaterializedEditorTransform() else { return }
+        let source = currentContentBinding.wrappedValue
+        guard let updated = Self.documentLineTransform(source, transform: transform) else { return }
+        currentContentBinding.wrappedValue = updated
+    }
+
+    static func documentLineTransform(_ source: String, transform: EditorLineTransform) -> String? {
+        let length = (source as NSString).length
+        guard let result = editorLineTransform(
+            in: source,
+            selectedRange: NSRange(location: 0, length: length),
+            transform: transform
+        ) else { return nil }
+        return (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
     }
 
     private var hasMultiLineEditorSelection: Bool {

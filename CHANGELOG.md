@@ -6,6 +6,10 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Added
+
+- On the Mac, HEX colors in JSON, JSONC and JSON5 files show clickable gutter swatches that open the native color picker, as in CSS, HTML, XML and SVG ([#1118](https://github.com/h3pdesign/Neon-Vision-Editor/issues/1118)).
+
 ### Fixes
 
 - Check MeierScript Syntax accepts a shebang such as `#!/usr/bin/env meierscript` on the first line. Before, it reported the `#` as an error.
@@ -19,7 +23,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Maintenance
 
-- Development version 2.2.8 (build 1177).
+- Development version 2.2.8 (build 1178).
 
 ## [v2.2.7] - 2026-11-24
 

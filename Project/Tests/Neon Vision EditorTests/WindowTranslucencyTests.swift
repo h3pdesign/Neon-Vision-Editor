@@ -588,6 +588,12 @@ final class WindowTranslucencyTests: XCTestCase {
         XCTAssertEqual(literals.map(\.range.location), [17, 35])
         XCTAssertEqual(literals.map(\.range.length), [4, 9])
         XCTAssertTrue(VirtualEditorHexColorPreview.isSupported(language: "HTML"))
+        XCTAssertTrue(VirtualEditorHexColorPreview.isSupported(language: "json"))
+        XCTAssertTrue(VirtualEditorHexColorPreview.isSupported(language: "jsonc"))
+        XCTAssertEqual(
+            VirtualEditorHexColorPreview.literals(in: "  \"accent\": \"#FF8800\",", absoluteStart: 0).map(\.token),
+            ["#FF8800"]
+        )
         XCTAssertFalse(VirtualEditorHexColorPreview.isSupported(language: "swift"))
     }
 

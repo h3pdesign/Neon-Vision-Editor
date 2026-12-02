@@ -11,7 +11,7 @@ struct VirtualEditorHexColorLiteral: Equatable {
 }
 
 enum VirtualEditorHexColorPreview {
-    private static let supportedLanguages: Set<String> = ["css", "html", "xml", "svg"]
+    private static let supportedLanguages: Set<String> = ["css", "html", "xml", "svg", "json", "jsonc", "json5"]
     private static let literalRegex = try! NSRegularExpression(pattern: "#[0-9A-Fa-f]{3,8}")
 
     static func isSupported(language: String) -> Bool {

@@ -2787,20 +2787,29 @@ nonisolated struct TableOfContentsMenuEntry: Identifiable, Hashable, Sendable {
     let line: Int
     let level: Int
 
-    /// Indents nested headings so the menu keeps the outline's hierarchy.
+    static let maximumMenuTitleLength = 80
+
+    /// Indents nested headings so the menu keeps the outline's hierarchy, and
+    /// shortens very long headings so the menu stays usable.
     var menuTitle: String {
-        String(repeating: "    ", count: min(max(level - 1, 0), 5)) + title
+        let shortTitle = title.count > Self.maximumMenuTitleLength
+            ? String(title.prefix(Self.maximumMenuTitleLength - 1)) + "\u{2026}"
+            : title
+        return String(repeating: "    ", count: min(max(level - 1, 0), 5)) + shortTitle
     }
 }
 
 extension SidebarView {
     /// The table of contents without placeholders, for places other than the
     /// sidebar, such as the macOS toolbar menu (#1117).
+    /// A menu with thousands of items is slow to open and hard to use.
+    nonisolated static let maximumMenuEntries = 300
+
     nonisolated static func menuEntries(content: String, language: String) -> [TableOfContentsMenuEntry] {
-        generateTableOfContents(content: content, language: language).compactMap { item in
+        Array(generateTableOfContents(content: content, language: language).lazy.compactMap { item in
             guard let line = item.line, line > 0 else { return nil }
             return TableOfContentsMenuEntry(id: item.id, title: item.title, line: line, level: item.level)
-        }
+        }.prefix(maximumMenuEntries))
     }
 }
 
@@ -2810,6 +2819,7 @@ extension SidebarView {
 struct TableOfContentsToolbarMenu: View {
     let content: String
     let language: String
+    let documentID: UUID?
     let toggleSidebar: () -> Void
     let jumpToLine: (Int) -> Void
     @State private var entries: [TableOfContentsMenuEntry] = []
@@ -2830,6 +2840,11 @@ struct TableOfContentsToolbarMenu: View {
             toggleSidebar()
         }
         .onAppear { scheduleRefresh() }
+        .onChange(of: documentID) { _, _ in
+            // Never offer the previous document's headings for the new one.
+            entries = []
+            scheduleRefresh()
+        }
         .onChange(of: content) { _, _ in scheduleRefresh() }
         .onChange(of: language) { _, _ in scheduleRefresh() }
         .onDisappear { refreshTask?.cancel() }

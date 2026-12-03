@@ -2122,11 +2122,13 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             nil
         ))
         let fragmentEnd = viewportLineOriginStartUTF16 + row.fragment.absoluteStartUTF16 + row.fragment.lengthUTF16
+        // If the text after the caret can't be read, assume it is there and
+        // use the bubble rather than risk drawing over it.
         let trailingText = fragmentEnd > inlineSuggestionLocation
             ? (try? document?.text(inUTF16Range: NSRange(
                 location: inlineSuggestionLocation,
                 length: fragmentEnd - inlineSuggestionLocation
-            ))) ?? ""
+            ))) ?? "\u{FFFC}"
             : ""
         // Text after the caret would sit under the ghost text and neither
         // could be read (#1116): show the suggestion in a bubble on the next

@@ -838,6 +838,7 @@ extension ContentView {
         TableOfContentsToolbarMenu(
             content: sidebarTOCContent,
             language: currentLanguage,
+            documentID: viewModel.selectedTabID,
             toggleSidebar: { toggleSidebarFromToolbar() },
             jumpToLine: { line in moveEditorFromMinimap(to: line, tabID: viewModel.selectedTabID) }
         )
@@ -3136,7 +3137,8 @@ extension ContentView {
             guard supportsCodeMinimap(language: currentLanguage) else { return nil }
             return make(showCodeMinimap ? "map.fill" : "map", "Code Minimap", showCodeMinimap ? "Hide Code Minimap" : "Show Code Minimap",
                 value: showCodeMinimap ? "Shown" : "Hidden", hint: "Toggles the code minimap for code files")
-        case "toggleSidebar": return make("sidebar.left", "Table of Contents", "Toggle Sidebar (Cmd+Opt+S)", value: viewModel.showSidebar ? "Shown" : "Hidden", hint: "Shows or hides the document table of contents")
+        // "toggleSidebar" is hosted as SwiftUI so its table of contents menu works (#1117).
+        case "toggleSidebar": return nil
         case "toggleProjectSidebar": return make("sidebar.right", "Toggle Project Structure Sidebar", "Toggle Project Structure Sidebar")
         case "brainDump": return make(viewModel.isBrainDumpMode ? "note.text.fill" : "note.text", "Brain Dump Mode", "Brain Dump Mode", value: viewModel.isBrainDumpMode ? "On" : "Off", hint: "Switches to a distraction-free scratch document")
         case "findReplace": return make("magnifyingglass", "Find", "Find & Replace (Cmd+F)")

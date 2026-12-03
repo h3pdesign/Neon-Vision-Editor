@@ -276,13 +276,21 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
 
     func testGitHubMarkdownPreviewKeepsItsPaletteInBothAppearances() {
         let contentView = ContentView()
+#if os(visionOS)
+        XCTAssertFalse(ContentView.markdownPreviewTemplateOptions.contains { $0.id == "github-docs" })
+#else
         XCTAssertTrue(ContentView.markdownPreviewTemplateOptions.contains { $0.id == "github-docs" })
+#endif
 
         for (dark, background, link) in [(false, "#ffffff", "#0969da"), (true, "#0d1117", "#58a6ff")] {
             let css = contentView.markdownPreviewCSS(template: "github-docs", preferDarkMode: dark)
             XCTAssertTrue(css.components(separatedBy: "--md-content-background: ").last?.hasPrefix("\(background);") == true)
             XCTAssertTrue(css.components(separatedBy: "--md-link-color: ").last?.hasPrefix("\(link);") == true)
             XCTAssertTrue(css.contains("h1, h2 { border-bottom: 1px solid var(--md-hr-color); }"))
+            XCTAssertTrue(css.contains("--md-heading-color: var(--md-text-color);"))
+            XCTAssertTrue(css.contains("--md-accent-color: var(--md-link-color);"))
+            XCTAssertTrue(css.contains("--md-code-text: var(--md-text-color);"))
+            XCTAssertTrue(css.contains("--md-table-row-background: var(--md-code-background);"))
         }
     }
 

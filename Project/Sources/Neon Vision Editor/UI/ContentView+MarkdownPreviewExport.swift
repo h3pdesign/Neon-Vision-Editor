@@ -220,6 +220,9 @@ extension ContentView {
         MarkdownPreviewTemplateOption(id: "cobalt", title: "Cobalt"),
         MarkdownPreviewTemplateOption(id: "mint-paper", title: "Mint Paper")
     ]
+#if os(visionOS)
+    .filter { $0.id != "github-docs" }
+#endif
 
     var markdownPDFExportMode: MarkdownPDFExportMode {
         MarkdownPDFExportMode(rawValue: markdownPDFExportModeRaw) ?? .paginatedFit
@@ -2277,17 +2280,22 @@ extension ContentView {
         if template == "github-docs" {
             return """
             :root {
+              --md-heading-color: var(--md-text-color);
+              --md-accent-color: var(--md-link-color);
+              --md-code-text: var(--md-text-color);
+              --md-table-row-background: var(--md-code-background);
               --md-syntax-keyword: \(dark ? "#ff7b72" : "#cf222e");
               --md-syntax-string: \(dark ? "#a5d6ff" : "#0a3069");
               --md-syntax-comment: var(--md-muted-color);
               --md-syntax-key: \(dark ? "#d2a8ff" : "#8250df");
               --md-syntax-number: var(--md-link-color);
             }
+            h1, h2, h3, h4, h5, h6 { color: var(--md-heading-color); }
             h1, h2 { border-bottom: 1px solid var(--md-hr-color); }
             h1 { font-size: 2em; }
             h2 { font-size: 1.5em; }
             a { border-bottom: 0; }
-            a:hover, a:focus-visible { text-decoration: underline; }
+            a:hover, a:focus-visible { color: var(--md-accent-color); text-decoration: underline; }
             blockquote {
               padding: 0 1em;
               border-left-width: 0.25em;
@@ -2295,11 +2303,12 @@ extension ContentView {
               background: transparent;
             }
             blockquote p { color: var(--md-muted-color); }
-            code { border: 0; }
+            code { color: var(--md-code-text); border: 0; }
+            .task-list-item input { accent-color: var(--md-accent-color); }
             .code-block { border-radius: 6px; }
             .table-scroll { border: 0; border-radius: 0; }
             th, td { padding: 0.375em 0.8125em; border: 1px solid var(--md-code-border); }
-            tbody tr:nth-child(even) { background: var(--md-code-background); }
+            tbody tr:nth-child(even) { background: var(--md-table-row-background); }
             """
         }
         let theme = MarkdownPreviewTheme.make(template: template, dark: dark)

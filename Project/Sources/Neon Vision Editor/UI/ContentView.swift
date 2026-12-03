@@ -899,7 +899,7 @@ struct ContentView: View {
     @AppStorage(SystemWordCompletion.enabledDefaultsKey) var isSystemWordCompletionEnabled: Bool = false
     @AppStorage(CompletionHeuristics.vocabularyCompletionDefaultsKey) var isVocabularyCompletionEnabled: Bool = true
 #endif
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
     @AppStorage(MeierScriptConsoleDefaults.visibleKey) var isMeierScriptConsoleVisible: Bool = true
     @AppStorage(MeierScriptConsoleDefaults.scriptVisibleKey) var isScriptConsoleVisible: Bool = false
     @State var meierScriptConsole = MeierScriptConsoleModel()
@@ -3200,7 +3200,7 @@ struct ContentView: View {
                 selectedModelRaw = model.rawValue
             }
 
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
         return withMeierScriptCommands(viewWithPanels)
 #else
         return viewWithPanels
@@ -3213,7 +3213,7 @@ struct ContentView: View {
         showEditorHelp = true
     }
 
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
     /// Kept out of the main command chain so it stays cheap to type-check.
     private func withMeierScriptCommands<Content: View>(_ view: Content) -> some View {
         view
@@ -6006,7 +6006,6 @@ struct ContentView: View {
         return pane
     }
 
-#if !APP_STORE_BUILD
     /// Run console language of the current document, if it can be run.
     private var scriptConsoleLanguage: ScriptConsoleLanguage? {
         ScriptConsoleLanguage(languageID: currentLanguage)
@@ -6059,7 +6058,6 @@ struct ContentView: View {
             meierScriptConsole.checkSyntax(source: source, workingDirectory: workingDirectory)
         }
     }
-#endif
 
     private func macEditorColumn(
         lineWrap: Binding<Bool>, highlightLine: Bool, bracket: Bool, scope: Bool, scopeBackground: Bool
@@ -6113,7 +6111,6 @@ struct ContentView: View {
                 configuration.secondary?.header = { AnyView(splitEditorPaneHeader(title: secondaryTab.name, showsCloseButton: true)) }
             }
         }
-#if !APP_STORE_BUILD
         if configuration.replacement == nil, let console = meierScriptConsoleTab {
             let consoleTab = console.tab
             let consoleLanguage = console.language
@@ -6132,7 +6129,6 @@ struct ContentView: View {
                 ))
             }
         }
-#endif
         if !brainDumpLayoutEnabled { configuration.status = { AnyView(wordCountView) } }
         if showFindReplace { configuration.find = { AnyView(inlineFindBar.frame(maxWidth: .infinity)) } }
         configuration.contentInsets = brainDumpLayoutEnabled ? NSEdgeInsets(top: 40, left: 24, bottom: 40, right: 24) : .init()

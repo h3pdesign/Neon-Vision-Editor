@@ -6,6 +6,18 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Why Upgrade
+
+- A new Transform menu converts text to Title Case, camelCase, snake_case or kebab-case and encodes or decodes Base64 and URLs.
+- On the Mac, the Toggle Sidebar button in the toolbar opens the table of contents while the sidebar is hidden.
+- On the Mac, an AI suggestion in the middle of a line shows in a bubble below it instead of covering your text.
+
+### Highlights
+
+- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines clean up the selected lines or the whole document.
+- On the Mac, HEX colors in JSON, JSONC and JSON5 files show clickable color swatches in the gutter.
+- A large file changed by another app reloads even while the Mac is busy.
+
 ### Added
 
 - A Transform submenu in the Mac Editor menu and new command palette commands convert the selection to Title Case, camelCase, snake_case or kebab-case. Without a selection, the case styles change the word at the caret.
@@ -25,6 +37,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - The minimap shows comments and TODO, FIXME and MARK markers in PHP, Vim, Perl, R, fish, Dockerfiles, Makefiles, nginx, `.env`, GraphQL, HCL, Lua, Ada, INI, TeX, COBOL and ExpressionEngine files. Before, it only knew the comment syntax of a few languages.
 - A large file changed by another app reloads even while the Mac is busy. Before, repeated file notifications could keep cancelling the reload, so the editor kept showing the old text.
 - On the Mac, an AI suggestion in the middle of a line appears in a small bubble below the line, so it no longer covers the text after the caret ([#1116](https://github.com/h3pdesign/Neon-Vision-Editor/issues/1116)). At the end of a line it still appears inline.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- No migration required. Existing documents, sessions, and preferences are preserved.
 
 ### Maintenance
 

@@ -38,7 +38,7 @@ enum VirtualEditorInlineSuggestionPlacement {
 }
 
 enum VirtualEditorHexColorPreview {
-    private static let supportedLanguages: Set<String> = ["css", "html", "xml", "svg"]
+    private static let supportedLanguages: Set<String> = ["css", "html", "xml", "svg", "json", "jsonc", "json5"]
     private static let literalRegex = try! NSRegularExpression(pattern: "#[0-9A-Fa-f]{3,8}")
 
     static func isSupported(language: String) -> Bool {
@@ -2789,6 +2789,12 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             guard let self,
                   let replacement = VirtualEditorHexColorPreview.replacement(for: color, preserving: state.literal.token),
                   replacement != state.literal.token else { return }
+            // The document may have changed while the picker was open; never write
+            // over text that is no longer the literal the picker was opened for.
+            guard (try? self.document?.text(inUTF16Range: state.literal.range)) == state.literal.token else {
+                self.colorPickerPopover?.close()
+                return
+            }
             self.selection = state.literal.range
             self.absoluteCaret = state.literal.range.location
             guard self.replaceSelection(with: replacement) else { return }

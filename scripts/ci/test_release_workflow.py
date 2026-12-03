@@ -920,6 +920,21 @@ class CloudCounterTests(unittest.TestCase):
         with mock.patch.object(self.client, "_get", side_effect=[self.page(1028, next_url=next_url), self.page(1032)]):
             self.assertEqual(self.client.snapshot(), {"product_id": "product-id", "max_number": 1032})
 
+    def test_empty_history_requires_explicit_baseline(self):
+        empty = {"data": [], "links": {}}
+        with mock.patch.object(self.client, "_get", return_value=empty):
+            with self.assertRaisesRegex(ValueError, "ASC_CLOUD_BASELINE_MAX_NUMBER"):
+                self.client.snapshot()
+            with mock.patch.dict(os.environ, {"ASC_CLOUD_BASELINE_MAX_NUMBER": "1132"}):
+                self.assertEqual(self.client.snapshot(), {"product_id": "product-id", "max_number": 1132})
+            for bad in ("0", "-3", "abc"):
+                with self.subTest(bad=bad), mock.patch.dict(os.environ, {"ASC_CLOUD_BASELINE_MAX_NUMBER": bad}):
+                    with self.assertRaisesRegex(ValueError, "positive integer"):
+                        self.client.snapshot()
+        with mock.patch.object(self.client, "_get", return_value=self.page(1140)), \
+                mock.patch.dict(os.environ, {"ASC_CLOUD_BASELINE_MAX_NUMBER": "1132"}):
+            self.assertEqual(self.client.snapshot()["max_number"], 1140)
+
     def test_running_pending_and_unknown_states_block(self):
         for progress in ("PENDING", "RUNNING", None, "OTHER"):
             with self.subTest(progress=progress), mock.patch.object(self.client, "_get", return_value=self.page(progress=progress)):

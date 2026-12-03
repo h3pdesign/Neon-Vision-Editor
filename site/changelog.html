@@ -118,7 +118,25 @@
     <section class="timeline" aria-label="Neon Vision Editor changelog">
     <!-- CHANGELOG_ENTRIES:START -->
       <article class="release current">
-        <div class="release-header"><h2>v2.2.7</h2><span class="date">24 November 2026</span><span class="latest">Latest</span></div>
+        <div class="release-header"><h2>v2.3.0</h2><span class="date">3 December 2026</span><span class="latest">Latest</span></div>
+        <div class="items">
+          <div class="item"><span class="badge new">New</span><p>Reverse Lines, Remove Duplicate Lines and Remove Blank Lines clean up the selected lines or the whole document.</p></div>
+          <div class="item"><span class="badge new">New</span><p>On the Mac, HEX colors in JSON, JSONC and JSON5 files show clickable color swatches in the gutter.</p></div>
+          <div class="item"><span class="badge new">New</span><p>A large file changed by another app reloads even while the Mac is busy.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Check MeierScript Syntax accepts a shebang such as `#!/usr/bin/env meierscript` on the first line. Before, it reported the `#` as an error.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>A file without the `.meierscript` extension opens as MeierScript when its first line is a MeierScript shebang.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>A language chosen in the Language menu stays when the file is reloaded after a change on disk. Before, a MeierScript file without the extension could fall back to Plain Text.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Switching back to the app no longer reports &quot;File changed on disk&quot; for a document with unsaved edits when another app only rewrote the file with the same content.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Duplicate Line, Delete Line, Move Line Up or Down and Sort Lines keep Windows (CRLF) line endings on the last line of a file that does not end with a line break. Before, they could leave a bare line feed or a stray carriage return.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Toggle Comment works in ExpressionEngine templates with `{!-- --}` and in COBOL with `*&gt;`.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>The minimap shows comments and to-do, FIXME and MARK markers in PHP, Vim, Perl, R, fish, Dockerfiles, Makefiles, nginx, `.env`, GraphQL, HCL, Lua, Ada, INI, TeX, COBOL and ExpressionEngine files. Before, it only knew the comment syntax of a few languages.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>A large file changed by another app reloads even while the Mac is busy. Before, repeated file notifications could keep cancelling the reload, so the editor kept showing the old text.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, an AI suggestion in the middle of a line appears in a small bubble below the line, so it no longer covers the text after the caret (<a href="https://github.com/h3pdesign/Neon-Vision-Editor/issues/1116">#1116</a>). At the end of a line it still appears inline.</p></div>
+          <div class="item"><span class="badge breaking">Breaking</span><p>None.</p></div>
+        </div>
+      </article>
+      <article class="release">
+        <div class="release-header"><h2>v2.2.7</h2><span class="date">24 November 2026</span></div>
         <div class="items">
           <div class="item"><span class="badge new">New</span><p>Toggle Comment (⌘/), Duplicate Line (⌥⇧⌘↓) and Delete Line (⇧⌘K) in the Mac Editor menu and on the iPad keyboard.</p></div>
           <div class="item"><span class="badge new">New</span><p>The table of contents sidebar can sit on the right of the editor on the Mac, and its text size can be changed.</p></div>

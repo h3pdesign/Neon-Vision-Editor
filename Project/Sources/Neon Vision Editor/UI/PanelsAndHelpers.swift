@@ -4577,6 +4577,8 @@ extension Notification.Name {
     static let keyboardAccessoryActionRequested = Notification.Name("keyboardAccessoryActionRequested")
     static let moveSelectedLinesRequested = Notification.Name("moveSelectedLinesRequested")
     static let transformSelectedLinesRequested = Notification.Name("transformSelectedLinesRequested")
+    /// A line transform that changes the whole document when nothing is selected.
+    static let transformLinesOrDocumentRequested = Notification.Name("transformLinesOrDocumentRequested")
     static let editorFoldCommandRequested = Notification.Name("editorFoldCommandRequested")
     static let showUpdaterRequested = Notification.Name("showUpdaterRequested")
     static let showSettingsRequested = Notification.Name("showSettingsRequested")

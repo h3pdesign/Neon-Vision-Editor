@@ -1074,9 +1074,11 @@ extension ContentView {
     }
 
     /// Applies a line transform to the selected lines, or to the whole
-    /// document when nothing is selected.
+    /// document when nothing is selected. A selection of the whole document
+    /// also takes the document path, because the Mac editor only edits the
+    /// lines it has loaded around the selection.
     func transformSelectedLinesOrDocument(_ transform: EditorLineTransform) {
-        if hasEditorSelection {
+        if hasEditorSelection && !editorSelectionCoversDocument {
             transformSelectedLines(transform)
             return
         }
@@ -1102,6 +1104,13 @@ extension ContentView {
         guard currentSelectionSnapshotTabID == viewModel.selectedTabID,
               let range = currentSelectionSnapshotRange else { return false }
         return range.length > 0
+    }
+
+    private var editorSelectionCoversDocument: Bool {
+        guard currentSelectionSnapshotTabID == viewModel.selectedTabID,
+              let range = currentSelectionSnapshotRange,
+              let length = viewModel.selectedTab?.document.utf16Length else { return false }
+        return range.location == 0 && range.length >= length
     }
 
     private var hasMultiLineEditorSelection: Bool {

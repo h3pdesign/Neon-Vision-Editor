@@ -209,6 +209,24 @@ final class EditorLineTransformTests: XCTestCase {
         XCTAssertEqual(ContentView.documentLineTransform("\n  \n\t\n", transform: .removeBlankLines), "")
     }
 
+    func testRemoveDuplicatesKeepsBlankLinesBetweenParagraphs() {
+        XCTAssertEqual(
+            ContentView.documentLineTransform("# A\n\npara\n\n# B\n\npara\n", transform: .removeDuplicates),
+            "# A\n\npara\n\n# B\n\n"
+        )
+    }
+
+    func testRemoveBlankLinesInMarkdownDocumentKeepsFinalLineBreak() {
+        XCTAssertEqual(
+            ContentView.documentLineTransform("# Title\n\nText\n   \n- item\n\n", transform: .removeBlankLines),
+            "# Title\nText\n- item\n"
+        )
+        XCTAssertEqual(
+            ContentView.documentLineTransform("# Title\r\n\r\nText\r\n \r\n", transform: .removeBlankLines),
+            "# Title\r\nText\r\n"
+        )
+    }
+
     func testLineTransformsWithoutMultiLineSelectionChangeNothing() {
         XCTAssertNil(editorLineTransform(in: "b\na", selectedRange: NSRange(location: 0, length: 0), transform: .reverse))
     }

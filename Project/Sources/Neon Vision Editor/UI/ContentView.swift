@@ -2952,8 +2952,19 @@ struct ContentView: View {
         return nil
     }
 
+    private func handleTransformLinesOrDocumentRequest(_ notif: Notification) {
+        guard matchesCurrentWindow(notif),
+              let rawTransform = notif.object as? String,
+              let transform = EditorLineTransform(rawValue: rawTransform) else { return }
+        transformSelectedLinesOrDocument(transform)
+    }
+
     private func withCommandEvents<Content: View>(_ view: Content) -> some View {
-        let viewWithEditorActions = view
+        let viewWithLineTransforms = view
+            .onReceive(NotificationCenter.default.publisher(for: .transformLinesOrDocumentRequested)) { notif in
+                handleTransformLinesOrDocumentRequest(notif)
+            }
+        let viewWithEditorActions = viewWithLineTransforms
             .onReceive(NotificationCenter.default.publisher(for: .clearEditorRequested)) { notif in
                 guard matchesCurrentWindow(notif) else { return }
                 requestClearEditorContent()

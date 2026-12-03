@@ -315,8 +315,10 @@ func editorLineTransform(
         case .reverse:
             bodies.reverse()
         case .removeDuplicates:
+            // Blank lines separate paragraphs, as in Markdown, so they are
+            // not duplicates of each other.
             var seen = Set<String>()
-            bodies = bodies.filter { seen.insert($0).inserted }
+            bodies = bodies.filter { $0.trimmingCharacters(in: .whitespaces).isEmpty || seen.insert($0).inserted }
         default:
             bodies = bodies.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }

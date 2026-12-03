@@ -274,6 +274,18 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
         XCTAssertFalse(css.contains("0.96"))
     }
 
+    func testGitHubMarkdownPreviewKeepsItsPaletteInBothAppearances() {
+        let contentView = ContentView()
+        XCTAssertTrue(ContentView.markdownPreviewTemplateOptions.contains { $0.id == "github-docs" })
+
+        for (dark, background, link) in [(false, "#ffffff", "#0969da"), (true, "#0d1117", "#58a6ff")] {
+            let css = contentView.markdownPreviewCSS(template: "github-docs", preferDarkMode: dark)
+            XCTAssertTrue(css.components(separatedBy: "--md-content-background: ").last?.hasPrefix("\(background);") == true)
+            XCTAssertTrue(css.components(separatedBy: "--md-link-color: ").last?.hasPrefix("\(link);") == true)
+            XCTAssertTrue(css.contains("h1, h2 { border-bottom: 1px solid var(--md-hr-color); }"))
+        }
+    }
+
     func testDistinctMarkdownPreviewThemesIncludeTheirLayoutTreatment() {
         let contentView = ContentView()
 

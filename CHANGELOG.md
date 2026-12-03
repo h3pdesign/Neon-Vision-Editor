@@ -6,6 +6,10 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Added
+
+- Markdown previews have a GitHub template with light and dark colors for text, links, tables, and code.
+
 ## [v2.3.0] - 2026-12-03
 
 ### Why Upgrade

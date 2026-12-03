@@ -1074,16 +1074,10 @@ extension ContentView {
     }
 
     /// Applies a line transform to the selected lines, or to the whole
-    /// document when nothing is selected.
+    /// document when nothing is selected. The editor decides, so the edit
+    /// lands in the focused pane and can be undone.
     func transformSelectedLinesOrDocument(_ transform: EditorLineTransform) {
-        if hasEditorSelection {
-            transformSelectedLines(transform)
-            return
-        }
-        guard !requiresMaterializedEditorTransform() else { return }
-        let source = currentContentBinding.wrappedValue
-        guard let updated = Self.documentLineTransform(source, transform: transform) else { return }
-        currentContentBinding.wrappedValue = updated
+        transformSelectedLines(transform)
     }
 
     static func documentLineTransform(_ source: String, transform: EditorLineTransform) -> String? {
@@ -1094,14 +1088,6 @@ extension ContentView {
             transform: transform
         ) else { return nil }
         return (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
-    }
-
-    /// True for any non-empty selection, including one within a single line,
-    /// so a selection is never widened to the whole document.
-    private var hasEditorSelection: Bool {
-        guard currentSelectionSnapshotTabID == viewModel.selectedTabID,
-              let range = currentSelectionSnapshotRange else { return false }
-        return range.length > 0
     }
 
     private var hasMultiLineEditorSelection: Bool {

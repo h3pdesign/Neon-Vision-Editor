@@ -10,9 +10,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 - The Mac App Store version now has the run console. `Cmd+R` runs the current MeierScript, Python, JavaScript, Ruby, Perl, PHP, Lua, R, shell, PowerShell or Swift document with an interpreter installed on the Mac, inside the App Sandbox. Nothing is bundled or downloaded. The terminal in the project sidebar stays in the GitHub version only.
 
+### Fixed
+
+- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected, as in the command palette, and the change can be undone. Before, they did nothing without a selection. Selecting the whole document with Cmd+A also works in long files.
+- Remove Duplicate Lines keeps blank lines, so paragraphs in Markdown and other text stay separated.
+
 ### Maintenance
 
-- Development version 2.3.1 (build 1185).
+- Development version 2.3.1 (build 1186).
 
 ## [v2.3.0] - 2026-12-03
 

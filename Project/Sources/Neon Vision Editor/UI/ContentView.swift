@@ -5254,7 +5254,7 @@ struct ContentView: View {
             .joined(separator: " • ")
     }
 
-    private var sidebarTOCContent: String {
+    var sidebarTOCContent: String {
         guard EditorPerformanceThresholds.shouldMaterializeTOC(
             isLargeFileModeEnabled: effectiveLargeFileModeEnabled,
             documentUTF16Length: currentDocumentUTF16Length,
@@ -5728,7 +5728,7 @@ struct ContentView: View {
         .accessibilityLabel(showsCloseButton ? "Secondary editor \(title)" : "Primary editor \(title)")
     }
 
-    private func moveEditorFromMinimap(to line: Int, tabID: UUID?, focusEditor: Bool = true) {
+    func moveEditorFromMinimap(to line: Int, tabID: UUID?, focusEditor: Bool = true) {
         var userInfo: [String: Any] = [
             EditorCommandUserInfo.focusEditor: focusEditor
         ]

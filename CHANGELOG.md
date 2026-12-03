@@ -26,7 +26,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Maintenance
 
-- Development version 2.3.0 (build 1180).
+- Development version 2.3.0 (build 1181).
 
 ## [v2.2.7] - 2026-11-24
 

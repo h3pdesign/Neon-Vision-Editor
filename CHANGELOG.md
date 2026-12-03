@@ -6,6 +6,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Added
+
+- The Mac App Store version now has the run console. `Cmd+R` runs the current MeierScript, Python, JavaScript, Ruby, Perl, PHP, Lua, R, shell, PowerShell or Swift document with an interpreter installed on the Mac, inside the App Sandbox. Nothing is bundled or downloaded. The terminal in the project sidebar stays in the GitHub version only.
+
+### Maintenance
+
+- Development version 2.3.1 (build 1185).
+
 ## [v2.3.0] - 2026-12-03
 
 ### Why Upgrade

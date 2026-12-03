@@ -231,7 +231,7 @@ The direct GitHub release is currently ahead of the iOS/iPadOS App Store version
 |---|---|---|---|---|---|
 | **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.3.0** | Current direct download |
 | **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.2.7** | Current public App Store listing |
-| **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.2.6** (v2.2.7 in review) | The Mac App Store version can trail the GitHub release while App Review is pending. It has no run console, terminal, `nve` helper, or Sparkle updater |
+| **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.2.6** (v2.2.7 in review) | The Mac App Store version can trail the GitHub release while App Review is pending. It has no terminal, `nve` helper, or Sparkle updater |
 | **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.2.7** | Updates after its own App Review |
 | **Beta** | iOS / iPadOS / macOS / visionOS | Testing upcoming changes before stable | [TestFlight Invite](https://testflight.apple.com/join/YWB2fGAP) | macOS v2.2.4, iOS v2.1.0, visionOS v2.1.3 | Public-link builds are published occasionally and can be older than the App Store releases |
 
@@ -396,9 +396,9 @@ Platform-specific availability is tracked in the [Platform Matrix](#platform-mat
 - Quick Open (`Cmd+P`), project sidebar navigation, and recursive project tree rendering.
 - Focus Mode hides secondary panes, preview, minimap, and macOS toolbar chrome without changing the open document. Its enabled state belongs to the current scene.
 - The macOS Project Sidebar uses a single Files/Search/Git/Terminal glass rail with clearer active and inactive states, visible Git change counts, compact file-status rows, and a 450 pt default width. The Terminal tab is available only in the direct macOS build.
-- The direct macOS project sidebar includes a Terminal tab that keeps output while switching tabs, offers project/home working-directory choices, and provides clear/restart controls. The App Store macOS build omits the PTY terminal, the run console, the Python project runner, and the `nve` helper.
+- The direct macOS project sidebar includes a Terminal tab that keeps output while switching tabs, offers project/home working-directory choices, and provides clear/restart controls. The App Store macOS build omits the PTY terminal, the Python project runner, and the `nve` helper.
 - The terminal provides a persistent PTY shell with a bounded primary screen and scrollback: ANSI colors and styles, progress-line rewrites, cursor movement, and erase commands render in place, and output is parsed off the main actor. Full-screen (alternate-screen) programs such as `vim` or `top` are not supported.
-- **Run console (direct GitHub macOS build only):** `Cmd+R` runs the current MeierScript, Python, JavaScript (Node.js), Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell, or Swift document as it is in the editor, with an interpreter installed on the Mac (for example from Homebrew or the Xcode Command Line Tools; MeierScript uses the `meierscript` tool inside an installed SidUI Editor or SidUI Viewer); nothing is bundled or downloaded. `Shift+Cmd+R` and Auto-Check check syntax where the language offers a check, and clicking an error jumps to its line. Output and Errors appear in resizable panes, and the console shows the folder the script starts in (the file's folder, or the app's folder for an unsaved document). Python uses the interpreter set in **Settings > Python** or a `.venv` next to the file. **Help > Run Scripts Help…** explains the details.
+- **Run console (macOS):** `Cmd+R` runs the current MeierScript, Python, JavaScript (Node.js), Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell, or Swift document as it is in the editor, with an interpreter installed on the Mac (for example from Homebrew or the Xcode Command Line Tools; MeierScript uses the `meierscript` tool inside an installed SidUI Editor or SidUI Viewer); nothing is bundled or downloaded. `Shift+Cmd+R` and Auto-Check check syntax where the language offers a check, and clicking an error jumps to its line. Output and Errors appear in resizable panes, and the console shows the folder the script starts in (the file's folder, or the app's folder for an unsaved document). Python uses the interpreter set in **Settings > Python** (direct build) or a `.venv` next to the file. In the Mac App Store build, scripts run inside the App Sandbox. **Help > Run Scripts Help…** explains the details.
 - Side by Side (`Option+Cmd+\`) shows two open tabs of one window next to each other, both editable. See [`docs/Side-by-Side-Editor.md`](docs/Side-by-Side-Editor.md).
 - The Markdown table of contents sidebar can sit on either side of the Mac editor, has its own text size, and jumps to headings on all platforms.
 - Nearby transfer sends a copy of the current text document to another nearby device after an explicit pairing code and receiver consent (encrypted, up to 4 MB). It creates an independent copy; it does not sync documents.
@@ -488,7 +488,7 @@ The current stable editor separates scene presentation, document ownership, nati
 - **External changes:** `OpenDocumentObservationCenter` uses `NSFilePresenter` events to refresh clean local tabs and offer Keep Local, Reload from Disk, or Compare for dirty tabs. iCloud Drive/network folders supply document transport; appearance sync is a separate preferences service. Nearby transfer (`NearbyDocumentTransfer`) sends an encrypted, consented copy of one document to a nearby device; it is not a sync service.
 - **Work scheduling:** loading/index preparation, non-trivial diff/structured snapshots and other asynchronous services use background work. UI state and native input stay on the main actor, including bounded interactive edits and Emmet expansion. The terminal parses PTY output into a bounded `TerminalScreenBuffer` off the main actor and publishes coalesced snapshots.
 - **Optional services:** project navigation/search reuse `ProjectFileIndex`; chat captures explicit context before calling `AIClient`; remote sessions use macOS SSH/broker hosting with mobile/spatial attach clients. Provider credentials and SSH-key bookmarks remain in Keychain, while document recovery, saved conversations, preferences and PDF annotations use their respective stores.
-- **Distribution:** App Store builds use Apple updates. The separate direct macOS product adds Sparkle with a signed appcast, the PTY terminal, the script run console, Python workflow and `nve` helper. `ReleaseRuntimePolicy` gates distribution-specific behavior.
+- **Distribution:** App Store builds use Apple updates. The separate direct macOS product adds Sparkle with a signed appcast, the PTY terminal, Python workflow and `nve` helper. `ReleaseRuntimePolicy` gates distribution-specific behavior.
 - Color key: blue = platform shell, green = app orchestration, orange = core services, purple = infrastructure, pink = distribution products.
 
 Full architecture reference: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The reference tracks the current Swift 6 cross-platform structure, platform guards, editor rendering paths, performance rules, distribution boundaries, and release verification workflow.
@@ -506,7 +506,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 Neon Vision Editor shares its editor core across macOS, iPhone, iPad, and Apple Vision Pro. Platform-specific controls adapt to available space and input rather than exposing desktop-only workflows on touch devices. macOS also has two distribution profiles: the direct GitHub build includes optional local developer tools, while App Store builds keep those executable-code workflows out of the shipped UI.
 
-> **Platform boundary:** Git review is available on macOS when a local repository and Git installation are present. The PTY Terminal, the script run console, Python project creation/execution, and the bundled `nve` command-line helper are direct-macOS-only; they are not included in the App Store macOS build and are not exposed on iPhone, iPad, or Apple Vision Pro. SSH-hosted Remote Sessions remain opt-in and use macOS as the host.
+> **Platform boundary:** Git review is available on macOS when a local repository and Git installation are present. The PTY Terminal, Python project creation/execution, and the bundled `nve` command-line helper are direct-macOS-only; they are not included in the App Store macOS build and are not exposed on iPhone, iPad, or Apple Vision Pro. SSH-hosted Remote Sessions remain opt-in and use macOS as the host.
 
 **Availability key:** ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square) full native workflow · ![Adaptive](https://img.shields.io/badge/Adaptive-0A84FF?style=flat-square) layout adapts to space and input · ![Compact](https://img.shields.io/badge/Compact-7C3AED?style=flat-square) touch-first presentation · ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) local desktop capability
 
@@ -531,7 +531,8 @@ Neon Vision Editor shares its editor core across macOS, iPhone, iPad, and Apple 
 | JSON/XML structure folding | Gutter triangle, Editor menu | Chevron, text menu | Chevron, text menu, keyboard | Shares the iPad editor; not separately verified | Fold All / Unfold All use `Option+Shift+Cmd+Left/Right` with a hardware keyboard. |
 | Line commands | Editor menu | Command palette, hardware keyboard | Command palette, hardware keyboard | Command palette, hardware keyboard | Toggle Comment, Duplicate Line, Delete Line, and Move Line have default shortcuts. |
 | Side by Side editor | View menu, toolbar | Toolbar | Toolbar | Not documented | Two editable panes from tabs of one window. |
-| Run console, terminal, `nve` | Direct GitHub build only | -- | -- | -- | Not part of App Store builds. |
+| Run console | Yes (direct and App Store builds) | -- | -- | -- | Runs installed interpreters in the App Sandbox. |
+| Terminal, `nve` | Direct GitHub build only | -- | -- | -- | Not part of App Store builds. |
 | Updates | Sparkle (direct build) or Mac App Store | App Store | App Store | App Store | The direct build checks a signed appcast. |
 | Quick Open<br><sub>`Cmd+P`</sub> | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square)<br><sub>Keyboard and menu</sub> | ![Compact](https://img.shields.io/badge/Compact-7C3AED?style=flat-square)<br><sub>Hardware keyboard</sub> | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square)<br><sub>Keyboard and menu</sub> | ![Adaptive](https://img.shields.io/badge/Adaptive-0A84FF?style=flat-square)<br><sub>Hardware keyboard</sub> | Keyboard-first navigation remains available whenever a hardware keyboard is connected. |
 | Project workspace | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square)<br><sub>Files/Search/Git rail; Terminal in direct build</sub> | ![Compact](https://img.shields.io/badge/Compact-7C3AED?style=flat-square)<br><sub>File workflow</sub> | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square)<br><sub>Files/Search workflow</sub> | ![Adaptive](https://img.shields.io/badge/Adaptive-0A84FF?style=flat-square)<br><sub>Spatial workspace</sub> | Git review is macOS-only; the PTY Terminal is direct-macOS-only. |
@@ -699,8 +700,8 @@ More release integrity details: [Release Integrity](#release-integrity)
 4. Sidebar/layout feels cramped on iPad: switch orientation or close side panels before preview.
 5. Settings feel off after updates: quit/relaunch app and verify current release version in Settings.
 6. Remote connection refused on a local Mac target: enable **System Settings > General > Sharing > Remote Login**, then start the Remote session again.
-7. Run console or terminal missing on the Mac: they exist only in the direct GitHub build, not in the Mac App Store build. Install from [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) or Homebrew.
-8. Run console says no interpreter was found: install the language's interpreter (for example `brew install python node ruby`) or the Xcode Command Line Tools for Swift, then run again. For Python, set the interpreter in **Settings > Python** or add a `.venv` next to the file.
+7. Terminal missing on the Mac: it exists only in the direct GitHub build, not in the Mac App Store build. The run console is in both from 2.3.1. Install from [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) or Homebrew.
+8. Run console says no interpreter was found: install the language's interpreter (for example `brew install python node ruby`) or the Xcode Command Line Tools for Swift, then run again. For Python, set the interpreter in **Settings > Python** (direct build) or add a `.venv` next to the file.
 9. Relative paths in a script fail: the run console starts scripts in the folder of their file. Save an untitled document first; unsaved documents start in the app's own folder.
 
 ## Configuration
@@ -725,8 +726,8 @@ On iPhone and iPad, Settings has **General**, **Editor**, **Tools** (toolbar, te
   No. Core editing, navigation, and preview features work without AI.
 - **Where are tokens stored?**  
   In Keychain via `SecureTokenStore`, not in `UserDefaults`.
-- **Why does the Mac App Store version lack the terminal and run console?**  
-  The App Store build keeps workflows that run arbitrary local code out of the app. The direct GitHub build adds the terminal, run console, Python project runner, `nve` helper, and Sparkle updates.
+- **Why does the Mac App Store version lack the terminal?**  
+  The App Store build has the run console from 2.3.1, which runs the open document with installed interpreters inside the App Sandbox. The direct GitHub build adds the terminal, Python project runner, `nve` helper, and Sparkle updates.
 - **Does Neon Vision Editor sync my documents?**  
   No. iCloud Drive or a network folder moves the files; the app watches open tabs, refreshes clean ones, and asks before replacing edited ones. Nearby transfer sends one-off copies.
 
@@ -790,8 +791,8 @@ Most shortcuts use `Cmd` (`⌘`). iPhone, iPad, and Apple Vision Pro require an 
 | `Option+Cmd+\` | Toggle Side by Side Editor | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
 | `Option+Cmd+A` | Open AI Chat | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
 | `Cmd+Shift+W` | Close Window | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
-| `Cmd+R` | Run Script (direct GitHub build) | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
-| `Cmd+Shift+R` | Check Script Syntax (direct GitHub build) | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
+| `Cmd+R` | Run Script | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
+| `Cmd+Shift+R` | Check Script Syntax | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
 
 Vim navigation is also available on iPad with a hardware keyboard after enabling Vim mode; arrow keys and the standard Vim movement keys work in Normal mode.
 
@@ -898,7 +899,7 @@ git log --show-signature -1
 - A current Xcode with Swift 6 (releases are built with Xcode 27). Code for OS 27 features compiles only with the OS 27 SDKs and stays behind SDK and availability checks.
 - iOS and iPadOS simulator runtimes installed in Xcode for cross-platform verification.
 - App Store archives must be built with the latest public (non-beta) Xcode; see [`docs/XCODE_CLOUD_RELEASE.md`](docs/XCODE_CLOUD_RELEASE.md).
-- Schemes: `Neon Vision Editor` (direct GitHub build with Sparkle, run console, and terminal) and `Neon Vision Editor AppStore` (App Store build). Extension and companion schemes build the Quick Look, Share Extension, App Clip, Neon Pulse Watch App, and Neon Pulse Widget targets.
+- Schemes: `Neon Vision Editor` (direct GitHub build with Sparkle and terminal) and `Neon Vision Editor AppStore` (App Store build, with the run console). Extension and companion schemes build the Quick Look, Share Extension, App Clip, Neon Pulse Watch App, and Neon Pulse Widget targets.
 
 ## Build from source
 

@@ -97,13 +97,11 @@ struct NeonVisionMacAppCommands: Commands {
         activeEditorViewModel().selectedTab?.language.lowercased() == MeierScriptLanguage.identifier
     }
 
-#if !APP_STORE_BUILD
     /// Run console language of the selected tab: MeierScript or a script
     /// language with an interpreter (Python, shells, …).
     private var selectedTabScriptLanguage: ScriptConsoleLanguage? {
         activeEditorViewModel().selectedTab.flatMap { ScriptConsoleLanguage(languageID: $0.language) }
     }
-#endif
 
     private func post(_ name: Notification.Name, object: Any? = nil) {
         postWindowCommand(name, object)
@@ -604,7 +602,6 @@ struct NeonVisionMacAppCommands: Commands {
             }
             .disabled(!selectedTabIsJSON)
 
-#if !APP_STORE_BUILD
             Divider()
 
             Button(LocalizedStringKey(selectedTabIsMeierScript ? "Run MeierScript" : "Run Script")) {
@@ -623,7 +620,6 @@ struct NeonVisionMacAppCommands: Commands {
                 post(.toggleMeierScriptConsoleRequested)
             }
             .disabled(selectedTabScriptLanguage == nil)
-#endif
 
             Divider()
 
@@ -701,11 +697,9 @@ struct NeonVisionMacAppCommands: Commands {
             Button("MeierScript Help…") {
                 post(.showEditorHelpRequested, object: MeierScriptHelp.sectionKey)
             }
-#if !APP_STORE_BUILD
             Button("Run Scripts Help…") {
                 post(.showEditorHelpRequested, object: ScriptRunHelp.sectionKey)
             }
-#endif
 
             Divider()
 

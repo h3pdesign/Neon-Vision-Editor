@@ -4169,7 +4169,7 @@ struct EditorHelpView: View {
                             mac: "Tab", icon: "text.badge.plus"),
         ]
 #endif
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
         items += [
             meierScriptItem("Run MeierScript",
                             "Runs the script as it is in the editor with the meierscript tool from SidUI Editor or SidUI Viewer. Output appears on the left, errors on the right.",
@@ -4191,9 +4191,14 @@ struct EditorHelpView: View {
         return HelpSection(key: MeierScriptHelp.sectionKey, title: "MeierScript", iconName: "scroll", items: items)
     }
 
-    /// Mac direct-download builds only: the App Store build has no run console.
+    /// Mac only: iOS and visionOS have no run console.
     private static var runScriptsSections: [HelpSection] {
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
+#if APP_STORE_BUILD
+        let runConsoleDescription = "The console opens when you run a script and stays hidden otherwise. Auto-Check and Auto-Run work as for MeierScript. Python uses a .venv next to the file or a standard Python 3 installation."
+#else
+        let runConsoleDescription = "The console opens when you run a script and stays hidden otherwise. Auto-Check and Auto-Run work as for MeierScript. Python uses the interpreter set in Settings or a .venv next to the file."
+#endif
         let items = [
             meierScriptItem("Run Scripts",
                             "Python, JavaScript, Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell and Swift files run with an interpreter installed on your Mac, for example with Homebrew or the Xcode Command Line Tools. Output appears on the left, errors on the right.",
@@ -4202,7 +4207,7 @@ struct EditorHelpView: View {
                             "Checks the syntax without running the script, where the interpreter offers a check. Click the error in the status bar to jump to its line.",
                             mac: "Shift+Cmd+R", icon: "checkmark.seal"),
             meierScriptItem("Run Console",
-                            "The console opens when you run a script and stays hidden otherwise. Auto-Check and Auto-Run work as for MeierScript. Python uses the interpreter set in Settings or a .venv next to the file.",
+                            runConsoleDescription,
                             icon: "rectangle.bottomthird.inset.filled"),
             meierScriptItem("Scripts and Permissions",
                             "Scripts run with Neon Vision Editor's permissions and reach only files the app may access. Unsaved edits run as they are in the editor.",

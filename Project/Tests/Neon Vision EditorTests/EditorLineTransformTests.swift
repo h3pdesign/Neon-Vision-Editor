@@ -209,6 +209,25 @@ final class EditorLineTransformTests: XCTestCase {
         XCTAssertEqual(ContentView.documentLineTransform("\n  \n\t\n", transform: .removeBlankLines), "")
     }
 
+    func testLineCleanupTargetsDocumentWithoutSelectionOrWithWholeDocumentSelected() {
+        for transform in [EditorLineTransform.reverse, .removeDuplicates, .removeBlankLines] {
+            XCTAssertTrue(editorLineTransformTargetsDocument(transform, selection: NSRange(location: 5, length: 0), documentLength: 20))
+            XCTAssertTrue(editorLineTransformTargetsDocument(transform, selection: NSRange(location: 0, length: 20), documentLength: 20))
+            XCTAssertFalse(editorLineTransformTargetsDocument(transform, selection: NSRange(location: 2, length: 8), documentLength: 20))
+        }
+        XCTAssertFalse(editorLineTransformTargetsDocument(.sort, selection: NSRange(location: 5, length: 0), documentLength: 20))
+        XCTAssertFalse(editorLineTransformTargetsDocument(.base64Encode, selection: NSRange(location: 0, length: 0), documentLength: 20))
+    }
+
+    func testRemoveBlankLinesWithCaretInMarkdownChangesWholeDocument() throws {
+        let text = "# Title\n\nText\n\n- item\n"
+        let caret = NSRange(location: 3, length: 0)
+        XCTAssertTrue(editorLineTransformTargetsDocument(.removeBlankLines, selection: caret, documentLength: (text as NSString).length))
+        XCTAssertNil(editorLineTransform(in: text, selectedRange: caret, transform: .removeBlankLines))
+        let output = try apply(.removeBlankLines, to: text, selection: NSRange(location: 0, length: (text as NSString).length))
+        XCTAssertEqual(output.text, "# Title\nText\n- item\n")
+    }
+
     func testRemoveDuplicatesKeepsBlankLinesBetweenParagraphs() {
         XCTAssertEqual(
             ContentView.documentLineTransform("# A\n\npara\n\n# B\n\npara\n", transform: .removeDuplicates),

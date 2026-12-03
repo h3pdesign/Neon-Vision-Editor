@@ -1639,23 +1639,53 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
               let transform = EditorLineTransform(rawValue: rawTransform),
               viewport?.startColumnUTF16 == 0 else { return }
         let language = notification.userInfo?[EditorCommandUserInfo.language] as? String ?? self.language
-        applyViewportLineEdit { text, localSelection in
+        var editSelection = selection
+        if let document, let viewport,
+           editorLineTransformTargetsDocument(transform, selection: selection, documentLength: document.utf16Length) {
+            if foldModel.isEmpty, viewport.startUTF16Offset == 0, viewport.text.utf16.count == document.utf16Length {
+                // The whole document is loaded: edit it like a selection, so
+                // the change is one undo step.
+                editSelection = NSRange(location: 0, length: document.utf16Length)
+            } else {
+                transformWholeDocument(transform, language: language)
+                return
+            }
+        }
+        applyViewportLineEdit(selection: editSelection) { text, localSelection in
             editorLineTransform(in: text, selectedRange: localSelection, transform: transform, language: language)
         }
     }
 
+    /// Applies a whole-document line transform to a document longer than the
+    /// loaded lines, or a folded one, through the document-range replacement.
+    private func transformWholeDocument(_ transform: EditorLineTransform, language: String) {
+        guard let baseDocument, baseDocument.storageKind == .inMemory, !isReadOnly else { return }
+        let text = baseDocument.string()
+        guard let result = editorLineTransform(
+            in: text,
+            selectedRange: NSRange(location: 0, length: (text as NSString).length),
+            transform: transform,
+            language: language
+        ) else { return }
+        replaceDocumentRange(result.replacementRange, with: result.replacement)
+    }
+
     /// Applies a line edit computed on the loaded viewport text, which holds
     /// whole lines around the selection.
-    private func applyViewportLineEdit(_ edit: (String, NSRange) -> EditorLineMoveResult?) {
+    private func applyViewportLineEdit(
+        selection: NSRange? = nil,
+        _ edit: (String, NSRange) -> EditorLineMoveResult?
+    ) {
+        let sourceSelection = selection ?? self.selection
         guard let documentID,
               let viewport,
               !isReadOnly else { return }
         let viewportRange = NSRange(location: viewport.startUTF16Offset, length: viewport.text.utf16.count)
-        guard NSLocationInRange(selection.location, viewportRange) || selection.location == NSMaxRange(viewportRange),
-              NSMaxRange(selection) <= NSMaxRange(viewportRange) else { return }
+        guard NSLocationInRange(sourceSelection.location, viewportRange) || sourceSelection.location == NSMaxRange(viewportRange),
+              NSMaxRange(sourceSelection) <= NSMaxRange(viewportRange) else { return }
         let localSelection = NSRange(
-            location: selection.location - viewport.startUTF16Offset,
-            length: selection.length
+            location: sourceSelection.location - viewport.startUTF16Offset,
+            length: sourceSelection.length
         )
         guard let result = edit(viewport.text, localSelection) else { return }
         let absoluteSelection = NSRange(
@@ -1668,7 +1698,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             replacement: result.replacement,
             viewport: viewport
         )) == true else { return }
-        selection = absoluteSelection
+        self.selection = absoluteSelection
         absoluteCaret = NSMaxRange(absoluteSelection)
         selectionAnchor = absoluteSelection.location
         reloadViewport(anchorLine: lineForAbsoluteOffset(absoluteCaret))
@@ -1679,12 +1709,17 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
 
     @objc private func replaceRange(_ notification: Notification) {
         guard matchesDocument(notification),
-              let documentID,
               let documentLocation = notification.userInfo?[EditorCommandUserInfo.rangeLocation] as? Int,
               let documentLength = notification.userInfo?[EditorCommandUserInfo.rangeLength] as? Int,
               let replacement = notification.userInfo?[EditorCommandUserInfo.replacementText] as? String,
               !isReadOnly else { return }
-        let canvasRange = canvasRangeRevealing(NSRange(location: documentLocation, length: documentLength))
+        replaceDocumentRange(NSRange(location: documentLocation, length: documentLength), with: replacement)
+    }
+
+    /// Replaces a range given in document coordinates, revealing folded text.
+    private func replaceDocumentRange(_ documentRange: NSRange, with replacement: String) {
+        guard let documentID else { return }
+        let canvasRange = canvasRangeRevealing(documentRange)
         let location = canvasRange.location
         let length = canvasRange.length
         let boundedLocation = max(0, min(document?.utf16Length ?? location, location))

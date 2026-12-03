@@ -520,13 +520,13 @@ struct NeonVisionMacAppCommands: Commands {
                 }
                 Divider()
                 Button("Reverse Lines") {
-                    post(.transformLinesOrDocumentRequested, object: EditorLineTransform.reverse.rawValue)
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.reverse.rawValue)
                 }
                 Button("Remove Duplicate Lines") {
-                    post(.transformLinesOrDocumentRequested, object: EditorLineTransform.removeDuplicates.rawValue)
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.removeDuplicates.rawValue)
                 }
                 Button("Remove Blank Lines") {
-                    post(.transformLinesOrDocumentRequested, object: EditorLineTransform.removeBlankLines.rawValue)
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.removeBlankLines.rawValue)
                 }
             }
             .disabled(!hasSavableSelectedTab)

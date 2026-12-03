@@ -12,7 +12,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Fixed
 
-- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected, as in the command palette. Before, they did nothing without a selection. Selecting the whole document with Cmd+A also works in long files.
+- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected, as in the command palette, and the change can be undone. Before, they did nothing without a selection. Selecting the whole document with Cmd+A also works in long files.
 - Remove Duplicate Lines keeps blank lines, so paragraphs in Markdown and other text stay separated.
 
 ### Maintenance

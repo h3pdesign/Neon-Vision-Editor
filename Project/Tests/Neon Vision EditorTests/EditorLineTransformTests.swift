@@ -48,6 +48,20 @@ final class EditorLineTransformTests: XCTestCase {
         XCTAssertEqual(output.text, "b\nc")
     }
 
+    func testDuplicateLastLineOfCRLFDocumentKeepsCRLF() throws {
+        let output = try apply(.duplicate, to: "a\r\nb", selection: NSRange(location: 4, length: 0))
+        XCTAssertEqual(output.text, "a\r\nb\r\nb")
+        XCTAssertEqual(output.selection, NSRange(location: 7, length: 0))
+        XCTAssertEqual(try apply(.duplicate, to: "a\r\nb\r\n", selection: NSRange(location: 0, length: 0)).text, "a\r\na\r\nb\r\n")
+        XCTAssertEqual(try apply(.duplicate, to: "a\r\nb", selection: NSRange(location: 0, length: 4)).text, "a\r\nb\r\na\r\nb")
+    }
+
+    func testDeleteLastLineOfCRLFDocumentRemovesWholeLineBreak() throws {
+        let output = try apply(.delete, to: "one\r\ntwo", selection: NSRange(location: 6, length: 0))
+        XCTAssertEqual(output.text, "one")
+        XCTAssertEqual(output.selection, NSRange(location: 0, length: 0))
+    }
+
     func testDeleteInEmptyDocumentDoesNothing() {
         XCTAssertNil(editorLineTransform(in: "", selectedRange: NSRange(location: 0, length: 0), transform: .delete))
     }
@@ -76,6 +90,9 @@ final class EditorLineTransformTests: XCTestCase {
         XCTAssertEqual(try apply(.toggleComment, to: "SELECT 1", selection: NSRange(location: 0, length: 0), language: "sql").text, "-- SELECT 1")
         XCTAssertEqual(try apply(.toggleComment, to: "<p>Hi</p>", selection: NSRange(location: 0, length: 0), language: "html").text, "<!-- <p>Hi</p> -->")
         XCTAssertEqual(try apply(.toggleComment, to: "a { }", selection: NSRange(location: 0, length: 0), language: "css").text, "/* a { } */")
+        XCTAssertEqual(try apply(.toggleComment, to: "{title}", selection: NSRange(location: 0, length: 0), language: "expressionengine").text, "{!-- {title} --}")
+        XCTAssertEqual(try apply(.toggleComment, to: "{!-- {title} --}", selection: NSRange(location: 0, length: 0), language: "expressionengine").text, "{title}")
+        XCTAssertEqual(try apply(.toggleComment, to: "DISPLAY X.", selection: NSRange(location: 0, length: 0), language: "cobol").text, "*> DISPLAY X.")
     }
 
     func testToggleCommentRemovesBlockDelimiters() throws {
@@ -122,6 +139,24 @@ final class EditorLineTransformTests: XCTestCase {
         XCTAssertEqual(output.text, "a\nb\nkeep")
     }
 
+    func testSortKeepsCRLFWhenLastLineHasNoLineBreak() throws {
+        let source = "b\r\nc\r\na"
+        let output = try apply(.sort, to: source, selection: NSRange(location: 0, length: (source as NSString).length))
+        XCTAssertEqual(output.text, "a\r\nb\r\nc")
+        let unique = try apply(.sortUnique, to: "b\r\na\r\nb", selection: NSRange(location: 0, length: 7))
+        XCTAssertEqual(unique.text, "a\r\nb")
+    }
+
+    func testMoveLastLineOfCRLFDocumentKeepsCRLF() throws {
+        let source = "a\r\nb"
+        let up = try XCTUnwrap(editorLineMove(in: source, selectedRange: NSRange(location: 3, length: 0), direction: .up))
+        XCTAssertEqual((source as NSString).replacingCharacters(in: up.replacementRange, with: up.replacement), "b\r\na")
+        XCTAssertEqual(up.selectedRange, NSRange(location: 0, length: 0))
+        let down = try XCTUnwrap(editorLineMove(in: source, selectedRange: NSRange(location: 0, length: 0), direction: .down))
+        XCTAssertEqual((source as NSString).replacingCharacters(in: down.replacementRange, with: down.replacement), "b\r\na")
+        XCTAssertEqual(down.selectedRange, NSRange(location: 3, length: 0))
+    }
+
     func testJoinWithoutSelectionJoinsCaretLineWithNextLine() throws {
         let output = try apply(.join, to: "first  \n   second\nthird", selection: NSRange(location: 2, length: 0))
         XCTAssertEqual(output.text, "first second\nthird")
@@ -149,5 +184,82 @@ final class EditorLineTransformTests: XCTestCase {
             ContentView.trimmingTrailingWhitespace("    indented  \n\tline\t\r\nlast   "),
             "    indented\n\tline\r\nlast"
         )
+    }
+
+    // MARK: Transform: lines
+
+    func testReverseLinesKeepsCRLFAtEachPosition() throws {
+        let output = try apply(.reverse, to: "a\r\nb\r\nc", selection: NSRange(location: 0, length: 7))
+        XCTAssertEqual(output.text, "c\r\nb\r\na")
+    }
+
+    func testRemoveDuplicatesKeepsFirstOccurrenceOrder() throws {
+        let output = try apply(.removeDuplicates, to: "b\na\nb\nc\na\nend", selection: NSRange(location: 0, length: 9))
+        XCTAssertEqual(output.text, "b\na\nc\nend")
+    }
+
+    func testRemoveBlankLinesDropsWhitespaceOnlyLines() throws {
+        let output = try apply(.removeBlankLines, to: "a\n\n  \n\tb\nc", selection: NSRange(location: 0, length: 8))
+        XCTAssertEqual(output.text, "a\n\tb\nc")
+    }
+
+    func testRemoveBlankLinesRemovesBlankOnlyBlockWithItsLineBreak() throws {
+        XCTAssertEqual(try apply(.removeBlankLines, to: "a\n\n \nb", selection: NSRange(location: 2, length: 2)).text, "a\nb")
+        XCTAssertEqual(try apply(.removeBlankLines, to: "a\r\n\r\n ", selection: NSRange(location: 3, length: 3)).text, "a")
+        XCTAssertEqual(ContentView.documentLineTransform("\n  \n\t\n", transform: .removeBlankLines), "")
+    }
+
+    func testLineTransformsWithoutMultiLineSelectionChangeNothing() {
+        XCTAssertNil(editorLineTransform(in: "b\na", selectedRange: NSRange(location: 0, length: 0), transform: .reverse))
+    }
+
+    func testDocumentLineTransformAppliesToWholeDocumentAndKeepsFinalLineBreak() {
+        XCTAssertEqual(ContentView.documentLineTransform("x\ny\nx\n", transform: .removeDuplicates), "x\ny\n")
+        XCTAssertEqual(ContentView.documentLineTransform("1\n2\n3", transform: .reverse), "3\n2\n1")
+        XCTAssertNil(ContentView.documentLineTransform("only", transform: .reverse))
+    }
+
+    // MARK: Transform: case styles and encodings
+
+    func testIdentifierWordsSplitCamelAcronymsAndSeparators() {
+        XCTAssertEqual(editorIdentifierWords("HTTPServer_url-path name2Go"), ["HTTP", "Server", "url", "path", "name2", "Go"])
+    }
+
+    func testCaseStylesConvertSelection() throws {
+        let text = "user profile ID"
+        let all = NSRange(location: 0, length: (text as NSString).length)
+        XCTAssertEqual(try apply(.camelCase, to: text, selection: all).text, "userProfileId")
+        XCTAssertEqual(try apply(.snakeCase, to: text, selection: all).text, "user_profile_id")
+        XCTAssertEqual(try apply(.kebabCase, to: text, selection: all).text, "user-profile-id")
+        XCTAssertEqual(try apply(.titleCase, to: "hello wide world", selection: NSRange(location: 0, length: 16)).text, "Hello Wide World")
+    }
+
+    func testCaseStyleWithoutSelectionConvertsWordAtCaret() throws {
+        let output = try apply(.snakeCase, to: "let userName = 1", selection: NSRange(location: 6, length: 0))
+        XCTAssertEqual(output.text, "let user_name = 1")
+        XCTAssertEqual(output.selection, NSRange(location: 13, length: 0))
+    }
+
+    func testCaseStyleKeepsIndentationAndLineEndsPerLine() throws {
+        let text = "  fooBar\r\n\tbazQux"
+        let output = try apply(.snakeCase, to: text, selection: NSRange(location: 0, length: (text as NSString).length))
+        XCTAssertEqual(output.text, "  foo_bar\r\n\tbaz_qux")
+    }
+
+    func testBase64RoundTripsUnicodeAndAcceptsMissingPadding() throws {
+        let encoded = try apply(.base64Encode, to: "Grüße ✓", selection: NSRange(location: 0, length: 7)).text
+        XCTAssertEqual(encoded, "R3LDvMOfZSDinJM=")
+        XCTAssertEqual(try apply(.base64Decode, to: encoded, selection: NSRange(location: 0, length: 16)).text, "Grüße ✓")
+        XCTAssertEqual(editorTextTransform("aGk", transform: .base64Decode), "hi")
+    }
+
+    func testInvalidBase64LeavesTextUnchanged() {
+        XCTAssertNil(editorLineTransform(in: "not base64!", selectedRange: NSRange(location: 0, length: 11), transform: .base64Decode))
+    }
+
+    func testURLEncodingWithoutSelectionUsesCaretLineAndKeepsCRLF() throws {
+        let output = try apply(.urlEncode, to: "a b&c=d\r\nnext", selection: NSRange(location: 2, length: 0))
+        XCTAssertEqual(output.text, "a%20b%26c%3Dd\r\nnext")
+        XCTAssertEqual(try apply(.urlDecode, to: "a%20b%26c", selection: NSRange(location: 0, length: 9)).text, "a b&c")
     }
 }

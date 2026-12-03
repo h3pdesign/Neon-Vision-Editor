@@ -588,7 +588,29 @@ final class WindowTranslucencyTests: XCTestCase {
         XCTAssertEqual(literals.map(\.range.location), [17, 35])
         XCTAssertEqual(literals.map(\.range.length), [4, 9])
         XCTAssertTrue(VirtualEditorHexColorPreview.isSupported(language: "HTML"))
+        XCTAssertTrue(VirtualEditorHexColorPreview.isSupported(language: "json"))
+        XCTAssertTrue(VirtualEditorHexColorPreview.isSupported(language: "jsonc"))
+        XCTAssertEqual(
+            VirtualEditorHexColorPreview.literals(in: "  \"accent\": \"#FF8800\",", absoluteStart: 0).map(\.token),
+            ["#FF8800"]
+        )
         XCTAssertFalse(VirtualEditorHexColorPreview.isSupported(language: "swift"))
+    }
+
+    func testInlineSuggestionMovesToBubbleOnlyWhenTextFollowsCaret() {
+        XCTAssertFalse(VirtualEditorInlineSuggestionPlacement.usesBubble(trailingText: ""))
+        XCTAssertFalse(VirtualEditorInlineSuggestionPlacement.usesBubble(trailingText: "   \n"))
+        XCTAssertTrue(VirtualEditorInlineSuggestionPlacement.usesBubble(trailingText: " world\n"))
+
+        func baseline(_ row: CGFloat, maxY: CGFloat) -> CGFloat {
+            VirtualEditorInlineSuggestionPlacement.bubbleBaseline(
+                rowBaseline: row, lineHeight: 20, ascent: 12, descent: 4, minY: 0, maxY: maxY
+            )
+        }
+        XCTAssertEqual(baseline(40, maxY: 200), 60)
+        XCTAssertEqual(baseline(190, maxY: 200), 170)
+        // A one-line canvas has no row above or below: stay on the caret's row.
+        XCTAssertEqual(baseline(16, maxY: 22), 16)
     }
 
     func testVirtualEditorHexColorPreviewPreservesShortFormOnlyWhenRepresentable() {

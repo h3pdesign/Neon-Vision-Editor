@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="8968" height="1080" viewBox="0 0 8968 1080">
+<svg xmlns="http://www.w3.org/2000/svg" width="9320" height="1080" viewBox="0 0 9320 1080">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0%" stop-color="#050A2A"/>
@@ -88,11 +88,14 @@
 <clipPath id="cardClip24">
 <rect x="8568.0" y="356" width="280" height="354" rx="20"/>
 </clipPath>
+<clipPath id="cardClip25">
+<rect x="8920.0" y="356" width="280" height="354" rx="20"/>
+</clipPath>
 </defs>
 <rect width="100%" height="100%" fill="url(#bg)"/>
 <text x="110" y="110" fill="#FFFFFF" font-size="62" font-weight="700" font-family="Arial, Helvetica, sans-serif">Neon Vision Editor</text>
-<text x="110" y="165" fill="#DFE8FF" font-size="30" font-family="Arial, Helvetica, sans-serif">Release History · Versions 0.1 – 2.2 + upcoming</text>
-<line x1="180" y1="800" x2="8868" y2="800" stroke="url(#lineGrad)" stroke-width="8" stroke-linecap="round"/>
+<text x="110" y="165" fill="#DFE8FF" font-size="30" font-family="Arial, Helvetica, sans-serif">Release History · Versions 0.1 – 2.3 + upcoming</text>
+<line x1="180" y1="800" x2="9220" y2="800" stroke="url(#lineGrad)" stroke-width="8" stroke-linecap="round"/>
 <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v0.1.0">
 <title>0.1 - Early Editor Foundation</title>
 <g filter="url(#shadow)">
@@ -526,7 +529,7 @@
 <circle cx="7300.0" cy="800" r="26" fill="#9F6BFF" fill-opacity="0.85"/>
 <text x="7300.0" y="870" text-anchor="middle" fill="#FFFFFF" font-size="28" font-family="Arial, Helvetica, sans-serif">2.1</text>
 </a>
-<a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.2.0">
+<a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.2.7">
 <title>2.2 - Why Upgrade</title>
 <g filter="url(#shadow)">
 <rect x="7502.0" y="260" width="300" height="470" rx="30" fill="rgba(255,255,255,0.06)" stroke="#FF6FD8" stroke-width="3"/>
@@ -535,38 +538,38 @@
 <g clip-path="url(#cardClip21)">
 <text x="7526.0" y="390" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Why Upgrade</text>
 <line x1="7526.0" y1="436" x2="7778.0" y2="436" stroke="#DBE6FF" stroke-opacity="0.4"/>
-<text x="7526.0" y="486" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• On iPhone Duo, a preview</text>
-<text x="7542.0" y="514" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">next to the edito…</text>
-<text x="7526.0" y="556" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• The iPhone app updates</text>
-<text x="7542.0" y="584" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">Apple Watch only whe…</text>
-<text x="7526.0" y="626" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• API Route is available</text>
-<text x="7542.0" y="654" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">as an optional A…</text>
-<text x="7526.0" y="696" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• On the Mac, a Text</text>
-<text x="7542.0" y="724" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">Replacement shortcu…</text>
+<text x="7526.0" y="486" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Line commands such as</text>
+<text x="7542.0" y="514" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">Join Lines, Delete Line…</text>
+<text x="7526.0" y="556" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• The Copy button on</text>
+<text x="7542.0" y="584" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">Markdown preview cod…</text>
+<text x="7526.0" y="626" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• On the Mac, closing</text>
+<text x="7542.0" y="654" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">restored tabs no longe…</text>
+<text x="7526.0" y="696" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Toggle Comment (⌘/),</text>
+<text x="7542.0" y="724" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">Duplicate Line (⌥⇧⌘↓…</text>
 </g>
 <circle cx="7652.0" cy="800" r="26" fill="#FF6FD8" fill-opacity="0.85"/>
 <text x="7652.0" y="870" text-anchor="middle" fill="#FFFFFF" font-size="28" font-family="Arial, Helvetica, sans-serif">2.2</text>
 </a>
-<a href="https://github.com/h3pdesign/Neon-Vision-Editor/issues/49">
-<title>2.3 - Upcoming Milestone</title>
+<a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.0">
+<title>2.3 - Why Upgrade</title>
 <g filter="url(#shadow)">
-<rect x="7854.0" y="260" width="300" height="470" rx="30" fill="rgba(255,255,255,0.06)" stroke="#FF5CA8" stroke-width="3" stroke-dasharray="12 10"/>
+<rect x="7854.0" y="260" width="300" height="470" rx="30" fill="rgba(255,255,255,0.06)" stroke="#FF5CA8" stroke-width="3"/>
 </g>
 <text x="8004.0" y="330" text-anchor="middle" fill="#F3F7FF" font-size="48" font-weight="700" font-family="Arial, Helvetica, sans-serif">2.3</text>
 <g clip-path="url(#cardClip22)">
-<text x="7878.0" y="390" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Upcoming</text>
-<text x="7878.0" y="426" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Milestone</text>
+<text x="7878.0" y="390" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Why Upgrade</text>
 <line x1="7878.0" y1="436" x2="8130.0" y2="436" stroke="#DBE6FF" stroke-opacity="0.4"/>
-<text x="7878.0" y="486" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Planned roadmap</text>
-<text x="7894.0" y="514" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">milestone</text>
-<text x="7878.0" y="556" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• UX + reliability</text>
-<text x="7894.0" y="584" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">polishing</text>
-<text x="7878.0" y="626" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Scope refined via issue</text>
-<text x="7894.0" y="654" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">feedback</text>
+<text x="7878.0" y="486" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• A new Transform menu</text>
+<text x="7894.0" y="514" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">converts text to Titl…</text>
+<text x="7878.0" y="556" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• On the Mac, the Toggle</text>
+<text x="7894.0" y="584" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">Sidebar button in th…</text>
+<text x="7878.0" y="626" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• On the Mac, an AI</text>
+<text x="7894.0" y="654" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">suggestion in the middl…</text>
+<text x="7878.0" y="696" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Reverse Lines, Remove</text>
+<text x="7894.0" y="724" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">Duplicate Lines an…</text>
 </g>
-<circle cx="8004.0" cy="800" r="26" fill="#FF5CA8" fill-opacity="0.5" stroke-dasharray="6 6"/>
+<circle cx="8004.0" cy="800" r="26" fill="#FF5CA8" fill-opacity="0.85"/>
 <text x="8004.0" y="870" text-anchor="middle" fill="#FFFFFF" font-size="28" font-family="Arial, Helvetica, sans-serif">2.3</text>
-<text x="8004.0" y="902" text-anchor="middle" fill="#DFE8FF" font-size="18" font-family="Arial, Helvetica, sans-serif">upcoming</text>
 </a>
 <a href="https://github.com/h3pdesign/Neon-Vision-Editor/issues/49">
 <title>2.4 - Upcoming Milestone</title>
@@ -590,23 +593,44 @@
 <text x="8356.0" y="902" text-anchor="middle" fill="#DFE8FF" font-size="18" font-family="Arial, Helvetica, sans-serif">upcoming</text>
 </a>
 <a href="https://github.com/h3pdesign/Neon-Vision-Editor/issues/49">
-<title>3.0 - Next Major Foundation</title>
+<title>2.5 - Upcoming Milestone</title>
 <g filter="url(#shadow)">
 <rect x="8558.0" y="260" width="300" height="470" rx="30" fill="rgba(255,255,255,0.06)" stroke="#F59E0B" stroke-width="3" stroke-dasharray="12 10"/>
 </g>
-<text x="8708.0" y="330" text-anchor="middle" fill="#F3F7FF" font-size="48" font-weight="700" font-family="Arial, Helvetica, sans-serif">3.0</text>
+<text x="8708.0" y="330" text-anchor="middle" fill="#F3F7FF" font-size="48" font-weight="700" font-family="Arial, Helvetica, sans-serif">2.5</text>
 <g clip-path="url(#cardClip24)">
-<text x="8582.0" y="390" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Next Major</text>
-<text x="8582.0" y="426" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Foundation</text>
+<text x="8582.0" y="390" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Upcoming</text>
+<text x="8582.0" y="426" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Milestone</text>
 <line x1="8582.0" y1="436" x2="8834.0" y2="436" stroke="#DBE6FF" stroke-opacity="0.4"/>
-<text x="8582.0" y="486" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Platform + architecture</text>
-<text x="8598.0" y="514" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">step-up</text>
-<text x="8582.0" y="556" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Roadmap themes converge</text>
-<text x="8582.0" y="626" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Migration guidance in</text>
-<text x="8598.0" y="654" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">release notes</text>
+<text x="8582.0" y="486" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Planned roadmap</text>
+<text x="8598.0" y="514" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">milestone</text>
+<text x="8582.0" y="556" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• UX + reliability</text>
+<text x="8598.0" y="584" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">polishing</text>
+<text x="8582.0" y="626" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Scope refined via issue</text>
+<text x="8598.0" y="654" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">feedback</text>
 </g>
 <circle cx="8708.0" cy="800" r="26" fill="#F59E0B" fill-opacity="0.5" stroke-dasharray="6 6"/>
-<text x="8708.0" y="870" text-anchor="middle" fill="#FFFFFF" font-size="28" font-family="Arial, Helvetica, sans-serif">3.0</text>
+<text x="8708.0" y="870" text-anchor="middle" fill="#FFFFFF" font-size="28" font-family="Arial, Helvetica, sans-serif">2.5</text>
 <text x="8708.0" y="902" text-anchor="middle" fill="#DFE8FF" font-size="18" font-family="Arial, Helvetica, sans-serif">upcoming</text>
+</a>
+<a href="https://github.com/h3pdesign/Neon-Vision-Editor/issues/49">
+<title>3.0 - Next Major Foundation</title>
+<g filter="url(#shadow)">
+<rect x="8910.0" y="260" width="300" height="470" rx="30" fill="rgba(255,255,255,0.06)" stroke="#06B6D4" stroke-width="3" stroke-dasharray="12 10"/>
+</g>
+<text x="9060.0" y="330" text-anchor="middle" fill="#F3F7FF" font-size="48" font-weight="700" font-family="Arial, Helvetica, sans-serif">3.0</text>
+<g clip-path="url(#cardClip25)">
+<text x="8934.0" y="390" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Next Major</text>
+<text x="8934.0" y="426" fill="#F3F7FF" font-size="30" font-weight="600" font-family="Arial, Helvetica, sans-serif">Foundation</text>
+<line x1="8934.0" y1="436" x2="9186.0" y2="436" stroke="#DBE6FF" stroke-opacity="0.4"/>
+<text x="8934.0" y="486" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Platform + architecture</text>
+<text x="8950.0" y="514" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">step-up</text>
+<text x="8934.0" y="556" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Roadmap themes converge</text>
+<text x="8934.0" y="626" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">• Migration guidance in</text>
+<text x="8950.0" y="654" fill="#E7EFFF" font-size="20" font-family="Arial, Helvetica, sans-serif">release notes</text>
+</g>
+<circle cx="9060.0" cy="800" r="26" fill="#06B6D4" fill-opacity="0.5" stroke-dasharray="6 6"/>
+<text x="9060.0" y="870" text-anchor="middle" fill="#FFFFFF" font-size="28" font-family="Arial, Helvetica, sans-serif">3.0</text>
+<text x="9060.0" y="902" text-anchor="middle" fill="#DFE8FF" font-size="18" font-family="Arial, Helvetica, sans-serif">upcoming</text>
 </a>
 </svg>

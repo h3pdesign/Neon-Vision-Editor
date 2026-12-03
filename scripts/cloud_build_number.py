@@ -261,8 +261,16 @@ class CloudBuildCounter:
             url = data["links"].get("next")
             if url is not None and (not isinstance(url, str) or not url):
                 raise ValueError("Malformed Cloud pagination link.")
+        # Xcode Cloud may return no run history (for example after old runs
+        # expire). ASC_CLOUD_BASELINE_MAX_NUMBER states the highest Cloud number
+        # already used, so allocation never goes below it.
+        baseline = os.environ.get("ASC_CLOUD_BASELINE_MAX_NUMBER", "").strip()
+        if baseline:
+            if not baseline.isdigit() or int(baseline) < 1:
+                raise ValueError("ASC_CLOUD_BASELINE_MAX_NUMBER must be a positive integer.")
+            maximum = max(maximum, int(baseline))
         if not maximum:
-            raise ValueError("No Cloud build history exists; configure the initial counter explicitly.")
+            raise ValueError("No Cloud build history exists; set ASC_CLOUD_BASELINE_MAX_NUMBER to the highest Cloud build number already used.")
         for run_id, number in unfinished:
             if number >= completed_maximum or not self._only_lingering_distribution(run_id, deadline):
                 raise ValueError(f"Cloud has an active, queued or unknown-state build ({number}). Wait for it to finish before allocating a release number.")

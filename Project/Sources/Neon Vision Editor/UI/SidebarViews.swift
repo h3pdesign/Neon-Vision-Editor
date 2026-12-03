@@ -2777,3 +2777,92 @@ enum ProjectSidebarExpansionStore {
         return stored
     }
 }
+
+// MARK: - Table of Contents Menu
+
+/// One jump target of the table of contents, as listed in the toolbar menu.
+nonisolated struct TableOfContentsMenuEntry: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let line: Int
+    let level: Int
+
+    static let maximumMenuTitleLength = 80
+
+    /// Indents nested headings so the menu keeps the outline's hierarchy, and
+    /// shortens very long headings so the menu stays usable.
+    var menuTitle: String {
+        let shortTitle = title.count > Self.maximumMenuTitleLength
+            ? String(title.prefix(Self.maximumMenuTitleLength - 1)) + "\u{2026}"
+            : title
+        return String(repeating: "    ", count: min(max(level - 1, 0), 5)) + shortTitle
+    }
+}
+
+extension SidebarView {
+    /// The table of contents without placeholders, for places other than the
+    /// sidebar, such as the macOS toolbar menu (#1117).
+    /// A menu with thousands of items is slow to open and hard to use.
+    nonisolated static let maximumMenuEntries = 300
+
+    nonisolated static func menuEntries(content: String, language: String) -> [TableOfContentsMenuEntry] {
+        Array(generateTableOfContents(content: content, language: language).lazy.compactMap { item in
+            guard let line = item.line, line > 0 else { return nil }
+            return TableOfContentsMenuEntry(id: item.id, title: item.title, line: line, level: item.level)
+        }.prefix(maximumMenuEntries))
+    }
+}
+
+#if os(macOS)
+/// The Toggle Sidebar toolbar button: a click still toggles the sidebar, and
+/// its menu lists the table of contents, so it works with the sidebar hidden (#1117).
+struct TableOfContentsToolbarMenu: View {
+    let content: String
+    let language: String
+    let documentID: UUID?
+    let toggleSidebar: () -> Void
+    let jumpToLine: (Int) -> Void
+    @State private var entries: [TableOfContentsMenuEntry] = []
+    @State private var refreshTask: Task<Void, Never>?
+
+    var body: some View {
+        Menu {
+            if entries.isEmpty {
+                Text("No headers found")
+            } else {
+                ForEach(entries) { entry in
+                    Button(entry.menuTitle) { jumpToLine(entry.line) }
+                }
+            }
+        } label: {
+            Image(systemName: "sidebar.left")
+        } primaryAction: {
+            toggleSidebar()
+        }
+        .onAppear { scheduleRefresh() }
+        .onChange(of: documentID) { _, _ in
+            // Never offer the previous document's headings for the new one.
+            entries = []
+            scheduleRefresh()
+        }
+        .onChange(of: content) { _, _ in scheduleRefresh() }
+        .onChange(of: language) { _, _ in scheduleRefresh() }
+        .onDisappear { refreshTask?.cancel() }
+    }
+
+    private func scheduleRefresh() {
+        refreshTask?.cancel()
+        let snapshotContent = content
+        let snapshotLanguage = language
+        refreshTask = Task(priority: .utility) {
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            guard !Task.isCancelled else { return }
+            let generated = await Task.detached(priority: .utility) {
+                SidebarView.menuEntries(content: snapshotContent, language: snapshotLanguage)
+            }.value
+            guard !Task.isCancelled else { return }
+            entries = generated
+        }
+    }
+}
+#endif

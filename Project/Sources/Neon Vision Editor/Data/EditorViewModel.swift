@@ -782,6 +782,8 @@ class EditorViewModel {
     @ObservationIgnored private var localSaveTasks: [UUID: (id: UUID, task: Task<Void, Never>)] = [:]
     @ObservationIgnored private var remoteSaveTabIDs: [UUID: Int] = [:]
     @ObservationIgnored private var pendingExternalFileRefreshTasks: [UUID: Task<Void, Never>] = [:]
+    @ObservationIgnored private var runningExternalFileRefreshTabIDs: Set<UUID> = []
+    @ObservationIgnored private var externalFileRefreshRerunURLs: [UUID: URL] = [:]
     @ObservationIgnored private var pendingExternalRefreshTabIDs: Set<UUID> = []
     @ObservationIgnored private var refreshedExternalTabIDs: Set<UUID> = []
     @ObservationIgnored private var reviewExternalTabIDs: Set<UUID> = []
@@ -1374,8 +1376,12 @@ class EditorViewModel {
                 }
                 return TabCommandOutcome()
             }
-            tabs[index].language = language
-            tabs[index].languageLocked = languageLocked
+            // Reloading after an external change must keep a language the user
+            // chose (Language menu) for a file whose name does not name one.
+            if !(isExternalRefresh && tabs[index].languageLocked) {
+                tabs[index].language = language
+                tabs[index].languageLocked = languageLocked
+            }
             tabs[index].markClean(withFingerprint: fingerprint)
             tabs[index].updateLastKnownFileModificationDate(fileModificationDate)
             tabs[index].updateFileEncoding(fileEncoding, usesAutomatic: true)
@@ -2529,14 +2535,59 @@ class EditorViewModel {
         guard let index = tabIndex(for: tabID) else { return }
         let conflict = detectExternalConflict(for: tabs[index])
         if let conflict {
-            pendingExternalFileConflict = conflict
-            markExternalRefreshNeedsReview(
-                tabID: tabID,
-                modifiedAt: conflict.diskModifiedAt
-            )
+            // Another app may rewrite identical bytes, which changes only the
+            // modification date. Compare the text before reporting a conflict.
+            let diskByteCount = try? conflict.fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize
+            guard tabs[index].lastSavedFingerprint != nil, diskByteCount == tabs[index].fileByteCount else {
+                presentExternalConflict(conflict)
+                return
+            }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if await self.adoptDiskMetadataIfContentUnchanged(tabID: tabID, url: conflict.fileURL) { return }
+                guard let currentIndex = self.tabIndex(for: tabID), self.tabs[currentIndex].isDirty,
+                      self.tabs[currentIndex].fileURL?.standardizedFileURL.path == conflict.fileURL.standardizedFileURL.path
+                else { return }
+                self.presentExternalConflict(conflict)
+            }
         } else if pendingExternalFileConflict?.tabID == tabID {
             pendingExternalFileConflict = nil
         }
+    }
+
+    private func presentExternalConflict(_ conflict: ExternalFileConflictState) {
+        pendingExternalFileConflict = conflict
+        markExternalRefreshNeedsReview(tabID: conflict.tabID, modifiedAt: conflict.diskModifiedAt)
+    }
+
+    /// Reads the file and, when its text, line endings and encoding still match
+    /// what the editor last loaded or saved, records the new metadata so unsaved
+    /// edits are not reported as conflicting with an unchanged file. Returns true then.
+    private func adoptDiskMetadataIfContentUnchanged(tabID: UUID, url: URL) async -> Bool {
+        guard let index = tabIndex(for: tabID),
+              let savedFingerprint = tabs[index].lastSavedFingerprint,
+              tabs[index].fileByteCount < EditorLoadHelper.largeFileCandidateByteThreshold else { return false }
+        let preferredEncoding = tabs[index].usesAutomaticFileEncoding ? nil : tabs[index].fileEncoding
+        guard let result = try? await Self.loadFileResult(
+            from: url,
+            extLangHint: nil,
+            isLargeCandidate: false,
+            preferredEncoding: preferredEncoding,
+            priority: .utility
+        ),
+              !result.isPartialPreview,
+              result.fingerprint == savedFingerprint,
+              let currentIndex = tabIndex(for: tabID),
+              tabs[currentIndex].fileURL?.standardizedFileURL.path == url.standardizedFileURL.path,
+              tabs[currentIndex].lastSavedFingerprint == savedFingerprint,
+              // A save would write the tab's format and undo another app's change.
+              result.lineEnding == tabs[currentIndex].lineEnding,
+              result.fileEncoding == tabs[currentIndex].fileEncoding else { return false }
+        tabs[currentIndex].updateLastKnownFileModificationDate(result.fileModificationDate)
+        tabs[currentIndex].updateFileByteCount(result.byteCount)
+        clearExternalRefreshActivity(tabID: tabID)
+        if pendingExternalFileConflict?.tabID == tabID { pendingExternalFileConflict = nil }
+        return true
     }
 
     private func detectExternalConflict(for tab: TabData) -> ExternalFileConflictState? {
@@ -2575,6 +2626,10 @@ class EditorViewModel {
     private func markExternalRefreshUnchanged(tabID: UUID) {
         pendingExternalRefreshTabIDs.remove(tabID)
         publishExternalRefreshStatus()
+        // A follow-up event cancelled the timer of an earlier "Refreshed" status.
+        if !refreshedExternalTabIDs.isEmpty, externalRefreshStatusClearTask == nil {
+            scheduleRefreshedStatusClear()
+        }
     }
 
     private func markExternalRefreshCompleted(tabID: UUID, modifiedAt: Date?) {
@@ -2583,6 +2638,10 @@ class EditorViewModel {
         refreshedExternalTabIDs.insert(tabID)
         recordExternalSyncChange(tabID: tabID, modifiedAt: modifiedAt, kind: .refreshed)
         publishExternalRefreshStatus()
+        scheduleRefreshedStatusClear()
+    }
+
+    private func scheduleRefreshedStatusClear() {
         externalRefreshStatusClearTask?.cancel()
         externalRefreshStatusClearTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 2_500_000_000)
@@ -2683,6 +2742,14 @@ class EditorViewModel {
         guard let index = indexOfOpenTab(for: url) else { return }
         let tabID = tabs[index].id
         markExternalRefreshPending(tabID: tabID)
+        // A later event only restarts the debounce, never a refresh that is
+        // already reading: the coordinated read itself can post presenter
+        // events, and on a busy Mac each one cancelled the next large read, so
+        // the reload never finished. Check once more after the refresh instead.
+        if runningExternalFileRefreshTabIDs.contains(tabID) {
+            externalFileRefreshRerunURLs[tabID] = url
+            return
+        }
         pendingExternalFileRefreshTasks.removeValue(forKey: tabID)?.cancel()
         pendingExternalFileRefreshTasks[tabID] = Task { @MainActor [weak self] in
             do {
@@ -2691,9 +2758,15 @@ class EditorViewModel {
                 return
             }
             guard !Task.isCancelled, let self else { return }
+            self.runningExternalFileRefreshTabIDs.insert(tabID)
             await self.refreshObservedLocalFile(tabID: tabID, expectedURL: url.standardizedFileURL)
+            self.runningExternalFileRefreshTabIDs.remove(tabID)
             if !Task.isCancelled {
                 self.pendingExternalFileRefreshTasks[tabID] = nil
+            }
+            // An unchanged file ends the rerun at its metadata check, without a read.
+            if let rerunURL = self.externalFileRefreshRerunURLs.removeValue(forKey: tabID) {
+                self.handleObservedLocalFileChange(at: rerunURL)
             }
         }
     }
@@ -2835,6 +2908,19 @@ class EditorViewModel {
         }
 
         if tabs[metadataIndex].isDirty {
+            // Already reported for these unsaved edits: reading the file again
+            // would only post another presenter event and repeat this check.
+            if reviewExternalTabIDs.contains(tabID), pendingExternalFileConflict?.tabID == tabID {
+                return
+            }
+            if await adoptDiskMetadataIfContentUnchanged(tabID: tabID, url: expectedURL) {
+                markExternalRefreshUnchanged(tabID: tabID)
+                return
+            }
+            guard let dirtyIndex = tabIndex(for: tabID), tabs[dirtyIndex].isDirty else {
+                clearExternalRefreshActivity(tabID: tabID)
+                return
+            }
             markExternalRefreshNeedsReview(
                 tabID: tabID,
                 modifiedAt: metadata.modificationDate
@@ -3423,7 +3509,11 @@ class EditorViewModel {
             let content = isPartialPreview
                 ? EditorLoadHelper.partialPreviewText(sanitizedContent, totalByteCount: totalByteCount)
                 : sanitizedContent
-            let detectedLanguage = isPartialPreview ? "plain" : (extLangHint ?? "plain")
+            // A MeierScript shebang names the language of a file whose name does
+            // not. It stays unlocked, so a reload re-reads it from the content.
+            let shebangLanguage = (extLangHint == nil || extLangHint == "plain") && MeierScriptLanguage.hasShebang(content)
+                ? MeierScriptLanguage.identifier : nil
+            let detectedLanguage = isPartialPreview ? "plain" : (shebangLanguage ?? extLangHint ?? "plain")
             let fingerprint: UInt64? = isPartialPreview || data.count >= EditorLoadHelper.skipFingerprintByteThreshold
                 ? nil
                 : Self.contentFingerprintValue(content)
@@ -3451,7 +3541,7 @@ class EditorViewModel {
                 fileEncoding: raw.encoding,
                 lineEnding: raw.lineEnding,
                 detectedLanguage: detectedLanguage,
-                languageLocked: !isPartialPreview && extLangHint != nil,
+                languageLocked: !isPartialPreview && extLangHint != nil && shebangLanguage == nil,
                 fingerprint: fingerprint,
                 fileModificationDate: initialModificationDate,
                 isLargeCandidate: isPartialPreview || data.count >= EditorLoadHelper.largeFileCandidateByteThreshold,

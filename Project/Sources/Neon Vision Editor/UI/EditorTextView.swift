@@ -94,6 +94,12 @@ func editorLineMove(
         affectedLastLine = lastLine + 1
     }
     reordered.insert(contentsOf: movedLines, at: destinationLine)
+    // Keep each position's carriage return, so moving the last line of a
+    // CRLF document without a final line break keeps every line break CRLF.
+    for index in affectedFirstLine...affectedLastLine {
+        let originalEnd = editorSplitCarriageReturn(lines[index]).lineEnd
+        reordered[index] = editorSplitCarriageReturn(reordered[index]).body + originalEnd
+    }
 
     let reorderedText = reordered.joined(separator: "\n") as NSString
     let affectedStart = lineStarts[affectedFirstLine]
@@ -129,6 +135,17 @@ enum EditorLineTransform: String {
     case sort
     case sortUnique
     case join
+    case reverse
+    case removeDuplicates
+    case removeBlankLines
+    case titleCase
+    case camelCase
+    case snakeCase
+    case kebabCase
+    case base64Encode
+    case base64Decode
+    case urlEncode
+    case urlDecode
 }
 
 struct EditorCommentDelimiters: Equatable {
@@ -155,6 +172,10 @@ func editorCommentDelimiters(for language: String) -> EditorCommentDelimiters? {
         return EditorCommentDelimiters(open: "\"", close: nil)
     case "html", "xml", "markdown":
         return EditorCommentDelimiters(open: "<!--", close: "-->")
+    case "expressionengine":
+        return EditorCommentDelimiters(open: "{!--", close: "--}")
+    case "cobol":
+        return EditorCommentDelimiters(open: "*>", close: nil)
     case "css":
         return EditorCommentDelimiters(open: "/*", close: "*/")
     default:
@@ -183,6 +204,12 @@ private func editorSplitCarriageReturn(_ line: String) -> (body: String, lineEnd
     line.hasSuffix("\r") ? (String(line.dropLast()), "\r") : (line, "")
 }
 
+/// True when the line break just before `location` is CRLF, so a command on
+/// the last line of a CRLF document without a final line break can keep it.
+private func editorLineBreakBeforeIsCRLF(in text: NSString, at location: Int) -> Bool {
+    location >= 2 && text.character(at: location - 1) == 10 && text.character(at: location - 2) == 13
+}
+
 func editorLineTransform(
     in text: String,
     selectedRange rawSelection: NSRange,
@@ -201,10 +228,19 @@ func editorLineTransform(
     let result: EditorLineMoveResult
     switch transform {
     case .duplicate:
+        // A block that holds its own carriage return is followed by "\r\n"
+        // already. Only the last line of a CRLF document without a final
+        // line break needs the "\r" added to the new break, whether the
+        // CRLF break comes before the block or inside it.
+        let lineBreak = !blockText.hasSuffix("\r")
+            && (editorLineBreakBeforeIsCRLF(in: nsText, at: block.location) || blockText.contains("\r\n"))
+            ? "\r\n"
+            : "\n"
+        let lineBreakLength = (lineBreak as NSString).length
         result = EditorLineMoveResult(
             replacementRange: NSRange(location: NSMaxRange(block), length: 0),
-            replacement: "\n" + blockText,
-            selectedRange: NSRange(location: selection.location + block.length + 1, length: selection.length)
+            replacement: lineBreak + blockText,
+            selectedRange: NSRange(location: selection.location + block.length + lineBreakLength, length: selection.length)
         )
 
     case .delete:
@@ -220,8 +256,13 @@ func editorLineTransform(
                 in: nsText,
                 selection: NSRange(location: block.location - 1, length: 0)
             )
+            // Remove the whole preceding line break, including the "\r" of CRLF.
+            let lineBreakLength = editorLineBreakBeforeIsCRLF(in: nsText, at: block.location) ? 2 : 1
             result = EditorLineMoveResult(
-                replacementRange: NSRange(location: block.location - 1, length: block.length + 1),
+                replacementRange: NSRange(
+                    location: block.location - lineBreakLength,
+                    length: block.length + lineBreakLength
+                ),
                 replacement: "",
                 selectedRange: NSRange(location: previousLine.location, length: 0)
             )
@@ -245,17 +286,88 @@ func editorLineTransform(
 
     case .sort, .sortUnique:
         guard lines.count > 1 else { return nil }
-        var sorted = lines.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        // Sort the line text without carriage returns and keep each
+        // position's line ending, so the last line of a CRLF document
+        // without a final line break does not move a "\r" into the middle.
+        let split = lines.map(editorSplitCarriageReturn)
+        var sorted = split.map(\.body).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
         if transform == .sortUnique {
             var seen = Set<String>()
             sorted = sorted.filter { seen.insert($0).inserted }
         }
-        let replacement = sorted.joined(separator: "\n")
+        let lineEnds = split.map(\.lineEnd)
+        let replacement = sorted.enumerated().map { index, body in
+            body + (index == sorted.count - 1 ? lineEnds[lineEnds.count - 1] : lineEnds[index])
+        }.joined(separator: "\n")
         result = EditorLineMoveResult(
             replacementRange: block,
             replacement: replacement,
             selectedRange: NSRange(location: block.location, length: (replacement as NSString).length)
         )
+
+    case .reverse, .removeDuplicates, .removeBlankLines:
+        guard lines.count > 1 else { return nil }
+        // Like Sort Lines, keep each position's line ending so the last line
+        // of a CRLF document without a final line break keeps its form.
+        let split = lines.map(editorSplitCarriageReturn)
+        var bodies = split.map(\.body)
+        switch transform {
+        case .reverse:
+            bodies.reverse()
+        case .removeDuplicates:
+            var seen = Set<String>()
+            bodies = bodies.filter { seen.insert($0).inserted }
+        default:
+            bodies = bodies.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
+        if bodies.isEmpty {
+            // Only blank lines: remove them together with one adjacent line
+            // break, so no empty line is left behind.
+            var removal = block
+            if NSMaxRange(block) < nsText.length {
+                removal.length += 1
+            } else if block.location > 0 {
+                let lineBreakLength = editorLineBreakBeforeIsCRLF(in: nsText, at: block.location) ? 2 : 1
+                removal = NSRange(location: block.location - lineBreakLength, length: block.length + lineBreakLength)
+            }
+            result = EditorLineMoveResult(
+                replacementRange: removal,
+                replacement: "",
+                selectedRange: NSRange(location: removal.location, length: 0)
+            )
+            break
+        }
+        let lineEnds = split.map(\.lineEnd)
+        let replacement = bodies.enumerated().map { index, body in
+            body + (index == bodies.count - 1 ? lineEnds[lineEnds.count - 1] : lineEnds[index])
+        }.joined(separator: "\n")
+        result = EditorLineMoveResult(
+            replacementRange: block,
+            replacement: replacement,
+            selectedRange: NSRange(location: block.location, length: (replacement as NSString).length)
+        )
+
+    case .titleCase, .camelCase, .snakeCase, .kebabCase,
+         .base64Encode, .base64Decode, .urlEncode, .urlDecode:
+        // Without a selection, identifier styles change the word at the
+        // caret and the other transforms change the caret line.
+        let target: NSRange
+        if selection.length > 0 {
+            target = selection
+        } else if [EditorLineTransform.camelCase, .snakeCase, .kebabCase, .titleCase].contains(transform) {
+            guard let word = editorIdentifierRange(in: nsText, at: selection.location) else { return nil }
+            target = word
+        } else {
+            let lineBody = editorSplitCarriageReturn(blockText).body
+            target = NSRange(location: block.location, length: (lineBody as NSString).length)
+        }
+        guard target.length > 0,
+              let converted = editorTextTransform(nsText.substring(with: target), transform: transform) else { return nil }
+        let convertedLength = (converted as NSString).length
+        let selectedRange = selection.length > 0
+            ? NSRange(location: target.location, length: convertedLength)
+            : NSRange(location: target.location + convertedLength, length: 0)
+        result = EditorLineMoveResult(replacementRange: target, replacement: converted, selectedRange: selectedRange)
 
     case .join:
         var joinBlock = block
@@ -375,6 +487,107 @@ func editorLineTransform(
 
     guard nsText.substring(with: result.replacementRange) != result.replacement else { return nil }
     return result
+}
+
+/// The run of letters, digits, `_` and `-` around `location`, or nil when the
+/// caret is not next to one.
+private func editorIdentifierRange(in text: NSString, at location: Int) -> NSRange? {
+    func isIdentifierCharacter(_ index: Int) -> Bool {
+        guard index >= 0, index < text.length else { return false }
+        let character = text.character(at: index)
+        if character == 95 || character == 45 { return true }
+        guard let scalar = Unicode.Scalar(character) else { return false }
+        return CharacterSet.alphanumerics.contains(scalar)
+    }
+    var start = min(max(0, location), text.length)
+    var end = start
+    while isIdentifierCharacter(start - 1) { start -= 1 }
+    while isIdentifierCharacter(end) { end += 1 }
+    return end > start ? NSRange(location: start, length: end - start) : nil
+}
+
+/// Splits an identifier or phrase into words at spaces,
+/// punctuation, `_`, `-` and camelCase boundaries, so `HTTPServer_url` gives
+/// `HTTP`, `Server`, `url`.
+func editorIdentifierWords(_ text: String) -> [String] {
+    var words: [String] = []
+    var current = ""
+    let characters = Array(text)
+    for (index, character) in characters.enumerated() {
+        guard character.isLetter || character.isNumber else {
+            if !current.isEmpty { words.append(current); current = "" }
+            continue
+        }
+        if let previous = current.last {
+            let next = index + 1 < characters.count ? characters[index + 1] : nil
+            let lowerToUpper = (previous.isLowercase || previous.isNumber) && character.isUppercase
+            let acronymEnd = previous.isUppercase && character.isUppercase && (next?.isLowercase ?? false)
+            if lowerToUpper || acronymEnd {
+                words.append(current)
+                current = ""
+            }
+        }
+        current.append(character)
+    }
+    if !current.isEmpty { words.append(current) }
+    return words
+}
+
+/// Converts text for the Transform commands. Returns nil when the text cannot
+/// be converted, such as invalid Base64, so the document stays unchanged.
+func editorTextTransform(_ text: String, transform: EditorLineTransform) -> String? {
+    switch transform {
+    case .titleCase:
+        return text.localizedCapitalized
+    case .camelCase, .snakeCase, .kebabCase:
+        // Convert each line on its own and keep its indentation, trailing
+        // spaces and line ending.
+        return text.components(separatedBy: "\n").map { line -> String in
+            let (body, lineEnd) = editorSplitCarriageReturn(line)
+            let leading = body.prefix { $0 == " " || $0 == "\t" }
+            let rest = body.dropFirst(leading.count)
+            var core = rest
+            while let last = core.last, last == " " || last == "\t" {
+                core = core.dropLast()
+            }
+            let trailing = rest.suffix(rest.count - core.count)
+            let words = editorIdentifierWords(String(core))
+            guard !words.isEmpty else { return line }
+            let converted: String
+            switch transform {
+            case .camelCase:
+                converted = words.enumerated().map { index, word in
+                    index == 0 ? word.lowercased() : word.prefix(1).uppercased() + word.dropFirst().lowercased()
+                }.joined()
+            case .snakeCase:
+                converted = words.map { $0.lowercased() }.joined(separator: "_")
+            default:
+                converted = words.map { $0.lowercased() }.joined(separator: "-")
+            }
+            return String(leading) + converted + String(trailing) + lineEnd
+        }.joined(separator: "\n")
+    case .base64Encode:
+        return Data(text.utf8).base64EncodedString()
+    case .base64Decode:
+        var compact = text.filter { !$0.isWhitespace }
+        // Accept URL-safe Base64 and missing padding.
+        compact = compact.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        let remainder = compact.count % 4
+        if remainder == 1 { return nil }
+        if remainder > 0 { compact += String(repeating: "=", count: 4 - remainder) }
+        guard let data = Data(base64Encoded: compact),
+              let decoded = String(data: data, encoding: .utf8) else { return nil }
+        return decoded
+    case .urlEncode:
+        // Percent-encode everything except RFC 3986 unreserved characters.
+        var allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+        allowed.insert(charactersIn: "-._~")
+        return text.addingPercentEncoding(withAllowedCharacters: allowed)
+    case .urlDecode:
+        return text.removingPercentEncoding
+    default:
+        return nil
+    }
 }
 
 func htmlAutoCloseInsertion(

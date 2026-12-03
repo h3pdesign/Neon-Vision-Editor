@@ -2789,15 +2789,15 @@ struct WelcomeTourView: View {
 
     private let pages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.2.7",
-            subtitle: "Release highlights for v2.2.7.",
+            title: "What’s New in v2.3.0",
+            subtitle: "Release highlights for v2.3.0.",
             bullets: [
-                "Editor Improvements: Line commands such as Join Lines, Delete Line, Toggle Comment and Sort Lines change only the lines you selected. Before…",
-                "Workflow Refinements: The Copy button on Markdown preview code blocks works, and single quotes in those code blocks show correctly.",
-                "Performance Updates: On the Mac, closing restored tabs no longer quits the app, and folders you expanded in the project sidebar stay expanded…",
-                "Usability Updates: Toggle Comment (⌘/), Duplicate Line (⌥⇧⌘↓) and Delete Line (⇧⌘K) in the Mac Editor menu and on the iPad keyboard.",
-                "Table of Contents: The table of contents sidebar can sit on the right of the editor on the Mac, and its text size can be changed.",
-                "Workflow Refinements: The Copy button on a code block in the Markdown preview copies the code to the clipboard. Before, it did nothing…"
+                "Text Transforms: A new Transform menu converts text to Title Case, camelCase, snake_case or kebab-case and encodes or decodes Base64 and URLs.",
+                "Table of Contents: On the Mac, the Toggle Sidebar button in the toolbar opens the table of contents while the sidebar is hidden.",
+                "AI Suggestions: On the Mac, an AI suggestion in the middle of a line shows in a bubble below it instead of covering your text.",
+                "Line Cleanup: Reverse Lines, Remove Duplicate Lines and Remove Blank Lines clean up the selected lines or the whole document.",
+                "Color Swatches: On the Mac, HEX colors in JSON, JSONC and JSON5 files show clickable color swatches in the gutter.",
+                "File Reload: A large file changed by another app reloads even while the Mac is busy."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4613,6 +4613,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.3.0", version: "2.3.0", date: "2026-12-03", highlights: [
+            "A new Transform menu converts text to Title Case, camelCase, snake_case or kebab-case and encodes or decodes Base64 and URLs.",
+            "On the Mac, the Toggle Sidebar button in the toolbar opens the table of contents while the sidebar is hidden.",
+            "On the Mac, an AI suggestion in the middle of a line shows in a bubble below it instead of covering your text."
+        ]),
         Release(id: "2.2.7", version: "2.2.7", date: "2026-11-24", highlights: [
             "Line commands such as Join Lines, Delete Line, Toggle Comment and Sort Lines change only the lines you selected. Before, they could rewrite the whole document.",
             "The Copy button on Markdown preview code blocks works, and single quotes in those code blocks show correctly.",

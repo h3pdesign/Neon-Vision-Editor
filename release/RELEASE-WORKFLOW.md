@@ -144,7 +144,9 @@ Check the connection without editing files or starting builds:
 python3 scripts/cloud_build_number.py
 ```
 
-This prints only the product ID and highest observed run number. Dry runs remain
+This prints only the product ID and `max_number`: the highest observed run number,
+or `ASC_CLOUD_BASELINE_MAX_NUMBER` when that is set and higher (a stated value,
+not a Cloud observation). Dry runs remain
 offline and do not require these settings, but do **not** validate Cloud alignment.
 The App Store Connect API exposes
 [Cloud build runs](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-ciproducts-_id_-buildruns).
@@ -154,6 +156,11 @@ history. For exact numbering across distribution channels, prevent competing
 Cloud triggers during release preparation and verify Cloud's configured next
 number. This tooling neither changes that setting nor starts a Cloud run.
 Manual non-Cloud App Store uploads also need separate coordination.
+
+If Cloud returns no build runs at all (for example after old runs expire), the
+counter refuses to guess. Set `ASC_CLOUD_BASELINE_MAX_NUMBER` to the highest
+Cloud build number already used (the `cloud.max_number` of the last
+`release/prepared-release.json`); allocation then never goes below it.
 
 ### Release steps
 

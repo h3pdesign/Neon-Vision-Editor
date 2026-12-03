@@ -234,8 +234,9 @@ Recent App Store releases did not use Xcode Cloud or the Organizer. On a Mac wit
 
 App Store copy rules:
 
-- The run console, terminal, `nve` helper, and Sparkle updater exist only in the direct GitHub build. Leave them out of What's New, screenshots, and review notes for the App Store build.
-- The App Store description has one line pointing to the GitHub build for the run console.
+- The run console is part of the Mac App Store build from 2.3.1. It runs only the document in the editor, with interpreters the user installed, inside the App Sandbox; the app bundles and downloads no code. Say so in the review notes when the console is new or changed.
+- The sidebar terminal, `nve` helper, Python project runner, and Sparkle updater exist only in the direct GitHub build. Leave them out of What's New, screenshots, and review notes for the App Store build.
+- The App Store description has one line pointing to the GitHub build for the sidebar terminal.
 - Before resubmitting, run `scripts/ci/app_store_review_preflight.sh`.
 
 ## Using an Automation Assistant

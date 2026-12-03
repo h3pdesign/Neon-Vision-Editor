@@ -144,7 +144,9 @@ Check the connection without editing files or starting builds:
 python3 scripts/cloud_build_number.py
 ```
 
-This prints only the product ID and highest observed run number. Dry runs remain
+This prints only the product ID and `max_number`: the highest observed run number,
+or `ASC_CLOUD_BASELINE_MAX_NUMBER` when that is set and higher (a stated value,
+not a Cloud observation). Dry runs remain
 offline and do not require these settings, but do **not** validate Cloud alignment.
 The App Store Connect API exposes
 [Cloud build runs](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-ciproducts-_id_-buildruns).

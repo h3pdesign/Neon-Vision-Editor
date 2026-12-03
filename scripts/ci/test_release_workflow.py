@@ -907,6 +907,10 @@ class CloudCounterTests(unittest.TestCase):
         config = mock.patch.object(cloud_module, "local_setting", return_value="")
         config.start()
         self.addCleanup(config.stop)
+        environment = mock.patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("ASC_CLOUD_BASELINE_MAX_NUMBER", None)
         self.client = cloud_module.CloudBuildCounter("product-id", "fixture-token")
 
     @staticmethod

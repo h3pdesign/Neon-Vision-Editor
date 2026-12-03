@@ -494,6 +494,45 @@ struct NeonVisionMacAppCommands: Commands {
             .keyboardShortcut("k", modifiers: [.command, .shift])
             .disabled(!hasSavableSelectedTab)
 
+            Menu("Transform") {
+                Button("Convert to Title Case") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.titleCase.rawValue)
+                }
+                Button("Convert to camelCase") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.camelCase.rawValue)
+                }
+                Button("Convert to snake_case") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.snakeCase.rawValue)
+                }
+                Button("Convert to kebab-case") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.kebabCase.rawValue)
+                }
+                Divider()
+                Button("Base64 Encode") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.base64Encode.rawValue)
+                }
+                Button("Base64 Decode") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.base64Decode.rawValue)
+                }
+                Button("URL Encode") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.urlEncode.rawValue)
+                }
+                Button("URL Decode") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.urlDecode.rawValue)
+                }
+                Divider()
+                Button("Reverse Lines") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.reverse.rawValue)
+                }
+                Button("Remove Duplicate Lines") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.removeDuplicates.rawValue)
+                }
+                Button("Remove Blank Lines") {
+                    post(.transformSelectedLinesRequested, object: EditorLineTransform.removeBlankLines.rawValue)
+                }
+            }
+            .disabled(!hasSavableSelectedTab)
+
             Divider()
 
             Button("Fold") {

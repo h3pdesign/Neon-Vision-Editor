@@ -8,6 +8,9 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Added
 
+- A Transform submenu in the Mac Editor menu and new command palette commands convert the selection to Title Case, camelCase, snake_case or kebab-case. Without a selection, the case styles change the word at the caret.
+- Base64 Encode and Decode and URL Encode and Decode work on the selection or the current line. Text that is not valid Base64 stays unchanged.
+- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines work on the selected lines, or on the whole document from the command palette when nothing is selected. Remove Duplicate Lines keeps the first occurrence of each line in its place.
 - On the Mac, HEX colors in JSON, JSONC and JSON5 files show clickable gutter swatches that open the native color picker, as in CSS, HTML, XML and SVG ([#1118](https://github.com/h3pdesign/Neon-Vision-Editor/issues/1118)).
 
 ### Fixes
@@ -23,7 +26,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Maintenance
 
-- Development version 2.2.8 (build 1178).
+- Development version 2.3.0 (build 1180).
 
 ## [v2.2.7] - 2026-11-24
 

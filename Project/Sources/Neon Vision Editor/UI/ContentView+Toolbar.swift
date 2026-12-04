@@ -658,7 +658,7 @@ extension ContentView {
     private func toolbarMarkdownPreviewThemeSwatchColor(for template: String) -> Color {
         switch template {
         case Self.markdownPreviewEditorBackgroundTemplateID:
-            return currentEditorTheme(colorScheme: colorScheme).background
+            return currentEditorTheme(colorScheme: markdownPreviewPreferDarkMode ? .dark : .light).background
         case "neon-editorial", "neon-paper": return Color(red: 0.38, green: 0.85, blue: 1.0)
         case "developer-slate", "developer-spec", "api-reference": return Color(red: 0.33, green: 0.90, blue: 0.74)
         case "nordic-light", "docs", "minimal-reader": return Color(red: 0.06, green: 0.46, blue: 0.43)

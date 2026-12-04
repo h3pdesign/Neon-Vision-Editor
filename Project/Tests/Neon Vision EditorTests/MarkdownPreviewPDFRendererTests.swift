@@ -294,6 +294,45 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
         }
     }
 
+    func testEditorBackgroundPreviewThemeUsesEditorSurfaceAndThemeColors() {
+        let contentView = ContentView()
+        let templateID = ContentView.markdownPreviewEditorBackgroundTemplateID
+#if os(visionOS)
+        XCTAssertFalse(ContentView.markdownPreviewTemplateOptions.contains { $0.id == templateID })
+#else
+        XCTAssertTrue(ContentView.markdownPreviewTemplateOptions.contains { $0.id == templateID })
+#endif
+
+        for dark in [false, true] {
+            // Expected colors come straight from the editor theme, not from the palette helper.
+            let editorTheme = currentEditorTheme(colorScheme: dark ? .dark : .light)
+            let expectedText = colorToHex(editorTheme.text)
+            let expectedLink = colorToHex(editorTheme.syntax.type)
+            let css = contentView.markdownPreviewCSS(template: templateID, preferDarkMode: dark)
+            XCTAssertTrue(css.contains("html, body, .content { background: transparent; }"))
+            // Read the template block itself; the print media rules after it
+            // redefine the text and link colors for PDF output.
+            let templateBlock = css.components(separatedBy: "--md-body-background: transparent;").last ?? ""
+            XCTAssertTrue(templateBlock.contains("--md-content-background: transparent;"))
+            XCTAssertTrue(templateBlock.contains("--md-text-color: \(expectedText);"))
+            XCTAssertTrue(templateBlock.contains("--md-link-color: \(expectedLink);"))
+            // PDF export keeps its forced white page after the template overrides.
+            let templateRange = css.range(of: "html, body, .content { background: transparent; }")
+            let pdfRange = css.range(of: "body.pdf-export {")
+            XCTAssertNotNil(templateRange)
+            XCTAssertNotNil(pdfRange)
+            let pdfRule = (css.components(separatedBy: "body.pdf-export {").dropFirst().first ?? "")
+                .components(separatedBy: "}").first ?? ""
+            XCTAssertTrue(pdfRule.contains("background: #ffffff !important;"))
+            if let templateRange, let pdfRange {
+                XCTAssertLessThan(templateRange.lowerBound, pdfRange.lowerBound)
+            }
+        }
+
+        let defaultCSS = contentView.markdownPreviewCSS(template: "default")
+        XCTAssertFalse(defaultCSS.contains("html, body, .content { background: transparent; }"))
+    }
+
     func testDistinctMarkdownPreviewThemesIncludeTheirLayoutTreatment() {
         let contentView = ContentView()
 

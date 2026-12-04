@@ -9,6 +9,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 ### Added
 
 - The Mac App Store version now has the run console. `Cmd+R` runs the current MeierScript, Python, JavaScript, Ruby, Perl, PHP, Lua, R, shell, PowerShell or Swift document with an interpreter installed on the Mac, inside the App Sandbox. Nothing is bundled or downloaded. The terminal in the project sidebar stays in the GitHub version only.
+- A new Editor Background theme for the Markdown preview on Mac, iPhone and iPad. It has no background of its own, so the preview shows the same window background as the editor, including translucency, and uses the text and syntax colors of your editor theme. PDF export still prints on white.
 
 ### Fixed
 
@@ -17,7 +18,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Maintenance
 
-- Development version 2.3.1 (build 1186).
+- Development version 2.3.1 (build 1187).
 
 ## [v2.3.0] - 2026-12-03
 

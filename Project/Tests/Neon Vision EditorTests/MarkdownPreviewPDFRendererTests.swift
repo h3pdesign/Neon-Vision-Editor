@@ -294,6 +294,37 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
         }
     }
 
+    func testEditorBackgroundPreviewThemeUsesEditorSurfaceAndThemeColors() {
+        let contentView = ContentView()
+        let templateID = ContentView.markdownPreviewEditorBackgroundTemplateID
+#if os(visionOS)
+        XCTAssertFalse(ContentView.markdownPreviewTemplateOptions.contains { $0.id == templateID })
+#else
+        XCTAssertTrue(ContentView.markdownPreviewTemplateOptions.contains { $0.id == templateID })
+#endif
+
+        for dark in [false, true] {
+            let palette = contentView.markdownPreviewEditorPalette(dark: dark)
+            let css = contentView.markdownPreviewCSS(template: templateID, preferDarkMode: dark)
+            XCTAssertTrue(css.contains("html, body, .content { background: transparent; }"))
+            XCTAssertTrue(css.components(separatedBy: "--md-body-background: ").last?.hasPrefix("transparent;") == true)
+            XCTAssertTrue(css.components(separatedBy: "--md-content-background: ").last?.hasPrefix("transparent;") == true)
+            XCTAssertTrue(css.components(separatedBy: "--md-text-color: ").last?.hasPrefix("\(palette.text);") == true)
+            XCTAssertTrue(css.components(separatedBy: "--md-link-color: ").last?.hasPrefix("\(palette.link);") == true)
+            // PDF export keeps its forced white page after the template overrides.
+            let templateRange = css.range(of: "html, body, .content { background: transparent; }")
+            let pdfRange = css.range(of: "body.pdf-export {")
+            XCTAssertNotNil(templateRange)
+            XCTAssertNotNil(pdfRange)
+            if let templateRange, let pdfRange {
+                XCTAssertLessThan(templateRange.lowerBound, pdfRange.lowerBound)
+            }
+        }
+
+        let defaultCSS = contentView.markdownPreviewCSS(template: "default")
+        XCTAssertFalse(defaultCSS.contains("html, body, .content { background: transparent; }"))
+    }
+
     func testDistinctMarkdownPreviewThemesIncludeTheirLayoutTreatment() {
         let contentView = ContentView()
 

@@ -307,10 +307,12 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
             let palette = contentView.markdownPreviewEditorPalette(dark: dark)
             let css = contentView.markdownPreviewCSS(template: templateID, preferDarkMode: dark)
             XCTAssertTrue(css.contains("html, body, .content { background: transparent; }"))
-            XCTAssertTrue(css.components(separatedBy: "--md-body-background: ").last?.hasPrefix("transparent;") == true)
-            XCTAssertTrue(css.components(separatedBy: "--md-content-background: ").last?.hasPrefix("transparent;") == true)
-            XCTAssertTrue(css.components(separatedBy: "--md-text-color: ").last?.hasPrefix("\(palette.text);") == true)
-            XCTAssertTrue(css.components(separatedBy: "--md-link-color: ").last?.hasPrefix("\(palette.link);") == true)
+            // Read the template block itself; the print media rules after it
+            // redefine the text and link colors for PDF output.
+            let templateBlock = css.components(separatedBy: "--md-body-background: transparent;").last ?? ""
+            XCTAssertTrue(templateBlock.contains("--md-content-background: transparent;"))
+            XCTAssertTrue(templateBlock.contains("--md-text-color: \(palette.text);"))
+            XCTAssertTrue(templateBlock.contains("--md-link-color: \(palette.link);"))
             // PDF export keeps its forced white page after the template overrides.
             let templateRange = css.range(of: "html, body, .content { background: transparent; }")
             let pdfRange = css.range(of: "body.pdf-export {")

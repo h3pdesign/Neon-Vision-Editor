@@ -9,7 +9,7 @@ This index lists the assets in `docs/images` and where each one is used. The Git
 | `readme-wordmark.svg` | Neon Vision Editor wordmark (set in `space-grotesk-700.ttf`) | README header |
 | `readme-hero-accent.svg` | Accent line under the wordmark | README header |
 | `NeonVisionEditorIcon.png` | App icon | README header |
-| `readme-hero-macos-light.png` | macOS light editor with toolbar, tabs, status bar, and code minimap | README hero; CHANGELOG v1.2.0 |
+| `readme-hero-macos-light.png` | macOS light editor with toolbar, tabs, status bar, code minimap, and project sidebar | README hero; CHANGELOG v1.2.0 |
 | `mac-light-editor-sidebar.png` | macOS light editor with symbol sidebar | README `Platform Gallery` > `macOS` |
 | `mac-light-editor-wide.png` | macOS wide light editor with toolbar actions | README `Platform Gallery` > `macOS` |
 | `mac-light-editor-compact.png` | macOS compact light editor | README `Platform Gallery` > `macOS` |

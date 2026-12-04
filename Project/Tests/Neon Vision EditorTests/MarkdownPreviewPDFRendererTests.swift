@@ -294,6 +294,39 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
         }
     }
 
+    func testEditorBackgroundPreviewThemeUsesEditorSurfaceAndThemeColors() {
+        let contentView = ContentView()
+        let templateID = ContentView.markdownPreviewEditorBackgroundTemplateID
+#if os(visionOS)
+        XCTAssertFalse(ContentView.markdownPreviewTemplateOptions.contains { $0.id == templateID })
+#else
+        XCTAssertTrue(ContentView.markdownPreviewTemplateOptions.contains { $0.id == templateID })
+#endif
+
+        for dark in [false, true] {
+            let palette = contentView.markdownPreviewEditorPalette(dark: dark)
+            let css = contentView.markdownPreviewCSS(template: templateID, preferDarkMode: dark)
+            XCTAssertTrue(css.contains("html, body, .content { background: transparent; }"))
+            // Read the template block itself; the print media rules after it
+            // redefine the text and link colors for PDF output.
+            let templateBlock = css.components(separatedBy: "--md-body-background: transparent;").last ?? ""
+            XCTAssertTrue(templateBlock.contains("--md-content-background: transparent;"))
+            XCTAssertTrue(templateBlock.contains("--md-text-color: \(palette.text);"))
+            XCTAssertTrue(templateBlock.contains("--md-link-color: \(palette.link);"))
+            // PDF export keeps its forced white page after the template overrides.
+            let templateRange = css.range(of: "html, body, .content { background: transparent; }")
+            let pdfRange = css.range(of: "body.pdf-export {")
+            XCTAssertNotNil(templateRange)
+            XCTAssertNotNil(pdfRange)
+            if let templateRange, let pdfRange {
+                XCTAssertLessThan(templateRange.lowerBound, pdfRange.lowerBound)
+            }
+        }
+
+        let defaultCSS = contentView.markdownPreviewCSS(template: "default")
+        XCTAssertFalse(defaultCSS.contains("html, body, .content { background: transparent; }"))
+    }
+
     func testDistinctMarkdownPreviewThemesIncludeTheirLayoutTreatment() {
         let contentView = ContentView()
 

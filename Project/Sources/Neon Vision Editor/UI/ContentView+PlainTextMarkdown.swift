@@ -154,12 +154,7 @@ extension ContentView {
         case .openCodeGo:
             let token = resolvedMarkdownConversionToken(openCodeGoAPIToken, key: .openCodeGo)
             guard !token.isEmpty else { return nil }
-            let model = openCodeGoModelID.trimmingCharacters(in: .whitespacesAndNewlines)
-            return OpenAICompatibleAIClient(
-                apiKey: token,
-                baseURL: OpenCodeGoConfig.baseURL,
-                model: model.isEmpty ? OpenCodeGoConfig.defaultModel : model
-            )
+            return OpenCodeGoConfig.makeClient(apiKey: token, configuredModel: openCodeGoModelID)
         case .cheaperInference:
             let token = resolvedMarkdownConversionToken(cheaperInferenceAPIToken, key: .cheaperInference)
             guard !token.isEmpty else { return nil }

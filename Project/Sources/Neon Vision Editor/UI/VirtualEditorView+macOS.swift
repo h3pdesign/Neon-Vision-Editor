@@ -3107,6 +3107,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         case 124: moveCaret(1, extending: false); return true
         case 125: moveCaretVertically(1, extending: false); return true
         case 126: moveCaretVertically(-1, extending: false); return true
+        case 115: moveToLineBoundary(end: false); return true
+        case 119: moveToLineBoundary(end: true); return true
         default: break
         }
         switch key {

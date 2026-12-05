@@ -674,6 +674,19 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertFalse(canvas.handleVimCommand("x"))
     }
 
+    func testVimNormalModeHomeAndEndMoveToLineBoundaries() {
+        let (_, canvas, _) = makeCanvas(source: "first line\nsecond line\nthird", language: "plain", caret: 17)
+        NotificationCenter.default.post(
+            name: .vimModeStateDidChange,
+            object: nil,
+            userInfo: ["insertMode": false]
+        )
+        XCTAssertTrue(canvas.handleVimCommand("\u{F729}", keyCode: 115))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 11, length: 0))
+        XCTAssertTrue(canvas.handleVimCommand("\u{F72B}", keyCode: 119))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 22, length: 0))
+    }
+
     func testWhitespaceInspectionReadsTheVisibleLine() {
         let (_, canvas, _) = makeCanvas(source: "value\t  \nnext", language: "plain", caret: 6)
         let result = expectation(description: "whitespace result")

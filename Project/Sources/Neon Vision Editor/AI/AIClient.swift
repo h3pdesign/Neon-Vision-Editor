@@ -386,7 +386,10 @@ final class OpenAICompatibleAIClient: AIClient {
     let model: String
     private let requestTimeout: TimeInterval
     let extraHeaders: [String: String]
-    private let errorState = NVELock<String?>(nil)
+    // The id of the latest request and its error. A request only writes its
+    // error while it is still the latest one, so a cancelled request that
+    // finishes late cannot overwrite the result of a retry.
+    private let errorState = NVELock<(requestID: UUID?, message: String?)>((nil, nil))
 
     init(
         apiKey: String,
@@ -403,7 +406,7 @@ final class OpenAICompatibleAIClient: AIClient {
     }
 
     func lastErrorMessage() async -> String? {
-        errorState.withLock { $0 }
+        errorState.withLock { $0.message }
     }
 
     func streamSuggestions(prompt: String) -> AsyncStream<String> {
@@ -413,7 +416,13 @@ final class OpenAICompatibleAIClient: AIClient {
             let requestTimeout = self.requestTimeout
             let extraHeaders = self.extraHeaders
             let errorState = self.errorState
-            errorState.withLock { $0 = nil }
+            let requestID = UUID()
+            errorState.withLock { $0 = (requestID, nil) }
+            let recordError: @Sendable (String) -> Void = { message in
+                errorState.withLock { state in
+                    if state.requestID == requestID { state.message = message }
+                }
+            }
             let endpoint = OpenAICompatibleAIClient.chatCompletionsURL(from: self.baseURL)
             let task = Task {
                 do {
@@ -422,27 +431,14 @@ final class OpenAICompatibleAIClient: AIClient {
                         continuation.finish()
                         return
                     }
-                    var request = URLRequest(url: url)
-                    request.httpMethod = "POST"
-                    AIClientNetwork.configure(&request)
-                    request.timeoutInterval = requestTimeout
-                    if !apiKey.isEmpty {
-                        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-                    }
-                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                    for (field, value) in extraHeaders {
-                        request.setValue(value, forHTTPHeaderField: field)
-                    }
-                    // OpenCode Zen models are reasoning models: they spend tokens
-                    // on reasoning_content before writing the answer to content.
-                    // The budget must cover reasoning AND the completion, or content
-                    // comes back empty with finish_reason "length".
-                    let body: [String: Any] = [
-                        "model": model,
-                        "messages": [["role": "user", "content": prompt]],
-                        "max_tokens": 1024
-                    ]
-                    request.httpBody = try JSONSerialization.data(withJSONObject: body)
+                    let request = try OpenAICompatibleAIClient.makeChatRequest(
+                        url: url,
+                        apiKey: apiKey,
+                        model: model,
+                        prompt: prompt,
+                        timeout: requestTimeout,
+                        extraHeaders: extraHeaders
+                    )
                     let session = AIClientNetwork.makeSession()
                     let (data, response) = try await session.data(for: request)
                     guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
@@ -450,9 +446,9 @@ final class OpenAICompatibleAIClient: AIClient {
                         let apiMessage = OpenAICompatibleAIClient.apiErrorMessage(from: data)
                         let detail = apiMessage.map { ": \($0)" } ?? ""
                         AIActivityLog.record("OpenAI-compatible request failed: HTTP \(status) (model \(model))\(detail)", level: .error, source: "Completion")
-                        errorState.withLock {
-                            $0 = apiMessage.map { "The provider returned HTTP \(status): \($0)" }
-                                ?? "The provider returned HTTP \(status)."
+                        if !Task.isCancelled {
+                            recordError(apiMessage.map { "The provider returned HTTP \(status): \($0)" }
+                                ?? "The provider returned HTTP \(status).")
                         }
                         continuation.finish()
                         return
@@ -472,13 +468,60 @@ final class OpenAICompatibleAIClient: AIClient {
                 } catch {
                     AIActivityLog.record("OpenAI-compatible request error: \(error.localizedDescription)", level: .error, source: "Completion")
                     if !Task.isCancelled {
-                        errorState.withLock { $0 = error.localizedDescription }
+                        recordError(error.localizedDescription)
                     }
                 }
                 continuation.finish()
             }
             continuation.onTermination = { _ in task.cancel() }
         }
+    }
+
+    // Builds the chat-completions request, including any provider headers such
+    // as OpenCode Go's x-opencode-session.
+    nonisolated static func makeChatRequest(
+        url: URL,
+        apiKey: String,
+        model: String,
+        prompt: String,
+        timeout: TimeInterval,
+        extraHeaders: [String: String]
+    ) throws -> URLRequest {
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        AIClientNetwork.configure(&request)
+        request.timeoutInterval = timeout
+        if !apiKey.isEmpty {
+            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        }
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        for (field, value) in extraHeaders {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
+        // OpenCode Zen models are reasoning models: they spend tokens
+        // on reasoning_content before writing the answer to content.
+        // The budget must cover reasoning AND the completion, or content
+        // comes back empty with finish_reason "length".
+        let body: [String: Any] = [
+            "model": model,
+            "messages": [["role": "user", "content": prompt]],
+            "max_tokens": 1024
+        ]
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        return request
+    }
+
+    // Builds the chat request this client would send, for tests.
+    func makeChatRequest(prompt: String) throws -> URLRequest? {
+        guard let url = Self.chatCompletionsURL(from: baseURL) else { return nil }
+        return try Self.makeChatRequest(
+            url: url,
+            apiKey: apiKey,
+            model: model,
+            prompt: prompt,
+            timeout: requestTimeout,
+            extraHeaders: extraHeaders
+        )
     }
 
     // Reads the human-readable message from an error body, either

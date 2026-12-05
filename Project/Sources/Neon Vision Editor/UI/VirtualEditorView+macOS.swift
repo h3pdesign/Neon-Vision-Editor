@@ -3080,6 +3080,11 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         case 124: moveCaret(byWord ? wordBoundary(from: absoluteCaret, direction: 1) - absoluteCaret : 1, extending: extending)
         case 125: moveCaretVertically(1, extending: extending)
         case 126: moveCaretVertically(-1, extending: extending)
+        // Home and End move to the start and end of the line, as in other code
+        // editors. AppKit's default binding only scrolls the document, which
+        // this view does not implement, so the keys did nothing (#1123).
+        case 115: moveToLineBoundary(end: false, extending: extending)
+        case 119: moveToLineBoundary(end: true, extending: extending)
         default: interpretKeyEvents([event])
         }
     }
@@ -3231,6 +3236,17 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         case #selector(moveToBeginningOfLineAndModifySelection(_:)):
             moveToLineBoundary(end: false, extending: true)
         case #selector(moveToEndOfLineAndModifySelection(_:)):
+            moveToLineBoundary(end: true, extending: true)
+        // Selectors that DefaultKeyBinding.dict files often bind to Home/End.
+        case #selector(moveToLeftEndOfLine(_:)), #selector(moveToBeginningOfParagraph(_:)):
+            moveToLineBoundary(end: false)
+        case #selector(moveToRightEndOfLine(_:)), #selector(moveToEndOfParagraph(_:)):
+            moveToLineBoundary(end: true)
+        case #selector(moveToLeftEndOfLineAndModifySelection(_:)),
+             #selector(moveToBeginningOfParagraphAndModifySelection(_:)):
+            moveToLineBoundary(end: false, extending: true)
+        case #selector(moveToRightEndOfLineAndModifySelection(_:)),
+             #selector(moveToEndOfParagraphAndModifySelection(_:)):
             moveToLineBoundary(end: true, extending: true)
         case #selector(moveToBeginningOfDocument(_:)): moveCaret(to: 0, extending: false)
         case #selector(moveToEndOfDocument(_:)):

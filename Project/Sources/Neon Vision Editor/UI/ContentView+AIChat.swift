@@ -231,12 +231,7 @@ extension ContentView {
         case .openCodeGo:
             let key = resolvedAIChatToken(openCodeGoAPIToken, key: .openCodeGo)
             guard !key.isEmpty else { return nil }
-            let model = openCodeGoModelID.trimmingCharacters(in: .whitespacesAndNewlines)
-            return OpenAICompatibleAIClient(
-                apiKey: key,
-                baseURL: OpenCodeGoConfig.baseURL,
-                model: model.isEmpty ? OpenCodeGoConfig.defaultModel : model
-            )
+            return OpenCodeGoConfig.makeClient(apiKey: key, configuredModel: openCodeGoModelID)
         case .cheaperInference:
             let key = resolvedAIChatToken(cheaperInferenceAPIToken, key: .cheaperInference)
             guard !key.isEmpty else { return nil }

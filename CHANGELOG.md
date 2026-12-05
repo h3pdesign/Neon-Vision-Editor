@@ -15,10 +15,11 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 - Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected, as in the command palette, and the change can be undone. Before, they did nothing without a selection. Selecting the whole document with Cmd+A also works in long files.
 - Remove Duplicate Lines keeps blank lines, so paragraphs in Markdown and other text stay separated.
+- OpenCode Go completions work again. The app now sends the session header that OpenCode Go requires and uses `deepseek-v4.1-flash` as the default model, because `deepseek-v4-flash` is no longer offered. A saved `deepseek-v4-flash` setting switches to the new default. When an OpenAI-compatible provider rejects a request, AI Chat shows the provider's error message instead of "returned no response" (#1146).
 
 ### Maintenance
 
-- Development version 2.3.1 (build 1187).
+- Development version 2.3.1 (build 1188).
 
 ## [v2.3.0] - 2026-12-03
 

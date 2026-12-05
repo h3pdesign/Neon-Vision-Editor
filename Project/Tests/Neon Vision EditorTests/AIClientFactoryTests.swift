@@ -94,4 +94,51 @@ final class AIClientFactoryTests: XCTestCase {
             OpenAICompatibleAIClient.clampedTimeout($0) == $0
         })
     }
+
+    func testOpenCodeGoClientSendsSessionHeader() throws {
+        let first = try XCTUnwrap(AIClientFactory.makeClient(
+            for: .openCodeGo,
+            openCodeGoKeyProvider: { "test-token" }
+        ) as? OpenAICompatibleAIClient)
+        let second = OpenCodeGoConfig.makeClient(apiKey: "test-token", configuredModel: nil)
+
+        let sessionID = try XCTUnwrap(first.extraHeaders[OpenCodeGoConfig.sessionHeaderField])
+        XCTAssertNotNil(UUID(uuidString: sessionID))
+        XCTAssertEqual(second.extraHeaders[OpenCodeGoConfig.sessionHeaderField], sessionID)
+    }
+
+    func testOtherOpenAICompatibleProvidersSendNoSessionHeader() throws {
+        let client = try XCTUnwrap(AIClientFactory.makeClient(
+            for: .cheaperInference,
+            cheaperInferenceKeyProvider: { "test-token" }
+        ) as? OpenAICompatibleAIClient)
+
+        XCTAssertTrue(client.extraHeaders.isEmpty)
+    }
+
+    func testOpenCodeGoReplacesEmptyAndRetiredModels() {
+        XCTAssertEqual(OpenCodeGoConfig.defaultModel, "deepseek-v4.1-flash")
+        XCTAssertEqual(OpenCodeGoConfig.resolvedModel(nil), "deepseek-v4.1-flash")
+        XCTAssertEqual(OpenCodeGoConfig.resolvedModel("  "), "deepseek-v4.1-flash")
+        XCTAssertEqual(OpenCodeGoConfig.resolvedModel("deepseek-v4-flash"), "deepseek-v4.1-flash")
+        XCTAssertEqual(OpenCodeGoConfig.resolvedModel(" kimi-k3 "), "kimi-k3")
+        XCTAssertEqual(
+            OpenCodeGoConfig.makeClient(apiKey: "test-token", configuredModel: "deepseek-v4-flash").model,
+            "deepseek-v4.1-flash"
+        )
+    }
+
+    func testAPIErrorMessageReadsProviderErrorBodies() {
+        let openCode = Data(#"{"type":"error","error":{"type":"MissingSessionID","message":"Request is missing x-opencode-session."}}"#.utf8)
+        XCTAssertEqual(
+            OpenAICompatibleAIClient.apiErrorMessage(from: openCode),
+            "Request is missing x-opencode-session."
+        )
+        XCTAssertEqual(
+            OpenAICompatibleAIClient.apiErrorMessage(from: Data(#"{"message":"Model not found"}"#.utf8)),
+            "Model not found"
+        )
+        XCTAssertNil(OpenAICompatibleAIClient.apiErrorMessage(from: Data("Bad Gateway".utf8)))
+        XCTAssertNil(OpenAICompatibleAIClient.apiErrorMessage(from: Data(#"{"error":{"message":" "}}"#.utf8)))
+    }
 }

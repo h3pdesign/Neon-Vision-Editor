@@ -302,6 +302,11 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("app store version now has the run console",), "Run Console"),
+        (("editor background theme",), "Preview Theme"),
+        (("home and end move",), "Home and End"),
+        (("opencode go completions",), "OpenCode Go"),
+        (("sort lines keeps",), "Line Sorting"),
         (("transform menu",), "Text Transforms"),
         (("toggle sidebar button",), "Table of Contents"),
         (("ai suggestion",), "AI Suggestions"),
@@ -708,6 +713,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.3.1": ("Ausführungskonsole im App Store, Vorschau im Editor-Design und Pos1/Ende", "Die Mac-App-Store-Version führt Skripte jetzt mit Cmd+R in der Ausführungskonsole aus. Das Design „Editor-Hintergrund“ gibt der Markdown-Vorschau die Farben deines Editors, Pos1 und Ende funktionieren auf dem Mac, und OpenCode Go vervollständigt wieder.", ["Ausführen", "Markdown", "Mac"]),
         "v2.3.0": ("Textumwandlungen, Inhaltsverzeichnis in der Symbolleiste und Farbfelder in JSON", "Ein neues Umwandeln-Menü schreibt Text in Titelschreibweise, camelCase, snake_case oder kebab-case um, kodiert Base64 und URLs und räumt Zeilen auf. Auf dem Mac öffnet die Seitenleisten-Taste das Inhaltsverzeichnis, KI-Vorschläge mitten in der Zeile erscheinen in einer Blase unter der Zeile, und HEX-Farben in JSON zeigen Farbfelder.", ["Bearbeiten", "Navigation", "Mac"]),
         "v2.2.7": ("Zeilenbefehle für die Auswahl und Markdown-Codeblöcke", "Zeilen verbinden, Zeile löschen, Kommentar ein/aus und Zeilen sortieren ändern nur die ausgewählten Zeilen statt des ganzen Dokuments. Die Kopieren-Taste in Markdown-Codeblöcken funktioniert, und auf dem Mac bleiben aufgeklappte Ordner der Projektleiste beim Öffnen einer Datei aufgeklappt.", ["Bearbeiten", "Markdown", "Mac"]),
         "v2.2.6": ("Schriftauswahl auf iPhone und iPad und stabile Mac-Fenster", "Auf iPhone und iPad öffnet „Auswählen…“ neben der Editorschrift die Schriftauswahl des Systems mit Vorschau, Suche und jedem Schriftschnitt. Auf dem Mac beendet sich die App unter macOS 26 nicht mehr, wenn ein schmales Fenster Symbolleistentasten ins Überlaufmenü verschiebt.", ["Schriften", "Stabilität", "iPhone"]),
@@ -764,6 +770,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.3.1": ("Kørselskonsol i App Store, forhåndsvisning i editorens tema og Home/End", "Mac App Store-versionen kører nu scripts med Cmd+R i kørselskonsollen. Temaet Editorbaggrund giver Markdown-forhåndsvisningen din editors farver, Home og End virker på Mac, og OpenCode Go-forslag virker igen.", ["Kørsel", "Markdown", "Mac"]),
         "v2.3.0": ("Teksttransformationer, indholdsfortegnelse i værktøjslinjen og farvefelter i JSON", "En ny Transformér-menu skriver tekst om til Store Forbogstaver, camelCase, snake_case eller kebab-case, koder Base64 og URL'er og rydder op i linjer. På Mac åbner sidepanelknappen indholdsfortegnelsen, AI-forslag midt i en linje vises i en boble under linjen, og HEX-farver i JSON viser farvefelter.", ["Redigering", "Navigation", "Mac"]),
         "v2.2.7": ("Linjekommandoer for markeringen og Markdown-kodeblokke", "Sammenføj linjer, Slet linje, Slå kommentar til/fra og Sortér linjer ændrer kun de markerede linjer i stedet for hele dokumentet. Kopiér-knappen i Markdown-kodeblokke virker, og på Mac forbliver udfoldede mapper i projektsidepanelet udfoldet, når du åbner en fil.", ["Redigering", "Markdown", "Mac"]),
         "v2.2.6": ("Skriftvælger på iPhone og iPad og stabile Mac-vinduer", "På iPhone og iPad åbner Vælg… ved editorskriften systemets skriftvælger med forhåndsvisning, søgning og alle skriftsnit. På Mac lukker appen ikke længere på macOS 26, når et smalt vindue flytter værktøjslinjeknapper ind i overløbsmenuen.", ["Skrifter", "Stabilitet", "iPhone"]),
@@ -820,6 +827,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.3.1": ("Console d’exécution sur l’App Store, aperçu aux couleurs de l’éditeur et Début/Fin", "La version Mac App Store exécute désormais les scripts avec Cmd+R dans la console d’exécution. Le thème Arrière-plan de l’éditeur donne à l’aperçu Markdown les couleurs de votre éditeur, Début et Fin fonctionnent sur Mac, et les complétions OpenCode Go fonctionnent de nouveau.", ["Exécution", "Markdown", "Mac"]),
         "v2.3.0": ("Transformations de texte, sommaire dans la barre d’outils et pastilles de couleur en JSON", "Un nouveau menu Transformer convertit le texte en Majuscules Initiales, camelCase, snake_case ou kebab-case, encode le Base64 et les URL et nettoie les lignes. Sur Mac, le bouton de la barre latérale ouvre le sommaire, les suggestions d’IA en milieu de ligne s’affichent dans une bulle sous la ligne, et les couleurs HEX en JSON affichent des pastilles.", ["Édition", "Navigation", "Mac"]),
         "v2.2.7": ("Commandes de ligne sur la sélection et blocs de code Markdown", "Joindre les lignes, Supprimer la ligne, Activer/désactiver le commentaire et Trier les lignes ne modifient plus que les lignes sélectionnées au lieu de tout le document. Le bouton Copier des blocs de code Markdown fonctionne, et sur Mac les dossiers ouverts de la barre latérale du projet restent ouverts quand vous ouvrez un fichier.", ["Édition", "Markdown", "Mac"]),
         "v2.2.6": ("Sélecteur de polices sur iPhone et iPad et fenêtres Mac stables", "Sur iPhone et iPad, Sélectionner… à côté de la police de l’éditeur ouvre le sélecteur de polices du système, avec aperçu, recherche et tous les styles. Sur Mac, l’app ne quitte plus sous macOS 26 quand une fenêtre étroite déplace des boutons de la barre d’outils dans le menu de débordement.", ["Polices", "Stabilité", "iPhone"]),
@@ -876,6 +884,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.3.1": ("Consola de ejecución en la App Store, vista previa con el tema del editor e Inicio/Fin", "La versión de la Mac App Store ya ejecuta scripts con Cmd+R en la consola de ejecución. El tema Fondo del editor da a la vista previa de Markdown los colores de tu editor, Inicio y Fin funcionan en Mac, y las sugerencias de OpenCode Go vuelven a funcionar.", ["Ejecución", "Markdown", "Mac"]),
         "v2.3.0": ("Transformaciones de texto, índice en la barra de herramientas y muestras de color en JSON", "Un nuevo menú Transformar convierte el texto a Mayúsculas Iniciales, camelCase, snake_case o kebab-case, codifica Base64 y URL y limpia líneas. En Mac, el botón de la barra lateral abre el índice, las sugerencias de IA en medio de una línea aparecen en una burbuja bajo la línea, y los colores HEX en JSON muestran muestras de color.", ["Edición", "Navegación", "Mac"]),
         "v2.2.7": ("Comandos de línea sobre la selección y bloques de código Markdown", "Unir líneas, Eliminar línea, Alternar comentario y Ordenar líneas cambian solo las líneas seleccionadas en lugar de todo el documento. El botón Copiar de los bloques de código Markdown funciona y, en Mac, las carpetas abiertas de la barra lateral del proyecto siguen abiertas al abrir un archivo.", ["Edición", "Markdown", "Mac"]),
         "v2.2.6": ("Selector de fuentes en iPhone y iPad y ventanas de Mac estables", "En iPhone y iPad, Seleccionar… junto a la fuente del editor abre el selector de fuentes del sistema, con vista previa, búsqueda y todos los estilos. En Mac, la app ya no se cierra en macOS 26 cuando una ventana estrecha mueve botones de la barra de herramientas al menú de desbordamiento.", ["Fuentes", "Estabilidad", "iPhone"]),
@@ -932,6 +941,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.3.1": ("App Store版の実行コンソール、エディタと同じ見た目のプレビュー、Home/End", "Mac App Store版でもCmd+Rで実行コンソールからスクリプトを実行できます。「エディタの背景」テーマでMarkdownプレビューがエディタと同じ色になり、MacではHomeとEndが動作し、OpenCode Goの補完も再び使えます。", ["実行", "Markdown", "Mac"]),
         "v2.3.0": ("テキスト変換、ツールバーの目次、JSONのカラースウォッチ", "新しい「変換」メニューで、テキストをタイトルケース、camelCase、snake_case、kebab-caseに変換し、Base64やURLのエンコードと行の整理ができます。Macでは、サイドバーボタンから目次を開け、行の途中のAI候補は行の下の吹き出しに表示され、JSONのHEXカラーにはスウォッチが表示されます。", ["編集", "ナビゲーション", "Mac"]),
         "v2.2.7": ("選択範囲に働く行コマンドとMarkdownコードブロック", "行を結合、行を削除、コメントの切り替え、行の並べ替えは、書類全体ではなく選択した行だけを変更します。Markdownのコードブロックのコピーボタンが動作し、Macではファイルを開いてもプロジェクトサイドバーで開いたフォルダが開いたままになります。", ["編集", "Markdown", "Mac"]),
         "v2.2.6": ("iPhoneとiPadのフォントピッカーと安定したMacウインドウ", "iPhoneとiPadで、エディタのフォントの横にある「選択してください…」から、プレビューと検索付きでどのスタイルも選べるシステムのフォントピッカーを開けます。Macでは、macOS 26でウインドウを狭くしてツールバーのボタンがオーバーフローメニューに移ってもAppが終了しなくなりました。", ["フォント", "安定性", "iPhone"]),
@@ -988,6 +998,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.3.1": ("App Store 版运行控制台、与编辑器一致的预览和 Home/End", "Mac App Store 版本现在可以按 Cmd+R 在运行控制台中运行脚本。“编辑器背景”主题让 Markdown 预览使用编辑器的颜色，Home 和 End 在 Mac 上可用，OpenCode Go 补全也恢复正常。", ["运行", "Markdown", "Mac"]),
         "v2.3.0": ("文本转换、工具栏中的目录和 JSON 颜色色块", "新的“转换”菜单可将文本转换为标题大小写、camelCase、snake_case 或 kebab-case，进行 Base64 和 URL 编码并整理行。在 Mac 上，侧边栏按钮可打开目录，行中间的 AI 建议显示在行下方的气泡中，JSON 中的 HEX 颜色会显示色块。", ["编辑", "导航", "Mac"]),
         "v2.2.7": ("作用于所选内容的行命令与 Markdown 代码块", "合并行、删除行、切换注释和排序行只更改所选的行，而不是整个文稿。Markdown 代码块的拷贝按钮可以使用；在 Mac 上，从项目侧边栏打开文件时，已展开的文件夹保持展开。", ["编辑", "Markdown", "Mac"]),
         "v2.2.6": ("iPhone 和 iPad 上的字体选择器，Mac 窗口更稳定", "在 iPhone 和 iPad 上，编辑器字体旁的“选择…”会打开系统字体选择器，支持预览、搜索和所有字体样式。在 Mac 上，macOS 26 中窗口变窄导致工具栏按钮移入溢出菜单时，App 不再退出。", ["字体", "稳定性", "iPhone"]),

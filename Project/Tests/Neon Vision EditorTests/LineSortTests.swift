@@ -29,4 +29,8 @@ final class LineSortTests: XCTestCase {
     func testSortLinesKeepsLFBehavior() {
         XCTAssertEqual(ContentView.sortedLines("beta\nAlpha\n"), "\nAlpha\nbeta")
     }
+
+    func testSortLinesSplitsMixedLineEndings() {
+        XCTAssertEqual(ContentView.sortedLines("c\nb\ra\r\nd"), "a\nb\rc\r\nd")
+    }
 }

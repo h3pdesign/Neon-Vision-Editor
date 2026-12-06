@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.3.1] - 2026-12-06
+
 ### Why Upgrade
 
 - The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac.

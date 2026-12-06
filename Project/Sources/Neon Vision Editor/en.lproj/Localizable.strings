@@ -2182,3 +2182,17 @@
 "Line Sorting" = "Line Sorting";
 "What’s New in v2.3.1" = "What’s New in v2.3.1";
 "Release highlights for v2.3.1." = "Release highlights for v2.3.1.";
+"On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "On the Mac, a new tab accepts typing and pasting without a click in the editor first.";
+"Pasting paragraphs with commas keeps them in the text editor." = "Pasting paragraphs with commas keeps them in the text editor.";
+"Pasting copied files opens them in the window where you pasted them." = "Pasting copied files opens them in the window where you pasted them.";
+"CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV detection recognizes quoted cells with commas and rows with Windows line endings.";
+"Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.";
+"Clipboard file and text actions stay in the window where they started." = "Clipboard file and text actions stay in the window where they started.";
+"What’s New in v2.3.2" = "What’s New in v2.3.2";
+"Release highlights for v2.3.2." = "Release highlights for v2.3.2.";
+"Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first.";
+"Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor." = "Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor.";
+"Performance Updates: Pasting copied files opens them in the window where you pasted them." = "Performance Updates: Pasting copied files opens them in the window where you pasted them.";
+"CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings.";
+"Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.";
+"Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "Workflow Refinements: Clipboard file and text actions stay in the window where they started.";

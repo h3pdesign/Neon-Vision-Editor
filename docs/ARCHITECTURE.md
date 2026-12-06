@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-06 (v2.3.1 release-aligned architecture)
+Last updated: 2026-12-06 (v2.3.2 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -8,6 +8,13 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
+
+### v2.3.2 (2026-12-06)
+
+- CSV detection recognizes quoted cells with commas and rows with Windows line endings.
+- Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.
+- Clipboard file and text actions stay in the window where they started.
+- Automatic CSV detection distinguishes ordinary comma-separated prose from tabular rows and recognizes common quoted fields and Windows line endings.
 
 ### v2.3.1 (2026-12-06)
 
@@ -17,15 +24,6 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 - Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected, as in the command palette, and the change can be undone. Before, they did nothing without a selection. Selecting the whole document with Cmd+A also works in long files.
 - Remove Duplicate Lines keeps blank lines, so paragraphs in Markdown and other text stay separated.
 - OpenCode Go completions work again. The app now sends the session header that OpenCode Go requires and uses `deepseek-v4.1-flash` as the default model, because `deepseek-v4-flash` is no longer offered. A saved `deepseek-v4-flash` setting switches to the new default. When an OpenAI-compatible provider rejects a request, AI Chat shows the provider's error message instead of "returned no response" (#1146).
-
-### v2.3.0 (2026-12-03)
-
-- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines clean up the selected lines or the whole document.
-- On the Mac, HEX colors in JSON, JSONC and JSON5 files show clickable color swatches in the gutter.
-- A large file changed by another app reloads even while the Mac is busy.
-- Check MeierScript Syntax accepts a shebang such as `#!/usr/bin/env meierscript` on the first line. Before, it reported the `#` as an error.
-- A file without the `.meierscript` extension opens as MeierScript when its first line is a MeierScript shebang.
-- A language chosen in the Language menu stays when the file is reloaded after a change on disk. Before, a MeierScript file without the extension could fall back to Plain Text.
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

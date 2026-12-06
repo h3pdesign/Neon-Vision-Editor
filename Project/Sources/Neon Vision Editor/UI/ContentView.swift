@@ -2373,9 +2373,11 @@ struct ContentView: View {
                 presentCodeSnapshotComposer()
             }
             .onReceive(NotificationCenter.default.publisher(for: .pastedText)) { notif in
+                guard matchesClipboardWindow(notif) else { return }
                 handlePastedTextNotification(notif)
             }
             .onReceive(NotificationCenter.default.publisher(for: .pastedFileURL)) { notif in
+                guard matchesClipboardWindow(notif) else { return }
                 handlePastedFileNotification(notif)
             }
             .onReceive(NotificationCenter.default.publisher(for: .zoomEditorFontRequested)) { notif in
@@ -2482,6 +2484,15 @@ struct ContentView: View {
             }
     }
 
+    private func matchesClipboardWindow(_ notification: Notification) -> Bool {
+#if os(macOS)
+        guard let windowNumber = hostWindowNumber else { return false }
+        return notification.userInfo?[EditorCommandUserInfo.windowNumber] as? Int == windowNumber
+#else
+        return false
+#endif
+    }
+
     private func handlePastedTextNotification(_ notif: Notification) {
         guard let pasted = notif.object as? String else {
             DispatchQueue.main.async {
@@ -2491,14 +2502,14 @@ struct ContentView: View {
             return
         }
         let result = LanguageDetector.shared.detect(text: pasted, name: nil, fileURL: nil)
-        if let tab = viewModel.selectedTab,
+        if let documentID = notif.userInfo?[EditorCommandUserInfo.documentID] as? String,
+           let id = UUID(uuidString: documentID),
+           let tab = viewModel.tabs.first(where: { $0.id == id }),
            !tab.languageLocked,
            result.lang != "plain",
            (result.lang != "markdown" || LanguageDetector.shared.isStrongMarkdown(text: pasted)),
            (tab.language == "plain" || result.lang == "markdown") {
             viewModel.setTabLanguage(tabID: tab.id, language: result.lang, lock: false)
-        } else if singleLanguage == "plain", result.lang != "plain" {
-            singleLanguage = result.lang
         }
         DispatchQueue.main.async {
             updateLargeFileModeForCurrentContext()

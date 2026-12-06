@@ -2789,15 +2789,15 @@ struct WelcomeTourView: View {
 
     private let pages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.3.1",
-            subtitle: "Release highlights for v2.3.1.",
+            title: "What’s New in v2.3.2",
+            subtitle: "Release highlights for v2.3.2.",
             bullets: [
-                "Run Console: The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac.",
-                "Preview Theme: A new Editor Background theme lets the Markdown preview use the same background and colors as your editor.",
-                "Home and End: On the Mac, Home and End move to the start and end of the line, and Shift-Home and Shift-End extend the selection.",
-                "Line Cleanup: Reverse Lines, Remove Duplicate Lines and Remove Blank Lines change the whole document when nothing is selected.",
-                "OpenCode Go: OpenCode Go completions work again, and AI Chat shows the provider's error message when a request fails.",
-                "Line Sorting: Sort Lines keeps Windows (CRLF) line endings when it sorts a whole document."
+                "Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first.",
+                "Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor.",
+                "Performance Updates: Pasting copied files opens them in the window where you pasted them.",
+                "CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings.",
+                "Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.",
+                "Workflow Refinements: Clipboard file and text actions stay in the window where they started."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4618,6 +4618,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.3.2", version: "2.3.2", date: "2026-12-06", highlights: [
+            "On the Mac, a new tab accepts typing and pasting without a click in the editor first.",
+            "Pasting paragraphs with commas keeps them in the text editor.",
+            "Pasting copied files opens them in the window where you pasted them."
+        ]),
         Release(id: "2.3.1", version: "2.3.1", date: "2026-12-06", highlights: [
             "The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac.",
             "A new Editor Background theme lets the Markdown preview use the same background and colors as your editor.",

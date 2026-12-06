@@ -2182,3 +2182,17 @@
 "Line Sorting" = "行の並べ替え";
 "What’s New in v2.3.1" = "v2.3.1の新機能";
 "Release highlights for v2.3.1." = "v2.3.1のハイライト。";
+"On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "Macでは、エディタをクリックしなくても新規タブですぐに入力やペーストができます。";
+"Pasting paragraphs with commas keeps them in the text editor." = "カンマを含む段落をペーストしても、テキストエディタに表示されます。";
+"Pasting copied files opens them in the window where you pasted them." = "コピーしたファイルはペーストしたウインドウで開きます。";
+"CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSVの自動検出が、カンマを含む引用符付きのセルとWindowsの改行に対応しました。";
+"Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "フォーカスのないネイティブタブを有効にすると、エディタにフォーカスが戻ります。すでにフォーカスのある入力欄はそのままです。";
+"Clipboard file and text actions stay in the window where they started." = "クリップボードのファイルとテキストの操作は、開始したウインドウ内で行われます。";
+"What’s New in v2.3.2" = "v2.3.2の新機能";
+"Release highlights for v2.3.2." = "v2.3.2のハイライト。";
+"Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "エディタの改善: Macでは、エディタをクリックしなくても新規タブですぐに入力やペーストができます。";
+"Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor." = "操作の改善: カンマを含む段落をペーストしても、テキストエディタに表示されます。";
+"Performance Updates: Pasting copied files opens them in the window where you pasted them." = "パフォーマンス: コピーしたファイルはペーストしたウインドウで開きます。";
+"CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV/TSV編集: CSVの自動検出が、カンマを含む引用符付きのセルとWindowsの改行に対応しました。";
+"Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "エディタの改善: フォーカスのないネイティブタブを有効にすると、エディタにフォーカスが戻ります。すでにフォーカスのある入力欄はそのままです。";
+"Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "操作の改善: クリップボードのファイルとテキストの操作は、開始したウインドウ内で行われます。";

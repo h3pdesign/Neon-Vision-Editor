@@ -787,7 +787,15 @@ final class VirtualEditorScrollView: NSScrollView {
     private var isViewportPublicationScheduled = false
     private var lastPublishedViewport: VirtualEditorViewportPublicationSnapshot?
     var focusesEditorOnInitialWindowAttachment = false
-    private var didRequestInitialEditorFocus = false
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if let window {
+            NotificationCenter.default.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: window)
+            if window.initialFirstResponder === canvas {
+                window.initialFirstResponder = nil
+            }
+        }
+        super.viewWillMove(toWindow: newWindow)
+    }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -923,13 +931,12 @@ final class VirtualEditorScrollView: NSScrollView {
         super.viewDidMoveToWindow()
         guard let window else { return }
 
-        // Only claim an unfocused window: never take focus from a field the
-        // user (or a restored find/sidebar control) already focused.
-        if focusesEditorOnInitialWindowAttachment, !didRequestInitialEditorFocus {
-            didRequestInitialEditorFocus = true
-            if window.firstResponder == nil || window.firstResponder === window {
-                window.makeFirstResponder(canvas)
-            }
+        if focusesEditorOnInitialWindowAttachment {
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(restoreEditorFocusIfUnclaimed),
+                name: NSWindow.didBecomeKeyNotification, object: window
+            )
+            restoreEditorFocusIfUnclaimed()
         }
 
         // SwiftUI can replace the surrounding hierarchy (for example when a
@@ -938,6 +945,17 @@ final class VirtualEditorScrollView: NSScrollView {
         // attachment point so the canvas is remeasured after that layout pass.
         viewportGeometryRetryCount = 0
         scheduleViewportGeometryRetry()
+    }
+
+    @objc private func restoreEditorFocusIfUnclaimed() {
+        guard let window, window.attachedSheet == nil else { return }
+        let responder = window.firstResponder
+        let hostingPlaceholder = (responder as? NSView).map {
+            $0 === window.contentView || ($0 !== self && self.isDescendant(of: $0))
+        } ?? false
+        guard responder == nil || responder === window || hostingPlaceholder else { return }
+        window.initialFirstResponder = canvas
+        window.makeFirstResponder(canvas)
     }
 
     private func updateCanvasGeometry() {
@@ -2946,7 +2964,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let sanitized = EditorTextSanitizer.sanitize(raw)
         guard replaceSelection(with: sanitized) else { return false }
         revealCaretAfterInsertion()
-        NotificationCenter.default.post(name: .pastedText, object: sanitized)
+        publishClipboardNotification(.pastedText, value: sanitized)
         return true
     }
 
@@ -3778,13 +3796,21 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         if publishFileURLs(from: pasteboard) { return }
         guard let text = plainString(from: pasteboard) else { return }
         if let fileURL = fileURL(from: text) {
-            NotificationCenter.default.post(name: .pastedFileURL, object: fileURL)
+            publishClipboardNotification(.pastedFileURL, value: fileURL)
             return
         }
+        guard !isReadOnly else { return }
         let sanitized = EditorTextSanitizer.sanitize(text)
         guard replaceSelection(with: sanitized) else { return }
         revealCaretAfterInsertion()
-        NotificationCenter.default.post(name: .pastedText, object: sanitized)
+        publishClipboardNotification(.pastedText, value: sanitized)
+    }
+
+    private func publishClipboardNotification(_ name: Notification.Name, value: Any) {
+        guard let window else { return }
+        var context: [String: Any] = [EditorCommandUserInfo.windowNumber: window.windowNumber]
+        context[EditorCommandUserInfo.documentID] = documentID?.uuidString
+        NotificationCenter.default.post(name: name, object: value, userInfo: context)
     }
 
     /// A paste can add more lines than one bounded viewport holds. Grow the
@@ -3806,7 +3832,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             options: [.urlReadingFileURLsOnly: true]
         ) as? [NSURL], !values.isEmpty else { return false }
         let urls = values.map { $0 as URL }
-        NotificationCenter.default.post(name: .pastedFileURL, object: urls.count == 1 ? urls[0] : urls)
+        publishClipboardNotification(.pastedFileURL, value: urls.count == 1 ? urls[0] : urls)
         return true
     }
 

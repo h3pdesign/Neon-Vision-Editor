@@ -59,6 +59,22 @@ final class LanguageDetectorTests: XCTestCase {
         XCTAssertNotEqual(result.lang, "csv")
     }
 
+    func testRepeatedPastedProseIsNotDelimitedData() {
+        let paragraph = "The release is ready, the review is pending, and the next build is queued."
+        let detector = LanguageDetector.shared
+        let prose = paragraph + "\n\n" + paragraph
+        XCTAssertNotEqual(detector.detect(text: prose, name: "Untitled 1", fileURL: nil,
+            allowsDelimitedTextDetection: true).lang, "csv")
+        XCTAssertEqual(detector.detect(text: prose, name: "notes.csv", fileURL: nil,
+            allowsDelimitedTextDetection: true).lang, "csv")
+    }
+
+    func testDelimitedDetectionAcceptsQuotedFieldsAndWindowsLineEndings() {
+        let text = "name,count\r\n\"apples, green\",2\r\npears,3"
+        XCTAssertEqual(LanguageDetector.shared.detect(text: text, name: nil, fileURL: nil,
+            allowsDelimitedTextDetection: true).lang, "csv")
+    }
+
     func testPreferredLanguageForExtensions() {
         let cases: [(String, String)] = [
             ("main.swift", "swift"),

@@ -149,7 +149,29 @@ final class MacDocumentWindowTabsTests: XCTestCase {
         for _ in 0..<20 { await Task.yield(); candidate.displayIfNeeded() }
         let host = try XCTUnwrap(MacDocumentWindowTabs.shared.editorSurfaceGroup(for: owner, window: candidate).hostedView)
         let canvas = try XCTUnwrap(nativeEditorCanvas(in: host))
-        XCTAssertTrue(candidate.firstResponder === canvas, "Paste into a new tab must not require a click first")
+        XCTAssertTrue(candidate.firstResponder === canvas,
+                      "Paste into a new tab must not require a click first (responder: \(String(describing: candidate.firstResponder)))")
+        XCTAssertTrue(candidate.initialFirstResponder === canvas)
+        XCTAssertTrue(candidate.makeFirstResponder(nil))
+        NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: candidate)
+        XCTAssertTrue(candidate.firstResponder === canvas, "A new tab must recover editor focus when AppKit activates it")
+
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("nve-native-tab-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        let paragraph = "The release is ready, the review is pending, and the next build is queued."
+        let text = paragraph + "\n\n" + paragraph
+        pasteboard.setString(text, forType: .string)
+        canvas.pasteSelection(from: pasteboard)
+        XCTAssertEqual(owner.selectedTab?.document.string(), text)
+        XCTAssertEqual(owner.selectedTab?.language, "plain")
+
+        let field = NSTextField(string: "Find text")
+        candidate.contentView?.superview?.addSubview(field)
+        defer { field.removeFromSuperview() }
+        XCTAssertTrue(candidate.makeFirstResponder(field))
+        let fieldResponder = candidate.firstResponder
+        NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: candidate)
+        XCTAssertTrue(candidate.firstResponder === fieldResponder, "Activation must preserve an existing text field focus")
     }
 
     /// AppKit tabs replace their loading root with the editor host. Selecting

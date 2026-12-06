@@ -102,9 +102,14 @@ final class AIClientFactoryTests: XCTestCase {
         ) as? OpenAICompatibleAIClient)
         let second = OpenCodeGoConfig.makeClient(apiKey: "test-token", configuredModel: nil)
 
-        let sessionID = try XCTUnwrap(first.extraHeaders[OpenCodeGoConfig.sessionHeaderField])
+        let firstRequest = try XCTUnwrap(first.makeChatRequest(prompt: "hi"))
+        let secondRequest = try XCTUnwrap(second.makeChatRequest(prompt: "hi"))
+
+        XCTAssertEqual(firstRequest.url?.absoluteString, "https://opencode.ai/zen/go/v1/chat/completions")
+        XCTAssertEqual(firstRequest.value(forHTTPHeaderField: "Authorization"), "Bearer test-token")
+        let sessionID = try XCTUnwrap(firstRequest.value(forHTTPHeaderField: OpenCodeGoConfig.sessionHeaderField))
         XCTAssertNotNil(UUID(uuidString: sessionID))
-        XCTAssertEqual(second.extraHeaders[OpenCodeGoConfig.sessionHeaderField], sessionID)
+        XCTAssertEqual(secondRequest.value(forHTTPHeaderField: OpenCodeGoConfig.sessionHeaderField), sessionID)
     }
 
     func testOtherOpenAICompatibleProvidersSendNoSessionHeader() throws {
@@ -113,7 +118,8 @@ final class AIClientFactoryTests: XCTestCase {
             cheaperInferenceKeyProvider: { "test-token" }
         ) as? OpenAICompatibleAIClient)
 
-        XCTAssertTrue(client.extraHeaders.isEmpty)
+        let request = try XCTUnwrap(client.makeChatRequest(prompt: "hi"))
+        XCTAssertNil(request.value(forHTTPHeaderField: OpenCodeGoConfig.sessionHeaderField))
     }
 
     func testOpenCodeGoReplacesEmptyAndRetiredModels() {

@@ -2182,3 +2182,17 @@
 "Line Sorting" = "排序行";
 "What’s New in v2.3.1" = "v2.3.1 新功能";
 "Release highlights for v2.3.1." = "v2.3.1 的亮点。";
+"On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "在 Mac 上，无需先点按编辑器，就能在新标签页中输入和粘贴。";
+"Pasting paragraphs with commas keeps them in the text editor." = "粘贴含逗号的段落时，文本会留在文本编辑器中。";
+"Pasting copied files opens them in the window where you pasted them." = "复制的文件会在执行粘贴的窗口中打开。";
+"CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV 检测可识别带引号且含逗号的单元格，以及 Windows 换行符。";
+"Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "激活没有焦点的原生标签页时，焦点会回到编辑器。已有焦点的输入框会保留焦点。";
+"Clipboard file and text actions stay in the window where they started." = "剪贴板中的文件和文本操作仅在发起操作的窗口中执行。";
+"What’s New in v2.3.2" = "v2.3.2 的新功能";
+"Release highlights for v2.3.2." = "v2.3.2 的亮点。";
+"Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "编辑器改进: 在 Mac 上，无需先点按编辑器，就能在新标签页中输入和粘贴。";
+"Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor." = "工作流程改进: 粘贴含逗号的段落时，文本会留在文本编辑器中。";
+"Performance Updates: Pasting copied files opens them in the window where you pasted them." = "性能更新: 复制的文件会在执行粘贴的窗口中打开。";
+"CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV/TSV 编辑: CSV 检测可识别带引号且含逗号的单元格，以及 Windows 换行符。";
+"Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "编辑器改进: 激活没有焦点的原生标签页时，焦点会回到编辑器。已有焦点的输入框会保留焦点。";
+"Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "工作流程改进: 剪贴板中的文件和文本操作仅在发起操作的窗口中执行。";

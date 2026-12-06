@@ -2182,3 +2182,17 @@
 "Line Sorting" = "Sortering af linjer";
 "What’s New in v2.3.1" = "Nyt i v2.3.1";
 "Release highlights for v2.3.1." = "Højdepunkter i v2.3.1.";
+"On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "På Mac kan du skrive og indsætte i en ny fane uden først at klikke i editoren.";
+"Pasting paragraphs with commas keeps them in the text editor." = "Indsatte afsnit med kommaer bliver i teksteditoren.";
+"Pasting copied files opens them in the window where you pasted them." = "Kopierede filer åbnes i det vindue, hvor du indsætter dem.";
+"CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV-genkendelse håndterer citerede celler med kommaer og rækker med Windows-linjeskift.";
+"Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "Editoren får fokus, når en fane uden fokus aktiveres. Et felt, der allerede har fokus, beholder det.";
+"Clipboard file and text actions stay in the window where they started." = "Handlinger med filer og tekst fra udklipsholderen bliver i det oprindelige vindue.";
+"What’s New in v2.3.2" = "Nyheder i v2.3.2";
+"Release highlights for v2.3.2." = "Højdepunkter i v2.3.2.";
+"Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "Editor: På Mac kan du skrive og indsætte i en ny fane uden først at klikke i editoren.";
+"Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor." = "Arbejdsgang: Indsatte afsnit med kommaer bliver i teksteditoren.";
+"Performance Updates: Pasting copied files opens them in the window where you pasted them." = "Ydeevne: Kopierede filer åbnes i det vindue, hvor du indsætter dem.";
+"CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV/TSV-redigering: CSV-genkendelse håndterer citerede celler med kommaer og rækker med Windows-linjeskift.";
+"Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "Editor: Editoren får fokus, når en fane uden fokus aktiveres. Et felt, der allerede har fokus, beholder det.";
+"Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "Arbejdsgang: Handlinger med filer og tekst fra udklipsholderen bliver i det oprindelige vindue.";

@@ -2182,3 +2182,17 @@
 "Line Sorting" = "Tri des lignes";
 "What’s New in v2.3.1" = "Nouveautés de la v2.3.1";
 "Release highlights for v2.3.1." = "Points forts de la v2.3.1.";
+"On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "Sur Mac, vous pouvez saisir et coller du texte dans un nouvel onglet sans cliquer d’abord dans l’éditeur.";
+"Pasting paragraphs with commas keeps them in the text editor." = "Les paragraphes collés qui contiennent des virgules restent dans l’éditeur de texte.";
+"Pasting copied files opens them in the window where you pasted them." = "Les fichiers copiés s’ouvrent dans la fenêtre où vous les collez.";
+"CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "La détection CSV reconnaît les cellules entre guillemets contenant des virgules et les fins de ligne Windows.";
+"Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "L’éditeur récupère le focus à l’activation d’un onglet natif sans focus. Un champ déjà actif garde le focus.";
+"Clipboard file and text actions stay in the window where they started." = "Les actions du presse-papiers sur les fichiers et le texte restent dans leur fenêtre d’origine.";
+"What’s New in v2.3.2" = "Nouveautés de la v2.3.2";
+"Release highlights for v2.3.2." = "Points forts de la v2.3.2.";
+"Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "Éditeur: Sur Mac, vous pouvez saisir et coller du texte dans un nouvel onglet sans cliquer d’abord dans l’éditeur.";
+"Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor." = "Flux de travail: Les paragraphes collés qui contiennent des virgules restent dans l’éditeur de texte.";
+"Performance Updates: Pasting copied files opens them in the window where you pasted them." = "Performances: Les fichiers copiés s’ouvrent dans la fenêtre où vous les collez.";
+"CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "Édition CSV/TSV: La détection CSV reconnaît les cellules entre guillemets contenant des virgules et les fins de ligne Windows.";
+"Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "Éditeur: L’éditeur récupère le focus à l’activation d’un onglet natif sans focus. Un champ déjà actif garde le focus.";
+"Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "Flux de travail: Les actions du presse-papiers sur les fichiers et le texte restent dans leur fenêtre d’origine.";

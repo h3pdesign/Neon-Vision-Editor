@@ -8,6 +8,36 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Why Upgrade
 
+- On the Mac, a new tab accepts typing and pasting without a click in the editor first.
+- Pasting paragraphs with commas keeps them in the text editor.
+- Pasting copied files opens them in the window where you pasted them.
+
+### Highlights
+
+- CSV detection recognizes quoted cells with commas and rows with Windows line endings.
+
+### Fixes
+
+- Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.
+- Clipboard file and text actions stay in the window where they started.
+- Automatic CSV detection distinguishes ordinary comma-separated prose from tabular rows and recognizes common quoted fields and Windows line endings.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- No migration required.
+
+### Maintenance
+
+- Development version 2.3.2 (build 1192).
+
+## [v2.3.1] - 2026-12-06
+
+### Why Upgrade
+
 - The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac.
 - A new Editor Background theme lets the Markdown preview use the same background and colors as your editor.
 - On the Mac, Home and End move to the start and end of the line, and Shift-Home and Shift-End extend the selection.

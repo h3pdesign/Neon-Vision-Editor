@@ -23,7 +23,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - The Mac App Store version now has the run console. `Cmd+R` runs the current MeierScript, Python, JavaScript, Ruby, Perl, PHP, Lua, R, shell, PowerShell or Swift document with an interpreter installed on the Mac, inside the App Sandbox. Nothing is bundled or downloaded. The terminal in the project sidebar stays in the GitHub version only.
 - A new Editor Background theme for the Markdown preview on Mac, iPhone and iPad. It has no background of its own, so the preview shows the same window background as the editor, including translucency, and uses the text and syntax colors of your editor theme. PDF export still prints on white.
 
-### Fixed
+### Fixes
 
 - Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected, as in the command palette, and the change can be undone. Before, they did nothing without a selection. Selecting the whole document with Cmd+A also works in long files.
 - Remove Duplicate Lines keeps blank lines, so paragraphs in Markdown and other text stay separated.

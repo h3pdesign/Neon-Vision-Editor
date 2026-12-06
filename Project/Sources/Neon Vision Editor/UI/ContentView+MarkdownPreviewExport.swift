@@ -199,6 +199,7 @@ extension ContentView {
 
     static let markdownPreviewTemplateOptions: [MarkdownPreviewTemplateOption] = [
         MarkdownPreviewTemplateOption(id: "default", title: "Default"),
+        MarkdownPreviewTemplateOption(id: "github-docs", title: "GitHub"),
         MarkdownPreviewTemplateOption(id: "neon-editorial", title: "Neon Editorial"),
         MarkdownPreviewTemplateOption(id: "developer-slate", title: "Developer Slate"),
         MarkdownPreviewTemplateOption(id: "nordic-light", title: "Nordic Light"),
@@ -217,8 +218,90 @@ extension ContentView {
         MarkdownPreviewTemplateOption(id: "forest-canopy", title: "Forest Canopy"),
         MarkdownPreviewTemplateOption(id: "ultraviolet", title: "Ultraviolet"),
         MarkdownPreviewTemplateOption(id: "cobalt", title: "Cobalt"),
-        MarkdownPreviewTemplateOption(id: "mint-paper", title: "Mint Paper")
+        MarkdownPreviewTemplateOption(id: "mint-paper", title: "Mint Paper"),
+        MarkdownPreviewTemplateOption(id: Self.markdownPreviewEditorBackgroundTemplateID, title: "Editor Background")
     ]
+#if os(visionOS)
+    // visionOS uses its own reader styles and always renders the default template.
+    .filter { $0.id != "github-docs" && $0.id != Self.markdownPreviewEditorBackgroundTemplateID }
+#endif
+
+    /// Template that draws no background of its own, so the preview shows the
+    /// editor window surface from Settings (theme background, opaque canvas or
+    /// translucent material), and takes its text colors from the editor theme.
+    static let markdownPreviewEditorBackgroundTemplateID = "editor-background"
+
+    struct MarkdownPreviewEditorPalette: Equatable, Sendable {
+        let text: String
+        let muted: String
+        let accent: String
+        let link: String
+        let keyword: String
+        let string: String
+        let comment: String
+        let key: String
+        let number: String
+
+        var signature: String {
+            [text, muted, accent, link, keyword, string, comment, key, number].joined(separator: ",")
+        }
+    }
+
+    func markdownPreviewEditorPalette(dark: Bool) -> MarkdownPreviewEditorPalette {
+        let theme = currentEditorTheme(colorScheme: dark ? .dark : .light)
+        let syntax = theme.syntax
+        return MarkdownPreviewEditorPalette(
+            text: colorToHex(theme.text),
+            muted: colorToHex(syntax.comment),
+            accent: colorToHex(syntax.keyword),
+            link: colorToHex(syntax.type),
+            keyword: colorToHex(syntax.keyword),
+            string: colorToHex(syntax.string),
+            comment: colorToHex(syntax.comment),
+            key: colorToHex(syntax.property),
+            number: colorToHex(syntax.number)
+        )
+    }
+
+    /// Changes when the editor theme colors used by the Editor Background
+    /// template change; empty for every other template.
+    var markdownPreviewEditorThemeSignature: String {
+        guard markdownPreviewTemplate == Self.markdownPreviewEditorBackgroundTemplateID else { return "" }
+        return markdownPreviewEditorPalette(dark: markdownPreviewPreferDarkMode).signature
+    }
+
+    static func markdownPreviewEditorBackgroundCSS(palette: MarkdownPreviewEditorPalette) -> String {
+        let text = palette.text
+        return """
+        :root {
+          --md-body-background: transparent;
+          --md-content-background: transparent;
+          --md-content-border: 1px solid transparent;
+          --md-text-color: \(text);
+          --md-heading-color: \(text);
+          --md-muted-color: \(palette.muted);
+          --md-accent-color: \(palette.accent);
+          --md-link-color: \(palette.link);
+          --md-code-background: color-mix(in srgb, \(text) 8%, transparent);
+          --md-code-text: \(text);
+          --md-code-border: color-mix(in srgb, \(text) 18%, transparent);
+          --md-quote-background: color-mix(in srgb, \(text) 5%, transparent);
+          --md-quote-border: \(palette.accent);
+          --md-table-header-background: color-mix(in srgb, \(text) 10%, transparent);
+          --md-table-row-background: color-mix(in srgb, \(text) 4%, transparent);
+          --md-hr-color: color-mix(in srgb, \(text) 20%, transparent);
+          --md-shadow-color: transparent;
+          --md-content-backdrop-filter: none;
+          --md-syntax-keyword: \(palette.keyword);
+          --md-syntax-string: \(palette.string);
+          --md-syntax-comment: \(palette.comment);
+          --md-syntax-key: \(palette.key);
+          --md-syntax-number: \(palette.number);
+        }
+        html, body, .content { background: transparent; }
+        .content, .code-block, .markdown-image { box-shadow: none; }
+        """
+    }
 
     var markdownPDFExportMode: MarkdownPDFExportMode {
         MarkdownPDFExportMode(rawValue: markdownPDFExportModeRaw) ?? .paginatedFit
@@ -435,7 +518,8 @@ extension ContentView {
             markdownPreviewBackgroundStyle.rawValue,
             markdownPreviewDialect.rawValue,
             String(enableTranslucentWindow),
-            String(Int(markdownPreviewRuntimeFontSize.rounded()))
+            String(Int(markdownPreviewRuntimeFontSize.rounded())),
+            markdownPreviewEditorThemeSignature
         ].joined(separator: "|")
     }
 
@@ -2273,6 +2357,40 @@ extension ContentView {
     }
 
     static func markdownPreviewSemanticCSS(template: String, dark: Bool) -> String {
+        if template == "github-docs" {
+            return """
+            :root {
+              --md-heading-color: var(--md-text-color);
+              --md-accent-color: var(--md-link-color);
+              --md-code-text: var(--md-text-color);
+              --md-table-row-background: var(--md-code-background);
+              --md-syntax-keyword: \(dark ? "#ff7b72" : "#cf222e");
+              --md-syntax-string: \(dark ? "#a5d6ff" : "#0a3069");
+              --md-syntax-comment: var(--md-muted-color);
+              --md-syntax-key: \(dark ? "#d2a8ff" : "#8250df");
+              --md-syntax-number: var(--md-link-color);
+            }
+            h1, h2, h3, h4, h5, h6 { color: var(--md-heading-color); }
+            h1, h2 { border-bottom: 1px solid var(--md-hr-color); }
+            h1 { font-size: 2em; }
+            h2 { font-size: 1.5em; }
+            a { border-bottom: 0; }
+            a:hover, a:focus-visible { color: var(--md-accent-color); text-decoration: underline; }
+            blockquote {
+              padding: 0 1em;
+              border-left-width: 0.25em;
+              border-radius: 0;
+              background: transparent;
+            }
+            blockquote p { color: var(--md-muted-color); }
+            code { color: var(--md-code-text); border: 0; }
+            .task-list-item input { accent-color: var(--md-accent-color); }
+            .code-block { border-radius: 6px; }
+            .table-scroll { border: 0; border-radius: 0; }
+            th, td { padding: 0.375em 0.8125em; border: 1px solid var(--md-code-border); }
+            tbody tr:nth-child(even) { background: var(--md-table-row-background); }
+            """
+        }
         let theme = MarkdownPreviewTheme.make(template: template, dark: dark)
         let palette = theme.palette
         let editorialCSS = ["neon-editorial", "article", "magazine", "academic-paper", "focus-writing", "editorial-review"].contains(template)
@@ -2519,23 +2637,23 @@ extension ContentView {
             shadowColor = "transparent"
             bodyFontFamily = "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", sans-serif"
         case "github-docs":
-            basePadding = "24px 28px"
-            fontSize = "14px"
-            lineHeight = "1.65"
+            basePadding = "24px 32px"
+            fontSize = "16px"
+            lineHeight = "1.5"
             maxWidth = "920px"
             bodyBackground = preferDarkMode ? "#0d1117" : "#f6f8fa"
-            contentBackground = preferDarkMode ? "#161b22" : "#ffffff"
+            contentBackground = preferDarkMode ? "#0d1117" : "#ffffff"
             contentBorder = preferDarkMode ? "1px solid #30363d" : "1px solid #d0d7de"
-            textColor = preferDarkMode ? "#c9d1d9" : "#1f2328"
+            textColor = preferDarkMode ? "#e6edf3" : "#1f2328"
             mutedTextColor = preferDarkMode ? "#8b949e" : "#57606a"
             linkColor = preferDarkMode ? "#58a6ff" : "#0969da"
-            codeBackground = preferDarkMode ? "#0d1117" : "#f6f8fa"
+            codeBackground = preferDarkMode ? "#161b22" : "#f6f8fa"
             codeBorder = preferDarkMode ? "#30363d" : "#d0d7de"
-            quoteBackground = preferDarkMode ? "#0d1117" : "#f6f8fa"
+            quoteBackground = "transparent"
             quoteBorder = preferDarkMode ? "#30363d" : "#d0d7de"
-            tableHeaderBackground = preferDarkMode ? "#21262d" : "#f6f8fa"
+            tableHeaderBackground = preferDarkMode ? "#0d1117" : "#ffffff"
             horizontalRuleColor = preferDarkMode ? "#30363d" : "#d8dee4"
-            shadowColor = preferDarkMode ? "rgba(1, 4, 9, 0.28)" : "rgba(31, 35, 40, 0.04)"
+            shadowColor = "transparent"
             bodyFontFamily = "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Helvetica, Arial, sans-serif"
         case "academic-paper":
             basePadding = "40px 54px"
@@ -3343,6 +3461,9 @@ extension ContentView {
         }
         \(templateAccentCSS)
         \(Self.markdownPreviewSemanticCSS(template: template, dark: preferDarkMode))
+        \(template == Self.markdownPreviewEditorBackgroundTemplateID
+            ? Self.markdownPreviewEditorBackgroundCSS(palette: markdownPreviewEditorPalette(dark: preferDarkMode))
+            : "")
         body.pdf-export {
           background: #ffffff !important;
           color: #111827 !important;

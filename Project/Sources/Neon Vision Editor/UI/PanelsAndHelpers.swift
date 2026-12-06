@@ -2789,15 +2789,15 @@ struct WelcomeTourView: View {
 
     private let pages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.3.0",
-            subtitle: "Release highlights for v2.3.0.",
+            title: "What’s New in v2.3.1",
+            subtitle: "Release highlights for v2.3.1.",
             bullets: [
-                "Text Transforms: A new Transform menu converts text to Title Case, camelCase, snake_case or kebab-case and encodes or decodes Base64 and URLs.",
-                "Table of Contents: On the Mac, the Toggle Sidebar button in the toolbar opens the table of contents while the sidebar is hidden.",
-                "AI Suggestions: On the Mac, an AI suggestion in the middle of a line shows in a bubble below it instead of covering your text.",
-                "Line Cleanup: Reverse Lines, Remove Duplicate Lines and Remove Blank Lines clean up the selected lines or the whole document.",
-                "Color Swatches: On the Mac, HEX colors in JSON, JSONC and JSON5 files show clickable color swatches in the gutter.",
-                "File Reload: A large file changed by another app reloads even while the Mac is busy."
+                "Run Console: The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac.",
+                "Preview Theme: A new Editor Background theme lets the Markdown preview use the same background and colors as your editor.",
+                "Home and End: On the Mac, Home and End move to the start and end of the line, and Shift-Home and Shift-End extend the selection.",
+                "Line Cleanup: Reverse Lines, Remove Duplicate Lines and Remove Blank Lines change the whole document when nothing is selected.",
+                "OpenCode Go: OpenCode Go completions work again, and AI Chat shows the provider's error message when a request fails.",
+                "Line Sorting: Sort Lines keeps Windows (CRLF) line endings when it sorts a whole document."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4169,7 +4169,7 @@ struct EditorHelpView: View {
                             mac: "Tab", icon: "text.badge.plus"),
         ]
 #endif
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
         items += [
             meierScriptItem("Run MeierScript",
                             "Runs the script as it is in the editor with the meierscript tool from SidUI Editor or SidUI Viewer. Output appears on the left, errors on the right.",
@@ -4191,9 +4191,14 @@ struct EditorHelpView: View {
         return HelpSection(key: MeierScriptHelp.sectionKey, title: "MeierScript", iconName: "scroll", items: items)
     }
 
-    /// Mac direct-download builds only: the App Store build has no run console.
+    /// Mac only: iOS and visionOS have no run console.
     private static var runScriptsSections: [HelpSection] {
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
+#if APP_STORE_BUILD
+        let runConsoleDescription = "The console opens when you run a script and stays hidden otherwise. Auto-Check and Auto-Run work as for MeierScript. Python uses a .venv next to the file or a standard Python 3 installation."
+#else
+        let runConsoleDescription = "The console opens when you run a script and stays hidden otherwise. Auto-Check and Auto-Run work as for MeierScript. Python uses the interpreter set in Settings or a .venv next to the file."
+#endif
         let items = [
             meierScriptItem("Run Scripts",
                             "Python, JavaScript, Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell and Swift files run with an interpreter installed on your Mac, for example with Homebrew or the Xcode Command Line Tools. Output appears on the left, errors on the right.",
@@ -4202,7 +4207,7 @@ struct EditorHelpView: View {
                             "Checks the syntax without running the script, where the interpreter offers a check. Click the error in the status bar to jump to its line.",
                             mac: "Shift+Cmd+R", icon: "checkmark.seal"),
             meierScriptItem("Run Console",
-                            "The console opens when you run a script and stays hidden otherwise. Auto-Check and Auto-Run work as for MeierScript. Python uses the interpreter set in Settings or a .venv next to the file.",
+                            runConsoleDescription,
                             icon: "rectangle.bottomthird.inset.filled"),
             meierScriptItem("Scripts and Permissions",
                             "Scripts run with Neon Vision Editor's permissions and reach only files the app may access. Unsaved edits run as they are in the editor.",
@@ -4613,6 +4618,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.3.1", version: "2.3.1", date: "2026-12-06", highlights: [
+            "The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac.",
+            "A new Editor Background theme lets the Markdown preview use the same background and colors as your editor.",
+            "On the Mac, Home and End move to the start and end of the line, and Shift-Home and Shift-End extend the selection."
+        ]),
         Release(id: "2.3.0", version: "2.3.0", date: "2026-12-03", highlights: [
             "A new Transform menu converts text to Title Case, camelCase, snake_case or kebab-case and encodes or decodes Base64 and URLs.",
             "On the Mac, the Toggle Sidebar button in the toolbar opens the table of contents while the sidebar is hidden.",

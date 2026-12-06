@@ -148,6 +148,19 @@ enum EditorLineTransform: String {
     case urlDecode
 }
 
+/// Reverse Lines, Remove Duplicate Lines and Remove Blank Lines change the
+/// whole document when nothing is selected or the whole document is selected.
+func editorLineTransformTargetsDocument(
+    _ transform: EditorLineTransform,
+    selection: NSRange,
+    documentLength: Int
+) -> Bool {
+    guard transform == .reverse || transform == .removeDuplicates || transform == .removeBlankLines else {
+        return false
+    }
+    return selection.length == 0 || (selection.location == 0 && selection.length >= documentLength)
+}
+
 struct EditorCommentDelimiters: Equatable {
     let open: String
     let close: String?
@@ -315,8 +328,10 @@ func editorLineTransform(
         case .reverse:
             bodies.reverse()
         case .removeDuplicates:
+            // Blank lines separate paragraphs, as in Markdown, so they are
+            // not duplicates of each other.
             var seen = Set<String>()
-            bodies = bodies.filter { seen.insert($0).inserted }
+            bodies = bodies.filter { $0.trimmingCharacters(in: .whitespaces).isEmpty || seen.insert($0).inserted }
         default:
             bodies = bodies.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }

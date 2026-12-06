@@ -6,6 +6,46 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.3.1] - 2026-12-06
+
+### Why Upgrade
+
+- The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac.
+- A new Editor Background theme lets the Markdown preview use the same background and colors as your editor.
+- On the Mac, Home and End move to the start and end of the line, and Shift-Home and Shift-End extend the selection.
+
+### Highlights
+
+- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines change the whole document when nothing is selected.
+- OpenCode Go completions work again, and AI Chat shows the provider's error message when a request fails.
+- Sort Lines keeps Windows (CRLF) line endings when it sorts a whole document.
+
+### Added
+
+- The Mac App Store version now has the run console. `Cmd+R` runs the current MeierScript, Python, JavaScript, Ruby, Perl, PHP, Lua, R, shell, PowerShell or Swift document with an interpreter installed on the Mac, inside the App Sandbox. Nothing is bundled or downloaded. The terminal in the project sidebar stays in the GitHub version only.
+- A new Editor Background theme for the Markdown preview on Mac, iPhone and iPad. It has no background of its own, so the preview shows the same window background as the editor, including translucency, and uses the text and syntax colors of your editor theme. PDF export still prints on white.
+
+### Fixes
+
+- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected, as in the command palette, and the change can be undone. Before, they did nothing without a selection. Selecting the whole document with Cmd+A also works in long files.
+- Remove Duplicate Lines keeps blank lines, so paragraphs in Markdown and other text stay separated.
+- OpenCode Go completions work again. The app now sends the session header that OpenCode Go requires and uses `deepseek-v4.1-flash` as the default model, because `deepseek-v4-flash` is no longer offered. A saved `deepseek-v4-flash` setting switches to the new default. When an OpenAI-compatible provider rejects a request, AI Chat shows the provider's error message instead of "returned no response" (#1146).
+- On the Mac, Home and End move to the start and end of the line, and Shift-Home and Shift-End extend the selection. Before, the keys did nothing in the editor. Key binding files that map Home and End to the paragraph or left/right line-end commands work too.
+- Sort Lines and Sort and Deduplicate Lines keep Windows (CRLF) and classic Mac (CR) line endings when they sort a whole document. Before, a CRLF file gained a blank line after every line and CR files were converted to LF.
+- The OpenCode Go provider name is no longer translated in the Danish, French and Spanish settings.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- No migration required. Existing documents, sessions, and preferences are preserved.
+
+### Maintenance
+
+- Development version 2.3.1 (build 1190).
+
 ## [v2.3.0] - 2026-12-03
 
 ### Why Upgrade

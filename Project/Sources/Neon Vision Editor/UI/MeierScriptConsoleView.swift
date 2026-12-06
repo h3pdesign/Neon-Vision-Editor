@@ -1,4 +1,4 @@
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
 import SwiftUI
 
 enum MeierScriptConsoleDefaults {

@@ -153,14 +153,20 @@ nonisolated struct ScriptInterpreter: Equatable, Sendable {
     }
 
     /// Resolves the tool for `command`. Python honors the interpreter chosen in
-    /// Settings and a `.venv`/`venv` next to the document.
+    /// Settings (direct build only) and a `.venv`/`venv` next to the document.
     func locate(_ command: Command, workingDirectory: URL?,
                 defaults: UserDefaults = .standard,
                 environment: [String: String] = ProcessInfo.processInfo.environment) -> URL? {
         let fileManager = FileManager.default
         if languageID == "python" {
+#if APP_STORE_BUILD
+            // The App Store build has no Python settings tab, so a path saved by
+            // the direct build (same container) can't be seen or cleared there.
+            let preferred = ""
+#else
             let preferred = (defaults.string(forKey: SettingsPreferenceKey.pythonInterpreterPath) ?? "")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
+#endif
             var candidates = preferred.isEmpty ? [] : [NSString(string: preferred).expandingTildeInPath]
             if let workingDirectory {
                 candidates += [".venv/bin/python3", ".venv/bin/python", "venv/bin/python3", "venv/bin/python"]

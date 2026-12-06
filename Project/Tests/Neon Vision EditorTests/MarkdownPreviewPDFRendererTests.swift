@@ -274,6 +274,65 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
         XCTAssertFalse(css.contains("0.96"))
     }
 
+    func testGitHubMarkdownPreviewKeepsItsPaletteInBothAppearances() {
+        let contentView = ContentView()
+#if os(visionOS)
+        XCTAssertFalse(ContentView.markdownPreviewTemplateOptions.contains { $0.id == "github-docs" })
+#else
+        XCTAssertTrue(ContentView.markdownPreviewTemplateOptions.contains { $0.id == "github-docs" })
+#endif
+
+        for (dark, background, link) in [(false, "#ffffff", "#0969da"), (true, "#0d1117", "#58a6ff")] {
+            let css = contentView.markdownPreviewCSS(template: "github-docs", preferDarkMode: dark)
+            XCTAssertTrue(css.components(separatedBy: "--md-content-background: ").last?.hasPrefix("\(background);") == true)
+            XCTAssertTrue(css.components(separatedBy: "--md-link-color: ").last?.hasPrefix("\(link);") == true)
+            XCTAssertTrue(css.contains("h1, h2 { border-bottom: 1px solid var(--md-hr-color); }"))
+            XCTAssertTrue(css.contains("--md-heading-color: var(--md-text-color);"))
+            XCTAssertTrue(css.contains("--md-accent-color: var(--md-link-color);"))
+            XCTAssertTrue(css.contains("--md-code-text: var(--md-text-color);"))
+            XCTAssertTrue(css.contains("--md-table-row-background: var(--md-code-background);"))
+        }
+    }
+
+    func testEditorBackgroundPreviewThemeUsesEditorSurfaceAndThemeColors() {
+        let contentView = ContentView()
+        let templateID = ContentView.markdownPreviewEditorBackgroundTemplateID
+#if os(visionOS)
+        XCTAssertFalse(ContentView.markdownPreviewTemplateOptions.contains { $0.id == templateID })
+#else
+        XCTAssertTrue(ContentView.markdownPreviewTemplateOptions.contains { $0.id == templateID })
+#endif
+
+        for dark in [false, true] {
+            // Expected colors come straight from the editor theme, not from the palette helper.
+            let editorTheme = currentEditorTheme(colorScheme: dark ? .dark : .light)
+            let expectedText = colorToHex(editorTheme.text)
+            let expectedLink = colorToHex(editorTheme.syntax.type)
+            let css = contentView.markdownPreviewCSS(template: templateID, preferDarkMode: dark)
+            XCTAssertTrue(css.contains("html, body, .content { background: transparent; }"))
+            // Read the template block itself; the print media rules after it
+            // redefine the text and link colors for PDF output.
+            let templateBlock = css.components(separatedBy: "--md-body-background: transparent;").last ?? ""
+            XCTAssertTrue(templateBlock.contains("--md-content-background: transparent;"))
+            XCTAssertTrue(templateBlock.contains("--md-text-color: \(expectedText);"))
+            XCTAssertTrue(templateBlock.contains("--md-link-color: \(expectedLink);"))
+            // PDF export keeps its forced white page after the template overrides.
+            let templateRange = css.range(of: "html, body, .content { background: transparent; }")
+            let pdfRange = css.range(of: "body.pdf-export {")
+            XCTAssertNotNil(templateRange)
+            XCTAssertNotNil(pdfRange)
+            let pdfRule = (css.components(separatedBy: "body.pdf-export {").dropFirst().first ?? "")
+                .components(separatedBy: "}").first ?? ""
+            XCTAssertTrue(pdfRule.contains("background: #ffffff !important;"))
+            if let templateRange, let pdfRange {
+                XCTAssertLessThan(templateRange.lowerBound, pdfRange.lowerBound)
+            }
+        }
+
+        let defaultCSS = contentView.markdownPreviewCSS(template: "default")
+        XCTAssertFalse(defaultCSS.contains("html, body, .content { background: transparent; }"))
+    }
+
     func testDistinctMarkdownPreviewThemesIncludeTheirLayoutTreatment() {
         let contentView = ContentView()
 

@@ -383,14 +383,30 @@ final class GrokAIClientStreaming: AIClient {
 final class OpenAICompatibleAIClient: AIClient {
     private let apiKey: String
     private let baseURL: String
-    private let model: String
+    let model: String
     private let requestTimeout: TimeInterval
+    let extraHeaders: [String: String]
+    // The id of the latest request and its error. A request only writes its
+    // error while it is still the latest one, so a cancelled request that
+    // finishes late cannot overwrite the result of a retry.
+    private let errorState = NVELock<(requestID: UUID?, message: String?)>((nil, nil))
 
-    init(apiKey: String, baseURL: String, model: String, requestTimeout: TimeInterval = 45) {
+    init(
+        apiKey: String,
+        baseURL: String,
+        model: String,
+        requestTimeout: TimeInterval = 45,
+        extraHeaders: [String: String] = [:]
+    ) {
         self.apiKey = apiKey
         self.baseURL = baseURL
         self.model = model
         self.requestTimeout = Self.clampedTimeout(requestTimeout)
+        self.extraHeaders = extraHeaders
+    }
+
+    func lastErrorMessage() async -> String? {
+        errorState.withLock { $0.message }
     }
 
     func streamSuggestions(prompt: String) -> AsyncStream<String> {
@@ -398,6 +414,15 @@ final class OpenAICompatibleAIClient: AIClient {
             let apiKey = self.apiKey
             let model = self.model
             let requestTimeout = self.requestTimeout
+            let extraHeaders = self.extraHeaders
+            let errorState = self.errorState
+            let requestID = UUID()
+            errorState.withLock { $0 = (requestID, nil) }
+            let recordError: @Sendable (String) -> Void = { message in
+                errorState.withLock { state in
+                    if state.requestID == requestID { state.message = message }
+                }
+            }
             let endpoint = OpenAICompatibleAIClient.chatCompletionsURL(from: self.baseURL)
             let task = Task {
                 do {
@@ -406,29 +431,25 @@ final class OpenAICompatibleAIClient: AIClient {
                         continuation.finish()
                         return
                     }
-                    var request = URLRequest(url: url)
-                    request.httpMethod = "POST"
-                    AIClientNetwork.configure(&request)
-                    request.timeoutInterval = requestTimeout
-                    if !apiKey.isEmpty {
-                        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-                    }
-                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                    // OpenCode Zen models are reasoning models: they spend tokens
-                    // on reasoning_content before writing the answer to content.
-                    // The budget must cover reasoning AND the completion, or content
-                    // comes back empty with finish_reason "length".
-                    let body: [String: Any] = [
-                        "model": model,
-                        "messages": [["role": "user", "content": prompt]],
-                        "max_tokens": 1024
-                    ]
-                    request.httpBody = try JSONSerialization.data(withJSONObject: body)
+                    let request = try OpenAICompatibleAIClient.makeChatRequest(
+                        url: url,
+                        apiKey: apiKey,
+                        model: model,
+                        prompt: prompt,
+                        timeout: requestTimeout,
+                        extraHeaders: extraHeaders
+                    )
                     let session = AIClientNetwork.makeSession()
                     let (data, response) = try await session.data(for: request)
                     guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
                         let status = (response as? HTTPURLResponse)?.statusCode ?? -1
-                        AIActivityLog.record("OpenAI-compatible request failed: HTTP \(status) (model \(model))", level: .error, source: "Completion")
+                        let apiMessage = OpenAICompatibleAIClient.apiErrorMessage(from: data)
+                        let detail = apiMessage.map { ": \($0)" } ?? ""
+                        AIActivityLog.record("OpenAI-compatible request failed: HTTP \(status) (model \(model))\(detail)", level: .error, source: "Completion")
+                        if !Task.isCancelled {
+                            recordError(apiMessage.map { "The provider returned HTTP \(status): \($0)" }
+                                ?? "The provider returned HTTP \(status).")
+                        }
                         continuation.finish()
                         return
                     }
@@ -446,11 +467,74 @@ final class OpenAICompatibleAIClient: AIClient {
                     }
                 } catch {
                     AIActivityLog.record("OpenAI-compatible request error: \(error.localizedDescription)", level: .error, source: "Completion")
+                    if !Task.isCancelled {
+                        recordError(error.localizedDescription)
+                    }
                 }
                 continuation.finish()
             }
             continuation.onTermination = { _ in task.cancel() }
         }
+    }
+
+    // Builds the chat-completions request, including any provider headers such
+    // as OpenCode Go's x-opencode-session.
+    nonisolated static func makeChatRequest(
+        url: URL,
+        apiKey: String,
+        model: String,
+        prompt: String,
+        timeout: TimeInterval,
+        extraHeaders: [String: String]
+    ) throws -> URLRequest {
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        AIClientNetwork.configure(&request)
+        request.timeoutInterval = timeout
+        if !apiKey.isEmpty {
+            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        }
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        for (field, value) in extraHeaders {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
+        // OpenCode Zen models are reasoning models: they spend tokens
+        // on reasoning_content before writing the answer to content.
+        // The budget must cover reasoning AND the completion, or content
+        // comes back empty with finish_reason "length".
+        let body: [String: Any] = [
+            "model": model,
+            "messages": [["role": "user", "content": prompt]],
+            "max_tokens": 1024
+        ]
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        return request
+    }
+
+    // Builds the chat request this client would send, for tests.
+    func makeChatRequest(prompt: String) throws -> URLRequest? {
+        guard let url = Self.chatCompletionsURL(from: baseURL) else { return nil }
+        return try Self.makeChatRequest(
+            url: url,
+            apiKey: apiKey,
+            model: model,
+            prompt: prompt,
+            timeout: requestTimeout,
+            extraHeaders: extraHeaders
+        )
+    }
+
+    // Reads the human-readable message from an error body, either
+    // {"error":{"message":…}} (OpenAI and OpenCode) or {"message":…}.
+    nonisolated static func apiErrorMessage(from data: Data) -> String? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        let nested = (object["error"] as? [String: Any])?["message"] as? String
+        let message = (nested ?? object["message"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let message, !message.isEmpty else { return nil }
+        return String(message.prefix(300))
     }
 
     // Accepts either a full chat-completions URL or a base URL and normalizes to
@@ -535,16 +619,36 @@ private nonisolated func isLoopbackOpenAICompatibleHost(_ host: String) -> Bool 
 
 // Fixed configuration for the hosted OpenCode Go (OpenCode Zen) endpoint. Like
 // the other providers, the model is fixed in code rather than user-selectable.
-// deepseek-v4-flash is chosen for the highest rate limits among the supported
-// models. Note: only the OpenAI-compatible models (GLM, DeepSeek, Kimi) work via
-// this /chat/completions client; MiniMax and Qwen use OpenCode's Anthropic-style
+// deepseek-v4.1-flash is chosen for the highest rate limits among the supported
+// models (deepseek-v4-flash was removed from OpenCode Go, #1146). Note: only the
+// OpenAI-compatible models (GLM, DeepSeek, Kimi) work via this /chat/completions client; MiniMax and Qwen use OpenCode's Anthropic-style
 // /v1/messages endpoint, so the default must stay an OpenAI-compatible model.
 // These are reasoning models (they spend a large token budget on reasoning before
 // the answer), so completion latency is high — best used on demand, not inline.
 // Available models: https://opencode.ai/zen/go/v1/models
 enum OpenCodeGoConfig {
     static let baseURL = "https://opencode.ai/zen/go/v1"
-    static let defaultModel = "deepseek-v4-flash"
+    nonisolated static let defaultModel = "deepseek-v4.1-flash"
+    // Model ids OpenCode Go no longer serves; a saved one falls back to the default.
+    nonisolated static let retiredModels: Set<String> = ["deepseek-v4-flash"]
+    // The gateway rejects chat requests without this header (MissingSessionID, #1146).
+    nonisolated static let sessionHeaderField = "x-opencode-session"
+    // One session id per app run, so the gateway can route requests consistently.
+    nonisolated static let sessionID = UUID().uuidString.lowercased()
+
+    nonisolated static func resolvedModel(_ configured: String?) -> String {
+        let model = configured?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return model.isEmpty || retiredModels.contains(model) ? defaultModel : model
+    }
+
+    static func makeClient(apiKey: String, configuredModel: String?) -> OpenAICompatibleAIClient {
+        OpenAICompatibleAIClient(
+            apiKey: apiKey,
+            baseURL: baseURL,
+            model: resolvedModel(configuredModel),
+            extraHeaders: [sessionHeaderField: sessionID]
+        )
+    }
 }
 
 // Fixed configuration for the hosted Cheaper Inference endpoint, an
@@ -626,9 +730,7 @@ struct AIClientFactory {
             return AppleIntelligenceAIClient()
         case .openCodeGo:
             if let key = openCodeGoKeyProvider()?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty {
-                let configuredModel = openCodeGoModelProvider()?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                let model = configuredModel.isEmpty ? OpenCodeGoConfig.defaultModel : configuredModel
-                return OpenAICompatibleAIClient(apiKey: key, baseURL: OpenCodeGoConfig.baseURL, model: model)
+                return OpenCodeGoConfig.makeClient(apiKey: key, configuredModel: openCodeGoModelProvider())
             }
             // Fallback to Apple Intelligence when no OpenCode Go key.
             return AppleIntelligenceAIClient()

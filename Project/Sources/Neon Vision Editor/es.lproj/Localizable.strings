@@ -1091,7 +1091,7 @@
 "Open with Blank Document" = "Abrir con documento vacío";
 "OpenAI" = "OpenAI";
 "OpenAI API Token Required" = "Se requiere el token de la API de OpenAI";
-"OpenCode Go" = "Abrir código Go";
+"OpenCode Go" = "OpenCode Go";
 "OpenCode Go API Token Required" = "Se requiere el token de la API de OpenCode Go";
 "Opens a file from disk" = "Abre un archivo desde el disco";
 "Opens a file picker" = "Abre un selector de archivos";
@@ -2034,6 +2034,7 @@
 "Python, JavaScript, Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell and Swift files run with an interpreter installed on your Mac, for example with Homebrew or the Xcode Command Line Tools. Output appears on the left, errors on the right." = "Los archivos de Python, JavaScript, Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell y Swift se ejecutan con un intérprete instalado en tu Mac, por ejemplo con Homebrew o las Xcode Command Line Tools. La salida aparece a la izquierda y los errores a la derecha.";
 "Checks the syntax without running the script, where the interpreter offers a check. Click the error in the status bar to jump to its line." = "Comprueba la sintaxis sin ejecutar el script, si el intérprete ofrece una comprobación. Haz clic en el error de la barra de estado para ir a su línea.";
 "The console opens when you run a script and stays hidden otherwise. Auto-Check and Auto-Run work as for MeierScript. Python uses the interpreter set in Settings or a .venv next to the file." = "La consola se abre al ejecutar un script y, si no, permanece oculta. La comprobación y la ejecución automáticas funcionan como en MeierScript. Python usa el intérprete elegido en Ajustes o un .venv junto al archivo.";
+"The console opens when you run a script and stays hidden otherwise. Auto-Check and Auto-Run work as for MeierScript. Python uses a .venv next to the file or a standard Python 3 installation." = "La consola se abre al ejecutar un script y, si no, permanece oculta. La comprobación y la ejecución automáticas funcionan como en MeierScript. Python usa un .venv junto al archivo o una instalación estándar de Python 3.";
 "Scripts run with Neon Vision Editor's permissions and reach only files the app may access. Unsaved edits run as they are in the editor." = "Los scripts se ejecutan con los permisos de Neon Vision Editor y solo acceden a los archivos a los que la app puede acceder. Los cambios sin guardar se ejecutan tal como están en el editor.";
 "Working Directory" = "Directorio de trabajo";
 "A script starts in the folder of its file, shown in the console toolbar, so relative paths such as data.csv are read from there. A new document that was never saved starts in the app's own folder." = "Un script empieza en la carpeta de su archivo, que se muestra en la barra de la consola, así que las rutas relativas como data.csv se leen desde ahí. Un documento nuevo que nunca se ha guardado empieza en la carpeta propia de la app.";
@@ -2164,3 +2165,20 @@
 "Text Transforms" = "Transformaciones de texto";
 "Text Transforms: A new Transform menu converts text to Title Case, camelCase, snake_case or kebab-case and encodes or decodes Base64 and URLs." = "Transformaciones de texto: Un nuevo menú Transformar convierte el texto a Mayúsculas Iniciales, camelCase, snake_case o kebab-case y codifica o decodifica Base64 y URL.";
 "What’s New in v2.3.0" = "Novedades de la v2.3.0";
+"The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac." = "La versión de la Mac App Store ya incluye la consola de ejecución: Cmd+R ejecuta tus scripts con los intérpretes instalados en el Mac.";
+"Run Console: The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac." = "Consola de ejecución: La versión de la Mac App Store ya incluye la consola de ejecución: Cmd+R ejecuta tus scripts con los intérpretes instalados en el Mac.";
+"A new Editor Background theme lets the Markdown preview use the same background and colors as your editor." = "El nuevo tema Fondo del editor da a la vista previa de Markdown el mismo fondo y los mismos colores que tu editor.";
+"Preview Theme: A new Editor Background theme lets the Markdown preview use the same background and colors as your editor." = "Tema de vista previa: El nuevo tema Fondo del editor da a la vista previa de Markdown el mismo fondo y los mismos colores que tu editor.";
+"On the Mac, Home and End move to the start and end of the line, and Shift-Home and Shift-End extend the selection." = "En Mac, Inicio y Fin van al principio y al final de la línea, y Mayús-Inicio y Mayús-Fin amplían la selección.";
+"Home and End: On the Mac, Home and End move to the start and end of the line, and Shift-Home and Shift-End extend the selection." = "Inicio y Fin: En Mac, Inicio y Fin van al principio y al final de la línea, y Mayús-Inicio y Mayús-Fin amplían la selección.";
+"Reverse Lines, Remove Duplicate Lines and Remove Blank Lines change the whole document when nothing is selected." = "Invertir líneas, Eliminar líneas duplicadas y Eliminar líneas en blanco cambian todo el documento si no hay nada seleccionado.";
+"Line Cleanup: Reverse Lines, Remove Duplicate Lines and Remove Blank Lines change the whole document when nothing is selected." = "Limpieza de líneas: Invertir líneas, Eliminar líneas duplicadas y Eliminar líneas en blanco cambian todo el documento si no hay nada seleccionado.";
+"OpenCode Go completions work again, and AI Chat shows the provider's error message when a request fails." = "Las sugerencias de OpenCode Go vuelven a funcionar, y el chat de IA muestra el mensaje de error del proveedor cuando falla una solicitud.";
+"OpenCode Go: OpenCode Go completions work again, and AI Chat shows the provider's error message when a request fails." = "OpenCode Go: Las sugerencias de OpenCode Go vuelven a funcionar, y el chat de IA muestra el mensaje de error del proveedor cuando falla una solicitud.";
+"Sort Lines keeps Windows (CRLF) line endings when it sorts a whole document." = "Ordenar líneas conserva los finales de línea de Windows (CRLF) al ordenar todo el documento.";
+"Line Sorting: Sort Lines keeps Windows (CRLF) line endings when it sorts a whole document." = "Ordenar líneas: Ordenar líneas conserva los finales de línea de Windows (CRLF) al ordenar todo el documento.";
+"Preview Theme" = "Tema de vista previa";
+"Home and End" = "Inicio y Fin";
+"Line Sorting" = "Ordenar líneas";
+"What’s New in v2.3.1" = "Novedades de la v2.3.1";
+"Release highlights for v2.3.1." = "Lo más destacado de la v2.3.1.";

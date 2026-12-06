@@ -674,6 +674,19 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertFalse(canvas.handleVimCommand("x"))
     }
 
+    func testVimNormalModeHomeAndEndMoveToLineBoundaries() {
+        let (_, canvas, _) = makeCanvas(source: "first line\nsecond line\nthird", language: "plain", caret: 17)
+        NotificationCenter.default.post(
+            name: .vimModeStateDidChange,
+            object: nil,
+            userInfo: ["insertMode": false]
+        )
+        XCTAssertTrue(canvas.handleVimCommand("\u{F729}", keyCode: 115))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 11, length: 0))
+        XCTAssertTrue(canvas.handleVimCommand("\u{F72B}", keyCode: 119))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 22, length: 0))
+    }
+
     func testWhitespaceInspectionReadsTheVisibleLine() {
         let (_, canvas, _) = makeCanvas(source: "value\t  \nnext", language: "plain", caret: 6)
         let result = expectation(description: "whitespace result")
@@ -1920,6 +1933,42 @@ final class VirtualEditorLayoutTests: XCTestCase {
 
         canvas.doCommand(by: #selector(NSResponder.moveToEndOfDocumentAndModifySelection(_:)))
         XCTAssertEqual(canvas.selectedRange(), NSRange(location: 0, length: (source as NSString).length))
+    }
+
+    func testHomeAndEndMoveToLineBoundaries() throws {
+        let (_, canvas, _) = makeCanvas(source: "first line\nsecond line\nthird", language: "plain", caret: 17)
+        func press(_ keyCode: UInt16, _ character: String, shift: Bool = false) throws {
+            let event = try XCTUnwrap(NSEvent.keyEvent(
+                with: .keyDown, location: .zero,
+                modifierFlags: shift ? [.shift, .function] : [.function],
+                timestamp: 0, windowNumber: 0, context: nil,
+                characters: character, charactersIgnoringModifiers: character,
+                isARepeat: false, keyCode: keyCode
+            ))
+            canvas.keyDown(with: event)
+        }
+
+        try press(115, "\u{F729}")
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 11, length: 0))
+        try press(119, "\u{F72B}", shift: true)
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 11, length: 11))
+        try press(119, "\u{F72B}")
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 22, length: 0))
+        try press(115, "\u{F729}", shift: true)
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 11, length: 11))
+    }
+
+    func testParagraphAndLeftRightLineSelectorsMoveToLineBoundaries() {
+        let (_, canvas, _) = makeCanvas(source: "first line\nsecond line\nthird", language: "plain", caret: 17)
+
+        canvas.doCommand(by: #selector(NSResponder.moveToBeginningOfParagraph(_:)))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 11, length: 0))
+        canvas.doCommand(by: #selector(NSResponder.moveToRightEndOfLine(_:)))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 22, length: 0))
+        canvas.doCommand(by: #selector(NSResponder.moveToLeftEndOfLineAndModifySelection(_:)))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 11, length: 11))
+        canvas.doCommand(by: #selector(NSResponder.moveToEndOfParagraph(_:)))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 22, length: 0))
     }
 
     func testOptionDeleteRemovesWordToLeftOfInsertionPoint() {

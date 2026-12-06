@@ -1059,9 +1059,7 @@ extension ContentView {
             return
         }
         guard !requiresMaterializedEditorTransform() else { return }
-        let source = currentContentBinding.wrappedValue
-        let lines = source.components(separatedBy: .newlines).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-        currentContentBinding.wrappedValue = lines.joined(separator: "\n")
+        currentContentBinding.wrappedValue = Self.sortedLines(currentContentBinding.wrappedValue)
     }
 
     func sortSelectedLinesUniquely() {
@@ -1074,16 +1072,10 @@ extension ContentView {
     }
 
     /// Applies a line transform to the selected lines, or to the whole
-    /// document when nothing is selected.
+    /// document when nothing is selected. The editor decides, so the edit
+    /// lands in the focused pane and can be undone.
     func transformSelectedLinesOrDocument(_ transform: EditorLineTransform) {
-        if hasEditorSelection {
-            transformSelectedLines(transform)
-            return
-        }
-        guard !requiresMaterializedEditorTransform() else { return }
-        let source = currentContentBinding.wrappedValue
-        guard let updated = Self.documentLineTransform(source, transform: transform) else { return }
-        currentContentBinding.wrappedValue = updated
+        transformSelectedLines(transform)
     }
 
     static func documentLineTransform(_ source: String, transform: EditorLineTransform) -> String? {
@@ -1096,14 +1088,6 @@ extension ContentView {
         return (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
     }
 
-    /// True for any non-empty selection, including one within a single line,
-    /// so a selection is never widened to the whole document.
-    private var hasEditorSelection: Bool {
-        guard currentSelectionSnapshotTabID == viewModel.selectedTabID,
-              let range = currentSelectionSnapshotRange else { return false }
-        return range.length > 0
-    }
-
     private var hasMultiLineEditorSelection: Bool {
         guard currentSelectionSnapshotTabID == viewModel.selectedTabID,
               let range = currentSelectionSnapshotRange,
@@ -1112,10 +1096,39 @@ extension ContentView {
     }
 
     static func sortedUniqueLines(_ source: String) -> String {
-        let sortedLines = source.components(separatedBy: .newlines)
-            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-        var seen = Set<String>()
-        return sortedLines.filter { seen.insert($0).inserted }.joined(separator: "\n")
+        sortedLines(source, unique: true)
+    }
+
+    /// Sorts the lines of a whole document. Each line break (LF, CRLF or CR)
+    /// stays at its position, so CRLF, CR-only and mixed documents keep their
+    /// line endings instead of gaining blank lines or turning into LF.
+    static func sortedLines(_ source: String, unique: Bool = false) -> String {
+        var bodies: [String] = []
+        var lineEnds: [String] = []
+        var current = ""
+        for character in source {
+            if character == "\r\n" || character == "\n" || character == "\r" {
+                bodies.append(current)
+                lineEnds.append(String(character))
+                current = ""
+            } else {
+                current.append(character)
+            }
+        }
+        bodies.append(current)
+        bodies.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        if unique {
+            var seen = Set<String>()
+            bodies = bodies.filter { seen.insert($0).inserted }
+        }
+        var result = ""
+        for (index, body) in bodies.enumerated() {
+            result += body
+            if index < bodies.count - 1 {
+                result += lineEnds[index]
+            }
+        }
+        return result
     }
 
     func joinSelectedLines() {

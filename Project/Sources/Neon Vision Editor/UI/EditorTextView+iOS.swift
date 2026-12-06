@@ -3500,13 +3500,22 @@ struct CustomTextEditor: UIViewRepresentable {
             guard let rawTransform = notification.object as? String,
                   let transform = EditorLineTransform(rawValue: rawTransform),
                   let textView,
-                  textView.isEditable,
-                  let result = editorLineTransform(
-                      in: textView.text ?? "",
-                      selectedRange: textView.selectedRange,
-                      transform: transform,
-                      language: language
-                  ) else {
+                  textView.isEditable else {
+                return
+            }
+            let text = textView.text ?? ""
+            let documentLength = (text as NSString).length
+            let selectedRange = editorLineTransformTargetsDocument(
+                transform,
+                selection: textView.selectedRange,
+                documentLength: documentLength
+            ) ? NSRange(location: 0, length: documentLength) : textView.selectedRange
+            guard let result = editorLineTransform(
+                in: text,
+                selectedRange: selectedRange,
+                transform: transform,
+                language: language
+            ) else {
                 return
             }
 

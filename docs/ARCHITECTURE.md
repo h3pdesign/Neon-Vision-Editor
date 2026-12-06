@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-03 (v2.3.0 release-aligned architecture)
+Last updated: 2026-12-06 (v2.3.1 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -8,6 +8,15 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
+
+### v2.3.1 (2026-12-06)
+
+- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines change the whole document when nothing is selected.
+- OpenCode Go completions work again, and AI Chat shows the provider's error message when a request fails.
+- Sort Lines keeps Windows (CRLF) line endings when it sorts a whole document.
+- Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected, as in the command palette, and the change can be undone. Before, they did nothing without a selection. Selecting the whole document with Cmd+A also works in long files.
+- Remove Duplicate Lines keeps blank lines, so paragraphs in Markdown and other text stay separated.
+- OpenCode Go completions work again. The app now sends the session header that OpenCode Go requires and uses `deepseek-v4.1-flash` as the default model, because `deepseek-v4-flash` is no longer offered. A saved `deepseek-v4-flash` setting switches to the new default. When an OpenAI-compatible provider rejects a request, AI Chat shows the provider's error message instead of "returned no response" (#1146).
 
 ### v2.3.0 (2026-12-03)
 
@@ -17,15 +26,6 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 - Check MeierScript Syntax accepts a shebang such as `#!/usr/bin/env meierscript` on the first line. Before, it reported the `#` as an error.
 - A file without the `.meierscript` extension opens as MeierScript when its first line is a MeierScript shebang.
 - A language chosen in the Language menu stays when the file is reloaded after a change on disk. Before, a MeierScript file without the extension could fall back to Plain Text.
-
-### v2.2.7 (2026-11-24)
-
-- Toggle Comment (⌘/), Duplicate Line (⌥⇧⌘↓) and Delete Line (⇧⌘K) in the Mac Editor menu and on the iPad keyboard.
-- The table of contents sidebar can sit on the right of the editor on the Mac, and its text size can be changed.
-- The Copy button on a code block in the Markdown preview copies the code to the clipboard. Before, it did nothing ([#1081](https://github.com/h3pdesign/Neon-Vision-Editor/issues/1081)).
-- A single quote in a Markdown preview code block shows as `'`, not `&#39;` ([#1082](https://github.com/h3pdesign/Neon-Vision-Editor/issues/1082)).
-- On the Mac, closing restored tabs one after another no longer quits the app, and closing the last window keeps its documents from reopening at the next launch ([#1085](https://github.com/h3pdesign/Neon-Vision-Editor/issues/1085)).
-- On the Mac, folders you expanded in the project sidebar stay expanded when you open a file from it. Before, the file opened in a new tab whose sidebar showed every folder collapsed except the one holding the file.
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->
@@ -378,11 +378,11 @@ PDF export measures the rendered document, keeps capture anchored at the top, an
 - `Data/GitViewModel.swift` exposes status, history, fetch/pull/push, and commit details to SwiftUI.
 - `UI/SidebarViews+GitTab.swift` renders Git-specific sidebar content.
 - `UI/IntegratedTerminalContent.swift` owns the PTY-backed macOS terminal session used by the sidebar and standalone terminal panel. A detached task decodes PTY bytes (`TerminalUTF8Decoder`) and applies them to the bounded primary screen in `Core/TerminalScreenBuffer.swift`, which handles CR/LF/BS/TAB, cursor movement, erase commands, and SGR styles, then publishes coalesced changed-text patches. Alternate-screen programs remain unsupported.
-- `Core/ScriptInterpreter.swift`, `Core/MeierScriptRunner.swift`, and `UI/MeierScriptConsoleView.swift` form the run console. `ScriptInterpreter` lists the interpreters per language (looked up in Homebrew, Xcode developer tool, and system locations; nothing is bundled) and how source reaches them (stdin or a private temporary file), plus optional syntax-check commands and diagnostic-line patterns. `MeierScriptRunner` uses the `meierscript` CLI from an installed SidUI Editor or SidUI Viewer. Scripts start in the folder of their file. The console view compiles only for `os(macOS) && !APP_STORE_BUILD`.
+- `Core/ScriptInterpreter.swift`, `Core/MeierScriptRunner.swift`, and `UI/MeierScriptConsoleView.swift` form the run console. `ScriptInterpreter` lists the interpreters per language (looked up in Homebrew, Xcode developer tool, and system locations; nothing is bundled) and how source reaches them (stdin or a private temporary file), plus optional syntax-check commands and diagnostic-line patterns. `MeierScriptRunner` uses the `meierscript` CLI from an installed SidUI Editor or SidUI Viewer. Scripts start in the folder of their file. The console compiles for macOS in both the direct and the App Store build; scripts inherit the app's sandbox.
 - `scripts/nve` is the direct macOS command-line helper that forwards file-open requests through Launch Services.
 - `Core/RemoteSessionStore.swift` owns saved remote targets, broker state, remote browsing, open/save, and revision conflicts.
 
-Git, terminal, and run-console process execution remain macOS-only; the terminal and run console are also excluded from App Store builds. The command-line helper is not an embedded executable in App Store builds, does not read file contents itself, and must not request Full Disk Access, Accessibility, administrator permission, or weakened App Sandbox settings.
+Git, terminal, and run-console process execution remain macOS-only; the terminal is also excluded from App Store builds. The command-line helper is not an embedded executable in App Store builds, does not read file contents itself, and must not request Full Disk Access, Accessibility, administrator permission, or weakened App Sandbox settings.
 
 Remote access is opt-in. macOS owns SSH and broker-host execution; iPhone, iPad, and visionOS are attach clients. Remote-session work must not log document contents, prompts, tokens, or sensitive paths beyond user-visible diagnostics.
 

@@ -1059,9 +1059,7 @@ extension ContentView {
             return
         }
         guard !requiresMaterializedEditorTransform() else { return }
-        let source = currentContentBinding.wrappedValue
-        let lines = source.components(separatedBy: .newlines).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-        currentContentBinding.wrappedValue = lines.joined(separator: "\n")
+        currentContentBinding.wrappedValue = Self.sortedLines(currentContentBinding.wrappedValue)
     }
 
     func sortSelectedLinesUniquely() {
@@ -1098,10 +1096,39 @@ extension ContentView {
     }
 
     static func sortedUniqueLines(_ source: String) -> String {
-        let sortedLines = source.components(separatedBy: .newlines)
-            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-        var seen = Set<String>()
-        return sortedLines.filter { seen.insert($0).inserted }.joined(separator: "\n")
+        sortedLines(source, unique: true)
+    }
+
+    /// Sorts the lines of a whole document. Each line break (LF, CRLF or CR)
+    /// stays at its position, so CRLF, CR-only and mixed documents keep their
+    /// line endings instead of gaining blank lines or turning into LF.
+    static func sortedLines(_ source: String, unique: Bool = false) -> String {
+        var bodies: [String] = []
+        var lineEnds: [String] = []
+        var current = ""
+        for character in source {
+            if character == "\r\n" || character == "\n" || character == "\r" {
+                bodies.append(current)
+                lineEnds.append(String(character))
+                current = ""
+            } else {
+                current.append(character)
+            }
+        }
+        bodies.append(current)
+        bodies.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        if unique {
+            var seen = Set<String>()
+            bodies = bodies.filter { seen.insert($0).inserted }
+        }
+        var result = ""
+        for (index, body) in bodies.enumerated() {
+            result += body
+            if index < bodies.count - 1 {
+                result += lineEnds[index]
+            }
+        }
+        return result
     }
 
     func joinSelectedLines() {

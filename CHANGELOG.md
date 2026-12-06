@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.3.2] - 2026-12-06
+
 ### Why Upgrade
 
 - On the Mac, a new tab accepts typing and pasting without a click in the editor first.

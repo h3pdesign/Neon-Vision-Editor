@@ -713,6 +713,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.3.2": ("Einfügen in neuen Tabs", "Auf dem Mac nimmt ein neuer Tab Eingaben sofort an. Text mit Kommas bleibt beim Einfügen im Editor.", ["Mac"]),
         "v2.3.1": ("Ausführungskonsole im App Store, Vorschau im Editor-Design und Pos1/Ende", "Die Mac-App-Store-Version führt Skripte jetzt mit Cmd+R in der Ausführungskonsole aus. Das Design „Editor-Hintergrund“ gibt der Markdown-Vorschau die Farben deines Editors, Pos1 und Ende funktionieren auf dem Mac, und OpenCode Go vervollständigt wieder.", ["Ausführen", "Markdown", "Mac"]),
         "v2.3.0": ("Textumwandlungen, Inhaltsverzeichnis in der Symbolleiste und Farbfelder in JSON", "Ein neues Umwandeln-Menü schreibt Text in Titelschreibweise, camelCase, snake_case oder kebab-case um, kodiert Base64 und URLs und räumt Zeilen auf. Auf dem Mac öffnet die Seitenleisten-Taste das Inhaltsverzeichnis, KI-Vorschläge mitten in der Zeile erscheinen in einer Blase unter der Zeile, und HEX-Farben in JSON zeigen Farbfelder.", ["Bearbeiten", "Navigation", "Mac"]),
         "v2.2.7": ("Zeilenbefehle für die Auswahl und Markdown-Codeblöcke", "Zeilen verbinden, Zeile löschen, Kommentar ein/aus und Zeilen sortieren ändern nur die ausgewählten Zeilen statt des ganzen Dokuments. Die Kopieren-Taste in Markdown-Codeblöcken funktioniert, und auf dem Mac bleiben aufgeklappte Ordner der Projektleiste beim Öffnen einer Datei aufgeklappt.", ["Bearbeiten", "Markdown", "Mac"]),
@@ -770,6 +771,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.3.2": ("Indsæt i nye faner", "På Mac er nye faner klar til indtastning med det samme. Indsat tekst med kommaer bliver i editoren.", ["Mac"]),
         "v2.3.1": ("Kørselskonsol i App Store, forhåndsvisning i editorens tema og Home/End", "Mac App Store-versionen kører nu scripts med Cmd+R i kørselskonsollen. Temaet Editorbaggrund giver Markdown-forhåndsvisningen din editors farver, Home og End virker på Mac, og OpenCode Go-forslag virker igen.", ["Kørsel", "Markdown", "Mac"]),
         "v2.3.0": ("Teksttransformationer, indholdsfortegnelse i værktøjslinjen og farvefelter i JSON", "En ny Transformér-menu skriver tekst om til Store Forbogstaver, camelCase, snake_case eller kebab-case, koder Base64 og URL'er og rydder op i linjer. På Mac åbner sidepanelknappen indholdsfortegnelsen, AI-forslag midt i en linje vises i en boble under linjen, og HEX-farver i JSON viser farvefelter.", ["Redigering", "Navigation", "Mac"]),
         "v2.2.7": ("Linjekommandoer for markeringen og Markdown-kodeblokke", "Sammenføj linjer, Slet linje, Slå kommentar til/fra og Sortér linjer ændrer kun de markerede linjer i stedet for hele dokumentet. Kopiér-knappen i Markdown-kodeblokke virker, og på Mac forbliver udfoldede mapper i projektsidepanelet udfoldet, når du åbner en fil.", ["Redigering", "Markdown", "Mac"]),
@@ -827,6 +829,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.3.2": ("Collage dans les nouveaux onglets", "Sur Mac, un nouvel onglet accepte immédiatement la saisie. Le texte collé contenant des virgules reste dans l’éditeur.", ["Mac"]),
         "v2.3.1": ("Console d’exécution sur l’App Store, aperçu aux couleurs de l’éditeur et Début/Fin", "La version Mac App Store exécute désormais les scripts avec Cmd+R dans la console d’exécution. Le thème Arrière-plan de l’éditeur donne à l’aperçu Markdown les couleurs de votre éditeur, Début et Fin fonctionnent sur Mac, et les complétions OpenCode Go fonctionnent de nouveau.", ["Exécution", "Markdown", "Mac"]),
         "v2.3.0": ("Transformations de texte, sommaire dans la barre d’outils et pastilles de couleur en JSON", "Un nouveau menu Transformer convertit le texte en Majuscules Initiales, camelCase, snake_case ou kebab-case, encode le Base64 et les URL et nettoie les lignes. Sur Mac, le bouton de la barre latérale ouvre le sommaire, les suggestions d’IA en milieu de ligne s’affichent dans une bulle sous la ligne, et les couleurs HEX en JSON affichent des pastilles.", ["Édition", "Navigation", "Mac"]),
         "v2.2.7": ("Commandes de ligne sur la sélection et blocs de code Markdown", "Joindre les lignes, Supprimer la ligne, Activer/désactiver le commentaire et Trier les lignes ne modifient plus que les lignes sélectionnées au lieu de tout le document. Le bouton Copier des blocs de code Markdown fonctionne, et sur Mac les dossiers ouverts de la barre latérale du projet restent ouverts quand vous ouvrez un fichier.", ["Édition", "Markdown", "Mac"]),
@@ -884,6 +887,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.3.2": ("Pegar en nuevas pestañas", "En el Mac, una pestaña nueva admite escritura de inmediato. El texto pegado con comas permanece en el editor.", ["Mac"]),
         "v2.3.1": ("Consola de ejecución en la App Store, vista previa con el tema del editor e Inicio/Fin", "La versión de la Mac App Store ya ejecuta scripts con Cmd+R en la consola de ejecución. El tema Fondo del editor da a la vista previa de Markdown los colores de tu editor, Inicio y Fin funcionan en Mac, y las sugerencias de OpenCode Go vuelven a funcionar.", ["Ejecución", "Markdown", "Mac"]),
         "v2.3.0": ("Transformaciones de texto, índice en la barra de herramientas y muestras de color en JSON", "Un nuevo menú Transformar convierte el texto a Mayúsculas Iniciales, camelCase, snake_case o kebab-case, codifica Base64 y URL y limpia líneas. En Mac, el botón de la barra lateral abre el índice, las sugerencias de IA en medio de una línea aparecen en una burbuja bajo la línea, y los colores HEX en JSON muestran muestras de color.", ["Edición", "Navegación", "Mac"]),
         "v2.2.7": ("Comandos de línea sobre la selección y bloques de código Markdown", "Unir líneas, Eliminar línea, Alternar comentario y Ordenar líneas cambian solo las líneas seleccionadas en lugar de todo el documento. El botón Copiar de los bloques de código Markdown funciona y, en Mac, las carpetas abiertas de la barra lateral del proyecto siguen abiertas al abrir un archivo.", ["Edición", "Markdown", "Mac"]),
@@ -941,6 +945,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.3.2": ("新規タブへのペースト", "Macでは新規タブですぐに入力できます。カンマを含む文章をペーストしてもエディタに表示されます。", ["Mac"]),
         "v2.3.1": ("App Store版の実行コンソール、エディタと同じ見た目のプレビュー、Home/End", "Mac App Store版でもCmd+Rで実行コンソールからスクリプトを実行できます。「エディタの背景」テーマでMarkdownプレビューがエディタと同じ色になり、MacではHomeとEndが動作し、OpenCode Goの補完も再び使えます。", ["実行", "Markdown", "Mac"]),
         "v2.3.0": ("テキスト変換、ツールバーの目次、JSONのカラースウォッチ", "新しい「変換」メニューで、テキストをタイトルケース、camelCase、snake_case、kebab-caseに変換し、Base64やURLのエンコードと行の整理ができます。Macでは、サイドバーボタンから目次を開け、行の途中のAI候補は行の下の吹き出しに表示され、JSONのHEXカラーにはスウォッチが表示されます。", ["編集", "ナビゲーション", "Mac"]),
         "v2.2.7": ("選択範囲に働く行コマンドとMarkdownコードブロック", "行を結合、行を削除、コメントの切り替え、行の並べ替えは、書類全体ではなく選択した行だけを変更します。Markdownのコードブロックのコピーボタンが動作し、Macではファイルを開いてもプロジェクトサイドバーで開いたフォルダが開いたままになります。", ["編集", "Markdown", "Mac"]),
@@ -998,6 +1003,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.3.2": ("在新标签页中粘贴", "在 Mac 上，新标签页可立即接收输入。粘贴含逗号的普通文本时，文本会留在编辑器中。", ["Mac"]),
         "v2.3.1": ("App Store 版运行控制台、与编辑器一致的预览和 Home/End", "Mac App Store 版本现在可以按 Cmd+R 在运行控制台中运行脚本。“编辑器背景”主题让 Markdown 预览使用编辑器的颜色，Home 和 End 在 Mac 上可用，OpenCode Go 补全也恢复正常。", ["运行", "Markdown", "Mac"]),
         "v2.3.0": ("文本转换、工具栏中的目录和 JSON 颜色色块", "新的“转换”菜单可将文本转换为标题大小写、camelCase、snake_case 或 kebab-case，进行 Base64 和 URL 编码并整理行。在 Mac 上，侧边栏按钮可打开目录，行中间的 AI 建议显示在行下方的气泡中，JSON 中的 HEX 颜色会显示色块。", ["编辑", "导航", "Mac"]),
         "v2.2.7": ("作用于所选内容的行命令与 Markdown 代码块", "合并行、删除行、切换注释和排序行只更改所选的行，而不是整个文稿。Markdown 代码块的拷贝按钮可以使用；在 Mac 上，从项目侧边栏打开文件时，已展开的文件夹保持展开。", ["编辑", "Markdown", "Mac"]),

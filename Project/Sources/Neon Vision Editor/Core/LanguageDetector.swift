@@ -625,14 +625,34 @@ public struct LanguageDetector: Sendable {
     }
 
     private func looksLikeCSV(_ text: String) -> Bool {
-        let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
-        if lines.count < 2 { return false }
-        let sample = lines.prefix(6)
-        let counts = sample.map { line in line.filter { $0 == "," }.count }
-        guard let first = counts.first, first > 0 else { return false }
-        // A comma in one prose line must not classify subsequent ordinary lines
-        // as table rows. Require every sampled row to contain the same delimiter count.
-        let consistent = counts.dropFirst().allSatisfy { $0 == first }
-        return consistent
+        let rows = text.split(whereSeparator: \.isNewline).prefix(6)
+            .filter { !$0.allSatisfy(\.isWhitespace) }
+        guard rows.count >= 2 else { return false }
+        var expectedDelimiterCount: Int?
+        var hasUnambiguousSeparator = false
+        for row in rows {
+            var inQuotes = false
+            var atFieldStart = true
+            var delimiterCount = 0
+            for index in row.indices {
+                let character = row[index]
+                if character == "\"", inQuotes || atFieldStart {
+                    inQuotes.toggle()
+                } else if character == ",", !inQuotes {
+                    delimiterCount += 1
+                    let next = row.index(after: index)
+                    if next == row.endIndex || !row[next].isWhitespace {
+                        hasUnambiguousSeparator = true
+                    }
+                    atFieldStart = true
+                    continue
+                }
+                atFieldStart = false
+            }
+            guard !inQuotes, delimiterCount > 0,
+                  expectedDelimiterCount == nil || expectedDelimiterCount == delimiterCount else { return false }
+            expectedDelimiterCount = delimiterCount
+        }
+        return hasUnambiguousSeparator
     }
 }

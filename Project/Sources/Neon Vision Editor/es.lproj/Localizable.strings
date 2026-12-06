@@ -2182,3 +2182,17 @@
 "Line Sorting" = "Ordenar líneas";
 "What’s New in v2.3.1" = "Novedades de la v2.3.1";
 "Release highlights for v2.3.1." = "Lo más destacado de la v2.3.1.";
+"On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "En el Mac puedes escribir y pegar en una pestaña nueva sin hacer clic primero en el editor.";
+"Pasting paragraphs with commas keeps them in the text editor." = "Los párrafos pegados que contienen comas permanecen en el editor de texto.";
+"Pasting copied files opens them in the window where you pasted them." = "Los archivos copiados se abren en la ventana donde los pegas.";
+"CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "La detección de CSV reconoce las celdas entre comillas con comas y los saltos de línea de Windows.";
+"Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "El editor recupera el foco al activar una pestaña nativa sin foco. Si un campo ya tiene el foco, lo conserva.";
+"Clipboard file and text actions stay in the window where they started." = "Las acciones del portapapeles con archivos y texto se quedan en la ventana donde se iniciaron.";
+"What’s New in v2.3.2" = "Novedades de la v2.3.2";
+"Release highlights for v2.3.2." = "Lo más destacado de la v2.3.2.";
+"Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first." = "Editor: En el Mac puedes escribir y pegar en una pestaña nueva sin hacer clic primero en el editor.";
+"Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor." = "Flujo de trabajo: Los párrafos pegados que contienen comas permanecen en el editor de texto.";
+"Performance Updates: Pasting copied files opens them in the window where you pasted them." = "Rendimiento: Los archivos copiados se abren en la ventana donde los pegas.";
+"CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "Edición CSV/TSV: La detección de CSV reconoce las celdas entre comillas con comas y los saltos de línea de Windows.";
+"Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "Editor: El editor recupera el foco al activar una pestaña nativa sin foco. Si un campo ya tiene el foco, lo conserva.";
+"Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "Flujo de trabajo: Las acciones del portapapeles con archivos y texto se quedan en la ventana donde se iniciaron.";

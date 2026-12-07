@@ -2196,3 +2196,27 @@
 "CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV/TSV-redigering: CSV-genkendelse håndterer citerede celler med kommaer og rækker med Windows-linjeskift.";
 "Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "Editor: Editoren får fokus, når en fane uden fokus aktiveres. Et felt, der allerede har fokus, beholder det.";
 "Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "Arbejdsgang: Handlinger med filer og tekst fra udklipsholderen bliver i det oprindelige vindue.";
+
+/* v2.3.4 editing and welcome tour */
+"Changes the editor colors. The preview updates immediately." = "Ændrer editorens farver. Forhåndsvisningen opdateres med det samme.";
+"Choose Your Theme" = "Vælg dit tema";
+"Choose an editor theme during the first-run welcome tour." = "Vælg et editortema i velkomstguiden ved første start.";
+"Editor theme" = "Editortema";
+"Find the colors you enjoy reading. You can change them anytime in Settings." = "Find farver, du kan lide at læse med. Du kan altid ændre dem i Indstillinger.";
+"Move selected lines without losing the selection at the end of a file." = "Flyt markerede linjer uden at miste markeringen ved filens slutning.";
+"Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text." = "Flytning af markerede linjer bevarer markeringens grænser ved filslutningen, hele LF/CRLF-linjeskift og Unicode-tekst.";
+"Release highlights for v2.3.4." = "Højdepunkter i v2.3.4.";
+"Search Results" = "Søgeresultater";
+"Search Results: Search results refresh as you edit without jumping to another match." = "Søgeresultater: Søgeresultater opdateres, mens du redigerer, uden at springe til et andet resultat.";
+"Search Results: Typing after a search keeps the caret in place while match highlights update." = "Søgeresultater: Når du skriver efter en søgning, bliver markøren på sin plads, mens fremhævningerne opdateres.";
+"Search results refresh as you edit without jumping to another match." = "Søgeresultater opdateres, mens du redigerer, uden at springe til et andet resultat.";
+"Text Selection: Move selected lines without losing the selection at the end of a file." = "Tekstmarkering: Flyt markerede linjer uden at miste markeringen ved filens slutning.";
+"Text Selection: Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text." = "Tekstmarkering: Flytning af markerede linjer bevarer markeringens grænser ved filslutningen, hele LF/CRLF-linjeskift og Unicode-tekst.";
+"The first-run theme chooser previews editor colors before you start editing." = "Temavælgeren ved første start viser editorens farver, før du begynder at redigere.";
+"Theme Choice" = "Temavalg";
+"Theme Choice: Choose an editor theme during the first-run welcome tour." = "Temavalg: Vælg et editortema i velkomstguiden ved første start.";
+"Theme Choice: The first-run theme chooser previews editor colors before you start editing." = "Temavalg: Temavælgeren ved første start viser editorens farver, før du begynder at redigere.";
+"Theme preview: %@" = "Temaforhåndsvisning: %@";
+"Typing after a search keeps the caret in place while match highlights update." = "Når du skriver efter en søgning, bliver markøren på sin plads, mens fremhævningerne opdateres.";
+"What’s New in v2.3.4" = "Nyt i v2.3.4";
+"Your text, your colors." = "Din tekst, dine farver.";

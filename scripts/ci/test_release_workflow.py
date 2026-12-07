@@ -34,6 +34,7 @@ prep = load("release_prepare", "scripts/release_prepare.py")
 public = load("public_release", "scripts/ci/wait_for_public_release.py")
 cloud_module = load("cloud_counter", "scripts/cloud_build_number.py")
 required_checks = load("required_checks", "scripts/ci/wait_for_required_checks.py")
+localization = load("localization_audit", "scripts/ci/localization_audit.py")
 
 
 def fixture(root):
@@ -52,6 +53,12 @@ def fixture(root):
 
 
 class ReleaseWorkflowTests(unittest.TestCase):
+    def test_welcome_localization_keys_include_optional_and_standard_pages(self):
+        keys = localization.welcome_tour_keys()
+        self.assertIn("Choose Your Theme", keys)
+        self.assertIn("Find the colors you enjoy reading. You can change them anytime in Settings.", keys)
+        self.assertIn("Editor Essentials", keys)
+
     def test_generated_swift_release_notes_keep_backslashes_escaped(self):
         swift = (ROOT / "Project/Sources/Neon Vision Editor/UI/PanelsAndHelpers.swift").read_text(encoding="utf-8")
         updated = docs.update_welcome_tour_release_page(swift, "v9.9.9", ['- Press \u2325\u2318\\ for "Side by Side".'])

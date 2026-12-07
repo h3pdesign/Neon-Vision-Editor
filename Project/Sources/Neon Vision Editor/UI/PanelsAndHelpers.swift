@@ -338,6 +338,36 @@ struct EditorFindSessionState: Equatable {
         guard let selectedIndex, ranges.indices.contains(selectedIndex) else { return nil }
         return ranges[selectedIndex]
     }
+
+    /// Refresh highlights and replacement targets independently of editor navigation.
+    /// Only a new search or document may move the caret automatically.
+    @discardableResult
+    mutating func updateMatches(
+        _ result: ReleaseRuntimePolicy.FindSearchResult,
+        documentID: UUID,
+        fingerprint: String,
+        sourceRevision: Int,
+        caretLocation: Int
+    ) -> Bool {
+        let sameSearch = self.documentID == documentID && self.fingerprint == fingerprint
+        let nextIndex: Int?
+        if sameSearch, let selectedRange, let preservedIndex = result.ranges.firstIndex(of: selectedRange) {
+            nextIndex = preservedIndex
+        } else {
+            nextIndex = ReleaseRuntimePolicy.initialFindMatchIndex(in: result.ranges, caretLocation: caretLocation)
+        }
+        self = EditorFindSessionState(
+            ranges: result.ranges,
+            selectedIndex: nextIndex,
+            documentID: documentID,
+            fingerprint: fingerprint,
+            sourceRevision: sourceRevision,
+            isSearching: false,
+            errorMessage: result.errorMessage,
+            presentationRevision: presentationRevision &+ 1
+        )
+        return !sameSearch && nextIndex != nil
+    }
 }
 
 /// Compact find-and-replace controls embedded at the bottom of the editor.
@@ -2765,7 +2795,15 @@ struct WelcomeTourView: View {
         let toolbarItems: [ToolbarItemInfo]
     }
 
+    let showsThemeChooser: Bool
     let onFinish: () -> Void
+
+    init(showsThemeChooser: Bool = false, onFinish: @escaping () -> Void) {
+        self.showsThemeChooser = showsThemeChooser
+        self.onFinish = onFinish
+    }
+
+    @AppStorage(SettingsPreferenceKey.themeName) private var selectedTheme: String = "Neon Glow"
     @State private var selectedIndex: Int = 0
     @State private var showsMoreEditorSettings: Bool = false
     @State private var measuredPageHeights: [Int: CGFloat] = [:]
@@ -2787,7 +2825,20 @@ struct WelcomeTourView: View {
 #endif
     }
 
-    private let pages: [TourPage] = [
+    private var pages: [TourPage] {
+        showsThemeChooser ? [themeSelectionPage] + standardPages : standardPages
+    }
+
+    private let themeSelectionPage = TourPage(
+        title: "Choose Your Theme",
+        subtitle: "Find the colors you enjoy reading. You can change them anytime in Settings.",
+        bullets: [],
+        iconName: "paintpalette.fill",
+        colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.16, green: 0.55, blue: 0.86)],
+        toolbarItems: []
+    )
+
+    private let standardPages: [TourPage] = [
         TourPage(
             title: "What’s New in v2.3.2",
             subtitle: "Release highlights for v2.3.2.",
@@ -3258,7 +3309,9 @@ struct WelcomeTourView: View {
             .padding(.bottom, 16)
             .accessibilityElement(children: .combine)
 
-            if isWhatsNewPage(page) {
+            if page.title == themeSelectionPage.title {
+                themeSelectionControls
+            } else if isWhatsNewPage(page) {
                 whatsNewRows(bullets: displayBullets, compactLayout: compactLayout)
             } else if page.title == "Editor Essentials" {
                 recommendedEditorSettings(compactLayout: compactLayout)
@@ -3294,6 +3347,37 @@ struct WelcomeTourView: View {
                     }
             }
         )
+    }
+
+    private var themeSelectionControls: some View {
+        let previewTheme = currentEditorTheme(colorScheme: effectiveTourColorScheme)
+        return VStack(alignment: .leading, spacing: 16) {
+            Picker("Theme", selection: $selectedTheme) {
+                ForEach(editorThemeNames, id: \.self) { name in
+                    Text(verbatim: name).tag(name)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityLabel("Editor theme")
+            .accessibilityHint("Changes the editor colors. The preview updates immediately.")
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("// Neon Vision Editor")
+                    .foregroundStyle(previewTheme.syntax.comment)
+                Text(verbatim: "let message = \"Hello, world!\"")
+                    .foregroundStyle(previewTheme.syntax.string)
+                Text(verbatim: "let count = 42")
+                    .foregroundStyle(previewTheme.syntax.keyword)
+                Text("Your text, your colors.")
+                    .foregroundStyle(previewTheme.text)
+            }
+            .font(.system(.body, design: .monospaced))
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(previewTheme.background, in: RoundedRectangle(cornerRadius: 12))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text("Theme preview: \(selectedTheme)"))
+        }
     }
 
     private func recommendedEditorSettings(compactLayout: Bool) -> some View {

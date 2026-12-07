@@ -157,6 +157,64 @@ final class EditorLineTransformTests: XCTestCase {
         XCTAssertEqual(down.selectedRange, NSRange(location: 3, length: 0))
     }
 
+    func testMoveSelectionIncludingLineBreakToEOFMapsBothEndpoints() throws {
+        for lineBreak in ["\n", "\r\n"] {
+            let source = "😀" + lineBreak + "終"
+            let selection = NSRange(location: 0, length: ("😀" + lineBreak as NSString).length)
+            let result = try XCTUnwrap(editorLineMove(in: source, selectedRange: selection, direction: .down))
+            let updated = (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
+            XCTAssertEqual(updated, "終" + lineBreak + "😀")
+            XCTAssertEqual(result.selectedRange, NSRange(location: ("終" + lineBreak as NSString).length, length: 2))
+            XCTAssertEqual((updated as NSString).substring(with: result.selectedRange), "😀")
+        }
+    }
+
+    func testMoveMultilineSelectionToEOFMapsLastEndpoint() throws {
+        let source = "a\r\nb\r\nc"
+        let result = try XCTUnwrap(editorLineMove(in: source, selectedRange: NSRange(location: 0, length: 6), direction: .down))
+        let updated = (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
+        XCTAssertEqual(updated, "c\r\na\r\nb")
+        XCTAssertEqual(result.selectedRange, NSRange(location: 3, length: 4))
+    }
+
+    func testMoveSelectionAcrossMixedLineEndingsKeepsFollowingLineUnselected() throws {
+        let source = "a\r\nb\nc"
+        let result = try XCTUnwrap(editorLineMove(in: source, selectedRange: NSRange(location: 0, length: 3), direction: .down))
+        let updated = (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
+        XCTAssertEqual(updated, "b\r\na\nc")
+        XCTAssertEqual(result.selectedRange, NSRange(location: 3, length: 2))
+        XCTAssertEqual((updated as NSString).substring(with: result.selectedRange), "a\n")
+    }
+
+    func testMovePartialUnicodeSelectionUpPreservesSelectedText() throws {
+        let source = "keep\r\n😀e\u{301}nd"
+        let result = try XCTUnwrap(editorLineMove(in: source, selectedRange: NSRange(location: 8, length: 2), direction: .up))
+        let updated = (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
+        XCTAssertEqual(updated, "😀e\u{301}nd\r\nkeep")
+        XCTAssertEqual(result.selectedRange, NSRange(location: 2, length: 2))
+        XCTAssertEqual((updated as NSString).substring(with: result.selectedRange), "e\u{301}")
+    }
+
+    func testMoveSelectionOntoCRLFIncludesWholeLineBreak() throws {
+        let source = "a\nb\r\nc"
+        let result = try XCTUnwrap(editorLineMove(in: source, selectedRange: NSRange(location: 0, length: 2), direction: .down))
+        let updated = (source as NSString).replacingCharacters(in: result.replacementRange, with: result.replacement)
+        XCTAssertEqual(updated, "b\na\r\nc")
+        XCTAssertEqual(result.selectedRange, NSRange(location: 2, length: 3))
+        XCTAssertEqual((updated as NSString).substring(with: result.selectedRange), "a\r\n")
+    }
+
+    func testMoveLineRejectsMissingSelectionAndSingleLineDocument() {
+        XCTAssertNil(editorLineMove(in: "a\nb", selectedRange: NSRange(location: NSNotFound, length: 0), direction: .down))
+        XCTAssertNil(editorLineMove(in: "", selectedRange: NSRange(location: 0, length: 0), direction: .up))
+        XCTAssertNil(editorLineMove(in: "only", selectedRange: NSRange(location: 0, length: 0), direction: .down))
+    }
+
+    func testMoveCaretAtCRLFBoundaryRemainsCollapsed() throws {
+        let result = try XCTUnwrap(editorLineMove(in: "a\r\nb", selectedRange: NSRange(location: 2, length: 0), direction: .down))
+        XCTAssertEqual(result.selectedRange, NSRange(location: 4, length: 0))
+    }
+
     func testJoinWithoutSelectionJoinsCaretLineWithNextLine() throws {
         let output = try apply(.join, to: "first  \n   second\nthird", selection: NSRange(location: 2, length: 0))
         XCTAssertEqual(output.text, "first second\nthird")

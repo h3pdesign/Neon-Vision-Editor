@@ -2196,3 +2196,27 @@
 "CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings.";
 "Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.";
 "Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "Workflow Refinements: Clipboard file and text actions stay in the window where they started.";
+
+/* v2.3.4 editing and welcome tour */
+"Changes the editor colors. The preview updates immediately." = "Changes the editor colors. The preview updates immediately.";
+"Choose Your Theme" = "Choose Your Theme";
+"Choose an editor theme during the first-run welcome tour." = "Choose an editor theme during the first-run welcome tour.";
+"Editor theme" = "Editor theme";
+"Find the colors you enjoy reading. You can change them anytime in Settings." = "Find the colors you enjoy reading. You can change them anytime in Settings.";
+"Move selected lines without losing the selection at the end of a file." = "Move selected lines without losing the selection at the end of a file.";
+"Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text." = "Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text.";
+"Release highlights for v2.3.4." = "Release highlights for v2.3.4.";
+"Search Results" = "Search Results";
+"Search Results: Search results refresh as you edit without jumping to another match." = "Search Results: Search results refresh as you edit without jumping to another match.";
+"Search Results: Typing after a search keeps the caret in place while match highlights update." = "Search Results: Typing after a search keeps the caret in place while match highlights update.";
+"Search results refresh as you edit without jumping to another match." = "Search results refresh as you edit without jumping to another match.";
+"Text Selection: Move selected lines without losing the selection at the end of a file." = "Text Selection: Move selected lines without losing the selection at the end of a file.";
+"Text Selection: Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text." = "Text Selection: Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text.";
+"The first-run theme chooser previews editor colors before you start editing." = "The first-run theme chooser previews editor colors before you start editing.";
+"Theme Choice" = "Theme Choice";
+"Theme Choice: Choose an editor theme during the first-run welcome tour." = "Theme Choice: Choose an editor theme during the first-run welcome tour.";
+"Theme Choice: The first-run theme chooser previews editor colors before you start editing." = "Theme Choice: The first-run theme chooser previews editor colors before you start editing.";
+"Theme preview: %@" = "Theme preview: %@";
+"Typing after a search keeps the caret in place while match highlights update." = "Typing after a search keeps the caret in place while match highlights update.";
+"What’s New in v2.3.4" = "What’s New in v2.3.4";
+"Your text, your colors." = "Your text, your colors.";

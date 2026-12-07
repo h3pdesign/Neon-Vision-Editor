@@ -11,6 +11,49 @@ import AppKit
 
 @MainActor
 final class ReleaseRuntimePolicyTests: XCTestCase {
+    func testEditingXMLAfterSearchRefreshesMatchesWithoutMovingCaret() {
+        let documentID = UUID()
+        let query = "item"
+        var session = EditorFindSessionState()
+        func refresh(_ source: String, revision: Int, caret: Int) -> Bool {
+            session.updateMatches(
+                ReleaseRuntimePolicy.findMatches(in: source, query: query, useRegex: false, caseSensitive: true),
+                documentID: documentID, fingerprint: query, sourceRevision: revision, caretLocation: caret
+            )
+        }
+        XCTAssertTrue(refresh("<item/>\n<item/>", revision: 0, caret: 0))
+        XCTAssertEqual(session.ranges.count, 2)
+        // Typing before a match moves its UTF-16 range; refreshing must not
+        // replace the insertion point with the next match or recenter the editor.
+        XCTAssertFalse(refresh("<!-- 😀 -->\n<item/>\n<item/>", revision: 1, caret: 12))
+        XCTAssertEqual(session.sourceRevision, 1)
+        XCTAssertEqual(session.selectedRange, session.ranges.first)
+        XCTAssertFalse(refresh("<edited/>\n<item/>", revision: 2, caret: 3))
+        XCTAssertEqual(session.ranges.count, 1)
+        XCTAssertFalse(refresh("<edited/>", revision: 3, caret: 4))
+        XCTAssertNil(session.selectedRange)
+        XCTAssertFalse(refresh("<item/>", revision: 4, caret: 7))
+        XCTAssertEqual(session.ranges.count, 1)
+        XCTAssertFalse(refresh("<item/>", revision: 4, caret: 0))
+        // Explicit Next/Previous remains available after passive refreshes.
+        XCTAssertEqual(ReleaseRuntimePolicy.movedFindMatchIndex(currentIndex: session.selectedIndex, matchCount: session.ranges.count, delta: 1), 0)
+        XCTAssertTrue(session.updateMatches(
+            .init(ranges: [NSRange(location: 1, length: 6)], errorMessage: nil),
+            documentID: documentID, fingerprint: "edited", sourceRevision: 4, caretLocation: 0
+        ))
+        XCTAssertTrue(session.updateMatches(
+            .init(ranges: [NSRange(location: 1, length: 4)], errorMessage: nil),
+            documentID: UUID(), fingerprint: "edited", sourceRevision: 0, caretLocation: 0
+        ))
+        XCTAssertFalse(session.updateMatches(
+            .init(ranges: [], errorMessage: "Invalid regular expression"),
+            documentID: documentID, fingerprint: "[", sourceRevision: 4, caretLocation: 0
+        ))
+        XCTAssertEqual(session.errorMessage, "Invalid regular expression")
+        XCTAssertNil(session.selectedRange)
+        XCTAssertFalse(session.isSearching)
+    }
+
     func testSettingsTabFallsBackToGeneral() {
         XCTAssertEqual(ReleaseRuntimePolicy.settingsTab(from: nil), "general")
         XCTAssertEqual(ReleaseRuntimePolicy.settingsTab(from: ""), "general")

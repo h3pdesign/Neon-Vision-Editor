@@ -2840,15 +2840,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.3.2",
-            subtitle: "Release highlights for v2.3.2.",
+            title: "What’s New in v2.3.4",
+            subtitle: "Release highlights for v2.3.4.",
             bullets: [
-                "Editor Improvements: On the Mac, a new tab accepts typing and pasting without a click in the editor first.",
-                "Workflow Refinements: Pasting paragraphs with commas keeps them in the text editor.",
-                "Performance Updates: Pasting copied files opens them in the window where you pasted them.",
-                "CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings.",
-                "Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.",
-                "Workflow Refinements: Clipboard file and text actions stay in the window where they started."
+                "Search Results: Typing after a search keeps the caret in place while match highlights update.",
+                "Text Selection: Move selected lines without losing the selection at the end of a file.",
+                "Theme Choice: Choose an editor theme during the first-run welcome tour.",
+                "Search Results: Search results refresh as you edit without jumping to another match.",
+                "Theme Choice: The first-run theme chooser previews editor colors before you start editing.",
+                "Text Selection: Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4702,6 +4702,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.3.4", version: "2.3.4", date: "2026-12-07", highlights: [
+            "Typing after a search keeps the caret in place while match highlights update.",
+            "Move selected lines without losing the selection at the end of a file.",
+            "Choose an editor theme during the first-run welcome tour."
+        ]),
         Release(id: "2.3.2", version: "2.3.2", date: "2026-12-06", highlights: [
             "On the Mac, a new tab accepts typing and pasting without a click in the editor first.",
             "Pasting paragraphs with commas keeps them in the text editor.",

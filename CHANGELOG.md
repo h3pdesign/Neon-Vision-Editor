@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.3.4] - 2026-12-07
+
 ### Why Upgrade
 
 - Typing after a search keeps the caret in place while match highlights update.

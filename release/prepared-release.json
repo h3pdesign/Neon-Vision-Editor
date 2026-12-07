@@ -1,10 +1,10 @@
 {
-  "tag": "v2.3.2",
-  "source": "1339c078c8dce8d76dfe138675b7c8b25d03db02",
-  "date": "2026-12-06",
-  "build": 1193,
-  "published_tag": "v2.3.1",
-  "published_build": 1191,
+  "tag": "v2.3.4",
+  "source": "c23088668199bc06c928fd5fa485340ddee8aa60",
+  "date": "2026-12-07",
+  "build": 1195,
+  "published_tag": "v2.3.2",
+  "published_build": 1193,
   "status": "published",
   "cloud": {
     "product_id": "6BA578EC-8F26-47BC-81A9-94246EAF48E0",

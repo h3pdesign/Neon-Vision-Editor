@@ -118,7 +118,17 @@
     <section class="timeline" aria-label="Neon Vision Editor changelog">
     <!-- CHANGELOG_ENTRIES:START -->
       <article class="release current">
-        <div class="release-header"><h2>v2.3.2</h2><span class="date">6 December 2026</span><span class="latest">Latest</span></div>
+        <div class="release-header"><h2>v2.3.4</h2><span class="date">7 December 2026</span><span class="latest">Latest</span></div>
+        <div class="items">
+          <div class="item"><span class="badge new">New</span><p>Search results refresh as you edit without jumping to another match.</p></div>
+          <div class="item"><span class="badge new">New</span><p>The first-run theme chooser previews editor colors before you start editing.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Refreshing search results after an edit updates highlights and replacement targets without moving the caret or scrolling to a match. Explicit Next and Previous commands still navigate matches.</p></div>
+          <div class="item"><span class="badge breaking">Breaking</span><p>None.</p></div>
+        </div>
+      </article>
+      <article class="release">
+        <div class="release-header"><h2>v2.3.2</h2><span class="date">6 December 2026</span></div>
         <div class="items">
           <div class="item"><span class="badge new">New</span><p>CSV detection recognizes quoted cells with commas and rows with Windows line endings.</p></div>
           <div class="item"><span class="badge fixed">Fixed</span><p>Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.</p></div>

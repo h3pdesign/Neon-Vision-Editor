@@ -115,12 +115,24 @@ func editorLineMove(
         reorderedStarts.append(reorderedStarts[index] + (reordered[index] as NSString).length + 1)
     }
     let startOffsetWithinLine = selection.location - lineStarts[firstLine]
-    let newSelectionLocation = reorderedStarts[destinationLine] + startOffsetWithinLine
+    let newSelectionLocation = reorderedStarts[destinationLine]
+        + min(startOffsetWithinLine, (reordered[destinationLine] as NSString).length)
+    // Map both endpoints to their moved lines. A selected line break may
+    // disappear at EOF, and CRLF length can change with the destination.
+    let destinationLastLine = destinationLine + lastLine - firstLine
+    let endOffsetWithinLine = NSMaxRange(selection) - lineStarts[lastLine]
+    let destinationLineLength = (reordered[destinationLastLine] as NSString).length
+        + (destinationLastLine + 1 < reordered.count ? 1 : 0)
+    let includesLastLineBreak = lastLine + 1 < lineStarts.count
+        && NSMaxRange(selection) == lineStarts[lastLine + 1]
+    let newSelectionEnd = selection.length == 0 ? newSelectionLocation
+        : reorderedStarts[destinationLastLine]
+            + (includesLastLineBreak ? destinationLineLength : min(endOffsetWithinLine, destinationLineLength))
 
     return EditorLineMoveResult(
         replacementRange: replacementRange,
         replacement: replacement,
-        selectedRange: NSRange(location: newSelectionLocation, length: selection.length)
+        selectedRange: NSRange(location: newSelectionLocation, length: newSelectionEnd - newSelectionLocation)
     )
 }
 

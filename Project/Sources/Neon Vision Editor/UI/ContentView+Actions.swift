@@ -1013,32 +1013,19 @@ extension ContentView {
                   viewModel.selectedTab?.id == documentID,
                   viewModel.selectedTab?.contentRevision == sourceRevision else { return }
 
-            let selectedIndex: Int?
-            if priorSession.documentID == documentID,
-               priorSession.fingerprint == fingerprint,
-               let selectedRange = priorSession.selectedRange,
-               let preservedIndex = result.ranges.firstIndex(of: selectedRange) {
-                selectedIndex = preservedIndex
-            } else {
-                selectedIndex = ReleaseRuntimePolicy.initialFindMatchIndex(
-                    in: result.ranges,
-                    caretLocation: caretLocation
-                )
-            }
-            findSession = EditorFindSessionState(
-                ranges: result.ranges,
-                selectedIndex: selectedIndex,
+            var updatedSession = priorSession
+            let shouldNavigate = updatedSession.updateMatches(
+                result,
                 documentID: documentID,
                 fingerprint: fingerprint,
                 sourceRevision: sourceRevision,
-                isSearching: false,
-                errorMessage: result.errorMessage,
-                presentationRevision: priorSession.presentationRevision &+ 1
+                caretLocation: caretLocation
             )
+            findSession = updatedSession
             findMatchCount = result.ranges.count
             findStatusMessage = result.errorMessage ?? (result.ranges.isEmpty ? "No matches found" : "")
             postEditorFindHighlights()
-            if let selectedIndex {
+            if shouldNavigate, let selectedIndex = findSession.selectedIndex {
                 selectFindMatch(at: selectedIndex, focusEditor: false)
             }
         }

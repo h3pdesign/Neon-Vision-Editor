@@ -52,7 +52,7 @@ def placeholders(value: str) -> list[str]:
 
 def welcome_tour_keys() -> set[str]:
     source = (SOURCE_ROOT / "Neon Vision Editor/UI/PanelsAndHelpers.swift").read_text(encoding="utf-8")
-    pages = source.split("private let pages: [TourPage] = [", 1)[1].split("\n    var body:", 1)[0]
+    pages = source.split("struct WelcomeTourView: View {", 1)[1].split("\n    var body:", 1)[0]
     keys: set[str] = set()
     for line in pages.splitlines():
         match = re.match(r'\s*(?:title: |subtitle: )?"((?:\\.|[^"\\])*)"[, ]*$', line)

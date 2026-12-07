@@ -2196,3 +2196,27 @@
 "CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV/TSV編集: CSVの自動検出が、カンマを含む引用符付きのセルとWindowsの改行に対応しました。";
 "Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "エディタの改善: フォーカスのないネイティブタブを有効にすると、エディタにフォーカスが戻ります。すでにフォーカスのある入力欄はそのままです。";
 "Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "操作の改善: クリップボードのファイルとテキストの操作は、開始したウインドウ内で行われます。";
+
+/* v2.3.4 editing and welcome tour */
+"Changes the editor colors. The preview updates immediately." = "エディタの配色を変更します。プレビューはすぐに更新されます。";
+"Choose Your Theme" = "テーマを選択";
+"Choose an editor theme during the first-run welcome tour." = "初回起動時のウェルカムツアーでエディタのテーマを選択できます。";
+"Editor theme" = "エディタのテーマ";
+"Find the colors you enjoy reading. You can change them anytime in Settings." = "読みやすい配色を選びましょう。設定でいつでも変更できます。";
+"Move selected lines without losing the selection at the end of a file." = "ファイル末尾で選択範囲を失わずに、選択した行を移動できます。";
+"Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text." = "選択した行を移動しても、ファイル末尾の選択範囲、完全なLF/CRLF改行、Unicodeテキストが保持されます。";
+"Release highlights for v2.3.4." = "v2.3.4の主な変更点。";
+"Search Results" = "検索結果";
+"Search Results: Search results refresh as you edit without jumping to another match." = "検索結果: 編集中に検索結果が更新されても、別の一致箇所に移動しません。";
+"Search Results: Typing after a search keeps the caret in place while match highlights update." = "検索結果: 検索後に入力しても、検索結果の強調表示が更新される間、カーソル位置は変わりません。";
+"Search results refresh as you edit without jumping to another match." = "編集中に検索結果が更新されても、別の一致箇所に移動しません。";
+"Text Selection: Move selected lines without losing the selection at the end of a file." = "テキストの選択: ファイル末尾で選択範囲を失わずに、選択した行を移動できます。";
+"Text Selection: Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text." = "テキストの選択: 選択した行を移動しても、ファイル末尾の選択範囲、完全なLF/CRLF改行、Unicodeテキストが保持されます。";
+"The first-run theme chooser previews editor colors before you start editing." = "初回起動時のテーマ選択で、編集を始める前にエディタの配色を確認できます。";
+"Theme Choice" = "テーマの選択";
+"Theme Choice: Choose an editor theme during the first-run welcome tour." = "テーマの選択: 初回起動時のウェルカムツアーでエディタのテーマを選択できます。";
+"Theme Choice: The first-run theme chooser previews editor colors before you start editing." = "テーマの選択: 初回起動時のテーマ選択で、編集を始める前にエディタの配色を確認できます。";
+"Theme preview: %@" = "テーマのプレビュー：%@";
+"Typing after a search keeps the caret in place while match highlights update." = "検索後に入力しても、検索結果の強調表示が更新される間、カーソル位置は変わりません。";
+"What’s New in v2.3.4" = "v2.3.4の新機能";
+"Your text, your colors." = "あなたのテキストを、あなたの配色で。";

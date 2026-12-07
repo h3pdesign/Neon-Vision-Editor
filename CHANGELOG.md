@@ -6,6 +6,35 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Why Upgrade
+
+- Typing after a search keeps the caret in place while match highlights update.
+- Move selected lines without losing the selection at the end of a file.
+- Choose an editor theme during the first-run welcome tour.
+
+### Highlights
+
+- Search results refresh as you edit without jumping to another match.
+- The first-run theme chooser previews editor colors before you start editing.
+
+### Fixes
+
+- Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text.
+- Refreshing search results after an edit updates highlights and replacement targets without moving the caret or scrolling to a match. Explicit Next and Previous commands still navigate matches.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- No migration required. Existing documents and preferences are preserved.
+
+### Maintenance
+
+- Development version 2.3.4 (build 1194).
+- The localization audit covers both optional and standard welcome-tour pages.
+
 ## [v2.3.2] - 2026-12-06
 
 ### Why Upgrade

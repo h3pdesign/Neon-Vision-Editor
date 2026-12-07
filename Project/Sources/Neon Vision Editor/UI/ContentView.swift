@@ -4479,7 +4479,7 @@ struct ContentView: View {
                     WelcomeTourWindowPresenter(
                         isPresented: contentView.$showWelcomeTour,
                         makeContent: {
-                            WelcomeTourView {
+                            WelcomeTourView(showsThemeChooser: !contentView.hasSeenWelcomeTourV1) {
                                 contentView.$hasSeenWelcomeTourV1.wrappedValue = true
                                 contentView.$welcomeTourSeenRelease.wrappedValue = WelcomeTourView.releaseID
                                 contentView.$showWelcomeTour.wrappedValue = false
@@ -4490,7 +4490,7 @@ struct ContentView: View {
                 )
 #else
                 .sheet(isPresented: contentView.$showWelcomeTour) {
-                    WelcomeTourView {
+                    WelcomeTourView(showsThemeChooser: !contentView.hasSeenWelcomeTourV1) {
                         contentView.$hasSeenWelcomeTourV1.wrappedValue = true
                         contentView.$welcomeTourSeenRelease.wrappedValue = WelcomeTourView.releaseID
                         contentView.$showWelcomeTour.wrappedValue = false

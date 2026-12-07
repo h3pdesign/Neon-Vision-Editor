@@ -2196,3 +2196,27 @@
 "CSV/TSV Editing: CSV detection recognizes quoted cells with commas and rows with Windows line endings." = "CSV/TSV 编辑: CSV 检测可识别带引号且含逗号的单元格，以及 Windows 换行符。";
 "Editor Improvements: Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus." = "编辑器改进: 激活没有焦点的原生标签页时，焦点会回到编辑器。已有焦点的输入框会保留焦点。";
 "Workflow Refinements: Clipboard file and text actions stay in the window where they started." = "工作流程改进: 剪贴板中的文件和文本操作仅在发起操作的窗口中执行。";
+
+/* v2.3.4 editing and welcome tour */
+"Changes the editor colors. The preview updates immediately." = "更改编辑器配色。预览会立即更新。";
+"Choose Your Theme" = "选择你的主题";
+"Choose an editor theme during the first-run welcome tour." = "在首次启动的欢迎导览中选择编辑器主题。";
+"Editor theme" = "编辑器主题";
+"Find the colors you enjoy reading. You can change them anytime in Settings." = "找到适合阅读的配色。你可以随时在设置中更改。";
+"Move selected lines without losing the selection at the end of a file." = "移动所选行时，文件末尾的选区不会丢失。";
+"Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text." = "移动所选行时，会保留文件末尾的选区边界、完整的 LF/CRLF 换行和 Unicode 文本。";
+"Release highlights for v2.3.4." = "v2.3.4 更新亮点。";
+"Search Results" = "搜索结果";
+"Search Results: Search results refresh as you edit without jumping to another match." = "搜索结果: 编辑时搜索结果会更新，不会跳转到其他匹配项。";
+"Search Results: Typing after a search keeps the caret in place while match highlights update." = "搜索结果: 搜索后继续输入时，匹配项高亮会更新，光标位置保持不变。";
+"Search results refresh as you edit without jumping to another match." = "编辑时搜索结果会更新，不会跳转到其他匹配项。";
+"Text Selection: Move selected lines without losing the selection at the end of a file." = "文本选择: 移动所选行时，文件末尾的选区不会丢失。";
+"Text Selection: Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text." = "文本选择: 移动所选行时，会保留文件末尾的选区边界、完整的 LF/CRLF 换行和 Unicode 文本。";
+"The first-run theme chooser previews editor colors before you start editing." = "首次启动的主题选择器可在开始编辑前预览编辑器配色。";
+"Theme Choice" = "主题选择";
+"Theme Choice: Choose an editor theme during the first-run welcome tour." = "主题选择: 在首次启动的欢迎导览中选择编辑器主题。";
+"Theme Choice: The first-run theme chooser previews editor colors before you start editing." = "主题选择: 首次启动的主题选择器可在开始编辑前预览编辑器配色。";
+"Theme preview: %@" = "主题预览：%@";
+"Typing after a search keeps the caret in place while match highlights update." = "搜索后继续输入时，匹配项高亮会更新，光标位置保持不变。";
+"What’s New in v2.3.4" = "v2.3.4 新功能";
+"Your text, your colors." = "你的文本，你的配色。";

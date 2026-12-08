@@ -996,6 +996,7 @@ struct ProjectStructureSidebarView: View {
     var onLoadDirectory: ((URL, @escaping @MainActor @Sendable () -> Void) -> Void)? = nil
     var onExpandAllDirectories: ((@escaping @MainActor @Sendable () -> Void) -> Void)? = nil
     @State private var expandedDirectories: Set<String> = []
+    @State private var revealedFileID: String?
 #if os(macOS)
     /// Each native Mac tab is its own window with its own sidebar. Opening a
     /// file from the sidebar creates a new tab, so folder expansion is shared
@@ -1057,7 +1058,7 @@ struct ProjectStructureSidebarView: View {
             refreshFileIconStyleCache()
             recentProjectFolders = RecentProjectFoldersStore.items(limit: 5)
             restorePersistedExpansionState()
-            revealTargetIfNeeded()
+            applyReveal(revealTarget)
             loadExpandedUnloadedDirectories()
 #if os(macOS) && !APP_STORE_BUILD
             if activateTerminalToken != 0 {
@@ -1075,9 +1076,10 @@ struct ProjectStructureSidebarView: View {
             }
 #endif
         }
-        .onChange(of: revealPath) { _, _ in revealTargetIfNeeded() }
+        .onChange(of: revealTarget) { _, target in applyReveal(target) }
         .onChange(of: rootFolderURL?.standardizedFileURL.path) { _, _ in
             restorePersistedExpansionState()
+            applyReveal(revealTarget)
             loadExpandedUnloadedDirectories()
         }
 #if os(macOS)
@@ -1095,7 +1097,6 @@ struct ProjectStructureSidebarView: View {
 #endif
         .onChange(of: nodes.count) { _, _ in
             refreshFileIconStyleCache()
-            revealTargetIfNeeded()
             loadExpandedUnloadedDirectories()
         }
         .onChange(of: activateFindInFilesToken) { _, _ in
@@ -1424,64 +1425,74 @@ struct ProjectStructureSidebarView: View {
                     .padding(.bottom, headerPathBottomPadding)
             }
 
-            List {
-                if rootFolderURL == nil {
-                    Text(NSLocalizedString("No folder selected", comment: "Project sidebar empty state without root folder"))
-                        .foregroundColor(.secondary)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                } else if visibleNodes.isEmpty {
-                    Text(NSLocalizedString("Folder is empty", comment: "Project sidebar empty state for selected folder"))
-                        .foregroundColor(.secondary)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                } else {
-                    ForEach(visibleNodes) { node in
-                        projectNodeView(node, level: 0)
+            ScrollViewReader { proxy in
+                List {
+                    if rootFolderURL == nil {
+                        Text(NSLocalizedString("No folder selected", comment: "Project sidebar empty state without root folder"))
+                            .foregroundColor(.secondary)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    } else if visibleNodes.isEmpty {
+                        Text(NSLocalizedString("Folder is empty", comment: "Project sidebar empty state for selected folder"))
+                            .foregroundColor(.secondary)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    } else {
+                        // Give nested files their own List rows so an offscreen
+                        // file can be a scroll target before its row is laid out.
+                        ForEach(ProjectTreeNode.visibleRows(in: visibleNodes, expanded: expandedDirectories)) { row in
+                            projectNodeView(row.node, level: row.level)
+                                .id(row.id)
+                        }
                     }
                 }
-            }
-            .transaction { transaction in
-                transaction.animation = nil
-            }
-            .listStyle(platformListStyle)
+                .transaction { transaction in
+                    transaction.animation = nil
+                }
+                .listStyle(platformListStyle)
 #if os(iOS)
-            .environment(\.defaultMinListRowHeight, isCompactProjectLayout ? 24 : 44)
+                .environment(\.defaultMinListRowHeight, isCompactProjectLayout ? 24 : 44)
 #endif
-            // SwiftUI may repaint an automatic List scroller after the shared
-            // AppKit configurator applies the idle-hidden state. Keep the
-            // baseline hidden and let MacOverlayScrollerPolicy reveal it only
-            // for a live scroll.
-            .scrollIndicators(.never)
-            .scrollContentBackground(.hidden)
-            .background(Color.clear)
-            .macOverlayScrollerStyle(transparentBackground: true)
+                // SwiftUI may repaint an automatic List scroller after the shared
+                // AppKit configurator applies the idle-hidden state. Keep the
+                // baseline hidden and let MacOverlayScrollerPolicy reveal it only
+                // for a live scroll.
+                .scrollIndicators(.never)
+                .scrollContentBackground(.hidden)
+                .background(Color.clear)
+                .macOverlayScrollerStyle(transparentBackground: true)
 #if os(iOS) || os(macOS)
-            .simultaneousGesture(
-                MagnifyGesture()
-                    .onChanged { value in
-                        if pinchStartSidebarFontSize == nil {
-                            pinchStartSidebarFontSize = sidebarFontSize
+                .simultaneousGesture(
+                    MagnifyGesture()
+                        .onChanged { value in
+                            if pinchStartSidebarFontSize == nil {
+                                pinchStartSidebarFontSize = sidebarFontSize
+                            }
+                            guard let pinchStartSidebarFontSize else { return }
+                            setSidebarFontSize(pinchStartSidebarFontSize + (value.magnification - 1) * 10)
                         }
-                        guard let pinchStartSidebarFontSize else { return }
-                        setSidebarFontSize(pinchStartSidebarFontSize + (value.magnification - 1) * 10)
-                    }
-                    .onEnded { _ in
-                        pinchStartSidebarFontSize = nil
-                    }
-            )
+                        .onEnded { _ in
+                            pinchStartSidebarFontSize = nil
+                        }
+                )
 #endif
-            .contextMenu {
-                if let rootFolderURL {
-                    Button {
-                        onCreateProjectFile(rootFolderURL)
-                    } label: {
-                        Label(NSLocalizedString("New File", comment: "Project sidebar create file action"), systemImage: "doc.badge.plus")
+                .contextMenu {
+                    if let rootFolderURL {
+                        Button {
+                            onCreateProjectFile(rootFolderURL)
+                        } label: {
+                            Label(NSLocalizedString("New File", comment: "Project sidebar create file action"), systemImage: "doc.badge.plus")
+                        }
+                        Button {
+                            onCreateProjectFolder(rootFolderURL)
+                        } label: {
+                            Label(NSLocalizedString("New Folder", comment: "Project sidebar create folder action"), systemImage: "folder.badge.plus")
+                        }
                     }
-                    Button {
-                        onCreateProjectFolder(rootFolderURL)
-                    } label: {
-                        Label(NSLocalizedString("New Folder", comment: "Project sidebar create folder action"), systemImage: "folder.badge.plus")
+                }
+                .task(id: revealedFileID) {
+                    if let revealedFileID {
+                        proxy.scrollTo(revealedFileID)
                     }
                 }
             }
@@ -1958,9 +1969,7 @@ struct ProjectStructureSidebarView: View {
                         }
                     }
                 )) {
-                    ForEach(node.children) { child in
-                        projectNodeView(child, level: level + 1)
-                    }
+                    EmptyView()
                 } label: {
                     HStack(spacing: directoryRowContentSpacing) {
                         Image(systemName: "folder")
@@ -2108,6 +2117,7 @@ struct ProjectStructureSidebarView: View {
                     .animation(.easeOut(duration: 0.14), value: isSelected)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                 .padding(.leading, fileRowLeadingInset(for: level))
                 .padding(.vertical, rowOuterSpacing(for: level, isDirectory: false))
                 .listRowInsets(rowInsets)
@@ -2275,13 +2285,9 @@ struct ProjectStructureSidebarView: View {
     }
 
     private func directoryRowLeadingInset(for level: Int) -> CGFloat {
-        let baseInset: CGFloat
-#if os(macOS)
-        baseInset = level == 0 ? 0 : 5
-#else
-        baseInset = level == 0 ? 0 : 5
-#endif
-        return baseInset + CGFloat(level) * levelIndent
+        // Preserve the cumulative indentation previously applied by the
+        // ancestor disclosure groups around each nested row.
+        CGFloat(level) * 5 + CGFloat(level * (level + 1) / 2) * levelIndent
     }
 
     private func fileRowLeadingInset(for level: Int) -> CGFloat {
@@ -2442,15 +2448,20 @@ struct ProjectStructureSidebarView: View {
         ignoredFolderNamesRaw.wrappedValue = ProjectIgnoredFolders.rawValue(from: names)
     }
 
-    private var revealPath: String? {
-        revealURL?.standardizedFileURL.path
+    private var revealTarget: ProjectTreeNode.RevealTarget? {
+        ProjectTreeNode.revealTarget(for: revealURL ?? selectedFileURL, in: rootFolderURL, nodes: nodes)
     }
 
-    private func revealTargetIfNeeded() {
-        guard let revealPath else { return }
-        guard let pathIDs = directoryPathIDs(for: revealPath, in: nodes) else { return }
-        expandedDirectories.formUnion(pathIDs)
-        loadExpandedUnloadedDirectories()
+    private func applyReveal(_ target: ProjectTreeNode.RevealTarget?) {
+        revealedFileID = target?.fileID
+        guard let target else { return }
+        if !expandedDirectories.isSuperset(of: target.directoryIDs) {
+            expandedDirectories.formUnion(target.directoryIDs)
+            persistExpansionState()
+        }
+        if let unloadedDirectory = target.unloadedDirectory {
+            loadDirectoryIfNeeded(unloadedDirectory)
+        }
     }
 
     private func loadExpandedUnloadedDirectories() {
@@ -2491,29 +2502,6 @@ struct ProjectStructureSidebarView: View {
         treeNodes.flatMap { node in
             node.isDirectory ? [node] + directoryNodes(in: node.children) : []
         }
-    }
-
-    private func directoryPathIDs(for targetPath: String, in treeNodes: [ProjectTreeNode]) -> [String]? {
-        for node in treeNodes {
-            if let path = directoryPathIDs(for: targetPath, node: node) {
-                return path
-            }
-        }
-        return nil
-    }
-
-    private func directoryPathIDs(for targetPath: String, node: ProjectTreeNode) -> [String]? {
-        let nodePath = node.url.standardizedFileURL.path
-        if nodePath == targetPath {
-            return node.isDirectory ? [node.id] : []
-        }
-        guard node.isDirectory else { return nil }
-        for child in node.children {
-            if let childPath = directoryPathIDs(for: targetPath, node: child) {
-                return [node.id] + childPath
-            }
-        }
-        return nil
     }
 
     private func refreshFileIconStyleCache() {
@@ -2765,6 +2753,67 @@ struct ProjectTreeNode: Identifiable {
     /// This distinguishes it from an expanded directory that was read and is empty.
     var childrenLoaded: Bool = false
     var id: String { url.path }
+
+    struct VisibleRow: Identifiable {
+        let node: ProjectTreeNode
+        let level: Int
+        var id: String { node.id }
+    }
+
+    static func visibleRows(in nodes: [Self], expanded: Set<String>) -> [VisibleRow] {
+        var rows: [VisibleRow] = []
+        func append(_ siblings: [Self], level: Int) {
+            for node in siblings {
+                rows.append(VisibleRow(node: node, level: level))
+                if node.isDirectory && expanded.contains(node.id) {
+                    append(node.children, level: level + 1)
+                }
+            }
+        }
+        append(nodes, level: 0)
+        return rows
+    }
+
+    struct RevealTarget: Equatable {
+        var directoryIDs: [String]
+        var fileID: String? = nil
+        var unloadedDirectory: ProjectTreeNode? = nil
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.directoryIDs == rhs.directoryIDs && lhs.fileID == rhs.fileID &&
+                lhs.unloadedDirectory?.id == rhs.unloadedDirectory?.id
+        }
+    }
+
+    static func revealTarget(for url: URL?, in root: URL?, nodes: [Self]) -> RevealTarget? {
+        guard let url, let root else { return nil }
+        let rootComponents = root.standardizedFileURL.pathComponents
+        let targetComponents = url.standardizedFileURL.pathComponents
+        guard targetComponents.starts(with: rootComponents),
+              targetComponents.count > rootComponents.count else { return nil }
+
+        var siblings = nodes
+        var directoryIDs: [String] = []
+        let relativeComponents = targetComponents.dropFirst(rootComponents.count)
+        for index in relativeComponents.indices {
+            guard let node = siblings.first(where: { $0.url.lastPathComponent == relativeComponents[index] }) else {
+                return nil
+            }
+            let isTarget = index == relativeComponents.index(before: relativeComponents.endIndex)
+            if !node.isDirectory {
+                return isTarget ? RevealTarget(directoryIDs: directoryIDs, fileID: node.id) : nil
+            }
+            directoryIDs.append(node.id)
+            if !node.childrenLoaded {
+                return RevealTarget(directoryIDs: directoryIDs, unloadedDirectory: node)
+            }
+            if isTarget {
+                return RevealTarget(directoryIDs: directoryIDs)
+            }
+            siblings = node.children
+        }
+        return nil
+    }
 }
 
 /// Folder expansion of the project sidebar, stored as JSON keyed by project root path.

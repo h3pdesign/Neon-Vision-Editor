@@ -15,6 +15,61 @@ final class ProjectSidebarExpansionStoreTests: XCTestCase {
         XCTAssertTrue(ProjectSidebarExpansionStore.decode(#"{"/p":"x"}"#).isEmpty)
     }
 
+    func testRevealFollowsOnlyTheActiveFilePathThroughLazyFolders() {
+        let root = URL(fileURLWithPath: "/p")
+        let source = root.appendingPathComponent("src")
+        let nested = source.appendingPathComponent("ui")
+        let file = nested.appendingPathComponent("editor.swift")
+        let sibling = ProjectTreeNode(url: root.appendingPathComponent("docs"), isDirectory: true, children: [])
+        var sourceNode = ProjectTreeNode(url: source, isDirectory: true, children: [])
+
+        func target() -> ProjectTreeNode.RevealTarget? {
+            ProjectTreeNode.revealTarget(for: file, in: root, nodes: [sibling, sourceNode])
+        }
+
+        XCTAssertEqual(target()?.directoryIDs, [source.path])
+        XCTAssertEqual(target()?.unloadedDirectory?.id, source.path)
+        XCTAssertNil(target()?.fileID)
+
+        sourceNode.childrenLoaded = true
+        sourceNode.children = [ProjectTreeNode(url: nested, isDirectory: true, children: [])]
+        XCTAssertEqual(target()?.directoryIDs, [source.path, nested.path])
+        XCTAssertEqual(target()?.unloadedDirectory?.id, nested.path)
+
+        sourceNode.children[0].childrenLoaded = true
+        XCTAssertNil(target(), "A loaded but empty folder must not be loaded again")
+
+        sourceNode.children[0].children = [ProjectTreeNode(url: file, isDirectory: false, children: [])]
+        XCTAssertEqual(target()?.directoryIDs, [source.path, nested.path])
+        XCTAssertEqual(target()?.fileID, file.path)
+        XCTAssertNil(target()?.unloadedDirectory)
+
+        let nodes = [sibling, sourceNode]
+        XCTAssertEqual(
+            ProjectTreeNode.visibleRows(in: nodes, expanded: [source.path]).map(\.id),
+            [sibling.id, source.path, nested.path]
+        )
+        let revealedRows = ProjectTreeNode.visibleRows(in: nodes, expanded: [source.path, nested.path])
+        XCTAssertEqual(revealedRows.map(\.id), [sibling.id, source.path, nested.path, file.path])
+        XCTAssertEqual(revealedRows.map(\.level), [0, 0, 1, 2])
+    }
+
+    func testRevealHandlesRootFilesAndDoesNotOpenFoldersForUnrelatedFiles() {
+        let root = URL(fileURLWithPath: "/p")
+        let file = root.appendingPathComponent("README.md")
+        let folder = root.appendingPathComponent("src")
+        let nodes = [
+            ProjectTreeNode(url: file, isDirectory: false, children: []),
+            ProjectTreeNode(url: folder, isDirectory: true, children: [], childrenLoaded: true)
+        ]
+        XCTAssertEqual(ProjectTreeNode.revealTarget(for: file, in: root, nodes: nodes)?.fileID, file.path)
+        XCTAssertEqual(ProjectTreeNode.revealTarget(for: folder, in: root, nodes: nodes)?.directoryIDs, [folder.path])
+        XCTAssertNil(ProjectTreeNode.revealTarget(for: nil, in: root, nodes: nodes))
+        XCTAssertNil(ProjectTreeNode.revealTarget(for: file, in: nil, nodes: nodes))
+        XCTAssertNil(ProjectTreeNode.revealTarget(for: root, in: root, nodes: nodes))
+        XCTAssertNil(ProjectTreeNode.revealTarget(for: URL(fileURLWithPath: "/project/README.md"), in: root, nodes: nodes))
+    }
+
 #if os(macOS)
     /// Native Mac tabs are separate windows; a file opened from the sidebar
     /// lands in a new tab, which must read the same expansion state.

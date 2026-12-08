@@ -2220,3 +2220,17 @@
 "Typing after a search keeps the caret in place while match highlights update." = "Al escribir tras una búsqueda, el cursor mantiene su posición mientras se actualizan las coincidencias resaltadas.";
 "What’s New in v2.3.4" = "Novedades de v2.3.4";
 "Your text, your colors." = "Tu texto, tus colores.";
+
+/* v2.3.5 project sidebar release highlights */
+"What’s New in v2.3.5" = "Novedades de v2.3.5";
+"Release highlights for v2.3.5." = "Lo más destacado de v2.3.5.";
+"See which project file is active as you switch between editor tabs." = "Consulta qué archivo del proyecto está activo al cambiar entre pestañas del editor.";
+"Jump straight to an open file inside deeply nested project folders." = "Ve directamente a un archivo abierto dentro de carpetas de proyecto anidadas.";
+"Keep the active file visible even when the sidebar's current filter would hide it." = "Mantén visible el archivo activo aunque el filtro actual de la barra lateral lo ocultaría.";
+"Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Al abrir un archivo del proyecto, su fila aparece y queda seleccionado en la barra lateral del proyecto.";
+"The active file remains visible when it does not match the current sidebar filter." = "El archivo activo sigue visible aunque no coincida con el filtro actual de la barra lateral.";
+"Editor Improvements: See which project file is active as you switch between editor tabs." = "Mejoras del editor: consulta qué archivo del proyecto está activo al cambiar entre pestañas.";
+"Workflow Refinements: Jump straight to an open file inside deeply nested project folders." = "Flujo de trabajo: ve directamente a un archivo abierto dentro de carpetas de proyecto anidadas.";
+"Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "Rendimiento: mantén visible el archivo activo aunque el filtro actual de la barra lateral lo ocultaría.";
+"Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Usabilidad: al abrir un archivo del proyecto, su fila aparece y queda seleccionado en la barra lateral.";
+"Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "Mejoras del editor: el archivo activo sigue visible aunque no coincida con el filtro actual de la barra lateral.";

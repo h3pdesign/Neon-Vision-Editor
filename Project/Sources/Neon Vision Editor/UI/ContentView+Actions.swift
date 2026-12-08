@@ -2286,6 +2286,7 @@ extension ContentView {
         if Task.isCancelled { return [] }
         let fm = FileManager.default
         let keys: [URLResourceKey] = [.isDirectoryKey, .isHiddenKey, .nameKey]
+        let volumeSupportsCaseSensitiveNames = try? directory.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames
         guard let urls = try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys, options: [.skipsPackageDescendants, .skipsSubdirectoryDescendants]) else {
             return []
         }
@@ -2324,7 +2325,8 @@ extension ContentView {
                     url: url,
                     isDirectory: isDirectory,
                     children: children,
-                    childrenLoaded: isDirectory && recursive
+                    childrenLoaded: isDirectory && recursive,
+                    volumeSupportsCaseSensitiveNames: volumeSupportsCaseSensitiveNames
                 )
             )
         }
@@ -2359,13 +2361,20 @@ extension ContentView {
         return nodes.map { node in
             guard node.isDirectory else { return node }
             if node.url.standardizedFileURL.path == targetPath {
-                return ProjectTreeNode(url: node.url, isDirectory: true, children: children, childrenLoaded: true)
+                return ProjectTreeNode(
+                    url: node.url,
+                    isDirectory: true,
+                    children: children,
+                    childrenLoaded: true,
+                    volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
+                )
             }
             return ProjectTreeNode(
                 url: node.url,
                 isDirectory: node.isDirectory,
                 children: projectTreeNodesReplacingChildren(replacingChildrenOf: directory, with: children, in: node.children),
-                childrenLoaded: node.childrenLoaded
+                childrenLoaded: node.childrenLoaded,
+                volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
             )
         }
     }

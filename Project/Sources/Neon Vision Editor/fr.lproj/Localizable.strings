@@ -2220,3 +2220,17 @@
 "Typing after a search keeps the caret in place while match highlights update." = "Après une recherche, la saisie conserve la position du curseur pendant la mise à jour des résultats surlignés.";
 "What’s New in v2.3.4" = "Nouveautés de la v2.3.4";
 "Your text, your colors." = "Votre texte, vos couleurs.";
+
+/* v2.3.5 project sidebar release highlights */
+"What’s New in v2.3.5" = "Nouveautés de la v2.3.5";
+"Release highlights for v2.3.5." = "Points forts de la v2.3.5.";
+"See which project file is active as you switch between editor tabs." = "Identifiez le fichier de projet actif lorsque vous passez d’un onglet d’éditeur à l’autre.";
+"Jump straight to an open file inside deeply nested project folders." = "Accédez directement à un fichier ouvert dans des dossiers de projet imbriqués.";
+"Keep the active file visible even when the sidebar's current filter would hide it." = "Gardez le fichier actif visible même si le filtre actuel de la barre latérale le masquerait.";
+"Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "À l’ouverture d’un fichier du projet, sa ligne apparaît et il est sélectionné dans la barre latérale du projet.";
+"The active file remains visible when it does not match the current sidebar filter." = "Le fichier actif reste visible même s’il ne correspond pas au filtre actuel de la barre latérale.";
+"Editor Improvements: See which project file is active as you switch between editor tabs." = "Améliorations de l’éditeur : identifiez le fichier de projet actif lorsque vous passez d’un onglet à l’autre.";
+"Workflow Refinements: Jump straight to an open file inside deeply nested project folders." = "Flux de travail : accédez directement à un fichier ouvert dans des dossiers de projet imbriqués.";
+"Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "Performances : gardez le fichier actif visible même si le filtre actuel de la barre latérale le masquerait.";
+"Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Ergonomie : à l’ouverture d’un fichier du projet, sa ligne apparaît et il est sélectionné dans la barre latérale.";
+"Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "Améliorations de l’éditeur : le fichier actif reste visible même s’il ne correspond pas au filtre actuel de la barre latérale.";

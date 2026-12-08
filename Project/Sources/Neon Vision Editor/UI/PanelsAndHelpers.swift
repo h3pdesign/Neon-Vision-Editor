@@ -2840,15 +2840,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.3.4",
-            subtitle: "Release highlights for v2.3.4.",
+            title: "What’s New in v2.3.5",
+            subtitle: "Release highlights for v2.3.5.",
             bullets: [
-                "Search Results: Typing after a search keeps the caret in place while match highlights update.",
-                "Text Selection: Move selected lines without losing the selection at the end of a file.",
-                "Theme Choice: Choose an editor theme during the first-run welcome tour.",
-                "Search Results: Search results refresh as you edit without jumping to another match.",
-                "Theme Choice: The first-run theme chooser previews editor colors before you start editing.",
-                "Text Selection: Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text."
+                "Editor Improvements: See which project file is active as you switch between editor tabs.",
+                "Workflow Refinements: Jump straight to an open file inside deeply nested project folders.",
+                "Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it.",
+                "Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar.",
+                "Editor Improvements: The active file remains visible when it does not match the current sidebar filter.",
+                "Search Results: Typing after a search keeps the caret in place while match highlights update."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4702,6 +4702,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.3.5", version: "2.3.5", date: "2026-12-08", highlights: [
+            "See which project file is active as you switch between editor tabs.",
+            "Jump straight to an open file inside deeply nested project folders.",
+            "Keep the active file visible even when the sidebar's current filter would hide it."
+        ]),
         Release(id: "2.3.4", version: "2.3.4", date: "2026-12-07", highlights: [
             "Typing after a search keeps the caret in place while match highlights update.",
             "Move selected lines without losing the selection at the end of a file.",

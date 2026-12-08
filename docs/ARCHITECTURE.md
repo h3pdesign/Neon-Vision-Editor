@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-07 (v2.3.4 release-aligned architecture)
+Last updated: 2026-12-08 (v2.3.5 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -9,19 +9,17 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
 
+### v2.3.5 (2026-12-08)
+
+- Opening a file in a project brings its row into view and marks it as selected in the Project sidebar.
+- The active file remains visible when it does not match the current sidebar filter.
+
 ### v2.3.4 (2026-12-07)
 
 - Search results refresh as you edit without jumping to another match.
 - The first-run theme chooser previews editor colors before you start editing.
 - Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text.
 - Refreshing search results after an edit updates highlights and replacement targets without moving the caret or scrolling to a match. Explicit Next and Previous commands still navigate matches.
-
-### v2.3.2 (2026-12-06)
-
-- CSV detection recognizes quoted cells with commas and rows with Windows line endings.
-- Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus.
-- Clipboard file and text actions stay in the window where they started.
-- Automatic CSV detection distinguishes ordinary comma-separated prose from tabular rows and recognizes common quoted fields and Windows line endings.
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

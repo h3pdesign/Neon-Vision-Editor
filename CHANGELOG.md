@@ -6,6 +6,30 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.3.5] - 2026-12-08
+
+### Why Upgrade
+
+- See which project file is active as you switch between editor tabs.
+- Jump straight to an open file inside deeply nested project folders.
+- Keep the active file visible even when the sidebar's current filter would hide it.
+
+### Highlights
+
+- Opening a file in a project brings its row into view and marks it as selected in the Project sidebar.
+
+### Fixes
+
+- The active file remains visible when it does not match the current sidebar filter.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- No migration required.
+
 ## [v2.3.4] - 2026-12-07
 
 ### Why Upgrade

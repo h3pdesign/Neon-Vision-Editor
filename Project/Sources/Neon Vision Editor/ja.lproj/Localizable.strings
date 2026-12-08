@@ -2220,3 +2220,17 @@
 "Typing after a search keeps the caret in place while match highlights update." = "検索後に入力しても、検索結果の強調表示が更新される間、カーソル位置は変わりません。";
 "What’s New in v2.3.4" = "v2.3.4の新機能";
 "Your text, your colors." = "あなたのテキストを、あなたの配色で。";
+
+/* v2.3.5 project sidebar release highlights */
+"What’s New in v2.3.5" = "v2.3.5の新機能";
+"Release highlights for v2.3.5." = "v2.3.5の主な変更点。";
+"See which project file is active as you switch between editor tabs." = "エディタのタブを切り替えるとき、どのプロジェクトファイルがアクティブか確認できます。";
+"Jump straight to an open file inside deeply nested project folders." = "深くネストされたプロジェクトフォルダ内の開いているファイルへ直接移動できます。";
+"Keep the active file visible even when the sidebar's current filter would hide it." = "現在のサイドバーフィルタで隠れる場合も、アクティブなファイルを表示し続けます。";
+"Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "プロジェクト内のファイルを開くと、その行が表示され、プロジェクトサイドバーで選択されます。";
+"The active file remains visible when it does not match the current sidebar filter." = "現在のサイドバーフィルタに一致しない場合も、アクティブなファイルは表示されます。";
+"Editor Improvements: See which project file is active as you switch between editor tabs." = "エディタの改善：タブを切り替えるとき、アクティブなプロジェクトファイルを確認できます。";
+"Workflow Refinements: Jump straight to an open file inside deeply nested project folders." = "ワークフローの改善：深くネストされたフォルダ内の開いているファイルへ直接移動できます。";
+"Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "パフォーマンスの改善：サイドバーフィルタで隠れる場合も、アクティブなファイルを表示し続けます。";
+"Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "使いやすさの改善：プロジェクトファイルを開くと、行が表示されサイドバーで選択されます。";
+"Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "エディタの改善：現在のサイドバーフィルタに一致しない場合も、アクティブなファイルを表示します。";

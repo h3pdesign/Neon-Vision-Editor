@@ -70,6 +70,35 @@ final class ProjectSidebarExpansionStoreTests: XCTestCase {
         XCTAssertNil(ProjectTreeNode.revealTarget(for: URL(fileURLWithPath: "/project/README.md"), in: root, nodes: nodes))
     }
 
+    func testActiveFileRemainsVisibleWhenSidebarFilterWouldHideIt() {
+        let root = URL(fileURLWithPath: "/p")
+        let source = root.appendingPathComponent("src", isDirectory: true)
+        let activeFile = source.appendingPathComponent("active.swift")
+        let matchingFile = source.appendingPathComponent("notes.md")
+        let filteredFile = source.appendingPathComponent("other.txt")
+        let nodes = [
+            ProjectTreeNode(
+                url: source,
+                isDirectory: true,
+                children: [
+                    ProjectTreeNode(url: activeFile, isDirectory: false, children: []),
+                    ProjectTreeNode(url: matchingFile, isDirectory: false, children: []),
+                    ProjectTreeNode(url: filteredFile, isDirectory: false, children: [])
+                ],
+                childrenLoaded: true
+            )
+        ]
+
+        let filtered = ProjectTreeNode.filtered(in: nodes, keepingFileAt: activeFile.path) {
+            $0.url.pathExtension == "md"
+        }
+
+        XCTAssertEqual(
+            ProjectTreeNode.visibleRows(in: filtered, expanded: [source.path]).map(\.id),
+            [source.path, activeFile.path, matchingFile.path]
+        )
+    }
+
 #if os(macOS)
     /// Native Mac tabs are separate windows; a file opened from the sidebar
     /// lands in a new tab, which must read the same expansion state.

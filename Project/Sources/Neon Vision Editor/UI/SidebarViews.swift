@@ -1859,7 +1859,13 @@ struct ProjectStructureSidebarView: View {
         if fileFilter == .all, sidebarSortOrder == .name, sidebarGrouping == .none {
             return nodes
         }
-        let filtered = fileFilter == .all ? nodes : nodes.compactMap(filteredNode(_:))
+        let filtered = fileFilter == .all
+            ? nodes
+            : ProjectTreeNode.filtered(
+                in: nodes,
+                keepingFileAt: (revealURL ?? selectedFileURL)?.standardizedFileURL.path,
+                includeFile: matchesFileFilter
+            )
         return sortedNodes(filtered)
     }
 
@@ -1905,20 +1911,6 @@ struct ProjectStructureSidebarView: View {
         sidebarGroupingRaw = SidebarGrouping.none.rawValue
         sidebarDensityRaw = SidebarDensity.compact.rawValue
         sidebarFontSize = 13
-    }
-
-    private func filteredNode(_ node: ProjectTreeNode) -> ProjectTreeNode? {
-        if node.isDirectory {
-            let children = node.children.compactMap(filteredNode(_:))
-            guard fileFilter == .all || !children.isEmpty else { return nil }
-            return ProjectTreeNode(
-                url: node.url,
-                isDirectory: true,
-                children: children,
-                childrenLoaded: node.childrenLoaded
-            )
-        }
-        return matchesFileFilter(node) ? node : nil
     }
 
     private func matchesFileFilter(_ node: ProjectTreeNode) -> Bool {
@@ -2772,6 +2764,30 @@ struct ProjectTreeNode: Identifiable {
         }
         append(nodes, level: 0)
         return rows
+    }
+
+    static func filtered(
+        in nodes: [Self],
+        keepingFileAt activeFilePath: String?,
+        includeFile: (Self) -> Bool
+    ) -> [Self] {
+        nodes.compactMap { node in
+            if node.isDirectory {
+                let children = filtered(
+                    in: node.children,
+                    keepingFileAt: activeFilePath,
+                    includeFile: includeFile
+                )
+                guard !children.isEmpty else { return nil }
+                return Self(
+                    url: node.url,
+                    isDirectory: true,
+                    children: children,
+                    childrenLoaded: node.childrenLoaded
+                )
+            }
+            return node.url.standardizedFileURL.path == activeFilePath || includeFile(node) ? node : nil
+        }
     }
 
     struct RevealTarget: Equatable {

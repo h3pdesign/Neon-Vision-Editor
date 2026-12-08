@@ -1863,7 +1863,9 @@ struct ProjectStructureSidebarView: View {
             ? nodes
             : ProjectTreeNode.filtered(
                 in: nodes,
-                keepingFileAt: (revealURL ?? selectedFileURL)?.standardizedFileURL.path,
+                keepingFilesAt: Set([selectedFileURL, revealURL].compactMap {
+                    $0?.standardizedFileURL.path
+                }),
                 includeFile: matchesFileFilter
             )
         return sortedNodes(filtered)
@@ -2768,14 +2770,32 @@ struct ProjectTreeNode: Identifiable {
 
     static func filtered(
         in nodes: [Self],
-        keepingFileAt activeFilePath: String?,
+        keepingFilesAt retainedFilePaths: Set<String>,
+        includeFile: (Self) -> Bool
+    ) -> [Self] {
+        let retainedFileIdentities = Set(retainedFilePaths.compactMap { path in
+            fileIdentityKey(for: URL(fileURLWithPath: path))
+        })
+        return filtered(
+            in: nodes,
+            keepingFilesAt: retainedFilePaths,
+            retainedFileIdentities: retainedFileIdentities,
+            includeFile: includeFile
+        )
+    }
+
+    private static func filtered(
+        in nodes: [Self],
+        keepingFilesAt retainedFilePaths: Set<String>,
+        retainedFileIdentities: Set<String>,
         includeFile: (Self) -> Bool
     ) -> [Self] {
         nodes.compactMap { node in
             if node.isDirectory {
                 let children = filtered(
                     in: node.children,
-                    keepingFileAt: activeFilePath,
+                    keepingFilesAt: retainedFilePaths,
+                    retainedFileIdentities: retainedFileIdentities,
                     includeFile: includeFile
                 )
                 guard !children.isEmpty else { return nil }
@@ -2786,8 +2806,19 @@ struct ProjectTreeNode: Identifiable {
                     childrenLoaded: node.childrenLoaded
                 )
             }
-            return node.url.standardizedFileURL.path == activeFilePath || includeFile(node) ? node : nil
+            let filePath = node.url.standardizedFileURL.path
+            let isRetained = retainedFilePaths.contains(filePath) ||
+                (retainedFilePaths.contains { $0.caseInsensitiveCompare(filePath) == .orderedSame } &&
+                 fileIdentityKey(for: node.url).map { retainedFileIdentities.contains($0) } == true)
+            return isRetained || includeFile(node) ? node : nil
         }
+    }
+
+    private static func fileIdentityKey(for url: URL) -> String? {
+        guard let values = try? url.resourceValues(forKeys: [.fileResourceIdentifierKey, .volumeIdentifierKey]),
+              let fileIdentifier = values.fileResourceIdentifier,
+              let volumeIdentifier = values.volumeIdentifier else { return nil }
+        return "\(volumeIdentifier):\(fileIdentifier)"
     }
 
     struct RevealTarget: Equatable {

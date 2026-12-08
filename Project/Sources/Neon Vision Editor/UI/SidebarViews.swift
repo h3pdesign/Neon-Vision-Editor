@@ -1863,7 +1863,9 @@ struct ProjectStructureSidebarView: View {
             ? nodes
             : ProjectTreeNode.filtered(
                 in: nodes,
-                keepingFileAt: (revealURL ?? selectedFileURL)?.standardizedFileURL.path,
+                keepingFilesAt: Set([selectedFileURL, revealURL].compactMap {
+                    $0?.standardizedFileURL.path
+                }),
                 includeFile: matchesFileFilter
             )
         return sortedNodes(filtered)
@@ -1884,7 +1886,8 @@ struct ProjectStructureSidebarView: View {
                 url: node.url,
                 isDirectory: node.isDirectory,
                 children: sortedNodes(node.children),
-                childrenLoaded: node.childrenLoaded
+                childrenLoaded: node.childrenLoaded,
+                volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
             )
         }.sorted { lhs, rhs in
             if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
@@ -2057,7 +2060,7 @@ struct ProjectStructureSidebarView: View {
             )
         } else {
             let style = cachedFileIconStyle(for: node.url)
-            let isSelected = selectedFileURL?.standardizedFileURL == node.url.standardizedFileURL
+            let isSelected = selectedFileURL.map { ProjectTreeNode.pathsMatch($0, node.url, caseSensitiveVolume: node.volumeSupportsCaseSensitiveNames) } ?? false
             let isHovered = hoveredNodeID == node.id
             let gitRelPath: String = {
                 guard let root = rootFolderURL?.standardizedFileURL.path else { return "" }
@@ -2744,6 +2747,7 @@ struct ProjectTreeNode: Identifiable {
     /// A lazy directory begins unloaded even though its child array is empty.
     /// This distinguishes it from an expanded directory that was read and is empty.
     var childrenLoaded: Bool = false
+    var volumeSupportsCaseSensitiveNames: Bool? = nil
     var id: String { url.path }
 
     struct VisibleRow: Identifiable {
@@ -2768,26 +2772,39 @@ struct ProjectTreeNode: Identifiable {
 
     static func filtered(
         in nodes: [Self],
-        keepingFileAt activeFilePath: String?,
+        keepingFilesAt retainedFilePaths: Set<String>,
         includeFile: (Self) -> Bool
     ) -> [Self] {
         nodes.compactMap { node in
             if node.isDirectory {
-                let children = filtered(
-                    in: node.children,
-                    keepingFileAt: activeFilePath,
-                    includeFile: includeFile
-                )
-                guard !children.isEmpty else { return nil }
+                let children = filtered(in: node.children, keepingFilesAt: retainedFilePaths, includeFile: includeFile)
+                let isRetained = retainedFilePaths.contains(node.url.standardizedFileURL.path) ||
+                    (node.volumeSupportsCaseSensitiveNames != true && retainedFilePaths.contains {
+                        $0.caseInsensitiveCompare(node.url.standardizedFileURL.path) == .orderedSame
+                    })
+                guard !children.isEmpty || isRetained else { return nil }
                 return Self(
                     url: node.url,
                     isDirectory: true,
                     children: children,
-                    childrenLoaded: node.childrenLoaded
+                    childrenLoaded: node.childrenLoaded,
+                    volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
                 )
             }
-            return node.url.standardizedFileURL.path == activeFilePath || includeFile(node) ? node : nil
+            let filePath = node.url.standardizedFileURL.path
+            let isRetained = retainedFilePaths.contains(filePath) ||
+                (node.volumeSupportsCaseSensitiveNames != true && retainedFilePaths.contains {
+                    $0.caseInsensitiveCompare(filePath) == .orderedSame
+                })
+            return isRetained || includeFile(node) ? node : nil
         }
+    }
+
+    static func pathsMatch(_ lhs: URL, _ rhs: URL, caseSensitiveVolume: Bool?) -> Bool {
+        let lhsPath = lhs.standardizedFileURL.path
+        let rhsPath = rhs.standardizedFileURL.path
+        return lhsPath == rhsPath ||
+            (caseSensitiveVolume != true && lhsPath.caseInsensitiveCompare(rhsPath) == .orderedSame)
     }
 
     struct RevealTarget: Equatable {
@@ -2805,14 +2822,23 @@ struct ProjectTreeNode: Identifiable {
         guard let url, let root else { return nil }
         let rootComponents = root.standardizedFileURL.pathComponents
         let targetComponents = url.standardizedFileURL.pathComponents
-        guard targetComponents.starts(with: rootComponents),
+        let caseSensitiveVolume = nodes.first?.volumeSupportsCaseSensitiveNames
+        guard targetComponents.count >= rootComponents.count,
+              zip(targetComponents, rootComponents).allSatisfy({ component, rootComponent in
+                  component == rootComponent ||
+                      (caseSensitiveVolume != true && component.caseInsensitiveCompare(rootComponent) == .orderedSame)
+              }),
               targetComponents.count > rootComponents.count else { return nil }
 
         var siblings = nodes
         var directoryIDs: [String] = []
         let relativeComponents = targetComponents.dropFirst(rootComponents.count)
         for index in relativeComponents.indices {
-            guard let node = siblings.first(where: { $0.url.lastPathComponent == relativeComponents[index] }) else {
+            guard let node = siblings.first(where: {
+                $0.url.lastPathComponent == relativeComponents[index] ||
+                    ($0.volumeSupportsCaseSensitiveNames != true &&
+                     $0.url.lastPathComponent.caseInsensitiveCompare(relativeComponents[index]) == .orderedSame)
+            }) else {
                 return nil
             }
             let isTarget = index == relativeComponents.index(before: relativeComponents.endIndex)

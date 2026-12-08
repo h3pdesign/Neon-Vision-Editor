@@ -74,6 +74,7 @@ final class ProjectSidebarExpansionStoreTests: XCTestCase {
         let root = URL(fileURLWithPath: "/p")
         let source = root.appendingPathComponent("src", isDirectory: true)
         let activeFile = source.appendingPathComponent("active.swift")
+        let revealFile = source.appendingPathComponent("reveal.txt")
         let matchingFile = source.appendingPathComponent("notes.md")
         let filteredFile = source.appendingPathComponent("other.txt")
         let nodes = [
@@ -82,6 +83,7 @@ final class ProjectSidebarExpansionStoreTests: XCTestCase {
                 isDirectory: true,
                 children: [
                     ProjectTreeNode(url: activeFile, isDirectory: false, children: []),
+                    ProjectTreeNode(url: revealFile, isDirectory: false, children: []),
                     ProjectTreeNode(url: matchingFile, isDirectory: false, children: []),
                     ProjectTreeNode(url: filteredFile, isDirectory: false, children: [])
                 ],
@@ -89,14 +91,73 @@ final class ProjectSidebarExpansionStoreTests: XCTestCase {
             )
         ]
 
-        let filtered = ProjectTreeNode.filtered(in: nodes, keepingFileAt: activeFile.path) {
+        let filtered = ProjectTreeNode.filtered(in: nodes, keepingFilesAt: [activeFile.path, revealFile.path]) {
             $0.url.pathExtension == "md"
         }
 
         XCTAssertEqual(
             ProjectTreeNode.visibleRows(in: filtered, expanded: [source.path]).map(\.id),
-            [source.path, activeFile.path, matchingFile.path]
+            [source.path, activeFile.path, revealFile.path, matchingFile.path]
         )
+    }
+
+    func testFilterRetainsCaseAliasForSameFileOnCaseInsensitiveVolume() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let actualFile = directory.appendingPathComponent("Active.swift")
+        try Data().write(to: actualFile)
+        let aliasURL = directory.appendingPathComponent("active.swift")
+        let volumeValues = try actualFile.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey])
+        guard let isCaseSensitive = volumeValues.volumeSupportsCaseSensitiveNames else {
+            throw XCTSkip("The temporary volume does not report case-sensitivity support")
+        }
+        let nodes = [ProjectTreeNode(
+            url: actualFile,
+            isDirectory: false,
+            children: [],
+            volumeSupportsCaseSensitiveNames: isCaseSensitive
+        )]
+
+        let filtered = ProjectTreeNode.filtered(in: nodes, keepingFilesAt: [aliasURL.path]) { _ in false }
+
+        XCTAssertEqual(filtered.map(\.url), isCaseSensitive ? [] : [actualFile])
+    }
+
+    func testFilterRetainsRevealedDirectoryWhenAllChildrenAreFiltered() {
+        let directory = URL(fileURLWithPath: "/p/empty")
+        let nodes = [ProjectTreeNode(url: directory, isDirectory: true, children: [], childrenLoaded: true)]
+
+        let filtered = ProjectTreeNode.filtered(in: nodes, keepingFilesAt: [directory.path]) { _ in false }
+
+        XCTAssertEqual(filtered.map(\.url), [directory])
+    }
+
+    func testRevealMatchesCaseAliasOnCaseInsensitiveVolume() {
+        let root = URL(fileURLWithPath: "/p")
+        let file = root.appendingPathComponent("Active.swift")
+        let nodes = [ProjectTreeNode(
+            url: file,
+            isDirectory: false,
+            children: [],
+            volumeSupportsCaseSensitiveNames: false
+        )]
+
+        XCTAssertEqual(
+            ProjectTreeNode.revealTarget(for: root.appendingPathComponent("active.swift"), in: root, nodes: nodes)?.fileID,
+            file.path
+        )
+        XCTAssertTrue(ProjectTreeNode.pathsMatch(file, root.appendingPathComponent("active.swift"), caseSensitiveVolume: false))
+    }
+
+    func testFilterConservativelyRetainsCaseAliasWhenVolumeBehaviorIsUnknown() {
+        let file = URL(fileURLWithPath: "/p/Active.swift")
+        let nodes = [ProjectTreeNode(url: file, isDirectory: false, children: [])]
+
+        let filtered = ProjectTreeNode.filtered(in: nodes, keepingFilesAt: [URL(fileURLWithPath: "/p/active.swift").path]) { _ in false }
+
+        XCTAssertEqual(filtered.map(\.url), [file])
     }
 
 #if os(macOS)

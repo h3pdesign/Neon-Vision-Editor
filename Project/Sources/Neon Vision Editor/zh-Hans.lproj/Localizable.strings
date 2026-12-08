@@ -2220,3 +2220,17 @@
 "Typing after a search keeps the caret in place while match highlights update." = "搜索后继续输入时，匹配项高亮会更新，光标位置保持不变。";
 "What’s New in v2.3.4" = "v2.3.4 新功能";
 "Your text, your colors." = "你的文本，你的配色。";
+
+/* v2.3.5 project sidebar release highlights */
+"What’s New in v2.3.5" = "v2.3.5 新功能";
+"Release highlights for v2.3.5." = "v2.3.5 更新亮点。";
+"See which project file is active as you switch between editor tabs." = "切换编辑器标签页时，查看当前活动的项目文件。";
+"Jump straight to an open file inside deeply nested project folders." = "直接跳转到深层嵌套项目文件夹中的已打开文件。";
+"Keep the active file visible even when the sidebar's current filter would hide it." = "即使当前侧边栏筛选条件会隐藏活动文件，也让它保持可见。";
+"Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "打开项目文件时，在项目侧边栏中显示其行并将其选中。";
+"The active file remains visible when it does not match the current sidebar filter." = "即使活动文件不符合当前侧边栏筛选条件，也会保持可见。";
+"Editor Improvements: See which project file is active as you switch between editor tabs." = "编辑器改进：切换标签页时查看当前活动的项目文件。";
+"Workflow Refinements: Jump straight to an open file inside deeply nested project folders." = "工作流优化：直接跳转到深层嵌套项目文件夹中的已打开文件。";
+"Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "性能优化：即使侧边栏筛选条件会隐藏活动文件，也让它保持可见。";
+"Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "易用性改进：打开项目文件时，在项目侧边栏中显示其行并将其选中。";
+"Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "编辑器改进：即使活动文件不符合当前侧边栏筛选条件，也会保持可见。";

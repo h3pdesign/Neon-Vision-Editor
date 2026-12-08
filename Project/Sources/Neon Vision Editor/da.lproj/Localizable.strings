@@ -2220,3 +2220,17 @@
 "Typing after a search keeps the caret in place while match highlights update." = "Når du skriver efter en søgning, bliver markøren på sin plads, mens fremhævningerne opdateres.";
 "What’s New in v2.3.4" = "Nyt i v2.3.4";
 "Your text, your colors." = "Din tekst, dine farver.";
+
+/* v2.3.5 project sidebar release highlights */
+"What’s New in v2.3.5" = "Nyt i v2.3.5";
+"Release highlights for v2.3.5." = "Højdepunkter i v2.3.5.";
+"See which project file is active as you switch between editor tabs." = "Se, hvilken projektfil der er aktiv, når du skifter mellem editorfaner.";
+"Jump straight to an open file inside deeply nested project folders." = "Gå direkte til en åben fil i dybt indlejrede projektmapper.";
+"Keep the active file visible even when the sidebar's current filter would hide it." = "Hold den aktive fil synlig, selv når det aktuelle filter i sidepanelet ville skjule den.";
+"Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Når du åbner en fil i et projekt, vises dens række og markeres som valgt i projektets sidepanel.";
+"The active file remains visible when it does not match the current sidebar filter." = "Den aktive fil forbliver synlig, selv når den ikke matcher sidepanelets aktuelle filter.";
+"Editor Improvements: See which project file is active as you switch between editor tabs." = "Editorforbedringer: Se, hvilken projektfil der er aktiv, når du skifter mellem editorfaner.";
+"Workflow Refinements: Jump straight to an open file inside deeply nested project folders." = "Arbejdsgang: Gå direkte til en åben fil i dybt indlejrede projektmapper.";
+"Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "Ydeevne: Hold den aktive fil synlig, selv når sidepanelets aktuelle filter ville skjule den.";
+"Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Brugervenlighed: Når du åbner en fil i et projekt, vises dens række og markeres som valgt i projektets sidepanel.";
+"Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "Editorforbedringer: Den aktive fil forbliver synlig, selv når den ikke matcher sidepanelets aktuelle filter.";

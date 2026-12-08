@@ -110,11 +110,54 @@ final class ProjectSidebarExpansionStoreTests: XCTestCase {
         try Data().write(to: actualFile)
         let aliasURL = directory.appendingPathComponent("active.swift")
         let volumeValues = try actualFile.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey])
-        let nodes = [ProjectTreeNode(url: actualFile, isDirectory: false, children: [])]
+        guard let isCaseSensitive = volumeValues.volumeSupportsCaseSensitiveNames else {
+            throw XCTSkip("The temporary volume does not report case-sensitivity support")
+        }
+        let nodes = [ProjectTreeNode(
+            url: actualFile,
+            isDirectory: false,
+            children: [],
+            volumeSupportsCaseSensitiveNames: isCaseSensitive
+        )]
 
         let filtered = ProjectTreeNode.filtered(in: nodes, keepingFilesAt: [aliasURL.path]) { _ in false }
 
-        XCTAssertEqual(filtered.map(\.url), volumeValues.volumeSupportsCaseSensitiveNames == true ? [] : [actualFile])
+        XCTAssertEqual(filtered.map(\.url), isCaseSensitive ? [] : [actualFile])
+    }
+
+    func testFilterRetainsRevealedDirectoryWhenAllChildrenAreFiltered() {
+        let directory = URL(fileURLWithPath: "/p/empty")
+        let nodes = [ProjectTreeNode(url: directory, isDirectory: true, children: [], childrenLoaded: true)]
+
+        let filtered = ProjectTreeNode.filtered(in: nodes, keepingFilesAt: [directory.path]) { _ in false }
+
+        XCTAssertEqual(filtered.map(\.url), [directory])
+    }
+
+    func testRevealMatchesCaseAliasOnCaseInsensitiveVolume() {
+        let root = URL(fileURLWithPath: "/p")
+        let file = root.appendingPathComponent("Active.swift")
+        let nodes = [ProjectTreeNode(
+            url: file,
+            isDirectory: false,
+            children: [],
+            volumeSupportsCaseSensitiveNames: false
+        )]
+
+        XCTAssertEqual(
+            ProjectTreeNode.revealTarget(for: root.appendingPathComponent("active.swift"), in: root, nodes: nodes)?.fileID,
+            file.path
+        )
+        XCTAssertTrue(ProjectTreeNode.pathsMatch(file, root.appendingPathComponent("active.swift"), caseSensitiveVolume: false))
+    }
+
+    func testFilterConservativelyRetainsCaseAliasWhenVolumeBehaviorIsUnknown() {
+        let file = URL(fileURLWithPath: "/p/Active.swift")
+        let nodes = [ProjectTreeNode(url: file, isDirectory: false, children: [])]
+
+        let filtered = ProjectTreeNode.filtered(in: nodes, keepingFilesAt: [URL(fileURLWithPath: "/p/active.swift").path]) { _ in false }
+
+        XCTAssertEqual(filtered.map(\.url), [file])
     }
 
 #if os(macOS)

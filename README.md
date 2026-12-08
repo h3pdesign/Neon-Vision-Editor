@@ -1,7 +1,7 @@
 <p align="center"><a href="https://apps-h3p.com"><img alt="Docs on h3p apps" src="https://img.shields.io/badge/Docs-h3p%20apps-111827?style=for-the-badge"></a><a href="https://buymeacoffee.com/h3pdesign"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a-Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=111827"></a><a href="https://www.patreon.com/h3p"><img alt="Support on Patreon" src="https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white"></a><a href="https://www.paypal.com/paypalme/HilthartPedersen"><img alt="Support via PayPal" src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a></p>
 
 <p align="center">
-  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.3.4-0A84FF"></a>
+  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.3.5-0A84FF"></a>
   <a href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965"><img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-0A84FF"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/actions/workflows/release-github-only.yml"><img alt="Primary Release" src="https://img.shields.io/github/actions/workflow/status/h3pdesign/Neon-Vision-Editor/release-github-only.yml?branch=main&label=Primary%20Release"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/SECURITY.md"><img alt="Security Policy" src="https://img.shields.io/badge/security-policy-22C55E"></a>
@@ -52,16 +52,26 @@
 </p>
 
 > Status: **active release**  
-> Latest release: **v2.3.4**
-> Next release target: **v2.3.5**
+> Latest release: **v2.3.5**
+> Next release target: **v2.3.6**
 > Platforms: **macOS 14.6+**, **iOS / iPadOS 18.6+**, **visionOS 26.5+**, with a Neon Pulse companion for **watchOS 11+**
 > Mac hardware: Apple Silicon only (Intel Macs are not supported since v1.8.3)
-> Direct GitHub release: **v2.3.4** / App Store and TestFlight availability varies by platform and review status
-> Last updated (README): **2026-12-07** for latest release **v2.3.4**
+> Direct GitHub release: **v2.3.5** / App Store and TestFlight availability varies by platform and review status
+> Last updated (README): **2026-12-08** for latest release **v2.3.5**
 
-## What's New Since v2.3.2
+## What's New in v2.3.4 and v2.3.5
 
 ### Why Upgrade
+
+- v2.3.5: See which project file is active as you switch between editor tabs.
+- v2.3.5: Jump straight to an open file inside deeply nested project folders.
+- v2.3.5: Keep the active file visible even when the sidebar's current filter would hide it.
+
+### v2.3.5 Highlights
+
+- Opening a file in a project brings its row into view and marks it as selected in the Project sidebar.
+
+### v2.3.4 Context
 
 - v2.3.4: Typing after a search keeps the caret in place while match highlights update.
 - v2.3.4: Move selected lines without losing the selection at the end of a file.
@@ -132,7 +142,7 @@
         <td><img alt="Stable" src="https://img.shields.io/badge/Stable-22C55E?style=flat-square"></td>
         <td>Direct notarized builds and fastest stable updates</td>
         <td><a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases">GitHub Releases</a></td>
-        <td>v2.3.4 release docs current; v2.3.4 direct download current</td>
+        <td>v2.3.5 release docs current; v2.3.5 direct download current</td>
       </tr>
       <tr>
         <td><img alt="Store" src="https://img.shields.io/badge/Store-0A84FF?style=flat-square"></td>
@@ -153,7 +163,7 @@
 ## Download Metrics
 
 <p align="center">
-  <img alt="All Downloads" src="https://img.shields.io/static/v1?label=All+Downloads&message=18925&color=0A84FF&style=for-the-badge">
+  <img alt="All Downloads" src="https://img.shields.io/static/v1?label=All+Downloads&message=19037&color=0A84FF&style=for-the-badge">
 </p>
 
 <p align="center"><strong>Release Download + Traffic Trend</strong></p>
@@ -168,12 +178,12 @@
 
 <p align="center"><em>Styled line chart shows per-release totals with 14-day traffic counters for clones and views.</em></p>
 <p align="center">
-  <img alt="Unique cloners (14d)" src="https://img.shields.io/static/v1?label=Unique+cloners+%2814d%29&message=469&color=7C3AED&style=for-the-badge">
-  <img alt="Unique visitors (14d)" src="https://img.shields.io/static/v1?label=Unique+visitors+%2814d%29&message=947&color=0EA5E9&style=for-the-badge">
+  <img alt="Unique cloners (14d)" src="https://img.shields.io/static/v1?label=Unique+cloners+%2814d%29&message=521&color=7C3AED&style=for-the-badge">
+  <img alt="Unique visitors (14d)" src="https://img.shields.io/static/v1?label=Unique+visitors+%2814d%29&message=937&color=0EA5E9&style=for-the-badge">
 </p>
 <p align="center">
-  <img alt="Clone snapshot (UTC)" src="https://img.shields.io/static/v1?label=Clone+snapshot+%28UTC%29&message=2026-12-07&color=334155&style=flat-square">
-  <img alt="View snapshot (UTC)" src="https://img.shields.io/static/v1?label=View+snapshot+%28UTC%29&message=2026-12-07&color=334155&style=flat-square">
+  <img alt="Clone snapshot (UTC)" src="https://img.shields.io/static/v1?label=Clone+snapshot+%28UTC%29&message=2026-12-08&color=334155&style=flat-square">
+  <img alt="View snapshot (UTC)" src="https://img.shields.io/static/v1?label=View+snapshot+%28UTC%29&message=2026-12-08&color=334155&style=flat-square">
 </p>
 
 ## Project Documentation
@@ -228,8 +238,8 @@ The direct GitHub release is currently ahead of the iOS/iPadOS App Store version
 
 | Channel | Platform | Best For | Download | Release Track | Notes |
 |---|---|---|---|---|---|
-| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.3.4** | Current direct download |
-| **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.2** | Current public App Store listing |
+| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.3.5** | Current direct download |
+| **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.4** | Current public App Store listing |
 | **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.2.6** (v2.2.7 in review) | The Mac App Store version can trail the GitHub release while App Review is pending. It has no terminal, `nve` helper, or Sparkle updater |
 | **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.2.7** | Updates after its own App Review |
 | **Beta** | iOS / iPadOS / macOS / visionOS | Testing upcoming changes before stable | [TestFlight Invite](https://testflight.apple.com/join/YWB2fGAP) | macOS v2.2.4, iOS v2.1.0, visionOS v2.1.3 | Public-link builds are published occasionally and can be older than the App Store releases |
@@ -367,7 +377,7 @@ Platform-specific availability is tracked in the [Platform Matrix](#platform-mat
 - **Languages and structured documents:** Swift 6-ready highlighting includes TeX/LaTeX and Typst/CeTZ-aware editing; CSV/TSV, property lists, Apple crash reports, and recognized logs can switch between structured and raw-text views, and plain text can be transformed into validated JSON through an explicit AI-assisted action.
 - **Project and preview workflows:** project-level Markdown/PDF cards reuse the project index for bounded excerpts and thumbnails, while Markdown, HTML, SVG, PDF, and PNG previews remain integrated with the editor.
 - **macOS integration:** the embedded Quick Look extension previews supported Markdown and source files in Finder, and detached Markdown previews can use the same glass treatment without changing editor content.
-- **Latest stable additions (v2.3.4):** Search results refresh as you edit without jumping to another match; The first-run theme chooser previews editor colors before you start editing.
+- **Latest stable additions (v2.3.5):** Opening a file in a project brings its row into view and marks it as selected in the Project sidebar.
 <!-- FEATURE_COVERAGE:END -->
 
 ### Editing Core
@@ -659,7 +669,7 @@ More release integrity details: [Release Integrity](#release-integrity)
 
 | Track | Current Focus | Status |
 |---|---|---|
-| Stable direct download | `v2.3.4` notarized GitHub release | Current |
+| Stable direct download | `v2.3.5` notarized GitHub release | Current |
 | App Store rollout | Platform releases are published independently after App Review | Check the relevant App Store listing |
 | Patch train (`v2.2.x`) | Reviewed fixes from the `Unreleased` section of `CHANGELOG.md`, crash triage, platform polish | Next patch release |
 | Larger workflow work | Native Mac window structure ([ADR-0001](docs/ADR-0001-Native-macOS-Document-Windows.md)), remote workflow hardening, end-to-end UI tests | Later, not scheduled |
@@ -667,19 +677,19 @@ More release integrity details: [Release Integrity](#release-integrity)
 ## Roadmap (Near Term)
 
 <p align="center">
-  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.3.4-22C55E?style=for-the-badge">
-  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.3.5-F59E0B?style=for-the-badge">
+  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.3.5-22C55E?style=for-the-badge">
+  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.3.6-F59E0B?style=for-the-badge">
   <img alt="Later" src="https://img.shields.io/badge/LATER-Unscheduled-0A84FF?style=for-the-badge">
 </p>
 
-### Now (v2.3.4)
+### Now (v2.3.5)
 
-- ![v2.3.4](https://img.shields.io/badge/v2.3.4-22C55E?style=flat-square) Typing after a search keeps the caret in place while match highlights update.
-  Tracking: [Release v2.3.4](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.4)
+- ![v2.3.5](https://img.shields.io/badge/v2.3.5-22C55E?style=flat-square) See which project file is active as you switch between editor tabs.
+  Tracking: [Release v2.3.5](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.5)
 
-### Next (v2.3.5)
+### Next (v2.3.6)
 
-- ![v2.3.5](https://img.shields.io/badge/v2.3.5-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
+- ![v2.3.6](https://img.shields.io/badge/v2.3.6-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
   Tracking: [Milestones](https://github.com/h3pdesign/Neon-Vision-Editor/milestones)
 
 ### Later
@@ -797,7 +807,7 @@ Vim navigation is also available on iPad with a hardware keyboard after enabling
 
 ## Changelog
 
-Latest stable: **v2.3.4** (2026-12-07)
+Latest stable: **v2.3.5** (2026-12-08)
 
 ### Editor Evolution
 
@@ -805,8 +815,6 @@ Latest stable: **v2.3.4** (2026-12-07)
 ```mermaid
 timeline
     title Neon Vision Editor — recent release story
-    24 November 2026 : v2.2.7 · A more deliberate workflow
-                : Line commands such as Join Lines, Delete Line, Toggle Comment and Sort Lines change only the lines you selected. Before, they could rewrite the whole document.
     3 December 2026 : v2.3.0 · Release highlights
                 : A new Transform menu converts text to Title Case, camelCase, snake_case or kebab-case and encodes or decodes Base64 and URLs.
     6 December 2026 : v2.3.1 · A more deliberate workflow
@@ -815,6 +823,8 @@ timeline
                 : On the Mac, a new tab accepts typing and pasting without a click in the editor first.
     7 December 2026 : v2.3.4 · Release highlights
                 : Typing after a search keeps the caret in place while match highlights update.
+    8 December 2026 : v2.3.5 · Release highlights
+                : See which project file is active as you switch between editor tabs.
 ```
 <!-- RELEASE_TIMELINE:END -->
 
@@ -824,13 +834,13 @@ The recent release arc is about continuity: files that change outside the app, w
 
 | Release | The editor change | What it protects or enables |
 |---|---|---|
+| [`v2.3.5`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.5) | **Release highlights** — See which project file is active as you switch between editor tabs. | The active file remains visible when it does not match the current sidebar filter. |
 | [`v2.3.4`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.4) | **Release highlights** — Typing after a search keeps the caret in place while match highlights update. | Moving selected lines preserves selection bounds at EOF, complete LF/CRLF endings, and Unicode text. |
 | [`v2.3.2`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.2) | **Release highlights** — On the Mac, a new tab accepts typing and pasting without a click in the editor first. | Focus returns to the editor when an unfocused native tab becomes active. An already focused field keeps focus. |
-| [`v2.3.1`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.1) | **A more deliberate workflow** — The Mac App Store version now has the run console, so Cmd+R runs your scripts with interpreters installed on the Mac. | Reverse Lines, Remove Duplicate Lines and Remove Blank Lines in the Editor > Transform menu now change the whole document when nothing is selected… |
 
 - Full release history: [`CHANGELOG.md`](CHANGELOG.md)
-- Latest release: **v2.3.4**
-- Compare recent changes: [v2.3.2...v2.3.4](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.3.2...v2.3.4)
+- Latest release: **v2.3.5**
+- Compare recent changes: [v2.3.4...v2.3.5](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.3.4...v2.3.5)
 
 ## Known Limitations
 
@@ -855,12 +865,12 @@ The recent release arc is about continuity: files that change outside the app, w
 
 ## Release Integrity
 
-- Tag: `v2.3.4`
+- Tag: `v2.3.5`
 - Tagged commit: release tag target
 - Verify local tag target:
 
 ```bash
-git rev-parse --verify v2.3.4
+git rev-parse --verify v2.3.5
 ```
 
 - Verify downloaded artifact checksum locally:

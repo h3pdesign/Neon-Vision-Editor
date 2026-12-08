@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.3.5] - 2026-12-08
+
 ### Why Upgrade
 
 - See which project file is active as you switch between editor tabs.

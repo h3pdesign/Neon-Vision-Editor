@@ -2220,3 +2220,17 @@
 "Typing after a search keeps the caret in place while match highlights update." = "Beim Tippen nach einer Suche bleibt der Cursor an seiner Position, während die Trefferhervorhebungen aktualisiert werden.";
 "What’s New in v2.3.4" = "Neu in v2.3.4";
 "Your text, your colors." = "Dein Text, deine Farben.";
+
+/* v2.3.5 project sidebar release highlights */
+"What’s New in v2.3.5" = "Neu in v2.3.5";
+"Release highlights for v2.3.5." = "Die wichtigsten Neuerungen in v2.3.5.";
+"See which project file is active as you switch between editor tabs." = "Sieh, welche Projektdatei beim Wechsel zwischen Editor-Tabs aktiv ist.";
+"Jump straight to an open file inside deeply nested project folders." = "Springe direkt zu einer geöffneten Datei in tief verschachtelten Projektordnern.";
+"Keep the active file visible even when the sidebar's current filter would hide it." = "Die aktive Datei bleibt sichtbar, auch wenn der aktuelle Seitenleistenfilter sie ausblenden würde.";
+"Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Beim Öffnen einer Projektdatei wird ihre Zeile in der Projektseitenleiste eingeblendet und ausgewählt.";
+"The active file remains visible when it does not match the current sidebar filter." = "Die aktive Datei bleibt sichtbar, auch wenn sie nicht zum aktuellen Seitenleistenfilter passt.";
+"Editor Improvements: See which project file is active as you switch between editor tabs." = "Editorverbesserungen: Sieh, welche Projektdatei beim Wechsel zwischen Editor-Tabs aktiv ist.";
+"Workflow Refinements: Jump straight to an open file inside deeply nested project folders." = "Arbeitsablauf: Springe direkt zu einer geöffneten Datei in tief verschachtelten Projektordnern.";
+"Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "Leistung: Die aktive Datei bleibt sichtbar, auch wenn der aktuelle Seitenleistenfilter sie ausblenden würde.";
+"Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Bedienbarkeit: Beim Öffnen einer Projektdatei wird ihre Zeile in der Projektseitenleiste eingeblendet und ausgewählt.";
+"Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "Editorverbesserungen: Die aktive Datei bleibt sichtbar, auch wenn sie nicht zum aktuellen Seitenleistenfilter passt.";

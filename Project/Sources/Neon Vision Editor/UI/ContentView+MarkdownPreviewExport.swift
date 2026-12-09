@@ -231,6 +231,14 @@ extension ContentView {
     /// translucent material), and takes its text colors from the editor theme.
     static let markdownPreviewEditorBackgroundTemplateID = "editor-background"
 
+    static var defaultMarkdownPreviewTemplateID: String {
+#if os(visionOS)
+        "default"
+#else
+        markdownPreviewEditorBackgroundTemplateID
+#endif
+    }
+
     struct MarkdownPreviewEditorPalette: Equatable, Sendable {
         let text: String
         let muted: String
@@ -318,12 +326,12 @@ extension ContentView {
 
     var markdownPreviewTemplate: String {
 #if os(visionOS)
-        return "default"
+        return Self.defaultMarkdownPreviewTemplateID
 #else
         if Self.markdownPreviewTemplateOptions.contains(where: { $0.id == markdownPreviewTemplateRaw }) {
             return markdownPreviewTemplateRaw
         }
-        return "default"
+        return Self.defaultMarkdownPreviewTemplateID
 #endif
     }
 

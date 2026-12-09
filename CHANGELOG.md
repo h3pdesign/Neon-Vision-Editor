@@ -6,6 +6,47 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.4.0] - 2026-12-09
+
+### Why Upgrade
+
+- Markdown project cards show titles and excerpts before loading thumbnails.
+- Markdown previews use Editor Background until you choose another template.
+- Failed local saves offer a retry and recovery options while keeping the original document open.
+
+### Highlights
+
+- On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention.
+- Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.
+
+### Changed
+
+- Markdown previews use Editor Background by default on Mac, iPhone, and iPad when no theme has been selected.
+- The Welcome Tour includes Markdown preview appearance settings.
+- On the Mac, Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.
+- Failed local saves offer a retry. On Mac you can save a separate copy, and on mobile you can open a recovery copy when one exists.
+- The Mac menu bar distinguishes unsaved changes and conflicts from save failures, and shows the save error in the menu.
+- Project Previews show Markdown titles and excerpts before loading artwork for visible cards.
+- Large Project Previews scan Markdown faster and reuse card text for unchanged files during automatic refreshes.
+
+### Fixes
+
+- Opening a project file centers its row in the Project sidebar when there is room.
+- On the Mac, the Layout and Files pickers in Project Previews get their own row so their selected values stay readable.
+- On the Mac, Dictation and other text input methods keep interim text anchored at the original insertion point or selection.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- Existing Markdown preview selections are preserved.
+
+### Maintenance
+
+- Development version 2.4.0 (build 1201).
+
 ## [v2.3.5] - 2026-12-08
 
 ### Why Upgrade

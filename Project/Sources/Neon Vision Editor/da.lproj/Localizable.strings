@@ -2234,3 +2234,22 @@
 "Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "Ydeevne: Hold den aktive fil synlig, selv når sidepanelets aktuelle filter ville skjule den.";
 "Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Brugervenlighed: Når du åbner en fil i et projekt, vises dens række og markeres som valgt i projektets sidepanel.";
 "Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "Editorforbedringer: Den aktive fil forbliver synlig, selv når den ikke matcher sidepanelets aktuelle filter.";
+
+/* v2.4.0 release highlights */
+"Project Previews" = "Projektforhåndsvisninger";
+"Mac Toolbar" = "Mac-værktøjslinje";
+"Project Sidebar" = "Projektpanel";
+"What’s New in v2.4.0" = "Nyt i v2.4.0";
+"Release highlights for v2.4.0." = "De vigtigste nyheder i v2.4.0.";
+"Markdown project cards show titles and excerpts before loading thumbnails." = "Markdown-projektkort viser titler og uddrag, før miniaturer indlæses.";
+"Markdown previews use Editor Background until you choose another template." = "Markdown-forhåndsvisninger bruger editorens baggrund, indtil du vælger en anden skabelon.";
+"Failed local saves offer a retry and recovery options while keeping the original document open." = "Mislykkede lokale gemninger kan prøves igen eller gendannes, mens det oprindelige dokument forbliver åbent.";
+"On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "På Mac har værktøjslinjen menuen Editor, og menulinjen viser, når et dokument kræver opmærksomhed.";
+"Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "Reveal Current File in Project åbner sidepanelet Filer og ruller til det valgte dokument.";
+"Opening a project file centers its row in the Project sidebar when there is room." = "Når du åbner en projektfil, centreres dens række i projektpanelet, når der er plads.";
+"Project Previews: Markdown project cards show titles and excerpts before loading thumbnails." = "Projektforhåndsvisninger: Markdown-projektkort viser titler og uddrag, før miniaturer indlæses.";
+"Preview Theme: Markdown previews use Editor Background until you choose another template." = "Forhåndsvisningstema: Markdown-forhåndsvisninger bruger editorens baggrund, indtil du vælger en anden skabelon.";
+"Reliable Saves: Failed local saves offer a retry and recovery options while keeping the original document open." = "Pålidelig lagring: Mislykkede lokale gemninger kan prøves igen eller gendannes, mens det oprindelige dokument forbliver åbent.";
+"Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Mac-værktøjslinje: På Mac har værktøjslinjen menuen Editor, og menulinjen viser, når et dokument kræver opmærksomhed.";
+"Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "Vis i projekt: Reveal Current File in Project åbner sidepanelet Filer og ruller til det valgte dokument.";
+"Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "Projektpanel: Når du åbner en projektfil, centreres dens række i projektpanelet, når der er plads.";

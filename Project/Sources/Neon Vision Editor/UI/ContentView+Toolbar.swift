@@ -2899,6 +2899,15 @@ extension ContentView {
     @ViewBuilder
     private func macToolbarControl(_ id: String) -> some View {
         switch id {
+        case "editorCommands":
+            Menu {
+                editorToolbarMenuItems
+            } label: {
+                Label("Editor", systemImage: "list.bullet.rectangle")
+                    .foregroundStyle(macToolbarSymbolColor)
+            }
+            .help("Editor Commands")
+            .accessibilityLabel("Editor Commands")
         case "collapse":
             Button(action: { isToolbarCollapsed.toggle() }) {
                 Image(systemName: isToolbarCollapsed ? "chevron.down" : "chevron.up")
@@ -3198,7 +3207,7 @@ extension ContentView {
         }
         let groups: [MacDocumentToolbar.Group] = isToolbarCollapsed
             ? [.init(id: "primary", items: ["collapse"])]
-            : [.init(id: "primary", items: ["collapse", "settings", "help"] + primary.filter(visible)),
+            : [.init(id: "primary", items: ["collapse", "settings", "help", "editorCommands"] + primary.filter(visible)),
                .init(id: "secondary", items: secondary.filter(visible))]
         return MacDocumentToolbar(owner: viewModel, groups: groups, isVisible: !focusModeEnabled, label: { id in
             let key: String
@@ -3206,6 +3215,7 @@ extension ContentView {
             case "collapse": key = "Toggle Toolbar"
             case "settings": key = "Settings"
             case "help": key = "Toolbar Help"
+            case "editorCommands": key = "Editor"
             case "newWindow": key = "New Window"
             case "toolbarPreset": key = "Toolbar Preset"
             case "providerBadge": key = "Code completion provider"
@@ -3225,7 +3235,9 @@ extension ContentView {
 
     @ViewBuilder
     private func nativeToolbarOverflowContent(_ id: String) -> some View {
-        if id == "languageIndicator" {
+        if id == "editorCommands" {
+            editorToolbarMenuItems
+        } else if id == "languageIndicator" {
             Group {
                 Button("Language…", systemImage: "magnifyingglass") { presentLanguageSearchSheet() }
                 Divider()
@@ -3238,6 +3250,14 @@ extension ContentView {
             }
         } else {
             macToolbarControl(id)
+        }
+    }
+
+    private var editorToolbarMenuItems: some View {
+        MacEditorMenuItems(model: viewModel) { name, object in
+            guard let hostWindowNumber else { return }
+            NotificationCenter.default.post(name: name, object: object,
+                userInfo: [EditorCommandUserInfo.windowNumber: hostWindowNumber])
         }
     }
 

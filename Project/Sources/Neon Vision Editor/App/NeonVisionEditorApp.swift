@@ -440,6 +440,7 @@ struct NeonVisionEditorApp: App {
     @State private var appleAIStatus: String = "Apple Intelligence: Checking…"
     @State private var appleAIRoundTripMS: Double? = nil
     @State private var macWindowChromePolicyPending: Bool = false
+    @State private var menuBarEditorWindowNumber: Int?
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 #endif
 #if os(iOS)
@@ -655,17 +656,70 @@ struct NeonVisionEditorApp: App {
         WindowViewModelRegistry.shared.activeViewModel() ?? appDelegate.viewModel ?? viewModel
     }
 
-    private var menuBarDocumentStatus: (title: String, symbol: String, color: Color) {
-        guard let tab = activeEditorViewModel.selectedTab else {
-            return ("No Document Open", "doc.text", .secondary)
+    fileprivate static let menuBarEditorSymbol = "doc.text.fill"
+
+    private var menuBarStatusModel: EditorViewModel? {
+        WindowViewModelRegistry.shared.viewModel(for: menuBarEditorWindowNumber)
+            ?? WindowViewModelRegistry.shared.activeViewModel() ?? MacDocumentWindowTabs.shared.sessionSelectionModel
+    }
+
+    private var menuBarDocumentStatus: (title: String, badge: String?, color: NSColor, detail: String?) {
+        Self.menuBarDocumentStatus(for: menuBarStatusModel)
+    }
+
+    /// Reads the model inside the caller's body so SwiftUI observes the tab,
+    /// save failure and conflict state of the window the status describes.
+    fileprivate static func menuBarDocumentStatus(for model: EditorViewModel?) -> (title: String, badge: String?, color: NSColor, detail: String?) {
+        guard let model, let tab = model.selectedTab else {
+            return ("No Document Open", nil, .labelColor, nil)
         }
-        if activeEditorViewModel.pendingExternalFileConflict?.tabID == tab.id {
-            return ("\(tab.name) · External Conflict", "exclamationmark.triangle.fill", .red)
+        if let failure = model.localSaveFailure(for: tab.id) {
+            return ("\(tab.name) · Save Failed", "exclamationmark.octagon", .systemRed, failure.message)
+        }
+        if let issue = model.pendingRemoteSaveIssue, issue.tabID == tab.id {
+            return issue.isConflict
+                ? ("\(tab.name) · Remote Conflict", "exclamationmark.triangle", .systemOrange, issue.detail)
+                : ("\(tab.name) · Save Failed", "exclamationmark.octagon", .systemRed, issue.detail)
+        }
+        if model.pendingExternalFileConflict?.tabID == tab.id {
+            return ("\(tab.name) · External Conflict", "exclamationmark.triangle", .systemOrange, nil)
+        }
+        if tab.isLoadingContent {
+            return ("\(tab.name) · Working", "clock", .systemBlue, nil)
         }
         if tab.isDirty {
-            return ("\(tab.name) · Unsaved Changes", "pencil.circle.fill", .orange)
+            return ("\(tab.name) · Unsaved Changes", "exclamationmark.triangle", .systemOrange, nil)
         }
-        return ("\(tab.name) · Saved", "checkmark.circle.fill", .green)
+        if tab.fileURL == nil && tab.remotePreviewPath == nil {
+            return ("\(tab.name) · Untitled", nil, .labelColor, nil)
+        }
+        return ("\(tab.name) · Saved", nil, .labelColor, nil)
+    }
+
+    fileprivate static func menuBarIcon(badge: String?, color: NSColor, title: String) -> NSImage? {
+        let configuration = NSImage.SymbolConfiguration(pointSize: 15, weight: .semibold)
+        guard let editor = NSImage(systemSymbolName: menuBarEditorSymbol, accessibilityDescription: title)?
+            .withSymbolConfiguration(configuration) else { return nil }
+        guard let badge,
+              let badgeImage = NSImage(systemSymbolName: badge, accessibilityDescription: nil)?
+                .withSymbolConfiguration(configuration.applying(.init(paletteColors: [color]))) else {
+            return editor
+        }
+        let editorImage = editor.withSymbolConfiguration(.init(paletteColors: [.labelColor])) ?? editor
+        let slotWidth: CGFloat = 19
+        let spacing: CGFloat = 3
+        let size = NSSize(width: 2 * slotWidth + spacing, height: 18)
+        let image = NSImage(size: size, flipped: false) { rect in
+            editorImage.draw(at: NSPoint(x: rect.minX + (slotWidth - editorImage.size.width) / 2,
+                                         y: rect.midY - editorImage.size.height / 2),
+                             from: .zero, operation: .sourceOver, fraction: 1)
+            badgeImage.draw(at: NSPoint(x: rect.maxX - (slotWidth + badgeImage.size.width) / 2,
+                                        y: rect.midY - badgeImage.size.height / 2),
+                            from: .zero, operation: .sourceOver, fraction: 1)
+            return true
+        }
+        image.isTemplate = false
+        return image
     }
 
     private var appleAIStatusColor: Color {
@@ -809,16 +863,16 @@ struct NeonVisionEditorApp: App {
         .defaultSize(width: 860, height: 520)
         .handlesExternalEvents(matching: [])
 
-        MenuBarExtra(
-            "Neon Vision Editor",
-            systemImage: menuBarDocumentStatus.symbol,
-            isInserted: $showMenuBarIconMac
-        ) {
-            Label("Neon Vision Editor", systemImage: "doc.text")
+        MenuBarExtra(isInserted: $showMenuBarIconMac) {
+            let status = menuBarDocumentStatus
+            Label("Neon Vision Editor", systemImage: Self.menuBarEditorSymbol)
                 .font(.headline)
 
-            Label(menuBarDocumentStatus.title, systemImage: menuBarDocumentStatus.symbol)
-                .foregroundStyle(menuBarDocumentStatus.color)
+            Label(status.title, systemImage: status.badge ?? Self.menuBarEditorSymbol)
+                .foregroundStyle(Color(nsColor: status.color))
+            if let detail = status.detail {
+                Text(verbatim: detail)
+            }
 
             Label {
                 HStack(spacing: 5) {
@@ -929,6 +983,18 @@ struct NeonVisionEditorApp: App {
                 NSApp.terminate(nil)
             }
             .keyboardShortcut("q")
+        } label: {
+            MenuBarDocumentStatusLabel(model: menuBarStatusModel)
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
+                guard let window = event.object as? NSWindow,
+                      WindowViewModelRegistry.shared.viewModel(for: window.windowNumber) != nil else { return }
+                menuBarEditorWindowNumber = window.windowNumber
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { event in
+                if let window = event.object as? NSWindow, window.windowNumber == menuBarEditorWindowNumber {
+                    menuBarEditorWindowNumber = nil
+                }
+            }
         }
 
         .commands {
@@ -1121,6 +1187,21 @@ struct NeonVisionEditorApp: App {
 }
 
 // MARK: - Environment Keys
+
+#if os(macOS)
+/// A view of its own so its body, not the scene's, observes the model.
+private struct MenuBarDocumentStatusLabel: View {
+    let model: EditorViewModel?
+
+    var body: some View {
+        let status = NeonVisionEditorApp.menuBarDocumentStatus(for: model)
+        let icon = NeonVisionEditorApp.menuBarIcon(badge: status.badge, color: status.color, title: status.title)
+        (icon.map { Image(nsImage: $0) } ?? Image(systemName: NeonVisionEditorApp.menuBarEditorSymbol))
+            .accessibilityLabel("Neon Vision Editor")
+            .accessibilityValue(Text(verbatim: status.title))
+    }
+}
+#endif
 
 struct ShowGrokErrorKey: EnvironmentKey {
     static let defaultValue: Binding<Bool> = .constant(false)

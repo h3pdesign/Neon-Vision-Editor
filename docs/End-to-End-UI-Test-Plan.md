@@ -32,6 +32,14 @@ This plan defines the UI-test contract for Neon Vision Editor. It is intentional
 | Keyboard | External keyboard shortcuts invoke their declared actions | No shortcut changes the inactive window/document |
 | External import | Imported content opens in a new tab | Cancel leaves the existing tab unchanged |
 
+## Manual text input and accessibility checks
+
+- On a Mac with Dictation enabled, use the same shortcut and microphone in TextEdit and Neon. Start in the middle of a document, dictate a short phrase, revise it, then undo. Repeat with selected text and record which process quits if Dictation fails during activation.
+- With Japanese and Chinese input sources, revise and commit marked text at the caret and over a selection. Cancel a composition and verify the source text stays intact. Repeat with an accent entered by a dead key.
+- In a temporary project, open a file from a deeply nested folder and use View > Reveal Current File in Project after scrolling away. Verify the Files sidebar reveals the file and stays put while you browse without changing documents.
+- At the narrowest supported Project Previews width, check the title and Layout and Files options in each supported language. With keyboard navigation and VoiceOver, confirm the controls remain reachable and announce their selected values. On iPhone and iPad, repeat with larger text.
+- On a disposable external document, trigger a save failure and verify Retry, the Mac Save a Copy action, and access to an existing mobile recovery copy. Confirm the original tab keeps its unsaved text.
+
 ## CI execution
 
 Run the suite as separate macOS, iPhone Simulator, and iPad Simulator jobs. The jobs must select the relevant test plan, retain `.xcresult` bundles on failure, and run the suite without network dependencies. The platform build matrix remains the compile gate; these are runtime gates.

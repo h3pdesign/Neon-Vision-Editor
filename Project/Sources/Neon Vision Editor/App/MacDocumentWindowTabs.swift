@@ -553,7 +553,7 @@ final class MacDocumentWindowTabs {
     private func revealWhenSaveNeedsAttention(_ owner: EditorViewModel, tabID: UUID) {
         guard entries[ObjectIdentifier(owner)] != nil else { return }
         if owner.pendingExternalFileConflict != nil || owner.fileEncodingErrorMessage != nil
-            || owner.pendingRemoteSaveIssue != nil {
+            || owner.pendingRemoteSaveIssue != nil || owner.pendingLocalSaveFailure != nil {
             return reveal(owner)
         }
         // A cancelled Save As or a refused save starts nothing to wait for.
@@ -562,6 +562,7 @@ final class MacDocumentWindowTabs {
             _ = owner.pendingExternalFileConflict?.tabID
             _ = owner.fileEncodingErrorMessage
             _ = owner.pendingRemoteSaveIssue?.tabID
+            _ = owner.pendingLocalSaveFailure?.id
             _ = owner.tabs
         } onChange: { [weak self, weak owner] in
             Task { @MainActor [weak self, weak owner] in

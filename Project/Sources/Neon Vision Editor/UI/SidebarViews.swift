@@ -991,12 +991,14 @@ struct ProjectStructureSidebarView: View {
     let compareDiffPresentation: DocumentDiffPresentation?
     let onCloseCompareDiff: () -> Void
     let revealURL: URL?
+    var activateFilesToken: Int = 0
     let gitFileStatusMap: [String: GitFileStatus]
     let embeddedHeader: AnyView?
     var onLoadDirectory: ((URL, @escaping @MainActor @Sendable () -> Void) -> Void)? = nil
     var onExpandAllDirectories: ((@escaping @MainActor @Sendable () -> Void) -> Void)? = nil
     @State private var expandedDirectories: Set<String> = []
     @State private var revealedFileID: String?
+    @State private var projectListHasViewport = false
 #if os(macOS)
     /// Each native Mac tab is its own window with its own sidebar. Opening a
     /// file from the sidebar creates a new tab, so folder expansion is shared
@@ -1101,6 +1103,11 @@ struct ProjectStructureSidebarView: View {
         }
         .onChange(of: activateFindInFilesToken) { _, _ in
             activeTab = .search
+        }
+        .onChange(of: activateFilesToken, initial: true) { _, value in
+            guard value != 0 else { return }
+            activeTab = .files
+            applyReveal(ProjectTreeNode.revealTarget(for: selectedFileURL, in: rootFolderURL, nodes: nodes))
         }
 #if os(macOS) && !APP_STORE_BUILD
         .onChange(of: activateTerminalToken) { _, _ in
@@ -1219,6 +1226,10 @@ struct ProjectStructureSidebarView: View {
 
     private var filesContent: some View {
         let visibleNodes = filteredNodes
+        let visibleRows = ProjectTreeNode.visibleRows(in: visibleNodes, expanded: expandedDirectories)
+        let scrollTarget = revealedFileID.flatMap { fileID in
+            projectListHasViewport && visibleRows.contains { $0.id == fileID } ? fileID : nil
+        }
         return VStack(alignment: .leading, spacing: 0) {
             if showsSidebarActionsRow {
                 VStack(alignment: .leading, spacing: isCompactDensity ? 6 : 8) {
@@ -1440,7 +1451,7 @@ struct ProjectStructureSidebarView: View {
                     } else {
                         // Give nested files their own List rows so an offscreen
                         // file can be a scroll target before its row is laid out.
-                        ForEach(ProjectTreeNode.visibleRows(in: visibleNodes, expanded: expandedDirectories)) { row in
+                        ForEach(visibleRows) { row in
                             projectNodeView(row.node, level: row.level)
                                 .id(row.id)
                         }
@@ -1490,13 +1501,25 @@ struct ProjectStructureSidebarView: View {
                         }
                     }
                 }
-                .task(id: revealedFileID) {
-                    if let revealedFileID {
-                        proxy.scrollTo(revealedFileID)
-                    }
+                .onGeometryChange(for: Bool.self) { geometry in
+                    geometry.size.height > 1 && geometry.size.width > 1
+                } action: { hasViewport in
+                    projectListHasViewport = hasViewport
+                }
+                .onDisappear { projectListHasViewport = false }
+                .task(id: RevealScrollRequest(fileID: scrollTarget, token: activateFilesToken)) {
+                    guard let target = scrollTarget else { return }
+                    await Task.yield()
+                    guard !Task.isCancelled else { return }
+                    proxy.scrollTo(target, anchor: .center)
                 }
             }
         }
+    }
+
+    private struct RevealScrollRequest: Equatable {
+        let fileID: String?
+        let token: Int
     }
 
     private func sidebarActionIcon(_ systemName: String, isPrimary: Bool = false) -> some View {
@@ -2448,7 +2471,7 @@ struct ProjectStructureSidebarView: View {
     }
 
     private func applyReveal(_ target: ProjectTreeNode.RevealTarget?) {
-        revealedFileID = target?.fileID
+        defer { revealedFileID = target?.fileID }
         guard let target else { return }
         if !expandedDirectories.isSuperset(of: target.directoryIDs) {
             expandedDirectories.formUnion(target.directoryIDs)

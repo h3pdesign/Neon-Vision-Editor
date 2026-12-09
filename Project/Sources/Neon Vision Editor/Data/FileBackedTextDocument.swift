@@ -175,6 +175,11 @@ nonisolated final class FileBackedTextDocument: EditorDocument, @unchecked Senda
             return SaveReceipt(metadata: metadata, generation: generation, editCount: editCount, replacement: nil)
         }
 
+        func writeCopy(to destination: URL) throws {
+            try prepareSourceReadIfNeeded()
+            try copy.saveAtomically(to: destination)
+        }
+
         private func prepareSourceReadIfNeeded() throws {
             if needsSourceRead, let source = copy.url {
                 try CoordinatedDocumentAccess.read(at: source) { coordinatedURL in

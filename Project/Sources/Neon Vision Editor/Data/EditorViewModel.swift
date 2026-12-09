@@ -772,6 +772,39 @@ class EditorViewModel {
     private(set) var hasReceivedExternalFileOpenRequest: Bool = false
     var pendingRemoteSaveIssue: RemoteSaveIssueState?
     var fileEncodingErrorMessage: String?
+    struct LocalSaveFailure: Identifiable {
+        let id = UUID()
+        let tabID: UUID
+        let message: String
+        let recoveryURL: URL?
+        let retry: @MainActor () -> Void
+    }
+
+    /// One failure per tab, oldest first. The alert presents them in turn so a
+    /// second tab's failure never replaces the first one's recovery options.
+    private(set) var localSaveFailures: [LocalSaveFailure] = []
+    var pendingLocalSaveFailure: LocalSaveFailure? { localSaveFailures.first }
+
+    func localSaveFailure(for tabID: UUID) -> LocalSaveFailure? {
+        localSaveFailures.first { $0.tabID == tabID }
+    }
+
+    func dismissLocalSaveFailure(id: UUID) {
+        localSaveFailures.removeAll { $0.id == id }
+    }
+
+    private func clearLocalSaveFailure(tabID: UUID) {
+        if localSaveFailures.contains(where: { $0.tabID == tabID }) {
+            localSaveFailures.removeAll { $0.tabID == tabID }
+        }
+    }
+
+    /// The recovery copy's date before a save starts, so a failure offers only
+    /// a copy that this attempt wrote, never one left by an earlier save.
+    private static func recoveryCopyModificationDate(for destination: URL) -> Date? {
+        guard let url = try? CoordinatedDocumentAccess.recoveryURL(for: destination) else { return nil }
+        return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+    }
     var showSidebar: Bool = true
     var isBrainDumpMode: Bool = false
     var showingRename: Bool = false
@@ -1825,7 +1858,7 @@ class EditorViewModel {
             closeTab(tabID: tabID)
         }
         let closed = !tabs.contains(where: { tabIDs.contains($0.id) })
-        if !closed, fileEncodingErrorMessage == nil, pendingExternalFileConflict == nil {
+        if !closed, fileEncodingErrorMessage == nil, pendingExternalFileConflict == nil, pendingLocalSaveFailure == nil {
             fileEncodingErrorMessage = "Unsaved tabs were left open. Finish saving or resolve any conflicts before closing them."
         }
         return closed
@@ -2233,10 +2266,12 @@ class EditorViewModel {
             guard let index = self.tabIndex(for: tabID), let document = self.tabs[index].fileBackedDocument else { return }
             let revision = self.tabs[index].contentRevision
             let snapshot = document.makeSaveSnapshot()
+            let priorRecoveryDate = Self.recoveryCopyModificationDate(for: destinationURL)
             do {
                 let receipt = try await Task.detached(priority: .utility) {
                     try snapshot.write(to: saveAs ? destinationURL : nil, allowExternalOverwrite: allowExternalOverwrite)
                 }.value
+                self.clearLocalSaveFailure(tabID: tabID)
                 guard let finalIndex = self.tabIndex(for: tabID), self.tabs[finalIndex].fileBackedDocument === document else { return }
                 if !saveAs {
                     document.acceptSave(receipt)
@@ -2258,7 +2293,8 @@ class EditorViewModel {
             } catch FileBackedTextDocument.Error.externalConflict {
                 self.pendingExternalFileConflict = ExternalFileConflictState(tabID: tabID, fileURL: destinationURL, diskModifiedAt: nil)
             } catch {
-                self.fileEncodingErrorMessage = "Couldn’t save \(destinationURL.lastPathComponent). \(error.localizedDescription)"
+                self.reportLocalSaveFailure(tabID: tabID, destination: destinationURL, saveAs: saveAs,
+                    priorRecoveryDate: priorRecoveryDate, message: "Couldn’t save \(destinationURL.lastPathComponent). \(error.localizedDescription)")
             }
         }
         localSaveTasks[tabID] = (saveID, task)
@@ -2372,6 +2408,7 @@ class EditorViewModel {
             )
             let expectedRevision = normalizationOutcome.contentRevision ?? self.tabs[preflightIndex].contentRevision
 
+            let priorRecoveryDate = Self.recoveryCopyModificationDate(for: destinationURL)
             do {
                 let (actualEncoding, fileMetadata) = try await Self.writeFileContent(
                     payload.content,
@@ -2380,6 +2417,7 @@ class EditorViewModel {
                     lineEnding: snapshotLineEnding,
                     expectedMetadata: expectedMetadata
                 )
+                self.clearLocalSaveFailure(tabID: tabID)
                 if let writtenIndex = self.tabIndex(for: tabID),
                    self.tabs[writtenIndex].fileURL?.standardizedFileURL == destinationURL.standardizedFileURL {
                     // A later edit remains dirty, but the next queued save must
@@ -2425,14 +2463,67 @@ class EditorViewModel {
                 if (error as? CocoaError)?.code == .fileWriteFileExists {
                     self.pendingExternalFileConflict = ExternalFileConflictState(
                         tabID: tabID, fileURL: destinationURL, diskModifiedAt: nil)
+                } else {
+                    self.reportLocalSaveFailure(tabID: tabID, destination: destinationURL,
+                        saveAs: updateFileURLOnSuccess != nil, encoding: encodingOverride,
+                        priorRecoveryDate: priorRecoveryDate, message: message)
                 }
-                self.fileEncodingErrorMessage = message
                 self.debugLog(message)
                 return
             }
         }
         localSaveTasks[tabID] = (saveID, task)
     }
+
+    private func reportLocalSaveFailure(tabID: UUID, destination: URL, saveAs: Bool,
+                                        encoding: TextEncodingDescriptor? = nil, priorRecoveryDate: Date?,
+                                        message: String) {
+        guard tabIndex(for: tabID) != nil else { return }
+        var recovery: URL?
+        if let date = Self.recoveryCopyModificationDate(for: destination), date != priorRecoveryDate {
+            recovery = try? CoordinatedDocumentAccess.recoveryURL(for: destination)
+        }
+        let failure = LocalSaveFailure(tabID: tabID, message: message, recoveryURL: recovery) { [weak self] in
+            if saveAs { self?.saveFileAs(tabID: tabID) }
+            else if let encoding { self?.saveFile(tabID: tabID, using: encoding) }
+            else { self?.saveFile(tabID: tabID) }
+        }
+        if let existing = localSaveFailures.firstIndex(where: { $0.tabID == tabID }) {
+            localSaveFailures[existing] = failure
+        } else {
+            localSaveFailures.append(failure)
+        }
+    }
+
+#if os(macOS)
+    func saveFileCopy(tabID: UUID) {
+        guard let tab = tabs.first(where: { $0.id == tabID }), !tab.isReadOnlyPreview, !tab.isLoadingContent else { return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = suggestedInitialSaveName(for: tab)
+        guard panel.runModal() == .OK, let destination = panel.url else { return }
+        if let source = tab.fileURL,
+           source.standardizedFileURL.resolvingSymlinksInPath() == destination.standardizedFileURL.resolvingSymlinksInPath() {
+            fileEncodingErrorMessage = "Choose a different destination for the copy."
+            return
+        }
+        let snapshot = tab.fileBackedDocument?.makeSaveSnapshot()
+        let text = snapshot == nil ? tab.document.string() : nil
+        let lineEnding = tab.lineEnding
+        Task { [weak self] in
+            do {
+                if let snapshot {
+                    try await Task.detached(priority: .utility) {
+                        try snapshot.writeCopy(to: destination)
+                    }.value
+                } else if let text {
+                    _ = try await Self.writeFileContent(text, to: destination, encoding: .utf8, lineEnding: lineEnding)
+                }
+            } catch {
+                self?.fileEncodingErrorMessage = "Couldn’t save a copy. \(error.localizedDescription)"
+            }
+        }
+    }
+#endif
 
     private func completePendingEncodingReopenAfterSave(tabID: UUID) {
         guard let requested = pendingEncodingReopen, requested.tabID == tabID else { return }

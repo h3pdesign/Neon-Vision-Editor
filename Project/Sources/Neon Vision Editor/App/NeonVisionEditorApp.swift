@@ -656,15 +656,24 @@ struct NeonVisionEditorApp: App {
         WindowViewModelRegistry.shared.activeViewModel() ?? appDelegate.viewModel ?? viewModel
     }
 
-    private static let menuBarEditorSymbol = "doc.text.fill"
+    fileprivate static let menuBarEditorSymbol = "doc.text.fill"
+
+    private var menuBarStatusModel: EditorViewModel? {
+        WindowViewModelRegistry.shared.viewModel(for: menuBarEditorWindowNumber)
+            ?? WindowViewModelRegistry.shared.activeViewModel() ?? MacDocumentWindowTabs.shared.sessionSelectionModel
+    }
 
     private var menuBarDocumentStatus: (title: String, badge: String?, color: NSColor, detail: String?) {
-        guard let model = WindowViewModelRegistry.shared.viewModel(for: menuBarEditorWindowNumber)
-                ?? WindowViewModelRegistry.shared.activeViewModel() ?? MacDocumentWindowTabs.shared.sessionSelectionModel,
-              let tab = model.selectedTab else {
+        Self.menuBarDocumentStatus(for: menuBarStatusModel)
+    }
+
+    /// Reads the model inside the caller's body so SwiftUI observes the tab,
+    /// save failure and conflict state of the window the status describes.
+    fileprivate static func menuBarDocumentStatus(for model: EditorViewModel?) -> (title: String, badge: String?, color: NSColor, detail: String?) {
+        guard let model, let tab = model.selectedTab else {
             return ("No Document Open", nil, .labelColor, nil)
         }
-        if let failure = model.pendingLocalSaveFailure, failure.tabID == tab.id {
+        if let failure = model.localSaveFailure(for: tab.id) {
             return ("\(tab.name) · Save Failed", "exclamationmark.octagon", .systemRed, failure.message)
         }
         if let issue = model.pendingRemoteSaveIssue, issue.tabID == tab.id {
@@ -687,7 +696,7 @@ struct NeonVisionEditorApp: App {
         return ("\(tab.name) · Saved", nil, .labelColor, nil)
     }
 
-    private static func menuBarIcon(badge: String?, color: NSColor, title: String) -> NSImage? {
+    fileprivate static func menuBarIcon(badge: String?, color: NSColor, title: String) -> NSImage? {
         let configuration = NSImage.SymbolConfiguration(pointSize: 15, weight: .semibold)
         guard let editor = NSImage(systemSymbolName: menuBarEditorSymbol, accessibilityDescription: title)?
             .withSymbolConfiguration(configuration) else { return nil }
@@ -975,13 +984,7 @@ struct NeonVisionEditorApp: App {
             }
             .keyboardShortcut("q")
         } label: {
-            Group {
-                let status = menuBarDocumentStatus
-                let icon = Self.menuBarIcon(badge: status.badge, color: status.color, title: status.title)
-                (icon.map { Image(nsImage: $0) } ?? Image(systemName: Self.menuBarEditorSymbol))
-                    .accessibilityLabel("Neon Vision Editor")
-                    .accessibilityValue(Text(verbatim: status.title))
-            }
+            MenuBarDocumentStatusLabel(model: menuBarStatusModel)
             .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { event in
                 guard let window = event.object as? NSWindow,
                       WindowViewModelRegistry.shared.viewModel(for: window.windowNumber) != nil else { return }
@@ -1184,6 +1187,21 @@ struct NeonVisionEditorApp: App {
 }
 
 // MARK: - Environment Keys
+
+#if os(macOS)
+/// A view of its own so its body, not the scene's, observes the model.
+private struct MenuBarDocumentStatusLabel: View {
+    let model: EditorViewModel?
+
+    var body: some View {
+        let status = NeonVisionEditorApp.menuBarDocumentStatus(for: model)
+        let icon = NeonVisionEditorApp.menuBarIcon(badge: status.badge, color: status.color, title: status.title)
+        (icon.map { Image(nsImage: $0) } ?? Image(systemName: NeonVisionEditorApp.menuBarEditorSymbol))
+            .accessibilityLabel("Neon Vision Editor")
+            .accessibilityValue(Text(verbatim: status.title))
+    }
+}
+#endif
 
 struct ShowGrokErrorKey: EnvironmentKey {
     static let defaultValue: Binding<Bool> = .constant(false)

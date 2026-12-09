@@ -2745,6 +2745,21 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     }
 
     private func drawCaret(rows: [VisualRow]) {
+        if let original = markedReplacementRange, let markedText {
+            // During composition the caret lives inside the marked string. The
+            // backing selection stays at the replaced range, so draw from the
+            // composition's own selection without moving it.
+            guard markedTextSelectedRange.length == 0 else { return }
+            let local = original.location - viewportLineOriginStartUTF16
+            guard local >= 0, local <= viewportText.utf16.count, visualRow(containing: local, in: rows) != nil else { return }
+            let anchor = caretPoint(localLocation: local)
+            let offset = max(0, min(markedTextSelectedRange.location - original.location, markedText.utf16.count))
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: markedText, attributes: [.font: editorFont]))
+            NSColor(resolvedEditorTheme.cursor).setFill()
+            NSRect(x: anchor.x + CTLineGetOffsetForStringIndex(line, offset, nil), y: anchor.y,
+                   width: 1.5, height: lineHeight).fill()
+            return
+        }
         guard selection.length == 0 else { return }
         let local = absoluteCaret - viewportLineOriginStartUTF16
         guard let row = visualRow(containing: local, in: rows) else { return }
@@ -3223,10 +3238,17 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let value = (string as? String) ?? (string as? NSAttributedString)?.string ?? ""
         guard !value.isEmpty else { return }
         if let original = markedReplacementRange {
-            let committed = replacingMarkedText(with: value, range: replacementRange)
+            // The committed string replaces the composition, or the document
+            // range the input method names (in coordinates including it).
+            var target = original
+            if replacementRange.location != NSNotFound {
+                guard let backing = backingRange(forComposedRange: replacementRange, original: original),
+                      let valid = validTextInputRange(backing, length: document?.utf16Length ?? 0) else { return }
+                target = valid
+            }
             discardMarkedText()
-            selection = original
-            replaceSelection(with: committed)
+            selection = target
+            replaceSelection(with: value)
             return
         } else if replacementRange.location != NSNotFound {
             guard let range = validTextInputRange(replacementRange, length: document?.utf16Length ?? 0) else { return }
@@ -3434,8 +3456,15 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             guard let original = validTextInputRange(proposed, length: document.utf16Length) else { return }
             markedReplacementRange = original
             markedText = value
-        } else {
-            markedText = replacingMarkedText(with: value, range: replacementRange)
+        } else if let original = markedReplacementRange {
+            // NSTextInputClient sends the complete marked string; a replacement
+            // range is in document coordinates, which include the marked text.
+            if replacementRange.location != NSNotFound {
+                guard let backing = backingRange(forComposedRange: replacementRange, original: original),
+                      let valid = validTextInputRange(backing, length: document.utf16Length) else { return }
+                markedReplacementRange = valid
+            }
+            markedText = value
         }
         guard let original = markedReplacementRange, let markedText else { return }
         markedTextRange = NSRange(location: original.location, length: markedText.utf16.count)
@@ -3453,9 +3482,19 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         return range
     }
 
-    private func replacingMarkedText(with value: String, range: NSRange) -> String {
-        guard let markedText, let range = validTextInputRange(range, length: markedTextRange.length) else { return value }
-        return (markedText as NSString).replacingCharacters(in: range, with: value)
+    /// Maps a range of the displayed text, where the marked string stands in
+    /// for `original`, back to the document. A range touching the marked text
+    /// covers all of `original`.
+    private func backingRange(forComposedRange range: NSRange, original: NSRange) -> NSRange? {
+        guard range.location >= 0, range.length >= 0, range.length <= Int.max - range.location else { return nil }
+        let composedEnd = NSMaxRange(markedTextRange)
+        let delta = original.length - markedTextRange.length
+        let end = NSMaxRange(range)
+        if end <= original.location { return range }
+        if range.location >= composedEnd { return NSRange(location: range.location + delta, length: range.length) }
+        let start = min(range.location, original.location)
+        let backingEnd = end > composedEnd ? end + delta : NSMaxRange(original)
+        return NSRange(location: start, length: max(NSMaxRange(original), backingEnd) - start)
     }
 
     func unmarkText() {

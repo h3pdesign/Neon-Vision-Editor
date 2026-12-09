@@ -3476,7 +3476,9 @@ struct ContentView: View {
             }
             .alert("Couldn’t Save Document", isPresented: Binding(
                 get: { viewModel.pendingLocalSaveFailure != nil },
-                set: { if !$0 { viewModel.pendingLocalSaveFailure = nil } }
+                set: { [presentedID = viewModel.pendingLocalSaveFailure?.id] isPresented in
+                    if !isPresented, let presentedID { viewModel.dismissLocalSaveFailure(id: presentedID) }
+                }
             ), presenting: viewModel.pendingLocalSaveFailure) { failure in
                 Button("Retry") { failure.retry() }
 #if os(macOS)

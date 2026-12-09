@@ -87,6 +87,17 @@ class ReadmeLastUpdatedTests(unittest.TestCase):
                 self.assertIn("visionOS · v9.9.8</span>", synced)
                 self.assertEqual(module.sync_website_app_store_version(synced, "v9.9.9", **versions), synced)
 
+    def test_store_versions_must_be_plain_tags(self):
+        module = load("sync_readme_appstore_versions")
+        self.assertEqual(module.normalize_tag(" 2.4.0 "), "v2.4.0")
+        website = module.read_text(module.WEBSITES[0])
+        for value in ("2.4.0<script>alert(1)</script>", "v2.4.0\" onload=\"x", "2.4", "v2.4.0-beta"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    module.normalize_tag(value)
+                with self.assertRaises(ValueError):
+                    module.sync_website_app_store_version(website, value)
+
 
 if __name__ == "__main__":
     unittest.main()

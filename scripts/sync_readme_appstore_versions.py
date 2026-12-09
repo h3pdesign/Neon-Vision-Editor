@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import json
 import pathlib
 import re
@@ -28,11 +29,18 @@ def write_text(path: pathlib.Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
+STABLE_TAG = re.compile(r"v\d+\.\d+\.\d+")
+
+
 def normalize_tag(value: str) -> str:
+    """Accept only a stable vX.Y.Z tag; the value is written into README and HTML."""
     value = value.strip()
     if not value:
         raise ValueError("Version cannot be empty.")
-    return value if value.startswith("v") else f"v{value}"
+    tag = value if value.startswith("v") else f"v{value}"
+    if not STABLE_TAG.fullmatch(tag):
+        raise ValueError(f"Version must look like v1.2.3, got {value!r}.")
+    return tag
 
 
 def parse_stable_semver(tag: str) -> tuple[int, int, int] | None:
@@ -177,9 +185,11 @@ def sync_website_app_store_version(website: str, public_store_tag: str,
                           ("visionOS", vision_store_tag)):
         if tag is None:
             continue
+        # Validate and escape at the HTML sink too, whatever the caller passed.
+        safe_tag = html.escape(normalize_tag(tag))
         website = replace_required(
             rf"^(\s*<span(?: [^>]*)?>{re.escape(platform)} · )v\d+\.\d+\.\d+[^<]*(</span>)$",
-            rf"\1{tag}\2",
+            lambda match, safe_tag=safe_tag: f"{match.group(1)}{safe_tag}{match.group(2)}",
             website,
             f"website {platform} App Store version",
         )

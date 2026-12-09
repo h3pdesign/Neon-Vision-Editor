@@ -814,8 +814,12 @@ final class VirtualEditorLayoutTests: XCTestCase {
         let (document, canvas, _) = makeCanvas(source: "left right", language: "plain", caret: 5)
         let unspecified = NSRange(location: NSNotFound, length: 0)
         canvas.setMarkedText("a😀c", selectedRange: NSRange(location: 4, length: 0), replacementRange: unspecified)
-        canvas.setMarkedText("b", selectedRange: NSRange(location: 2, length: 0),
-                             replacementRange: NSRange(location: 1, length: 2))
+        // The revision is the complete marked string; its replacement range is
+        // the marked text's document range ("a😀c" is 4 UTF-16 units at 5).
+        canvas.setMarkedText("abc", selectedRange: NSRange(location: 2, length: 0),
+                             replacementRange: NSRange(location: 5, length: 4))
+        XCTAssertEqual(canvas.markedRange(), NSRange(location: 5, length: 3))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 7, length: 0))
         XCTAssertEqual(canvas.attributedSubstring(forProposedRange: canvas.markedRange(), actualRange: nil)?.string, "abc")
         XCTAssertEqual(document.string(), "left right")
         canvas.doCommand(by: #selector(NSResponder.cancelOperation(_:)))

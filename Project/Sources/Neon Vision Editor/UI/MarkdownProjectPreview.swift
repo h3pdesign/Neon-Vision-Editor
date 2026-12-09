@@ -152,6 +152,11 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     private var artworkTasks: [String: Task<Void, Never>] = [:]
     private var queuedArtwork: [(id: String, url: URL, isPDF: Bool)] = []
     private var missingArtwork: Set<String> = []
+    /// Cards whose in-flight load was cancelled when they scrolled away. The
+    /// task may still finish, so its result is dropped unless the card returns.
+    private var releasedArtwork: Set<String> = []
+    /// Released cards that reappeared before their cancelled task finished.
+    private var reloadAfterCancelledArtwork: Set<String> = []
     private var activeArtworkLoads = 0
     private var refreshGeneration = 0
     @Published private(set) var artworkRevision = 0
@@ -271,6 +276,13 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     }
 
     func loadArtwork(for url: URL) {
+        if let index = cards.firstIndex(where: { $0.url == url }),
+           artworkTasks[cards[index].id] != nil,
+           releasedArtwork.remove(cards[index].id) != nil {
+            // The cancelled task still owns a load slot: load again once it ends.
+            reloadAfterCancelledArtwork.insert(cards[index].id)
+            return
+        }
         guard let index = cards.firstIndex(where: { $0.url == url }),
               cards[index].imageData == nil,
               !missingArtwork.contains(cards[index].id),
@@ -285,7 +297,11 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     func releaseArtwork(for url: URL) {
         guard let index = cards.firstIndex(where: { $0.url == url }) else { return }
         let cardID = cards[index].id
-        artworkTasks[cardID]?.cancel()
+        if let task = artworkTasks[cardID] {
+            task.cancel()
+            releasedArtwork.insert(cardID)
+            reloadAfterCancelledArtwork.remove(cardID)
+        }
         queuedArtwork.removeAll { $0.id == cardID }
         if cards[index].imageData != nil {
             cards[index] = cards[index].withoutArtwork()
@@ -319,7 +335,12 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         guard generation == refreshGeneration else { return }
         guard artworkTasks[cardID] != nil else { return }
         artworkTasks[cardID] = nil
+        releasedArtwork.remove(cardID)
         activeArtworkLoads = max(0, activeArtworkLoads - 1)
+        if reloadAfterCancelledArtwork.remove(cardID) != nil,
+           let card = cards.first(where: { $0.id == cardID }), card.imageData == nil {
+            queuedArtwork.append((id: cardID, url: card.url, isPDF: card.fileKind == .pdf))
+        }
         startQueuedArtworkLoads()
     }
 
@@ -332,9 +353,12 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         guard artworkTasks[cardID] != nil else { return }
         defer {
             artworkTasks[cardID] = nil
+            reloadAfterCancelledArtwork.remove(cardID)
             activeArtworkLoads = max(0, activeArtworkLoads - 1)
             startQueuedArtworkLoads()
         }
+        // The card was released after the task's last cancellation check.
+        guard releasedArtwork.remove(cardID) == nil else { return }
         guard let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
         if artwork.imageData == nil {
             missingArtwork.insert(cardID)
@@ -404,6 +428,8 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         artworkTasks.removeAll()
         queuedArtwork.removeAll()
         missingArtwork.removeAll()
+        releasedArtwork.removeAll()
+        reloadAfterCancelledArtwork.removeAll()
         activeArtworkLoads = 0
     }
 

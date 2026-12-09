@@ -1,0 +1,74 @@
+name: Cross-repository release verification
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 5 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cross-repository-release.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify published release across repositories and public websites
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, time
+          import xml.etree.ElementTree as ET
+
+          def get(url):
+              headers = {"User-Agent": "NVE-release-verifier", "Cache-Control": "no-cache"}
+              if url.startswith("https://api.github.com/"):
+                  headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+              with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:
+                  return response.read().decode("utf-8")
+
+          def require(condition, label):
+              if not condition:
+                  raise AssertionError(label)
+              print("PASS:", label)
+
+          base = "https://api.github.com/repos/h3pdesign/Neon-Vision-Editor"
+          release = json.loads(get(base + "/releases/latest"))
+          tag = release["tag_name"]
+          version = tag.removeprefix("v")
+          build = re.search(r"<!-- nve-build: (\d+) -->", release["body"])[1]
+          digest = next(a["digest"] for a in release["assets"] if a["name"] == "Neon.Vision.Editor.app.zip")
+          raw = "https://raw.githubusercontent.com/h3pdesign/"
+          manifest = json.loads(get(raw + "Neon-Vision-Editor/main/release/prepared-release.json"))
+          if manifest["status"] == "published":
+              require(manifest["published_tag"] == tag and str(manifest["published_build"]) == build, "published manifest")
+          else:
+              require(manifest["published_tag"] == tag and str(manifest["published_build"]) == build, "prepared manifest retains public release")
+          cask = get(raw + "homebrew-tap/main/Casks/neon-vision-editor.rb")
+          require(f'version "{version}"' in cask, "Homebrew version")
+          require(digest.removeprefix("sha256:") in cask, "Homebrew ZIP digest")
+          require(f"/releases/download/{tag}/" in cask or "#{version}" in cask, "Homebrew download URL")
+          catalog = get(raw + "appsh3p/main/docs/.vitepress/data/apps.ts")
+          entry = re.search(r"slug: 'neon-vision-editor'[\s\S]*?version: '([^']+)'", catalog)
+          require(entry and entry[1] == version, "H3P catalogue version")
+          for locale in ("", "de/", "da/", "es/", "fr/", "ja/", "zh-Hans/"):
+              page = get("https://h3pdesign.github.io/Neon-Vision-Editor/" + locale + "?release-check=" + str(int(time.time())))
+              require(f'"softwareVersion": "{version}"' in page, "live NVE " + (locale or "en"))
+          feed = ET.fromstring(get("https://h3pdesign.github.io/Neon-Vision-Editor/appcast.xml"))
+          item = feed.find("./channel/item")
+          ns = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+          require(item is not None and item.findtext(ns + "shortVersionString") == version and item.findtext(ns + "version") == build, "live Sparkle version and build")
+          overview = get("https://apps-h3p.com/apps/neon-vision-editor/overview?release-check=" + str(int(time.time())))
+          require(re.search(r'"softwareVersion"\s*:\s*"' + re.escape(version) + '"', overview) is not None or ("GitHub " + tag) in overview, "live H3P overview")
+          comparison = get("https://apps-h3p.com/apps/compare?release-check=" + str(int(time.time())))
+          require("GitHub " + tag in comparison, "live H3P comparison")
+          # Public storefront is informational: platform-specific approval requires App Store Connect.
+          try:
+              store = json.loads(get("https://itunes.apple.com/lookup?id=6758950965&country=de"))
+              print("Public German storefront versions:", [x.get("version") for x in store.get("results", [])])
+          except Exception as exc:
+              print("Public storefront unavailable:", exc)
+          PY

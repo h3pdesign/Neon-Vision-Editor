@@ -3715,6 +3715,9 @@ struct WelcomeTourView: View {
         if lowercased.contains("macos 26") || lowercased.contains("swiftui mask") || lowercased.contains("edge fades") {
             return "Tahoe Tab Polish"
         }
+        if cleaned.hasPrefix("Preview Theme: ") {
+            return "Preview Theme"
+        }
         if lowercased.contains("markdown preview") {
             return "Markdown Preview"
         }

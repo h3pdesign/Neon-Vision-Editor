@@ -2236,6 +2236,9 @@
 "Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "エディタの改善：現在のサイドバーフィルタに一致しない場合も、アクティブなファイルを表示します。";
 
 /* v2.4.0 release highlights */
+"Project Previews" = "プロジェクトプレビュー";
+"Mac Toolbar" = "Macのツールバー";
+"Project Sidebar" = "プロジェクトサイドバー";
 "What’s New in v2.4.0" = "v2.4.0の新機能";
 "Release highlights for v2.4.0." = "v2.4.0の主な変更点。";
 "Markdown project cards show titles and excerpts before loading thumbnails." = "Markdownのプロジェクトカードは、サムネールを読み込む前にタイトルと抜粋を表示します。";

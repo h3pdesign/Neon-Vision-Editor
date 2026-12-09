@@ -2236,6 +2236,9 @@
 "Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "Editor Improvements: The active file remains visible when it does not match the current sidebar filter.";
 
 /* v2.4.0 release highlights */
+"Project Previews" = "Project Previews";
+"Mac Toolbar" = "Mac Toolbar";
+"Project Sidebar" = "Project Sidebar";
 "What’s New in v2.4.0" = "What’s New in v2.4.0";
 "Release highlights for v2.4.0." = "Release highlights for v2.4.0.";
 "Markdown project cards show titles and excerpts before loading thumbnails." = "Markdown project cards show titles and excerpts before loading thumbnails.";

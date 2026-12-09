@@ -2236,6 +2236,9 @@
 "Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "Mejoras del editor: el archivo activo sigue visible aunque no coincida con el filtro actual de la barra lateral.";
 
 /* v2.4.0 release highlights */
+"Project Previews" = "Vistas previas del proyecto";
+"Mac Toolbar" = "Barra de herramientas del Mac";
+"Project Sidebar" = "Panel del proyecto";
 "What’s New in v2.4.0" = "Novedades de la v2.4.0";
 "Release highlights for v2.4.0." = "Lo más destacado de la v2.4.0.";
 "Markdown project cards show titles and excerpts before loading thumbnails." = "Las tarjetas de proyecto Markdown muestran títulos y extractos antes de cargar las miniaturas.";

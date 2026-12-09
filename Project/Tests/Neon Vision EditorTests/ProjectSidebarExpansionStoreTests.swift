@@ -1,8 +1,70 @@
 import XCTest
+#if os(macOS)
+import SwiftUI
+import AppKit
+#endif
 @testable import Neon_Vision_Editor
 
 @MainActor
 final class ProjectSidebarExpansionStoreTests: XCTestCase {
+#if os(macOS)
+    func testFreshSidebarScrollsToSelectedFileBelowTheViewport() throws {
+        let root = URL(fileURLWithPath: "/sidebar-scroll-test", isDirectory: true)
+        let directory = root.appendingPathComponent("src", isDirectory: true)
+        let files = (0..<120).map { index in
+            ProjectTreeNode(url: directory.appendingPathComponent(String(format: "file-%03d.swift", index)),
+                            isDirectory: false, children: [])
+        }
+        let nodes = [ProjectTreeNode(url: directory, isDirectory: true, children: files, childrenLoaded: true)]
+        let target = try XCTUnwrap(files.dropLast(10).last)
+        let sidebar = ProjectStructureSidebarView(
+            rootFolderURL: root, nodes: nodes, selectedFileURL: target.url,
+            showSupportedFilesOnly: false, showHiddenFiles: false, ignoredFolderNamesRaw: .constant(""),
+            translucentBackgroundEnabled: false, boundaryEdge: nil,
+            onOpenFile: {}, onOpenFolder: {}, onCloseProjectFolder: {}, onCloseProjectFolderAndTabs: {},
+            onOpenProjectFolder: { _ in }, onToggleSupportedFilesOnly: { _ in }, onToggleHiddenFiles: { _ in },
+            onOpenProjectFile: { _ in }, onRefreshTree: {}, onRevealInFinder: { _ in }, onCopyPath: { _ in },
+            onCreateProjectFile: { _ in }, onCreateProjectFolder: { _ in }, onCreatePythonProject: {},
+            onRenameProjectItem: { _ in }, onDuplicateProjectItem: { _ in }, onDeleteProjectItem: { _ in },
+            findInFilesQuery: .constant(""), findInFilesCaseSensitive: .constant(false),
+            findInFilesReplaceQuery: .constant(""), findInFilesSelectedMatchIDs: .constant([]),
+            findInFilesResults: [], findInFilesStatusMessage: "", findInFilesSourceMessage: "",
+            isApplyingFindInFilesReplace: false, onFindInFilesSearch: {}, onFindInFilesClear: {},
+            onToggleFindInFilesSelection: { _ in }, onSelectAllFindInFilesMatches: {},
+            onSelectNoFindInFilesMatches: {}, onApplyFindInFilesReplace: {}, onCancelFindInFilesReplace: {},
+            onSelectFindInFilesMatch: { _ in }, activateFindInFilesToken: 0, activateTerminalToken: 0,
+            compareDiffPresentation: nil, onCloseCompareDiff: {}, revealURL: nil,
+            gitFileStatusMap: [:], embeddedHeader: nil)
+        let frame = NSRect(x: 0, y: 0, width: 440, height: 420)
+        let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: sidebar.frame(height: 1, alignment: .top))
+        window.contentView = host
+        window.makeKeyAndOrderFront(nil)
+        defer { window.close() }
+
+        func table(in view: NSView) -> NSTableView? {
+            if let table = view as? NSTableView { return table }
+            return view.subviews.lazy.compactMap { table(in: $0) }.first
+        }
+        for _ in 0..<4 {
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.025))
+        }
+        host.rootView = sidebar.frame(height: frame.height, alignment: .top)
+        for _ in 0..<20 {
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.025))
+        }
+        let list = try XCTUnwrap(table(in: host))
+        let targetRow = files.count - 10
+        XCTAssertEqual(list.numberOfRows, files.count + 1)
+        let targetBounds = list.rect(ofRow: targetRow)
+        XCTAssertEqual(targetBounds.midY, list.visibleRect.midY, accuracy: targetBounds.height,
+                       "The newly opened file must be easy to spot in its sidebar")
+    }
+#endif
+
     func testDecodesExpansionPerProjectRoot() {
         let stored = ProjectSidebarExpansionStore.decode(#"{"/p/a":["/p/a/src","/p/a/src/ui"],"/p/b":[]}"#)
         XCTAssertEqual(stored["/p/a"], ["/p/a/src", "/p/a/src/ui"])

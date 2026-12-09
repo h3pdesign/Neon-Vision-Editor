@@ -64,7 +64,7 @@ Images should be supported, but card previews must remain bounded and safe:
 - Support local project images and embedded `data:` images when their decoded size is below a strict thumbnail limit.
 - Recognize standard Markdown images and inline HTML image elements without changing the source document.
 - Use a single small thumbnail per card by default. Prefer the first valid image, or the first image near the document's title/introductory content.
-- Decode and downsample off the main actor; cache thumbnails by source URL, modification date, and appearance/theme revision.
+- Publish card titles and excerpts before decoding thumbnails. Load artwork off the main actor for visible cards, with at most two artwork loads in flight. Cancel queued artwork and release decoded images when cards leave the viewport.
 - Show a neutral placeholder with an `Image unavailable` label when the asset is missing, unsupported, oversized, or invalid.
 - Do not fetch remote `http`/`https` image URLs automatically. This preserves the existing preview navigation/privacy policy and prevents a project scan from generating network requests. Remote thumbnails may be a later, explicit user opt-in with clear network disclosure.
 - Do not load animated or multi-frame assets repeatedly; select a bounded representative frame or use the placeholder.
@@ -145,7 +145,7 @@ The model must be scene-local, like the editor view model. It must not share a s
 
 ### Preview extraction and caching
 
-Cards should not instantiate a `WKWebView` for every file. Read a bounded excerpt, extract headings, and discover the first eligible image in a utility task. Cache the result by standardized path, modification date, file size, image source, and theme/layout revision.
+Project cards extract the excerpt and headings from the first 96 KiB of each Markdown file on background workers. The preview session reuses metadata for files whose indexed path, modification date, and size still match. Manual refresh rereads the matching files. Visible cards load artwork separately.
 
 - Cap excerpt bytes/lines so large files cannot allocate the entire document.
 - Cap image reads and decoded pixel dimensions before creating an `Image`/`NSImage`/`UIImage`.

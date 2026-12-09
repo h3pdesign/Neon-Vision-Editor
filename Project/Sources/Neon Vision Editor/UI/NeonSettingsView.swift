@@ -300,9 +300,11 @@ struct NeonSettingsView: View {
     @AppStorage(SettingsPreferenceKey.themeUnderlineLinks) private var themeUnderlineLinks: Bool = false
     @AppStorage(SettingsPreferenceKey.themeBoldMarkdownHeadings) private var themeBoldMarkdownHeadings: Bool = false
 #if os(macOS)
-    @AppStorage("MarkdownPreviewTemplateMac") private var markdownPreviewTemplateRaw: String = "default"
+    @AppStorage("MarkdownPreviewTemplateMac") private var markdownPreviewTemplateRaw: String = ContentView.defaultMarkdownPreviewTemplateID
+#elseif os(visionOS)
+    @AppStorage("MarkdownPreviewTemplateVision") private var markdownPreviewTemplateRaw: String = ContentView.defaultMarkdownPreviewTemplateID
 #else
-    @AppStorage("MarkdownPreviewTemplateIOS") private var markdownPreviewTemplateRaw: String = "default"
+    @AppStorage("MarkdownPreviewTemplateIOS") private var markdownPreviewTemplateRaw: String = ContentView.defaultMarkdownPreviewTemplateID
 #endif
 #if os(visionOS)
     @AppStorage("MarkdownPreviewReaderStyleVision") private var markdownPreviewReaderStyleVisionRaw: String = "systemGlass"

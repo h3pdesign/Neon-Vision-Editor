@@ -143,6 +143,7 @@ extension ContentView {
             entries: projectFileIndexSnapshot.entries,
             projectRoot: projectRootFolderURL,
             contentFilter: markdownProjectPreviewContentFilter,
+            force: force,
             reason: force ? "Manual refresh: preparing" : "Project files changed: updating"
         )
     }
@@ -199,6 +200,7 @@ extension ContentView {
     private var markdownProjectPreviewPanelContent: some View {
         MarkdownProjectPreviewPanel(
             cards: markdownProjectPreviewModel.cards,
+            artworkRevision: markdownProjectPreviewModel.artworkRevision,
             currentPreviewURL: markdownProjectPreviewCurrentURL,
             isIndexing: !markdownProjectPreviewSession.isIndexReady && isProjectFileIndexing,
             isIndexReady: markdownProjectPreviewSession.isIndexReady,
@@ -222,7 +224,7 @@ extension ContentView {
                 set: { markdownProjectPreviewSortOrder = $0 }
             ),
             onOpen: openMarkdownProjectPreviewFile,
-            onLoadPDFArtwork: markdownProjectPreviewModel.loadPDFArtwork,
+            onLoadArtwork: markdownProjectPreviewModel.loadArtwork,
             onReleaseArtwork: markdownProjectPreviewModel.releaseArtwork,
             onReveal: revealProjectItem,
             onRefresh: { refreshMarkdownProjectPreview(force: true) }

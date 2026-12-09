@@ -56,6 +56,48 @@ class ReadmeLastUpdatedTests(unittest.TestCase):
                 # A second sync is a no-op.
                 self.assertEqual(module.sync_readme_versions(updated, "v9.9.9", store_tag, "2026-10-24"), updated)
 
+    def test_store_sync_preserves_the_next_minor_release_target(self):
+        module = load("sync_readme_appstore_versions")
+        readme = module.read_text(module.README)
+        published = module.latest_readme_tag(readme)
+        major, minor, _ = module.parse_stable_semver(published)
+        planned = f"> Next release target: **v{major}.{minor + 1}.0**"
+        readme = "\n".join(planned if line.startswith("> Next release target:") else line
+                           for line in readme.split("\n"))
+        self.assertIn(planned, module.sync_readme_versions(readme, published, published, "2026-12-09"))
+
+    def test_verified_platform_overrides_update_all_download_pages(self):
+        module = load("sync_readme_appstore_versions")
+        versions = {"mac_store_tag": "v9.9.7", "vision_store_tag": "v9.9.8"}
+        readme = module.read_text(module.README)
+        updated = module.sync_readme_versions(readme, "v9.9.9", "v9.9.9", "2026-12-09", **versions)
+        for prefix, version in (("| **Store status** | macOS |", "v9.9.7"),
+                                ("| **Store** | visionOS |", "v9.9.8")):
+            row = next(line for line in updated.splitlines() if line.startswith(prefix))
+            self.assertIn(f"| **{version}** |", row)
+        self.assertEqual(module.sync_readme_versions(updated, "v9.9.9", "v9.9.9", "2026-12-09", **versions), updated)
+
+        self.assertEqual(len(module.WEBSITES), 7)
+        for path in module.WEBSITES:
+            with self.subTest(page=path):
+                website = module.read_text(path)
+                synced = module.sync_website_app_store_version(website, "v9.9.9", **versions)
+                self.assertIn("iOS / iPadOS · v9.9.9</span>", synced)
+                self.assertIn("macOS · v9.9.7</span>", synced)
+                self.assertIn("visionOS · v9.9.8</span>", synced)
+                self.assertEqual(module.sync_website_app_store_version(synced, "v9.9.9", **versions), synced)
+
+    def test_store_versions_must_be_plain_tags(self):
+        module = load("sync_readme_appstore_versions")
+        self.assertEqual(module.normalize_tag(" 2.4.0 "), "v2.4.0")
+        website = module.read_text(module.WEBSITES[0])
+        for value in ("2.4.0<script>alert(1)</script>", "v2.4.0\" onload=\"x", "2.4", "v2.4.0-beta"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    module.normalize_tag(value)
+                with self.assertRaises(ValueError):
+                    module.sync_website_app_store_version(website, value)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -494,6 +494,16 @@ extension ContentView {
     }
 
 #if canImport(UIKit)
+    func exportMobileRecoveryCopy(tabID: UUID) {
+        guard let tab = viewModel.tabs.first(where: { $0.id == tabID }),
+              !tab.isReadOnlyPreview, !tab.isLoadingContent, !tab.usesFileBackedStorage else { return }
+        iosExportTabID = nil
+        iosExportDocument = PlainTextDocument(text: tab.lineEnding.applying(to: tab.document.string()))
+        iosExportFilename = suggestedExportFilename(for: tab)
+        iosExportContentType = exportContentType(forFilename: iosExportFilename)
+        showIOSFileExporter = true
+    }
+
     func handleIOSImportResult(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls):
@@ -2068,6 +2078,19 @@ extension ContentView {
         for tabID in tabsToClose {
             viewModel.closeTab(tabID: tabID)
         }
+    }
+
+    func revealCurrentProjectFile() {
+        guard let file = viewModel.selectedTab?.fileURL?.standardizedFileURL,
+              let root = projectRootFolderURL?.standardizedFileURL,
+              file.pathComponents.count > root.pathComponents.count,
+              file.pathComponents.starts(with: root.pathComponents) else { return }
+        utilitySidebarMode = .project
+        projectTreeRevealURL = nil
+        focusModeEnabled = false
+        viewModel.isBrainDumpMode = false
+        showProjectStructureSidebar = true
+        projectSidebarRevealRequestToken &+= 1
     }
 
     func revealProjectItem(_ revealURL: URL) {

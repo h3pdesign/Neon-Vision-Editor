@@ -2850,15 +2850,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.3.5",
-            subtitle: "Release highlights for v2.3.5.",
+            title: "What’s New in v2.4.0",
+            subtitle: "Release highlights for v2.4.0.",
             bullets: [
-                "Editor Improvements: See which project file is active as you switch between editor tabs.",
-                "Workflow Refinements: Jump straight to an open file inside deeply nested project folders.",
-                "Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it.",
-                "Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar.",
-                "Editor Improvements: The active file remains visible when it does not match the current sidebar filter.",
-                "Search Results: Typing after a search keeps the caret in place while match highlights update."
+                "Project Previews: Markdown project cards show titles and excerpts before loading thumbnails.",
+                "Preview Theme: Markdown previews use Editor Background until you choose another template.",
+                "Reliable Saves: Failed local saves offer a retry and recovery options while keeping the original document open.",
+                "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention.",
+                "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.",
+                "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4748,6 +4748,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.4.0", version: "2.4.0", date: "2026-12-09", highlights: [
+            "Markdown project cards show titles and excerpts before loading thumbnails.",
+            "Markdown previews use Editor Background until you choose another template.",
+            "Failed local saves offer a retry and recovery options while keeping the original document open."
+        ]),
         Release(id: "2.3.5", version: "2.3.5", date: "2026-12-08", highlights: [
             "See which project file is active as you switch between editor tabs.",
             "Jump straight to an open file inside deeply nested project folders.",

@@ -1,5 +1,7 @@
 <p align="center"><a href="https://apps-h3p.com"><img alt="Docs on h3p apps" src="https://img.shields.io/badge/Docs-h3p%20apps-111827?style=for-the-badge"></a><a href="https://buymeacoffee.com/h3pdesign"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a-Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=111827"></a><a href="https://www.patreon.com/h3p"><img alt="Support on Patreon" src="https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white"></a><a href="https://www.paypal.com/paypalme/HilthartPedersen"><img alt="Support via PayPal" src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a></p>
 
+> Prepared release: **v2.4.0** — not published. See [candidate notes](CHANGELOG.md).
+
 <p align="center">
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.3.5-0A84FF"></a>
   <a href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965"><img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-0A84FF"></a>
@@ -53,7 +55,7 @@
 
 > Status: **active release**  
 > Latest release: **v2.3.5**
-> Next release target: **v2.4.0**
+> Next release target: **v2.3.6**
 > Platforms: **macOS 14.6+**, **iOS / iPadOS 18.6+**, **visionOS 26.5+**, with a Neon Pulse companion for **watchOS 11+**
 > Mac hardware: Apple Silicon only (Intel Macs are not supported since v1.8.3)
 > Direct GitHub release: **v2.3.5** / App Store and TestFlight availability varies by platform and review status
@@ -680,7 +682,7 @@ More release integrity details: [Release Integrity](#release-integrity)
 
 <p align="center">
   <img alt="Now" src="https://img.shields.io/badge/NOW-v2.3.5-22C55E?style=for-the-badge">
-  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.4.0-F59E0B?style=for-the-badge">
+  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.3.6-F59E0B?style=for-the-badge">
   <img alt="Later" src="https://img.shields.io/badge/LATER-Unscheduled-0A84FF?style=for-the-badge">
 </p>
 
@@ -689,9 +691,9 @@ More release integrity details: [Release Integrity](#release-integrity)
 - ![v2.3.5](https://img.shields.io/badge/v2.3.5-22C55E?style=flat-square) See which project file is active as you switch between editor tabs.
   Tracking: [Release v2.3.5](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.5)
 
-### Next (v2.4.0)
+### Next (v2.3.6)
 
-- ![v2.4.0](https://img.shields.io/badge/v2.4.0-F59E0B?style=flat-square) targets the changes listed under [Unreleased](CHANGELOG.md#unreleased).
+- ![v2.3.6](https://img.shields.io/badge/v2.3.6-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
   Tracking: [Milestones](https://github.com/h3pdesign/Neon-Vision-Editor/milestones)
 
 ### Later

@@ -53,11 +53,11 @@
 
 > Status: **active release**  
 > Latest release: **v2.3.5**
-> Next release target: **v2.3.6**
+> Next release target: **v2.4.0**
 > Platforms: **macOS 14.6+**, **iOS / iPadOS 18.6+**, **visionOS 26.5+**, with a Neon Pulse companion for **watchOS 11+**
 > Mac hardware: Apple Silicon only (Intel Macs are not supported since v1.8.3)
 > Direct GitHub release: **v2.3.5** / App Store and TestFlight availability varies by platform and review status
-> Last updated (README): **2026-12-08** for latest release **v2.3.5**
+> Last updated (README): **2026-12-09** for latest release **v2.3.5**
 
 ## What's New in v2.3.4 and v2.3.5
 
@@ -234,15 +234,17 @@
 
 Prebuilt binaries are available on [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases).
 
-The direct GitHub release is currently ahead of the iOS/iPadOS App Store version. The App Store version may temporarily lag while updates are in Apple review.
+The iOS/iPadOS App Store listing is currently aligned with the direct GitHub release.
 
 | Channel | Platform | Best For | Download | Release Track | Notes |
 |---|---|---|---|---|---|
 | **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.3.5** | Current direct download |
-| **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.4** | Current public App Store listing |
-| **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.2.6** (v2.2.7 in review) | The Mac App Store version can trail the GitHub release while App Review is pending. It has no terminal, `nve` helper, or Sparkle updater |
-| **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.2.7** | Updates after its own App Review |
-| **Beta** | iOS / iPadOS / macOS / visionOS | Testing upcoming changes before stable | [TestFlight Invite](https://testflight.apple.com/join/YWB2fGAP) | macOS v2.2.4, iOS v2.1.0, visionOS v2.1.3 | Public-link builds are published occasionally and can be older than the App Store releases |
+| **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.5** | Current public App Store listing |
+| **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.4** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no terminal, `nve` helper, or Sparkle updater |
+| **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.5** | Updates after its own App Review |
+| **Beta** | iOS / iPadOS / macOS / visionOS | Testing upcoming changes before stable | [TestFlight Invite](https://testflight.apple.com/join/YWB2fGAP) | **v2.3.2 (1193)** | Latest active build verified in the public group on 2026-12-09 |
+
+App Store versions were verified on 2026-12-09. Builds awaiting App Review or TestFlight beta review are separate from builds available to install.
 
 ## Install
 
@@ -678,7 +680,7 @@ More release integrity details: [Release Integrity](#release-integrity)
 
 <p align="center">
   <img alt="Now" src="https://img.shields.io/badge/NOW-v2.3.5-22C55E?style=for-the-badge">
-  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.3.6-F59E0B?style=for-the-badge">
+  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.4.0-F59E0B?style=for-the-badge">
   <img alt="Later" src="https://img.shields.io/badge/LATER-Unscheduled-0A84FF?style=for-the-badge">
 </p>
 
@@ -687,9 +689,9 @@ More release integrity details: [Release Integrity](#release-integrity)
 - ![v2.3.5](https://img.shields.io/badge/v2.3.5-22C55E?style=flat-square) See which project file is active as you switch between editor tabs.
   Tracking: [Release v2.3.5](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.3.5)
 
-### Next (v2.3.6)
+### Next (v2.4.0)
 
-- ![v2.3.6](https://img.shields.io/badge/v2.3.6-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
+- ![v2.4.0](https://img.shields.io/badge/v2.4.0-F59E0B?style=flat-square) targets the changes listed under [Unreleased](CHANGELOG.md#unreleased).
   Tracking: [Milestones](https://github.com/h3pdesign/Neon-Vision-Editor/milestones)
 
 ### Later

@@ -6,6 +6,45 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Why Upgrade
+
+- Markdown project cards show titles and excerpts before loading thumbnails.
+- Markdown preview defaults to Editor Background when no template has been chosen. Choose a different look in the Welcome Tour or Settings.
+- Failed local saves offer a retry and recovery options while keeping the original document open.
+
+### Highlights
+
+- On the Mac, the toolbar includes the Editor menu. The menu bar shows a document icon alongside a full-size status symbol while a document loads or needs attention.
+- Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.
+
+### Changed
+
+- Markdown previews use Editor Background by default on Mac, iPhone, and iPad when no theme has been selected.
+- The Welcome Tour includes Markdown preview appearance settings.
+- On the Mac, Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.
+- Failed local saves offer a retry. On Mac you can save a separate copy, and on mobile you can open a recovery copy when one exists.
+- The Mac menu bar distinguishes unsaved changes and conflicts from save failures, and shows the save error in the menu.
+- Project Previews show Markdown titles and excerpts before loading artwork for visible cards.
+- Large Project Previews scan Markdown faster and reuse card text for unchanged files during automatic refreshes.
+
+### Fixes
+
+- Opening a project file scrolls its row into the center of the Project sidebar when there is room, including after expanding a folder in a new tab.
+- On the Mac, the Layout and Files pickers in Project Previews get their own row so their selected values stay readable.
+- On the Mac, Dictation and other text input methods keep interim text anchored at the original insertion point or selection.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- Existing Markdown preview selections are preserved.
+
+### Maintenance
+
+- Development version 2.4.0 (build 1201).
+
 ## [v2.3.5] - 2026-12-08
 
 ### Why Upgrade

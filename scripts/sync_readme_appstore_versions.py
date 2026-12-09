@@ -15,7 +15,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
-WEBSITE = ROOT / "site" / "index.html"
+WEBSITES = [ROOT / "site" / "index.html", *sorted((ROOT / "site").glob("*/index.html"))]
 APP_STORE_ID = "6758950965"
 APP_STORE_COUNTRY = "de"
 
@@ -104,12 +104,15 @@ def readme_last_updated_date(readme: str, latest_tag: str, today: str) -> str:
     return today
 
 
-def sync_readme_versions(readme: str, latest_tag: str, public_store_tag: str, today: str) -> str:
+def sync_readme_versions(readme: str, latest_tag: str, public_store_tag: str, today: str,
+                         *, mac_store_tag: str | None = None, vision_store_tag: str | None = None) -> str:
     next_tag = next_patch_tag(latest_tag)
+    if latest_readme_tag(readme) == latest_tag and (published_version := parse_stable_semver(latest_tag)):
+        target = re.search(r"(?m)^> Next release target: \*\*(v\d+\.\d+\.\d+)\*\*$", readme)
+        if target and (planned_version := parse_stable_semver(target[1])) and planned_version > published_version:
+            next_tag = target[1]
     store_is_current = public_store_tag == latest_tag
 
-    # GitHub publication does not show macOS App Store or TestFlight status,
-    # so those rows stay "Not verified" and the note makes no review claim.
     availability_note = (
         "The iOS/iPadOS App Store listing is currently aligned with the direct GitHub release."
         if store_is_current
@@ -155,22 +158,40 @@ def sync_readme_versions(readme: str, latest_tag: str, public_store_tag: str, to
         readme,
         "iOS App Store table row",
     )
+    for row, tag in (("Store status", mac_store_tag), ("Store", vision_store_tag)):
+        if tag is None:
+            continue
+        platform = "macOS" if row == "Store status" else "visionOS"
+        readme = replace_required(
+            rf"^(\| \*\*{row}\*\* \| {platform} \| [^|]+ \| [^|]+ \| )[^|]+( \| .*)$",
+            rf"\1**{tag}**\2",
+            readme,
+            f"{platform} App Store table row",
+        )
     return readme
 
 
-def sync_website_app_store_version(website: str, public_store_tag: str) -> str:
-    return replace_required(
-        r"^(\s*<span data-app-store-version>iOS / iPadOS · )v[^<]+(</span>)$",
-        rf"\1{public_store_tag}\2",
-        website,
-        "website App Store version",
-    )
+def sync_website_app_store_version(website: str, public_store_tag: str,
+                                   *, mac_store_tag: str | None = None, vision_store_tag: str | None = None) -> str:
+    for platform, tag in (("iOS / iPadOS", public_store_tag), ("macOS", mac_store_tag),
+                          ("visionOS", vision_store_tag)):
+        if tag is None:
+            continue
+        website = replace_required(
+            rf"^(\s*<span(?: [^>]*)?>{re.escape(platform)} · )v\d+\.\d+\.\d+[^<]*(</span>)$",
+            rf"\1{tag}\2",
+            website,
+            f"website {platform} App Store version",
+        )
+    return website
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Sync README App Store and release version lines.")
     parser.add_argument("--tag", help="Latest GitHub release tag. Defaults to README latest release.")
     parser.add_argument("--store-version", help="Override public App Store version instead of fetching.")
+    parser.add_argument("--mac-store-version", help="Verified public macOS App Store version.")
+    parser.add_argument("--vision-store-version", help="Verified public visionOS App Store version.")
     parser.add_argument("--country", default=APP_STORE_COUNTRY, help="App Store lookup country code.")
     parser.add_argument("--app-id", default=APP_STORE_ID, help="App Store numeric app id.")
     parser.add_argument("--timeout", type=float, default=20.0, help="App Store lookup timeout in seconds.")
@@ -181,7 +202,6 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     original = read_text(README)
-    original_website = read_text(WEBSITE)
     latest_tag = normalize_tag(args.tag) if args.tag else latest_readme_tag(original)
     public_store_tag = normalize_tag(args.store_version) if args.store_version else fetch_public_appstore_version(
         args.app_id,
@@ -189,11 +209,20 @@ def main() -> int:
         args.timeout,
     )
     today = dt.date.today().isoformat()
-    updated = sync_readme_versions(original, latest_tag, public_store_tag, today)
-    updated_website = sync_website_app_store_version(original_website, public_store_tag)
+    platform_versions = {
+        "mac_store_tag": normalize_tag(args.mac_store_version) if args.mac_store_version else None,
+        "vision_store_tag": normalize_tag(args.vision_store_version) if args.vision_store_version else None,
+    }
+    updated = sync_readme_versions(original, latest_tag, public_store_tag, today, **platform_versions)
+    changes = {README: updated} if updated != original else {}
+    for path in WEBSITES:
+        original_website = read_text(path)
+        updated_website = sync_website_app_store_version(original_website, public_store_tag, **platform_versions)
+        if updated_website != original_website:
+            changes[path] = updated_website
 
     if args.check:
-        if updated != original or updated_website != original_website:
+        if changes:
             print(
                 f"README or website App Store versions are not synced (release={latest_tag}, public_store={public_store_tag}).",
                 file=sys.stderr,
@@ -202,9 +231,9 @@ def main() -> int:
         print(f"README and website App Store versions are synced (release={latest_tag}, public_store={public_store_tag}).")
         return 0
 
-    if updated != original or updated_website != original_website:
-        write_text(README, updated)
-        write_text(WEBSITE, updated_website)
+    if changes:
+        for path, content in changes.items():
+            write_text(path, content)
         print(f"Updated README and website App Store versions (release={latest_tag}, public_store={public_store_tag}).")
     else:
         print(f"README and website App Store versions already current (release={latest_tag}, public_store={public_store_tag}).")

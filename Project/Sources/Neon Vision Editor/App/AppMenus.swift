@@ -87,12 +87,6 @@ struct NeonVisionMacAppCommands: Commands {
         return language == "json" || language == "jsonc" || language == "json5"
     }
 
-    /// JSON and XML tabs fold their objects, arrays, and elements.
-    private var selectedTabSupportsFolding: Bool {
-        guard let language = activeEditorViewModel().selectedTab?.language else { return false }
-        return StructureFoldSyntax.forLanguage(language) != nil
-    }
-
     private var selectedTabIsMeierScript: Bool {
         activeEditorViewModel().selectedTab?.language.lowercased() == MeierScriptLanguage.identifier
     }
@@ -342,6 +336,11 @@ struct NeonVisionMacAppCommands: Commands {
             }
             .modifier(dynamicShortcut(.toggleProjectSidebar))
 
+            Button("Reveal Current File in Project") {
+                post(.revealCurrentProjectFileRequested)
+            }
+            .disabled(!hasSelectedTabWithFileURL)
+
             Button("Toggle Line Wrap") {
                 post(.toggleLineWrapRequested)
             }
@@ -419,150 +418,7 @@ struct NeonVisionMacAppCommands: Commands {
     @CommandsBuilder
     private var editorCommands: some Commands {
         CommandMenu("Editor") {
-            Button("Join Lines") {
-                post(.joinLinesRequested)
-            }
-            .modifier(dynamicShortcut(.joinLines))
-            .disabled(!hasSavableSelectedTab)
-
-            Button("Quick Open…") {
-                post(.showQuickSwitcherRequested)
-            }
-            .modifier(dynamicShortcut(.quickOpen))
-
-            Menu("Editor Layout") {
-                ForEach(ContentView.EditorLayoutPreset.allCases) { preset in
-                    Button {
-                        post(.applyEditorLayoutPresetRequested, object: preset.rawValue)
-                    } label: {
-                        Label(preset.title, systemImage: preset.symbol)
-                    }
-                }
-            }
-
-            Button("Open Preview in Separate Window") {
-                post(.openPreviewInSeparateWindowRequested)
-            }
-            .disabled(!hasSelectedTab)
-
-            Button("Clear Editor") {
-                post(.clearEditorRequested)
-            }
-
-            Button("Copy Current Editor Reference") {
-                post(.copyEditorReferenceRequested)
-            }
-            .disabled(!hasSelectedTab)
-
-            Button("Add Next Match") {
-                post(.addNextMatchRequested)
-            }
-            .keyboardShortcut("d", modifiers: .command)
-            .disabled(!hasSelectedTab)
-
-            Divider()
-
-            Button("Move Line Up") {
-                post(.moveSelectedLinesRequested, object: EditorLineMoveDirection.up.rawValue)
-            }
-            .keyboardShortcut(.upArrow, modifiers: [.option])
-            .disabled(!hasSavableSelectedTab)
-
-            Button("Move Line Down") {
-                post(.moveSelectedLinesRequested, object: EditorLineMoveDirection.down.rawValue)
-            }
-            .keyboardShortcut(.downArrow, modifiers: [.option])
-            .disabled(!hasSavableSelectedTab)
-
-            Button("Toggle Comment") {
-                post(.transformSelectedLinesRequested, object: EditorLineTransform.toggleComment.rawValue)
-            }
-            .keyboardShortcut("/", modifiers: [.command])
-            .disabled(!hasSavableSelectedTab)
-
-            Button("Duplicate Line") {
-                post(.transformSelectedLinesRequested, object: EditorLineTransform.duplicate.rawValue)
-            }
-            .keyboardShortcut(.downArrow, modifiers: [.command, .option, .shift])
-            .disabled(!hasSavableSelectedTab)
-
-            Button("Delete Line") {
-                post(.transformSelectedLinesRequested, object: EditorLineTransform.delete.rawValue)
-            }
-            .keyboardShortcut("k", modifiers: [.command, .shift])
-            .disabled(!hasSavableSelectedTab)
-
-            Menu("Transform") {
-                Button("Convert to Title Case") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.titleCase.rawValue)
-                }
-                Button("Convert to camelCase") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.camelCase.rawValue)
-                }
-                Button("Convert to snake_case") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.snakeCase.rawValue)
-                }
-                Button("Convert to kebab-case") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.kebabCase.rawValue)
-                }
-                Divider()
-                Button("Base64 Encode") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.base64Encode.rawValue)
-                }
-                Button("Base64 Decode") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.base64Decode.rawValue)
-                }
-                Button("URL Encode") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.urlEncode.rawValue)
-                }
-                Button("URL Decode") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.urlDecode.rawValue)
-                }
-                Divider()
-                Button("Reverse Lines") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.reverse.rawValue)
-                }
-                Button("Remove Duplicate Lines") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.removeDuplicates.rawValue)
-                }
-                Button("Remove Blank Lines") {
-                    post(.transformSelectedLinesRequested, object: EditorLineTransform.removeBlankLines.rawValue)
-                }
-            }
-            .disabled(!hasSavableSelectedTab)
-
-            Divider()
-
-            Button("Fold") {
-                post(.editorFoldCommandRequested, object: EditorFoldCommand.fold.rawValue)
-            }
-            .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
-            .disabled(!selectedTabSupportsFolding)
-
-            Button("Unfold") {
-                post(.editorFoldCommandRequested, object: EditorFoldCommand.unfold.rawValue)
-            }
-            .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
-            .disabled(!selectedTabSupportsFolding)
-
-            Button("Fold All") {
-                post(.editorFoldCommandRequested, object: EditorFoldCommand.foldAll.rawValue)
-            }
-            .keyboardShortcut(.leftArrow, modifiers: [.command, .option, .shift])
-            .disabled(!selectedTabSupportsFolding)
-
-            Button("Unfold All") {
-                post(.editorFoldCommandRequested, object: EditorFoldCommand.unfoldAll.rawValue)
-            }
-            .keyboardShortcut(.rightArrow, modifiers: [.command, .option, .shift])
-            .disabled(!selectedTabSupportsFolding)
-
-            Divider()
-
-            Button("Toggle Vim Mode") {
-                post(.toggleVimModeRequested)
-            }
-            .keyboardShortcut("v", modifiers: [.command, .shift])
+            MacEditorMenuItems(model: activeEditorViewModel(), post: postWindowCommand)
         }
     }
 
@@ -947,6 +803,179 @@ struct NeonVisionMacAppCommands: Commands {
 }
 
 // MARK: - Dynamic Shortcut Modifier
+
+@MainActor
+struct MacEditorMenuItems: View {
+    let model: EditorViewModel
+    let post: (Notification.Name, Any?) -> Void
+
+    private var hasSelectedTab: Bool { model.selectedTab != nil }
+
+    private var hasSavableSelectedTab: Bool {
+        guard let tab = model.selectedTab else { return false }
+        return !tab.isReadOnlyPreview && !tab.isLoadingContent
+    }
+
+    private var selectedTabSupportsFolding: Bool {
+        model.selectedTab.map { StructureFoldSyntax.forLanguage($0.language) != nil } ?? false
+    }
+
+    private func send(_ name: Notification.Name, object: Any? = nil) {
+        post(name, object)
+    }
+
+    private func dynamicShortcut(_ action: EditorShortcutAction) -> some ViewModifier {
+        let descriptor = ShortcutPreferences.shortcut(for: action)
+        return _DynamicShortcutModifier(key: descriptor.keyEquivalent, modifiers: descriptor.eventModifiers)
+    }
+
+    var body: some View {
+        Button("Join Lines") {
+            send(.joinLinesRequested)
+        }
+        .modifier(dynamicShortcut(.joinLines))
+        .disabled(!hasSavableSelectedTab)
+
+        Button("Quick Open…") {
+            send(.showQuickSwitcherRequested)
+        }
+        .modifier(dynamicShortcut(.quickOpen))
+
+        Menu("Editor Layout") {
+            ForEach(ContentView.EditorLayoutPreset.allCases) { preset in
+                Button {
+                    send(.applyEditorLayoutPresetRequested, object: preset.rawValue)
+                } label: {
+                    Label(preset.title, systemImage: preset.symbol)
+                }
+            }
+        }
+
+        Button("Open Preview in Separate Window") {
+            send(.openPreviewInSeparateWindowRequested)
+        }
+        .disabled(!hasSelectedTab)
+
+        Button("Clear Editor") {
+            send(.clearEditorRequested)
+        }
+
+        Button("Copy Current Editor Reference") {
+            send(.copyEditorReferenceRequested)
+        }
+        .disabled(!hasSelectedTab)
+
+        Button("Add Next Match") {
+            send(.addNextMatchRequested)
+        }
+        .keyboardShortcut("d", modifiers: .command)
+        .disabled(!hasSelectedTab)
+
+        Divider()
+
+        Button("Move Line Up") {
+            send(.moveSelectedLinesRequested, object: EditorLineMoveDirection.up.rawValue)
+        }
+        .keyboardShortcut(.upArrow, modifiers: [.option])
+        .disabled(!hasSavableSelectedTab)
+
+        Button("Move Line Down") {
+            send(.moveSelectedLinesRequested, object: EditorLineMoveDirection.down.rawValue)
+        }
+        .keyboardShortcut(.downArrow, modifiers: [.option])
+        .disabled(!hasSavableSelectedTab)
+
+        Button("Toggle Comment") {
+            send(.transformSelectedLinesRequested, object: EditorLineTransform.toggleComment.rawValue)
+        }
+        .keyboardShortcut("/", modifiers: [.command])
+        .disabled(!hasSavableSelectedTab)
+
+        Button("Duplicate Line") {
+            send(.transformSelectedLinesRequested, object: EditorLineTransform.duplicate.rawValue)
+        }
+        .keyboardShortcut(.downArrow, modifiers: [.command, .option, .shift])
+        .disabled(!hasSavableSelectedTab)
+
+        Button("Delete Line") {
+            send(.transformSelectedLinesRequested, object: EditorLineTransform.delete.rawValue)
+        }
+        .keyboardShortcut("k", modifiers: [.command, .shift])
+        .disabled(!hasSavableSelectedTab)
+
+        Menu("Transform") {
+            Button("Convert to Title Case") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.titleCase.rawValue)
+            }
+            Button("Convert to camelCase") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.camelCase.rawValue)
+            }
+            Button("Convert to snake_case") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.snakeCase.rawValue)
+            }
+            Button("Convert to kebab-case") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.kebabCase.rawValue)
+            }
+            Divider()
+            Button("Base64 Encode") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.base64Encode.rawValue)
+            }
+            Button("Base64 Decode") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.base64Decode.rawValue)
+            }
+            Button("URL Encode") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.urlEncode.rawValue)
+            }
+            Button("URL Decode") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.urlDecode.rawValue)
+            }
+            Divider()
+            Button("Reverse Lines") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.reverse.rawValue)
+            }
+            Button("Remove Duplicate Lines") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.removeDuplicates.rawValue)
+            }
+            Button("Remove Blank Lines") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.removeBlankLines.rawValue)
+            }
+        }
+        .disabled(!hasSavableSelectedTab)
+
+        Divider()
+
+        Button("Fold") {
+            send(.editorFoldCommandRequested, object: EditorFoldCommand.fold.rawValue)
+        }
+        .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+        .disabled(!selectedTabSupportsFolding)
+
+        Button("Unfold") {
+            send(.editorFoldCommandRequested, object: EditorFoldCommand.unfold.rawValue)
+        }
+        .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
+        .disabled(!selectedTabSupportsFolding)
+
+        Button("Fold All") {
+            send(.editorFoldCommandRequested, object: EditorFoldCommand.foldAll.rawValue)
+        }
+        .keyboardShortcut(.leftArrow, modifiers: [.command, .option, .shift])
+        .disabled(!selectedTabSupportsFolding)
+
+        Button("Unfold All") {
+            send(.editorFoldCommandRequested, object: EditorFoldCommand.unfoldAll.rawValue)
+        }
+        .keyboardShortcut(.rightArrow, modifiers: [.command, .option, .shift])
+        .disabled(!selectedTabSupportsFolding)
+
+        Divider()
+
+        Button("Toggle Vim Mode") {
+            send(.toggleVimModeRequested)
+        }
+        .keyboardShortcut("v", modifiers: [.command, .shift])
+    }
+}
 
 private struct _DynamicShortcutModifier: ViewModifier {
     let key: KeyEquivalent

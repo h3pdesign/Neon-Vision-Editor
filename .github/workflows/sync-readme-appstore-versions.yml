@@ -11,6 +11,12 @@ on:
       store_version:
         description: "Optional App Store version override for manual repair"
         required: false
+      mac_store_version:
+        description: "Verified public macOS App Store version"
+        required: false
+      vision_store_version:
+        description: "Verified public visionOS App Store version"
+        required: false
 
 permissions:
   contents: write
@@ -56,6 +62,8 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
           STORE_VERSION: ${{ inputs.store_version }}
+          MAC_STORE_VERSION: ${{ inputs.mac_store_version }}
+          VISION_STORE_VERSION: ${{ inputs.vision_store_version }}
         run: |
           set -euo pipefail
 
@@ -65,6 +73,12 @@ jobs:
           fi
           if [ -n "${STORE_VERSION:-}" ]; then
             args+=(--store-version "$STORE_VERSION")
+          fi
+          if [ -n "${MAC_STORE_VERSION:-}" ]; then
+            args+=(--mac-store-version "$MAC_STORE_VERSION")
+          fi
+          if [ -n "${VISION_STORE_VERSION:-}" ]; then
+            args+=(--vision-store-version "$VISION_STORE_VERSION")
           fi
 
           scripts/sync_readme_appstore_versions.py "${args[@]}"
@@ -106,12 +120,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          if git diff --quiet README.md site/index.html; then
+          if git diff --quiet -- README.md site/index.html 'site/*/index.html'; then
             echo "No README or website App Store version changes."
             exit 0
           fi
 
-          git add README.md site/index.html
+          git add -- README.md site/index.html 'site/*/index.html'
           git commit -S -m "docs: sync App Store versions"
 
           git push --force-with-lease origin "HEAD:${SYNC_BRANCH}"

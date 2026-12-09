@@ -1166,6 +1166,7 @@ struct ContentView: View {
     @State var findInFilesReplaceTask: Task<Void, Never>?
     @State var isApplyingFindInFilesReplace: Bool = false
     @State var projectSidebarFindInFilesRequestToken: Int = 0
+    @State var projectSidebarRevealRequestToken: Int = 0
     @State var projectSidebarTerminalRequestToken: Int = 0
     @State var splitSecondaryTabID: UUID?
     @State var showSplitTabPicker: Bool = false
@@ -1386,12 +1387,12 @@ struct ContentView: View {
     @State var isEditorLayoutPresetPickerPresented: Bool = false
     @AppStorage("EditorLayoutPreset") var editorLayoutPresetRaw: String = EditorLayoutPreset.markdown.rawValue
 #if os(macOS)
-    @AppStorage("MarkdownPreviewTemplateMac") var markdownPreviewTemplateRaw: String = "default"
+    @AppStorage("MarkdownPreviewTemplateMac") var markdownPreviewTemplateRaw: String = ContentView.defaultMarkdownPreviewTemplateID
 #elseif os(visionOS)
     @AppStorage("MarkdownPreviewTemplateVision") var markdownPreviewTemplateRaw: String = "default"
     @AppStorage("MarkdownPreviewReaderStyleVision") var markdownPreviewReaderStyleVisionRaw: String = "systemGlass"
 #elseif os(iOS)
-    @AppStorage("MarkdownPreviewTemplateIOS") var markdownPreviewTemplateRaw: String = "default"
+    @AppStorage("MarkdownPreviewTemplateIOS") var markdownPreviewTemplateRaw: String = ContentView.defaultMarkdownPreviewTemplateID
 #endif
     @AppStorage("MarkdownPreviewBackgroundStyle") var markdownPreviewBackgroundStyleRaw: String = "automatic"
     @AppStorage("MarkdownPreviewDialect") var markdownPreviewDialectRaw: String = ContentView.MarkdownPreviewDialect.gfm.rawValue
@@ -3148,6 +3149,10 @@ struct ContentView: View {
                 guard matchesCurrentWindow(notif) else { return }
                 toggleProjectSidebarFromToolbar()
             }
+            .onReceive(NotificationCenter.default.publisher(for: .revealCurrentProjectFileRequested)) { notif in
+                guard matchesCurrentWindow(notif) else { return }
+                revealCurrentProjectFile()
+            }
             .onReceive(NotificationCenter.default.publisher(for: .showAIChatRequested)) { notif in
                 guard matchesCurrentWindow(notif) else { return }
                 showAIChat()
@@ -3459,7 +3464,7 @@ struct ContentView: View {
                 Text(grokErrorMessage.wrappedValue)
             }
             .alert(
-                "Can’t Save with Selected Encoding",
+                "Document Error",
                 isPresented: Binding(
                     get: { viewModel.fileEncodingErrorMessage != nil },
                     set: { if !$0 { viewModel.fileEncodingErrorMessage = nil } }
@@ -3468,6 +3473,25 @@ struct ContentView: View {
                 Button("OK", role: .cancel) { viewModel.fileEncodingErrorMessage = nil }
             } message: {
                 Text(viewModel.fileEncodingErrorMessage ?? "")
+            }
+            .alert("Couldn’t Save Document", isPresented: Binding(
+                get: { viewModel.pendingLocalSaveFailure != nil },
+                set: { if !$0 { viewModel.pendingLocalSaveFailure = nil } }
+            ), presenting: viewModel.pendingLocalSaveFailure) { failure in
+                Button("Retry") { failure.retry() }
+#if os(macOS)
+                Button("Save a Copy…") { viewModel.saveFileCopy(tabID: failure.tabID) }
+#elseif canImport(UIKit)
+                if viewModel.tabs.first(where: { $0.id == failure.tabID })?.usesFileBackedStorage == false {
+                    Button("Save a Copy…") { exportMobileRecoveryCopy(tabID: failure.tabID) }
+                }
+#endif
+                if let recovery = failure.recoveryURL {
+                    Button("Show Recovery Copy") { viewModel.openFile(url: recovery) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { failure in
+                Text(failure.message)
             }
             .alert(
                 "Markdown Conversion Unavailable",

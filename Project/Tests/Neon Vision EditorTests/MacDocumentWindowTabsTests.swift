@@ -1414,6 +1414,70 @@ final class MacDocumentWindowTabsTests: XCTestCase {
         XCTAssertFalse(session.isPresented)
     }
 
+    func testMarkdownCardsPublishTextBeforeArtworkAndLoadArtworkOnDemand() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("note.md")
+        try "# Preview title\n![Thumbnail](sample.png)".write(to: url, atomically: true, encoding: .utf8)
+        let image = NSImage(size: NSSize(width: 8, height: 8), flipped: false) { rect in
+            NSColor.blue.setFill()
+            rect.fill()
+            return true
+        }
+        try XCTUnwrap(image.tiffRepresentation).write(to: root.appendingPathComponent("sample.png"))
+        let entry = ProjectFileIndex.Entry(url: url, standardizedPath: url.path, relativePath: "note.md",
+                                           displayName: "note.md", contentModificationDate: nil, fileSize: nil)
+        let model = MarkdownProjectPreviewModel()
+        defer { model.cancel() }
+        model.refresh(entries: [entry], projectRoot: root, reason: "Test")
+        for _ in 0..<100 where model.isLoading { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(model.cards.first?.title, "Preview title")
+        XCTAssertNil(model.cards.first?.imageData)
+        model.loadArtwork(for: url)
+        for _ in 0..<100 where model.cards.first?.imageData == nil { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNotNil(model.cards.first?.imageData)
+        model.releaseArtwork(for: url)
+        XCTAssertNil(model.cards.first?.imageData)
+    }
+
+    func testProjectPreviewReusesUnchangedMetadataAndRefreshesChangedFiles() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("note.md")
+        let model = MarkdownProjectPreviewModel()
+        defer { model.cancel() }
+
+        func refresh(_ text: String, revision: TimeInterval, force: Bool = false) async throws {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            let entry = ProjectFileIndex.Entry(url: url, standardizedPath: url.path, relativePath: "note.md",
+                                               displayName: "note.md",
+                                               contentModificationDate: Date(timeIntervalSinceReferenceDate: revision),
+                                               fileSize: Int64(text.utf8.count))
+            let finished = expectation(description: "Preview metadata prepared")
+            let token = model.$isLoading.dropFirst().filter { !$0 }.prefix(1).sink { _ in finished.fulfill() }
+            model.refresh(entries: [entry], projectRoot: root, force: force, reason: "Test")
+            await fulfillment(of: [finished], timeout: 5)
+            withExtendedLifetime(token) {}
+        }
+
+        let suffix = "\r\n\t \r\nBody\u{2028}    ## Details\u{85}#if ignored\nLast\nExcluded"
+        try await refresh("# First" + suffix, revision: 1)
+        XCTAssertEqual(model.cards.first?.title, "First")
+        XCTAssertEqual(model.cards.first?.headingCount, 2)
+        XCTAssertEqual(model.cards.first?.excerpt, "# First\nBody\n    ## Details\n#if ignored\nLast")
+
+        try await refresh("# Other" + suffix, revision: 1)
+        XCTAssertEqual(model.cards.first?.title, "First")
+
+        try await refresh("# Other" + suffix, revision: 1, force: true)
+        XCTAssertEqual(model.cards.first?.title, "Other")
+
+        try await refresh("# Third" + suffix, revision: 2)
+        XCTAssertEqual(model.cards.first?.title, "Third")
+    }
+
     func testIdlePreviewCancellationDoesNotPublishDuringInitialInstallation() {
         let model = MarkdownProjectPreviewModel()
         var publications = 0

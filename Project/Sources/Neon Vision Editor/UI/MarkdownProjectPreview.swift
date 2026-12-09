@@ -150,26 +150,32 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     private(set) var sortOrder: MarkdownProjectPreviewSortOrder = .name
     private var refreshTask: Task<Void, Never>?
     private var artworkTasks: [String: Task<Void, Never>] = [:]
-    private var queuedArtwork: [(id: String, url: URL)] = []
+    private var queuedArtwork: [(id: String, url: URL, isPDF: Bool)] = []
+    private var missingArtwork: Set<String> = []
     private var activeArtworkLoads = 0
     private var refreshGeneration = 0
+    @Published private(set) var artworkRevision = 0
     private var currentProjectRoot: URL?
+    private var metadataCache: [ProjectFileIndex.Entry: MarkdownProjectPreviewCardData] = [:]
 
     func setSortOrder(_ sortOrder: MarkdownProjectPreviewSortOrder) {
         guard self.sortOrder != sortOrder else { return }
         self.sortOrder = sortOrder
-        sortCards()
+        cards = sortedCards(cards)
     }
 
     func refresh(
         entries: [ProjectFileIndex.Entry],
         projectRoot: URL?,
         contentFilter: MarkdownProjectPreviewContentFilter = .markdown,
+        force: Bool = false,
         reason: String
     ) {
         stopLoadingWork()
+        artworkRevision &+= 1
         let generation = refreshGeneration
         guard let projectRoot else {
+            metadataCache.removeAll()
             cards = []
             isLoading = false
             loadingStatus = ""
@@ -178,6 +184,12 @@ final class MarkdownProjectPreviewModel: ObservableObject {
 
         let changedProject = currentProjectRoot?.standardizedFileURL != projectRoot.standardizedFileURL
         currentProjectRoot = projectRoot
+        if changedProject || force {
+            metadataCache.removeAll()
+        } else {
+            let currentEntries = Set(entries)
+            metadataCache = metadataCache.filter { currentEntries.contains($0.key) }
+        }
 
         let previewEntries = entries.filter { entry in
             let pathExtension = entry.url.pathExtension.lowercased()
@@ -187,84 +199,86 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         }.sorted { $0.standardizedPath.localizedCaseInsensitiveCompare($1.standardizedPath) == .orderedAscending }
         if changedProject {
             cards = []
+        } else {
+            cards = cards.map { $0.withoutArtwork() }
         }
         isLoading = true
         loadingStatus = previewEntries.isEmpty ? "No matching preview files found" : "\(reason) \(previewEntries.count) previews…"
         // PDFKit page rendering is substantially more expensive than reading
         // card metadata. Artwork is loaded lazily by visible PDF cards.
-        refreshTask = Task.detached(priority: .background) { [weak self] in
-            var loadedCount = 0
-            var loadedCards: [MarkdownProjectPreviewCardData] = []
+        let cachedCards = previewEntries.compactMap { metadataCache[$0] }
+        let entriesToLoad = previewEntries.filter { metadataCache[$0] == nil }
+        refreshTask = Task.detached(priority: .utility) { [weak self] in
+            var lastPublication = ContinuousClock.now
+            var loadedCards = cachedCards
             loadedCards.reserveCapacity(previewEntries.count)
-            await withTaskGroup(of: MarkdownProjectPreviewCardData?.self) { group in
-                // Limit concurrent file/image reads. An unbounded task per
+            var updatedMetadata: [(ProjectFileIndex.Entry, MarkdownProjectPreviewCardData)] = []
+            var hasPublished = false
+            await withTaskGroup(of: (ProjectFileIndex.Entry, MarkdownProjectPreviewCardData)?.self) { group in
+                // Limit concurrent file reads. An unbounded task per
                 // Markdown file competes with the editor's own file and layout
                 // work, especially in large repositories.
-                var pendingEntries = previewEntries.makeIterator()
-                let workerCount = min(2, previewEntries.count)
+                var pendingEntries = entriesToLoad.makeIterator()
+                let workerCount = min(2, entriesToLoad.count)
                 for _ in 0..<workerCount {
                     guard let entry = pendingEntries.next() else { break }
-                    group.addTask(priority: .background) {
+                    group.addTask {
                         guard !Task.isCancelled else { return nil }
-                        return MarkdownProjectPreviewLoader.load(
-                            entry,
-                            projectRoot: projectRoot
-                        )
+                        return (entry, MarkdownProjectPreviewLoader.load(entry))
                     }
                 }
-                while let card = await group.next() {
+                while let result = await group.next() {
                     guard !Task.isCancelled else {
                         group.cancelAll()
                         return
                     }
-                    guard let card else {
+                    guard let (entry, card) = result else {
                         group.cancelAll()
                         return
                     }
                     loadedCards.append(card)
-                    loadedCount += 1
-                    // Publish small batches so the first cards become visible quickly
-                    // without sorting and invalidating the whole grid for every file.
-                    if loadedCount == 1 || loadedCount.isMultiple(of: 8) {
-                        await self?.publish(
-                            cards: loadedCards,
-                            loadedCount: loadedCount,
-                            totalCount: previewEntries.count,
-                            generation: generation
-                        )
-                        await self?.publishLoadingStatus(
-                            loadedCount: loadedCount,
-                            totalCount: previewEntries.count,
-                            generation: generation
-                        )
+                    if entry.contentModificationDate != nil, entry.fileSize != nil,
+                       card.excerpt != MarkdownProjectPreviewLoader.noPreviewText {
+                        updatedMetadata.append((entry, card))
                     }
                     if let nextEntry = pendingEntries.next() {
-                        group.addTask(priority: .background) {
+                        group.addTask {
                             guard !Task.isCancelled else { return nil }
-                            return MarkdownProjectPreviewLoader.load(
-                            nextEntry,
-                                projectRoot: projectRoot
-                            )
+                            return (nextEntry, MarkdownProjectPreviewLoader.load(nextEntry))
                         }
+                    }
+                    // Send the first batch immediately, then give the grid time
+                    // to lay out the cards before replacing the list again.
+                    if loadedCards.count < previewEntries.count,
+                       !hasPublished || lastPublication.duration(to: .now) >= .milliseconds(150) {
+                        hasPublished = true
+                        lastPublication = .now
+                        await self?.publish(
+                            cards: loadedCards,
+                            totalCount: previewEntries.count,
+                            generation: generation
+                        )
                     }
                 }
             }
             guard !Task.isCancelled else { return }
             await self?.finish(
                 cards: loadedCards,
+                updatedMetadata: updatedMetadata,
                 generation: generation
             )
         }
     }
 
-    func loadPDFArtwork(for url: URL) {
+    func loadArtwork(for url: URL) {
         guard let index = cards.firstIndex(where: { $0.url == url }),
-              cards[index].fileKind == .pdf,
               cards[index].imageData == nil,
-              artworkTasks[cards[index].id] == nil else { return }
+              !missingArtwork.contains(cards[index].id),
+              artworkTasks[cards[index].id] == nil,
+              !queuedArtwork.contains(where: { $0.id == cards[index].id }) else { return }
 
         let cardID = cards[index].id
-        queuedArtwork.append((id: cardID, url: url))
+        queuedArtwork.append((id: cardID, url: url, isPDF: cards[index].fileKind == .pdf))
         startQueuedArtworkLoads()
     }
 
@@ -279,17 +293,24 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     }
 
     private func startQueuedArtworkLoads() {
+        guard let projectRoot = currentProjectRoot else { return }
         while activeArtworkLoads < 2, !queuedArtwork.isEmpty {
             let next = queuedArtwork.removeFirst()
             activeArtworkLoads += 1
             let generation = refreshGeneration
             artworkTasks[next.id] = Task.detached(priority: .utility) { [weak self] in
-                let artwork = MarkdownProjectPreviewLoader.loadPDFArtwork(from: next.url)
                 guard !Task.isCancelled else {
                     await self?.finishCancelledArtworkLoad(for: next.id, generation: generation)
                     return
                 }
-                await self?.applyPDFArtwork(artwork, for: next.id, generation: generation)
+                let artwork = next.isPDF
+                    ? MarkdownProjectPreviewLoader.loadPDFArtwork(from: next.url)
+                    : (nil, MarkdownProjectPreviewLoader.loadMarkdownArtwork(from: next.url, projectRoot: projectRoot))
+                guard !Task.isCancelled else {
+                    await self?.finishCancelledArtworkLoad(for: next.id, generation: generation)
+                    return
+                }
+                await self?.applyArtwork(artwork, for: next.id, generation: generation)
             }
         }
     }
@@ -302,19 +323,23 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         startQueuedArtworkLoads()
     }
 
-    private func applyPDFArtwork(
+    private func applyArtwork(
         _ artwork: (pageCount: Int?, imageData: Data?),
         for cardID: String,
         generation: Int
     ) {
         guard generation == refreshGeneration else { return }
         guard artworkTasks[cardID] != nil else { return }
-        defer { artworkTasks[cardID] = nil }
         defer {
+            artworkTasks[cardID] = nil
             activeArtworkLoads = max(0, activeArtworkLoads - 1)
             startQueuedArtworkLoads()
         }
         guard let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
+        if artwork.imageData == nil {
+            missingArtwork.insert(cardID)
+            if artwork.pageCount == nil { return }
+        }
         let card = cards[index]
         cards[index] = MarkdownProjectPreviewCardData(
             id: card.id,
@@ -336,32 +361,34 @@ final class MarkdownProjectPreviewModel: ObservableObject {
 
     private func publish(
         cards: [MarkdownProjectPreviewCardData],
-        loadedCount: Int,
         totalCount: Int,
         generation: Int
     ) {
         guard generation == refreshGeneration else { return }
-        self.cards = cards
-        sortCards()
-        loadingStatus = "Preparing \(loadedCount) of \(totalCount) previews…"
+        mergeLoadedCards(cards)
+        loadingStatus = "Preparing \(cards.count) of \(totalCount) previews…"
     }
 
-    private func publishLoadingStatus(
-        loadedCount: Int,
-        totalCount: Int,
-        generation: Int
-    ) {
-        guard generation == refreshGeneration else { return }
-        loadingStatus = "Preparing \(loadedCount) of \(totalCount) previews…"
+    private func mergeLoadedCards(_ loaded: [MarkdownProjectPreviewCardData]) {
+        let withArtwork = Dictionary(uniqueKeysWithValues: cards.lazy
+            .filter { $0.imageData != nil || $0.pageCount != nil }.map { ($0.id, $0) })
+        cards = sortedCards(loaded.map { card in
+            guard let existing = withArtwork[card.id], existing.modificationDate == card.modificationDate,
+                  existing.fileSize == card.fileSize else { return card }
+            return existing
+        })
     }
 
     private func finish(
         cards: [MarkdownProjectPreviewCardData],
+        updatedMetadata: [(ProjectFileIndex.Entry, MarkdownProjectPreviewCardData)],
         generation: Int
     ) {
         guard generation == refreshGeneration else { return }
-        self.cards = cards
-        sortCards()
+        for (entry, card) in updatedMetadata {
+            metadataCache[entry] = card
+        }
+        mergeLoadedCards(cards)
         isLoading = false
         loadingStatus = ""
         refreshTask = nil
@@ -376,18 +403,20 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         artworkTasks.values.forEach { $0.cancel() }
         artworkTasks.removeAll()
         queuedArtwork.removeAll()
+        missingArtwork.removeAll()
         activeArtworkLoads = 0
     }
 
     func cancel() {
         stopLoadingWork()
+        metadataCache.removeAll()
         if !cards.isEmpty { cards = [] }
         if isLoading { isLoading = false }
         if !loadingStatus.isEmpty { loadingStatus = "" }
     }
 
-    private func sortCards() {
-        cards.sort { lhs, rhs in
+    private func sortedCards(_ cards: [MarkdownProjectPreviewCardData]) -> [MarkdownProjectPreviewCardData] {
+        cards.sorted { lhs, rhs in
             switch sortOrder {
             case .name:
                 let titleOrder = lhs.displayTitle.localizedCaseInsensitiveCompare(rhs.displayTitle)
@@ -408,42 +437,57 @@ private enum MarkdownProjectPreviewLoader {
     nonisolated static let maxTextBytes = 96 * 1024
     nonisolated static let maxImageBytes = 4 * 1024 * 1024
     nonisolated static let largeFileThreshold: Int64 = 100 * 1024 * 1024
+    nonisolated static let noPreviewText = "No preview text available."
 
-    nonisolated static func load(
-        _ entry: ProjectFileIndex.Entry,
-        projectRoot: URL
-    ) -> MarkdownProjectPreviewCardData {
+    nonisolated static func load(_ entry: ProjectFileIndex.Entry) -> MarkdownProjectPreviewCardData {
         if entry.url.pathExtension.lowercased() == "pdf" {
             return loadPDFMetadata(entry)
         }
         let textData = readPrefix(from: entry.url, maxBytes: maxTextBytes)
         let text = String(decoding: textData, as: UTF8.self)
-        let headings = text.split(whereSeparator: \.isNewline).filter { line in
-            let trimmed = line.drop { $0 == " " || $0 == "\t" }
-            return trimmed.hasPrefix("#") && !trimmed.hasPrefix("#if")
+        var title: String?
+        var headingCount = 0
+        var excerptLines: [String] = []
+        // A scalar scan avoids segmenting the full prefix into Swift Characters.
+        // These are the Unicode line breaks recognized by Character.isNewline.
+        let lines = text.unicodeScalars.split { scalar in
+            switch scalar.value {
+            case 0x0A...0x0D, 0x85, 0x2028, 0x2029: true
+            default: false
+            }
         }
-        let title = headings.first.map { heading in
-            String(heading.drop { $0 == "#" || $0 == " " || $0 == "\t" })
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+        for line in lines {
+            if excerptLines.count < 5 {
+                let excerptLine = String(line)
+                if !excerptLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    excerptLines.append(excerptLine)
+                }
+            }
+            let firstNonIndent = line.drop { $0 == " " || $0 == "\t" }
+            guard firstNonIndent.first == "#" else { continue }
+            let heading = String(line)
+            // Use character-based parsing on candidate lines to preserve titles
+            // around combining marks and other multi-scalar characters.
+            let trimmed = heading.drop { $0 == " " || $0 == "\t" }
+            guard trimmed.hasPrefix("#"), !trimmed.hasPrefix("#if") else { continue }
+            if title == nil {
+                title = String(heading.drop { $0 == "#" || $0 == " " || $0 == "\t" })
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            headingCount += 1
         }
-        let excerpt = text
-            .split(whereSeparator: \.isNewline)
-            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            .prefix(5)
-            .joined(separator: "\n")
-        let imageData = firstLocalImageData(in: text, markdownURL: entry.url, projectRoot: projectRoot)
 
         return MarkdownProjectPreviewCardData(
             id: entry.standardizedPath,
             url: entry.url,
             relativePath: entry.relativePath,
             title: title,
-            excerpt: excerpt.isEmpty ? "No preview text available." : excerpt,
+            excerpt: excerptLines.isEmpty ? noPreviewText : excerptLines.joined(separator: "\n"),
             fileSize: entry.fileSize,
             modificationDate: entry.contentModificationDate,
-            headingCount: headings.count,
+            headingCount: headingCount,
             pageCount: nil,
-            imageData: imageData,
+            imageData: nil,
             isLargeFile: (entry.fileSize ?? 0) >= largeFileThreshold,
             fileKind: .markdown
         )
@@ -471,6 +515,11 @@ private enum MarkdownProjectPreviewLoader {
         let pageCount = document?.pageCount
         let imageData = document?.page(at: 0).flatMap { pdfThumbnailData(for: $0) }
         return (pageCount, imageData)
+    }
+
+    nonisolated static func loadMarkdownArtwork(from url: URL, projectRoot: URL) -> Data? {
+        let text = String(decoding: readPrefix(from: url, maxBytes: maxTextBytes), as: UTF8.self)
+        return firstLocalImageData(in: text, markdownURL: url, projectRoot: projectRoot)
     }
 
     nonisolated private static func readPrefix(from url: URL, maxBytes: Int) -> Data {
@@ -554,6 +603,7 @@ struct MarkdownProjectPreviewPanel: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     let cards: [MarkdownProjectPreviewCardData]
+    let artworkRevision: Int
     let currentPreviewURL: URL?
     let isIndexing: Bool
     let isIndexReady: Bool
@@ -565,7 +615,7 @@ struct MarkdownProjectPreviewPanel: View {
     @Binding var contentFilter: MarkdownProjectPreviewContentFilter
     @Binding var sortOrder: MarkdownProjectPreviewSortOrder
     let onOpen: (URL) -> Void
-    let onLoadPDFArtwork: (URL) -> Void
+    let onLoadArtwork: (URL) -> Void
     let onReleaseArtwork: (URL) -> Void
     let onReveal: (URL) -> Void
     let onRefresh: () -> Void
@@ -574,8 +624,35 @@ struct MarkdownProjectPreviewPanel: View {
         AnyShapeStyle(Color.clear)
     }
 
+#if os(macOS)
+    private var layoutPicker: some View {
+        Picker("Layout", selection: $mode) {
+            ForEach(MarkdownProjectPreviewMode.allCases) { value in
+                Text(value.title).tag(value)
+            }
+        }
+        .pickerStyle(.menu)
+        .fixedSize(horizontal: true, vertical: false)
+        .accessibilityLabel("Markdown project preview layout")
+        .accessibilityValue(Text(verbatim: mode.title))
+    }
+
+    private var filesPicker: some View {
+        Picker("Files", selection: $contentFilter) {
+            ForEach(MarkdownProjectPreviewContentFilter.allCases) { value in
+                Text(value.title).tag(value)
+            }
+        }
+        .pickerStyle(.menu)
+        .fixedSize(horizontal: true, vertical: false)
+        .accessibilityLabel("Project preview files")
+        .accessibilityValue(Text(verbatim: contentFilter.title))
+    }
+#endif
+
     init(
         cards: [MarkdownProjectPreviewCardData],
+        artworkRevision: Int = 0,
         currentPreviewURL: URL?,
         isIndexing: Bool,
         isIndexReady: Bool = true,
@@ -587,12 +664,13 @@ struct MarkdownProjectPreviewPanel: View {
         contentFilter: Binding<MarkdownProjectPreviewContentFilter>,
         sortOrder: Binding<MarkdownProjectPreviewSortOrder>,
         onOpen: @escaping (URL) -> Void,
-        onLoadPDFArtwork: @escaping (URL) -> Void,
+        onLoadArtwork: @escaping (URL) -> Void,
         onReleaseArtwork: @escaping (URL) -> Void,
         onReveal: @escaping (URL) -> Void,
         onRefresh: @escaping () -> Void
     ) {
         self.cards = cards
+        self.artworkRevision = artworkRevision
         self.currentPreviewURL = currentPreviewURL
         self.isIndexing = isIndexing
         self.isIndexReady = isIndexReady
@@ -604,7 +682,7 @@ struct MarkdownProjectPreviewPanel: View {
         self._contentFilter = contentFilter
         self._sortOrder = sortOrder
         self.onOpen = onOpen
-        self.onLoadPDFArtwork = onLoadPDFArtwork
+        self.onLoadArtwork = onLoadArtwork
         self.onReleaseArtwork = onReleaseArtwork
         self.onReveal = onReveal
         self.onRefresh = onRefresh
@@ -643,24 +721,21 @@ struct MarkdownProjectPreviewPanel: View {
                 .menuStyle(.borderlessButton)
                 .help("Sort Markdown cards")
                 .accessibilityLabel("Sort Markdown cards")
-                Picker("Layout", selection: $mode) {
-                    ForEach(MarkdownProjectPreviewMode.allCases) { value in
-                        Text(value.title).tag(value)
-                    }
-                }
-                .pickerStyle(.menu)
-                .frame(width: 92)
-                .accessibilityLabel("Markdown project preview layout")
-                Picker("Files", selection: $contentFilter) {
-                    ForEach(MarkdownProjectPreviewContentFilter.allCases) { value in
-                        Text(value.title).tag(value)
-                    }
-                }
-                .pickerStyle(.menu)
-                .frame(width: 126)
-                .accessibilityLabel("Project preview files")
             }
-            .frame(minWidth: 480)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    layoutPicker
+                    filesPicker
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    layoutPicker
+                    filesPicker
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(headerBackgroundStyle)
 #else
             VStack(alignment: .leading, spacing: 8) {
                 PreviewPaneHeader(
@@ -714,6 +789,7 @@ struct MarkdownProjectPreviewPanel: View {
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel("Markdown project preview layout")
+                        .accessibilityValue(Text(verbatim: mode.title))
 
                         Menu {
                             ForEach(MarkdownProjectPreviewContentFilter.allCases) { value in
@@ -734,6 +810,7 @@ struct MarkdownProjectPreviewPanel: View {
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel("Project preview files")
+                        .accessibilityValue(Text(verbatim: contentFilter.title))
                     }
                     .buttonStyle(.bordered)
                     .padding(.horizontal, 12)
@@ -747,6 +824,7 @@ struct MarkdownProjectPreviewPanel: View {
                         .pickerStyle(.menu)
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel("Markdown project preview layout")
+                        .accessibilityValue(Text(verbatim: mode.title))
                         Picker("Files", selection: $contentFilter) {
                             ForEach(MarkdownProjectPreviewContentFilter.allCases) { value in
                                 Text(value.title).tag(value)
@@ -755,6 +833,7 @@ struct MarkdownProjectPreviewPanel: View {
                         .pickerStyle(.menu)
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel("Project preview files")
+                        .accessibilityValue(Text(verbatim: contentFilter.title))
                     }
                     .padding(.horizontal, 12)
                 }
@@ -788,13 +867,13 @@ struct MarkdownProjectPreviewPanel: View {
                     if mode == .grid {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 10)], spacing: 10) {
                             ForEach(cards) { card in
-                                MarkdownProjectPreviewCard(card: card, compact: false, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadPDFArtwork: onLoadPDFArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
+                                MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: false, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
                             }
                         }
                     } else {
                         LazyVStack(spacing: 10) {
                             ForEach(cards) { card in
-                                MarkdownProjectPreviewCard(card: card, compact: true, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadPDFArtwork: onLoadPDFArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
+                                MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: true, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
                             }
                         }
                     }
@@ -957,10 +1036,11 @@ struct MacSharedProjectCards: NSViewRepresentable {
 
 private struct MarkdownProjectPreviewCard: View {
     let card: MarkdownProjectPreviewCardData
+    let artworkRevision: Int
     let compact: Bool
     let isCurrentPreview: Bool
     let onOpen: (URL) -> Void
-    let onLoadPDFArtwork: (URL) -> Void
+    let onLoadArtwork: (URL) -> Void
     let onReleaseArtwork: (URL) -> Void
     let onReveal: (URL) -> Void
     let onRefresh: () -> Void
@@ -1044,10 +1124,7 @@ private struct MarkdownProjectPreviewCard: View {
             }
         }
         .buttonStyle(.plain)
-        .task(id: card.id) {
-            guard card.fileKind == .pdf, card.imageData == nil else { return }
-            onLoadPDFArtwork(card.url)
-        }
+        .task(id: artworkRevision) { onLoadArtwork(card.url) }
         .onDisappear { onReleaseArtwork(card.url) }
 #if os(macOS)
         .onHover { isHovered = $0 }

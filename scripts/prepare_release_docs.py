@@ -715,6 +715,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.4.0": ("Schnellere Projektvorschauen", "Markdown-Karten zeigen Titel und Auszüge früher. Unveränderte Dateien werden beim Aktualisieren wiederverwendet.", ["Markdown", "Projekte"]),
         "v2.3.5": ("Aktive Datei in der Projektleiste", "Die Projektleiste zeigt die aktive Datei und scrollt zu ihr. Ihre Ordner werden aufgeklappt, auch wenn ein Filter die Datei sonst ausblenden würde.", ["Projekt", "Navigation"]),
         "v2.3.4": ("Suchergebnisse und Designauswahl", "Beim Bearbeiten nach einer Suche bleibt der Cursor an seiner Position. Zeilenbefehle erhalten die Auswahl am Dateiende und bei LF/CRLF-Zeilenenden. Beim ersten Start lässt sich ein Editor-Design auswählen.", ["Bearbeiten", "Suche", "Designs"]),
         "v2.3.2": ("Einfügen in neuen Tabs", "Auf dem Mac nimmt ein neuer Tab Eingaben sofort an. Text mit Kommas bleibt beim Einfügen im Editor.", ["Mac"]),
@@ -775,6 +776,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.4.0": ("Hurtigere projektforhåndsvisninger", "Markdown-kort viser titler og uddrag tidligere. Ved opdatering genbruges kortdata for uændrede filer.", ["Markdown", "Projekter"]),
         "v2.3.5": ("Aktiv fil i projektpanelet", "Projektpanelet viser den aktive fil og ruller hen til den. Dens mapper foldes ud, selv når et filter ellers ville skjule filen.", ["Projekt", "Navigation"]),
         "v2.3.4": ("Søgeresultater og temavalg", "Markøren bliver på sin plads, når du redigerer efter en søgning. Linjekommandoer bevarer markeringen ved filslutningen og LF/CRLF-linjeskift. Vælg et editortema ved første start.", ["Redigering", "Søgning", "Temaer"]),
         "v2.3.2": ("Indsæt i nye faner", "På Mac er nye faner klar til indtastning med det samme. Indsat tekst med kommaer bliver i editoren.", ["Mac"]),
@@ -835,6 +837,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.4.0": ("Aperçus de projet plus rapides", "Les cartes Markdown affichent plus tôt les titres et les extraits. L’actualisation réutilise les données des fichiers inchangés.", ["Markdown", "Projets"]),
         "v2.3.5": ("Fichier actif dans le navigateur de projet", "Le navigateur de projet affiche le fichier actif et y fait défiler la liste. Ses dossiers s’ouvrent même si un filtre masquerait autrement le fichier.", ["Projet", "Navigation"]),
         "v2.3.4": ("Résultats de recherche et choix du thème", "Le curseur reste en place pendant la modification après une recherche. Les commandes de lignes préservent la sélection en fin de fichier et les fins de ligne LF/CRLF. Un thème peut être choisi au premier lancement.", ["Édition", "Recherche", "Thèmes"]),
         "v2.3.2": ("Collage dans les nouveaux onglets", "Sur Mac, un nouvel onglet accepte immédiatement la saisie. Le texte collé contenant des virgules reste dans l’éditeur.", ["Mac"]),
@@ -895,6 +898,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.4.0": ("Vistas previas de proyecto más rápidas", "Las tarjetas Markdown muestran antes los títulos y extractos. Al actualizar, se reutilizan los datos de los archivos sin cambios.", ["Markdown", "Proyectos"]),
         "v2.3.5": ("Archivo activo en el panel del proyecto", "El panel del proyecto muestra el archivo activo y desplaza la lista hasta él. Sus carpetas se expanden aunque un filtro ocultara el archivo.", ["Proyecto", "Navegación"]),
         "v2.3.4": ("Resultados de búsqueda y elección del tema", "El cursor mantiene su posición al editar tras una búsqueda. Los comandos de líneas conservan la selección al final del archivo y los finales LF/CRLF. Elige un tema del editor en el primer inicio.", ["Edición", "Búsqueda", "Temas"]),
         "v2.3.2": ("Pegar en nuevas pestañas", "En el Mac, una pestaña nueva admite escritura de inmediato. El texto pegado con comas permanece en el editor.", ["Mac"]),
@@ -955,6 +959,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.4.0": ("プロジェクトプレビューの高速化", "Markdown カードのタイトルと抜粋を先に表示します。更新時は、変更のないファイルのカード情報を再利用します。", ["Markdown", "プロジェクト"]),
         "v2.3.5": ("プロジェクトサイドバーに開いているファイルを表示", "プロジェクトサイドバーが現在のファイルを表示し、その行までスクロールします。フィルターで隠れる場合も、親フォルダーを展開して表示します。", ["プロジェクト", "ナビゲーション"]),
         "v2.3.4": ("検索結果とテーマの選択", "検索後に編集してもカーソル位置は変わりません。行コマンドはファイル末尾の選択範囲とLF/CRLF改行を保持します。初回起動時にエディタのテーマを選択できます。", ["編集", "検索", "テーマ"]),
         "v2.3.2": ("新規タブへのペースト", "Macでは新規タブですぐに入力できます。カンマを含む文章をペーストしてもエディタに表示されます。", ["Mac"]),
@@ -1015,6 +1020,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.4.0": ("更快的项目预览", "Markdown 卡片会优先显示标题和摘录。刷新时会复用未更改文件的卡片数据。", ["Markdown", "项目"]),
         "v2.3.5": ("在项目侧边栏中显示当前文件", "项目侧边栏会显示当前文件并滚动到该位置。即使筛选条件会隐藏此文件，也会展开其所在文件夹并显示它。", ["项目", "导航"]),
         "v2.3.4": ("搜索结果与主题选择", "搜索后编辑时光标位置保持不变。行命令会保留文件末尾的选区和 LF/CRLF 换行。首次启动时可选择编辑器主题。", ["编辑", "搜索", "主题"]),
         "v2.3.2": ("在新标签页中粘贴", "在 Mac 上，新标签页可立即接收输入。粘贴含逗号的普通文本时，文本会留在编辑器中。", ["Mac"]),

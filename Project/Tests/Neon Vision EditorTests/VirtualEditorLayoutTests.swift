@@ -781,6 +781,55 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertTrue((try? document.viewport(aroundLine: document.lineCount - 1, maximumByteCount: 4_096).text.contains("<ul>")) == true)
     }
 
+    func testMarkedTextUpdatesKeepTheOriginalReplacementRange() {
+        let (document, canvas, _) = makeCanvas(source: "Start old end", language: "plain", caret: 6)
+        canvas.setAccessibilitySelectedTextRange(NSRange(location: 6, length: 3))
+        let unspecified = NSRange(location: NSNotFound, length: 0)
+        canvas.setMarkedText("first", selectedRange: NSRange(location: 5, length: 0), replacementRange: unspecified)
+        canvas.setMarkedText("spoken", selectedRange: NSRange(location: 6, length: 0), replacementRange: unspecified)
+        XCTAssertEqual(canvas.markedRange(), NSRange(location: 6, length: 6))
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 12, length: 0))
+        XCTAssertEqual(canvas.attributedSubstring(forProposedRange: canvas.markedRange(), actualRange: nil)?.string, "spoken")
+        canvas.insertText("spoken", replacementRange: unspecified)
+        XCTAssertEqual(document.string(), "Start spoken end")
+        XCTAssertFalse(canvas.hasMarkedText())
+    }
+
+    func testTextInputHonorsExplicitInsertionAndScreenCoordinates() {
+        let (document, canvas, _) = makeCanvas(source: "first\nsecond", language: "plain")
+        let window = NSWindow(contentRect: NSRect(x: 240, y: 180, width: 800, height: 600),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = canvas
+        defer { window.close() }
+        canvas.insertText("X", replacementRange: NSRange(location: 6, length: 0))
+        XCTAssertEqual(document.string(), "first\nXsecond")
+        let rect = canvas.firstRect(forCharacterRange: NSRange(location: 6, length: 0), actualRange: nil)
+        XCTAssertGreaterThan(rect.height, 0)
+        XCTAssertEqual(canvas.characterIndex(for: NSPoint(x: rect.minX + 1, y: rect.midY)), 6)
+        XCTAssertEqual(canvas.characterIndex(for: NSPoint(x: -10_000, y: -10_000)), NSNotFound)
+    }
+
+    func testMarkedTextCanBeRevisedAndCancelledWithoutChangingTheDocument() {
+        let (document, canvas, _) = makeCanvas(source: "left right", language: "plain", caret: 5)
+        let unspecified = NSRange(location: NSNotFound, length: 0)
+        canvas.setMarkedText("a😀c", selectedRange: NSRange(location: 4, length: 0), replacementRange: unspecified)
+        canvas.setMarkedText("b", selectedRange: NSRange(location: 2, length: 0),
+                             replacementRange: NSRange(location: 1, length: 2))
+        XCTAssertEqual(canvas.attributedSubstring(forProposedRange: canvas.markedRange(), actualRange: nil)?.string, "abc")
+        XCTAssertEqual(document.string(), "left right")
+        canvas.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+        XCTAssertFalse(canvas.hasMarkedText())
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 5, length: 0))
+        XCTAssertEqual(document.string(), "left right")
+        canvas.insertText("X", replacementRange: NSRange(location: 5, length: Int.max))
+        XCTAssertEqual(document.string(), "left right")
+        canvas.setMarkedText("word ", selectedRange: unspecified, replacementRange: unspecified)
+        canvas.unmarkText()
+        XCTAssertEqual(document.string(), "left word right")
+        XCTAssertFalse(canvas.hasMarkedText())
+    }
+
     private func makeCanvas(
         source: String,
         language: String,

@@ -1272,6 +1272,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private var markedText: String?
     private var markedTextRange = NSRange(location: NSNotFound, length: 0)
     private var markedTextSelectedRange = NSRange(location: 0, length: 0)
+    private var markedReplacementRange: NSRange?
     private var selectionAnchor: Int?
     private var pendingDragPublication: DispatchWorkItem?
     private var dragAutoScrollTimer: Timer?
@@ -1821,7 +1822,10 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let previousResourceID = self.resourceID
         let previousDocumentID = self.documentID
         let isNewDocument = previousResourceID != resourceID || previousDocumentID != documentID
-        if isNewDocument { cacheCurrentRenderState() }
+        if isNewDocument {
+            discardMarkedText()
+            cacheCurrentRenderState()
+        }
         if isNewDocument { viewportReadFailed = false }
         // Content length and dirty state are document mutations, not editor
         // configuration. Including either here rebuilds the native viewport
@@ -1850,6 +1854,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
                 || revisionStep < 0 || revisionStep > pendingOwnMutationCount {
                 pendingOwnMutationCount = 0
                 documentUndoManager.removeAllActions()
+                discardMarkedText()
                 // Fold coordinates follow this view's own edits only.
                 foldsInvalidated = true
             } else {
@@ -3217,14 +3222,16 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         clearInlineSuggestion()
         let value = (string as? String) ?? (string as? NSAttributedString)?.string ?? ""
         guard !value.isEmpty else { return }
-        if markedTextRange.location != NSNotFound {
-            selection = markedTextRange
-            absoluteCaret = markedTextRange.location
-            markedText = nil
-            markedTextRange = NSRange(location: NSNotFound, length: 0)
-        } else if replacementRange.location != NSNotFound, replacementRange.length > 0 {
-            selection = replacementRange
-            absoluteCaret = replacementRange.location
+        if let original = markedReplacementRange {
+            let committed = replacingMarkedText(with: value, range: replacementRange)
+            discardMarkedText()
+            selection = original
+            replaceSelection(with: committed)
+            return
+        } else if replacementRange.location != NSNotFound {
+            guard let range = validTextInputRange(replacementRange, length: document?.utf16Length ?? 0) else { return }
+            selection = range
+            absoluteCaret = range.location
         }
         if let pair = autoClosingPair(for: value) {
             replaceSelection(with: pair)
@@ -3279,7 +3286,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         case #selector(cut(_:)): cutSelection()
         case #selector(paste(_:)): pasteSelection()
         case #selector(selectAll(_:)): selectAllContent()
-        case #selector(cancelOperation(_:)): unmarkText()
+        case #selector(cancelOperation(_:)): discardMarkedText()
         default: super.doCommand(by: selector)
         }
     }
@@ -3420,52 +3427,133 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     }
 
     func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
-        guard ensureCurrentViewportForInput() else { return }
-        markedText = (string as? String) ?? (string as? NSAttributedString)?.string ?? ""
-        markedTextRange = NSRange(location: absoluteCaret, length: markedText?.utf16.count ?? 0)
-        if selectedRange.location != NSNotFound {
-            markedTextSelectedRange = selectedRange
-            absoluteCaret = markedTextRange.location + min(selectedRange.location, markedTextRange.length)
+        guard !isReadOnly, ensureCurrentViewportForInput(), let document else { return }
+        guard let value = (string as? String) ?? (string as? NSAttributedString)?.string else { return }
+        if markedReplacementRange == nil {
+            let proposed = replacementRange.location == NSNotFound ? selection : replacementRange
+            guard let original = validTextInputRange(proposed, length: document.utf16Length) else { return }
+            markedReplacementRange = original
+            markedText = value
+        } else {
+            markedText = replacingMarkedText(with: value, range: replacementRange)
         }
+        guard let original = markedReplacementRange, let markedText else { return }
+        markedTextRange = NSRange(location: original.location, length: markedText.utf16.count)
+        let location = selectedRange.location == NSNotFound ? markedTextRange.length
+            : max(0, min(selectedRange.location, markedTextRange.length))
+        markedTextSelectedRange = NSRange(location: original.location + location,
+            length: max(0, min(selectedRange.length, markedTextRange.length - location)))
+        inputContext?.invalidateCharacterCoordinates()
         needsDisplay = true
     }
+
+    private func validTextInputRange(_ range: NSRange, length: Int) -> NSRange? {
+        guard range.location >= 0, range.location != NSNotFound, range.location <= length,
+              range.length >= 0, range.length <= length - range.location else { return nil }
+        return range
+    }
+
+    private func replacingMarkedText(with value: String, range: NSRange) -> String {
+        guard let markedText, let range = validTextInputRange(range, length: markedTextRange.length) else { return value }
+        return (markedText as NSString).replacingCharacters(in: range, with: value)
+    }
+
     func unmarkText() {
+        guard let original = markedReplacementRange, let value = markedText else { return }
+        discardMarkedText()
+        guard !isReadOnly else { return }
+        selection = original
+        replaceSelection(with: value)
+    }
+
+    private func discardMarkedText() {
+        guard markedReplacementRange != nil else { return }
         markedText = nil
+        markedReplacementRange = nil
         markedTextRange = NSRange(location: NSNotFound, length: 0)
         needsDisplay = true
     }
     func hasMarkedText() -> Bool { markedText != nil }
-    func selectedRange() -> NSRange { selection }
+    func selectedRange() -> NSRange { hasMarkedText() ? markedTextSelectedRange : selection }
     func markedRange() -> NSRange { markedTextRange }
     func validAttributesForMarkedText() -> [NSAttributedString.Key] {
         [.underlineStyle, .underlineColor, .foregroundColor, .backgroundColor]
     }
     func attributedSubstring(forProposedRange range: NSRange, actualRange: NSRangePointer?) -> NSAttributedString? {
-        guard let document else { return nil }
-        let documentLength = document.utf16Length
-        let location = min(max(0, range.location), documentLength)
-        let length = min(max(0, range.length), documentLength - location)
-        let requested = NSRange(location: location, length: length)
-        guard let viewport,
-              location >= viewport.startUTF16Offset,
-              NSMaxRange(requested) <= viewport.startUTF16Offset + viewport.text.utf16.count else {
-            return nil
+        actualRange?.pointee = NSRange(location: NSNotFound, length: 0)
+        guard let viewport, range.location != NSNotFound, range.location >= 0, range.length >= 0,
+              installedDocumentID == documentID, installedResourceID == resourceID else { return nil }
+        var text = viewport.text as NSString
+        let origin = viewport.startUTF16Offset
+        if let original = markedReplacementRange, let markedText {
+            guard original.location >= origin,
+                  let local = validTextInputRange(NSRange(location: original.location - origin,
+                    length: original.length), length: text.length) else { return nil }
+            text = text.replacingCharacters(in: local, with: markedText) as NSString
         }
-        let local = NSRange(location: location - viewport.startUTF16Offset, length: length)
-        actualRange?.pointee = requested
+        let start = max(origin, range.location)
+        let end = min(origin + text.length, range.location + min(range.length, Int.max - range.location))
+        guard start <= end else { return nil }
+        actualRange?.pointee = NSRange(location: start, length: end - start)
         return NSAttributedString(
-            string: (viewport.text as NSString).substring(with: local),
+            string: text.substring(with: NSRange(location: start - origin, length: end - start)),
             attributes: [.font: editorFont, .foregroundColor: NSColor(currentEditorTheme(colorScheme: scheme).text)]
         )
     }
     func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
-        guard let window else { return .zero }
-        let localLocation = max(0, min(viewportText.utf16.count, range.location - viewportLineOriginStartUTF16))
-        actualRange?.pointee = NSRange(location: viewportLineOriginStartUTF16 + localLocation, length: 0)
-        let localRect = NSRect(origin: caretPoint(localLocation: localLocation), size: .zero)
+        actualRange?.pointee = NSRange(location: NSNotFound, length: 0)
+        guard let window, installedDocumentID == documentID, installedResourceID == resourceID else { return .zero }
+        let requested = range.location == NSNotFound ? selectedRange().location : range.location
+        guard requested >= 0 else { return .zero }
+        let origin = viewportLineOriginStartUTF16
+        var backingOffset = requested
+        var markedOffset: Int?
+        if let original = markedReplacementRange, requested >= original.location {
+            if requested <= NSMaxRange(markedTextRange) {
+                markedOffset = requested - original.location
+                backingOffset = original.location
+            } else {
+                backingOffset = requested - markedTextRange.length + original.length
+            }
+        }
+        guard backingOffset >= origin, backingOffset - origin <= viewportText.utf16.count else { return .zero }
+        var point = caretPoint(localLocation: backingOffset - origin)
+        if let markedOffset, let markedText {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: markedText, attributes: [.font: editorFont]))
+            point.x += CTLineGetOffsetForStringIndex(line, markedOffset, nil)
+        }
+        actualRange?.pointee = NSRange(location: requested, length: 0)
+        let localRect = NSRect(origin: point, size: NSSize(width: 1, height: lineHeight))
         return window.convertToScreen(convert(localRect, to: nil))
     }
-    func characterIndex(for point: NSPoint) -> Int { documentOffset(at: convert(point, from: nil)) }
+    func characterIndex(for point: NSPoint) -> Int {
+        guard let window, installedDocumentID == documentID, installedResourceID == resourceID else { return NSNotFound }
+        let local = convert(window.convertPoint(fromScreen: point), from: nil)
+        guard visibleRect.contains(local),
+              let row = visualRow(closestToBaseline: local.y + lineHeight / 2 - 2, in: visualRows()),
+              abs(local.y - (row.baseline - lineHeight / 2 + 2)) <= lineHeight / 2 else { return NSNotFound }
+        let horizontalOffset = local.x - gutterWidth - Geometry.gutterTextInset
+        if let original = markedReplacementRange, let markedText {
+            let anchor = caretPoint(localLocation: original.location - viewportLineOriginStartUTF16)
+            if local.y >= anchor.y, local.y < anchor.y + lineHeight, local.x >= anchor.x {
+                let line = CTLineCreateWithAttributedString(NSAttributedString(string: markedText, attributes: [.font: editorFont]))
+                let width = CTLineGetTypographicBounds(line, nil, nil, nil)
+                if local.x - anchor.x < width {
+                    let index = CTLineGetStringIndexForPosition(line, CGPoint(x: local.x - anchor.x, y: 0))
+                    return index == kCFNotFound ? NSNotFound : original.location + index
+                }
+            }
+        }
+        guard horizontalOffset >= 0, horizontalOffset < CTLineGetTypographicBounds(row.fragment.line, nil, nil, nil) else {
+            return NSNotFound
+        }
+        let index = CTLineGetStringIndexForPosition(row.fragment.line, CGPoint(x: horizontalOffset, y: 0))
+        guard index != kCFNotFound else { return NSNotFound }
+        let offset = viewportLineOriginStartUTF16
+            + row.viewportOffset(forCoreTextStringIndex: index, trailingFallback: false)
+        guard let original = markedReplacementRange, offset >= NSMaxRange(original) else { return offset }
+        return offset - original.length + markedTextRange.length
+    }
 
     private func ensureCurrentViewportForInput() -> Bool {
         // The displayed previous frame is not editable storage for the newly

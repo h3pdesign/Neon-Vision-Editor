@@ -325,6 +325,7 @@ extension ContentView {
                     compareDiffPresentation: sidebarCompareDiffPresentation,
                     onCloseCompareDiff: { sidebarCompareDiffPresentation = nil },
                     revealURL: projectTreeRevealURL,
+                    activateFilesToken: projectSidebarRevealRequestToken,
                     gitFileStatusMap: gitViewModel.fileStatusMap,
                     embeddedHeader: AnyView(utilitySidebarHeader(integratedIntoProjectCard: true)),
                     onLoadDirectory: { directory, completion in

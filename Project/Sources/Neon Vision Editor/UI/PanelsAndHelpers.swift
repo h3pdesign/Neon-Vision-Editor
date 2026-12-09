@@ -2804,6 +2804,16 @@ struct WelcomeTourView: View {
     }
 
     @AppStorage(SettingsPreferenceKey.themeName) private var selectedTheme: String = "Neon Glow"
+#if os(visionOS)
+    @AppStorage("MarkdownPreviewReaderStyleVision") private var previewReaderStyle = ContentView.VisionMarkdownPreviewReaderStyle.systemGlass
+#else
+#if os(macOS)
+    @AppStorage("MarkdownPreviewTemplateMac") private var previewTemplate = ContentView.defaultMarkdownPreviewTemplateID
+#else
+    @AppStorage("MarkdownPreviewTemplateIOS") private var previewTemplate = ContentView.defaultMarkdownPreviewTemplateID
+#endif
+    @AppStorage("MarkdownPreviewBackgroundStyle") private var previewBackground = ContentView.MarkdownPreviewBackgroundStyle.automatic
+#endif
     @State private var selectedIndex: Int = 0
     @State private var showsMoreEditorSettings: Bool = false
     @State private var measuredPageHeights: [Int: CGFloat] = [:]
@@ -3315,6 +3325,7 @@ struct WelcomeTourView: View {
                 whatsNewRows(bullets: displayBullets, compactLayout: compactLayout)
             } else if page.title == "Editor Essentials" {
                 recommendedEditorSettings(compactLayout: compactLayout)
+                markdownPreviewAppearanceControls
             } else {
                 ForEach(Array(displayBullets.enumerated()), id: \.offset) { idx, bullet in
                     bulletRow(
@@ -3378,6 +3389,37 @@ struct WelcomeTourView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text("Theme preview: \(selectedTheme)"))
         }
+    }
+
+    private var markdownPreviewAppearanceControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Markdown Preview")
+                .font(.subheadline.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+#if os(visionOS)
+            Picker("Background", selection: $previewReaderStyle) {
+                ForEach(ContentView.VisionMarkdownPreviewReaderStyle.allCases) { style in
+                    Text(verbatim: style.title).tag(style)
+                }
+            }
+            .pickerStyle(.menu)
+#else
+            Picker("Template", selection: $previewTemplate) {
+                ForEach(ContentView.markdownPreviewTemplateOptions) { template in
+                    Text(NSLocalizedString(template.title, comment: "Markdown preview template")).tag(template.id)
+                }
+            }
+            .pickerStyle(.menu)
+            Picker("Background", selection: $previewBackground) {
+                ForEach(ContentView.standardMarkdownPreviewBackgroundStyles) { style in
+                    Text(verbatim: style.title).tag(style)
+                }
+            }
+            .pickerStyle(.menu)
+            .disabled(previewTemplate == ContentView.markdownPreviewEditorBackgroundTemplateID)
+#endif
+        }
+        .accessibilityElement(children: .contain)
     }
 
     private func recommendedEditorSettings(compactLayout: Bool) -> some View {
@@ -4619,6 +4661,7 @@ extension Notification.Name {
     static let showFindReplaceRequested = Notification.Name("showFindReplaceRequested")
     static let findNextRequested = Notification.Name("findNextRequested")
     static let toggleProjectStructureSidebarRequested = Notification.Name("toggleProjectStructureSidebarRequested")
+    static let revealCurrentProjectFileRequested = Notification.Name("revealCurrentProjectFileRequested")
     static let showAIChatRequested = Notification.Name("showAIChatRequested")
     static let openProjectFolderRequested = Notification.Name("openProjectFolderRequested")
     static let openProjectFolderURLRequested = Notification.Name("openProjectFolderURLRequested")

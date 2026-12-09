@@ -5,6 +5,13 @@ name: Pre-release CI
 on:
   pull_request:
     branches: ["main", "develop"]
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/**"
+      - "release/**"
+      - ".github/workflows/pre-release-ci.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

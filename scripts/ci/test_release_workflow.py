@@ -507,7 +507,11 @@ class ReleaseWorkflowTests(unittest.TestCase):
             prep.run("python3", "scripts/prepare_release_docs.py", "v1.6.2", "--check", cwd=root)
             self.assertNotIn("Prepared release:", (root / "README.md").read_text())
             self.assertIn("releases/tag/v1.6.2", (root / "site/index.html").read_text())
-            self.assertEqual(json.loads((root / prep.STATE).read_text())["status"], "published")
+            published_state = json.loads((root / prep.STATE).read_text())
+            self.assertEqual(published_state["status"], "published")
+            self.assertEqual(published_state["published_tag"], "v1.6.2")
+            self.assertEqual(published_state["published_build"], 1018)
+            prep.validate_state(published_state)
             self.assertEqual(prep.project_build((root / prep.PROJECT).read_text()), 1018)
 
     def test_readiness_requires_matching_stable_release_and_uploaded_assets(self):

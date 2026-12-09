@@ -1790,6 +1790,8 @@ def main() -> int:
         write_text(path, localized_websites[locale])
     if args.published and state:
         state["status"] = "published"
+        state["published_tag"] = state["tag"]
+        state["published_build"] = state["build"]
         write_text(RELEASE_STATE, json.dumps(state, indent=2) + "\n")
     print("Updated README release references, durable feature coverage, and top 3 release rows.")
     print("Updated architecture release alignment from CHANGELOG.")

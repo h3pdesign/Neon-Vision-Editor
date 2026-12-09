@@ -2234,3 +2234,19 @@
 "Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "Leistung: Die aktive Datei bleibt sichtbar, auch wenn der aktuelle Seitenleistenfilter sie ausblenden würde.";
 "Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "Bedienbarkeit: Beim Öffnen einer Projektdatei wird ihre Zeile in der Projektseitenleiste eingeblendet und ausgewählt.";
 "Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "Editorverbesserungen: Die aktive Datei bleibt sichtbar, auch wenn sie nicht zum aktuellen Seitenleistenfilter passt.";
+
+/* v2.4.0 release highlights */
+"What’s New in v2.4.0" = "Neu in v2.4.0";
+"Release highlights for v2.4.0." = "Die wichtigsten Neuerungen in v2.4.0.";
+"Markdown project cards show titles and excerpts before loading thumbnails." = "Markdown-Projektkarten zeigen Titel und Auszüge, bevor die Vorschaubilder geladen sind.";
+"Markdown previews use Editor Background until you choose another template." = "Markdown-Vorschauen nutzen den Editorhintergrund, bis du eine andere Vorlage wählst.";
+"Failed local saves offer a retry and recovery options while keeping the original document open." = "Schlägt lokales Sichern fehl, kannst du es erneut versuchen oder wiederherstellen; das Original bleibt geöffnet.";
+"On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Auf dem Mac enthält die Symbolleiste das Menü „Editor“, und die Menüleiste zeigt, wenn ein Dokument Aufmerksamkeit braucht.";
+"Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "„Reveal Current File in Project“ öffnet die Dateien-Seitenleiste und scrollt zum ausgewählten Dokument.";
+"Opening a project file centers its row in the Project sidebar when there is room." = "Beim Öffnen einer Projektdatei wird ihre Zeile in der Projektseitenleiste zentriert, wenn Platz ist.";
+"Project Previews: Markdown project cards show titles and excerpts before loading thumbnails." = "Projektvorschauen: Markdown-Projektkarten zeigen Titel und Auszüge, bevor die Vorschaubilder geladen sind.";
+"Preview Theme: Markdown previews use Editor Background until you choose another template." = "Vorschau-Design: Markdown-Vorschauen nutzen den Editorhintergrund, bis du eine andere Vorlage wählst.";
+"Reliable Saves: Failed local saves offer a retry and recovery options while keeping the original document open." = "Zuverlässiges Sichern: Schlägt lokales Sichern fehl, kannst du es erneut versuchen oder wiederherstellen; das Original bleibt geöffnet.";
+"Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Mac-Symbolleiste: Auf dem Mac enthält die Symbolleiste das Menü „Editor“, und die Menüleiste zeigt, wenn ein Dokument Aufmerksamkeit braucht.";
+"Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "Im Projekt zeigen: „Reveal Current File in Project“ öffnet die Dateien-Seitenleiste und scrollt zum ausgewählten Dokument.";
+"Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "Projektseitenleiste: Beim Öffnen einer Projektdatei wird ihre Zeile in der Projektseitenleiste zentriert, wenn Platz ist.";

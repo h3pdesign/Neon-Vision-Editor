@@ -2234,3 +2234,19 @@
 "Performance Updates: Keep the active file visible even when the sidebar's current filter would hide it." = "パフォーマンスの改善：サイドバーフィルタで隠れる場合も、アクティブなファイルを表示し続けます。";
 "Usability Updates: Opening a file in a project brings its row into view and marks it as selected in the Project sidebar." = "使いやすさの改善：プロジェクトファイルを開くと、行が表示されサイドバーで選択されます。";
 "Editor Improvements: The active file remains visible when it does not match the current sidebar filter." = "エディタの改善：現在のサイドバーフィルタに一致しない場合も、アクティブなファイルを表示します。";
+
+/* v2.4.0 release highlights */
+"What’s New in v2.4.0" = "v2.4.0の新機能";
+"Release highlights for v2.4.0." = "v2.4.0の主な変更点。";
+"Markdown project cards show titles and excerpts before loading thumbnails." = "Markdownのプロジェクトカードは、サムネールを読み込む前にタイトルと抜粋を表示します。";
+"Markdown previews use Editor Background until you choose another template." = "Markdownプレビューは、別のテンプレートを選ぶまでエディタの背景を使います。";
+"Failed local saves offer a retry and recovery options while keeping the original document open." = "ローカル保存に失敗しても、元の書類を開いたまま再試行や復元ができます。";
+"On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Macではツールバーにエディタメニューがあり、書類に対応が必要なときはメニューバーに表示されます。";
+"Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "Reveal Current File in Projectは、ファイルサイドバーを開いて選択中の書類までスクロールします。";
+"Opening a project file centers its row in the Project sidebar when there is room." = "プロジェクトのファイルを開くと、余裕があればその行をプロジェクトサイドバーの中央に表示します。";
+"Project Previews: Markdown project cards show titles and excerpts before loading thumbnails." = "プロジェクトプレビュー: Markdownのプロジェクトカードは、サムネールを読み込む前にタイトルと抜粋を表示します。";
+"Preview Theme: Markdown previews use Editor Background until you choose another template." = "プレビューテーマ: Markdownプレビューは、別のテンプレートを選ぶまでエディタの背景を使います。";
+"Reliable Saves: Failed local saves offer a retry and recovery options while keeping the original document open." = "確実な保存: ローカル保存に失敗しても、元の書類を開いたまま再試行や復元ができます。";
+"Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Macのツールバー: Macではツールバーにエディタメニューがあり、書類に対応が必要なときはメニューバーに表示されます。";
+"Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "プロジェクトで表示: Reveal Current File in Projectは、ファイルサイドバーを開いて選択中の書類までスクロールします。";
+"Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "プロジェクトサイドバー: プロジェクトのファイルを開くと、余裕があればその行をプロジェクトサイドバーの中央に表示します。";

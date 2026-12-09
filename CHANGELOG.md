@@ -9,12 +9,12 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 ### Why Upgrade
 
 - Markdown project cards show titles and excerpts before loading thumbnails.
-- Markdown preview defaults to Editor Background when no template has been chosen. Choose a different look in the Welcome Tour or Settings.
+- Markdown previews use Editor Background until you choose another template.
 - Failed local saves offer a retry and recovery options while keeping the original document open.
 
 ### Highlights
 
-- On the Mac, the toolbar includes the Editor menu. The menu bar shows a document icon alongside a full-size status symbol while a document loads or needs attention.
+- On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention.
 - Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.
 
 ### Changed
@@ -29,7 +29,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Fixes
 
-- Opening a project file scrolls its row into the center of the Project sidebar when there is room, including after expanding a folder in a new tab.
+- Opening a project file centers its row in the Project sidebar when there is room.
 - On the Mac, the Layout and Files pickers in Project Previews get their own row so their selected values stay readable.
 - On the Mac, Dictation and other text input methods keep interim text anchored at the original insertion point or selection.
 

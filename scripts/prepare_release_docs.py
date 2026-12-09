@@ -302,6 +302,12 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("markdown project cards",), "Project Previews"),
+        (("markdown previews use editor background",), "Preview Theme"),
+        (("failed local saves",), "Reliable Saves"),
+        (("toolbar has the editor menu",), "Mac Toolbar"),
+        (("reveal current file in project",), "Reveal in Project"),
+        (("centers its row",), "Project Sidebar"),
         (("app store version now has the run console",), "Run Console"),
         (("editor background theme",), "Preview Theme"),
         (("home and end move",), "Home and End"),

@@ -240,8 +240,11 @@ def validate_state(state: dict) -> None:
         for key in ("build", "published_build"):
             if type(state[key]) is not int or state[key] <= 0:
                 raise ValueError("Invalid build")
-        if state["build"] <= state["published_build"] or tuple(map(int, state["tag"][1:].split("."))) <= tuple(map(int, state["published_tag"][1:].split("."))):
-            raise ValueError("Candidate must be newer than the published release")
+        same_release = state["tag"] == state["published_tag"] and state["build"] == state["published_build"]
+        newer_release = state["build"] > state["published_build"] and tuple(map(int, state["tag"][1:].split("."))) > tuple(map(int, state["published_tag"][1:].split(".")))
+        # Accept legacy published manifests with the previous release as the baseline.
+        if not (newer_release or (state["status"] == "published" and same_release)):
+            raise ValueError("Candidate must be newer than the published release, or match it after publication")
         dt.date.fromisoformat(state["date"])
         if "cloud" in state:
             cloud = state["cloud"]

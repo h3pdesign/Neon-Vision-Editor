@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.4.0] - 2026-12-09
+
 ### Why Upgrade
 
 - Markdown project cards show titles and excerpts before loading thumbnails.

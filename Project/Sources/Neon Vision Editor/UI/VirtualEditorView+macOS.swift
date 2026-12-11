@@ -3921,11 +3921,11 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
 
     func pasteSelection(from pasteboard: NSPasteboard = .general) {
         if publishFileURLs(from: pasteboard) { return }
+        // Copied files open as documents; copied text, including a path from
+        // Terminal, is always inserted as text. Treating text that names an
+        // existing path as a file to open swallowed the paste and could leave
+        // the window on a document that failed to load (App Store review).
         guard let text = plainString(from: pasteboard) else { return }
-        if let fileURL = fileURL(from: text) {
-            publishClipboardNotification(.pastedFileURL, value: fileURL)
-            return
-        }
         guard !isReadOnly else { return }
         let sanitized = EditorTextSanitizer.sanitize(text)
         guard replaceSelection(with: sanitized) else { return }
@@ -3978,17 +3978,6 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             return attributed.string
         }
         return nil
-    }
-
-    private func fileURL(from text: String) -> URL? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let url = URL(string: trimmed), url.isFileURL,
-           FileManager.default.fileExists(atPath: url.path) {
-            return url
-        }
-        let expanded = (trimmed as NSString).expandingTildeInPath
-        guard FileManager.default.fileExists(atPath: expanded) else { return nil }
-        return URL(fileURLWithPath: expanded)
     }
 
     private func selectAllContent() {

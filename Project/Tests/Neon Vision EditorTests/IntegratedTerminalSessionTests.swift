@@ -247,6 +247,71 @@ final class IntegratedTerminalSessionTests: XCTestCase {
         session.stop()
     }
 
+    func testCommandHistoryBrowsesOlderAndNewerEntriesAndRestoresTheDraft() {
+        var history = TerminalCommandHistory()
+        XCTAssertNil(history.previous(current: "draft"))
+        XCTAssertNil(history.next())
+
+        history.record("ls")
+        history.record("")
+        history.record("git status")
+        history.record("git status")
+        XCTAssertEqual(history.entries, ["ls", "git status"], "Blank and repeated commands are not stored twice")
+
+        XCTAssertEqual(history.previous(current: "gi"), "git status")
+        XCTAssertEqual(history.previous(current: "ignored"), "ls")
+        XCTAssertNil(history.previous(current: "ignored"), "Stops at the oldest entry")
+        XCTAssertTrue(history.isBrowsing)
+        XCTAssertEqual(history.next(), "git status")
+        XCTAssertEqual(history.next(), "gi", "Down after the newest entry restores what was typed")
+        XCTAssertFalse(history.isBrowsing)
+        XCTAssertNil(history.next())
+
+        _ = history.previous(current: "")
+        history.record("pwd")
+        XCTAssertFalse(history.isBrowsing, "Sending a command ends browsing")
+        XCTAssertEqual(history.previous(current: ""), "pwd")
+
+        var bounded = TerminalCommandHistory()
+        for number in 0..<(TerminalCommandHistory.limit + 5) { bounded.record("echo \(number)") }
+        XCTAssertEqual(bounded.entries.count, TerminalCommandHistory.limit)
+        XCTAssertEqual(bounded.entries.first, "echo 5")
+    }
+
+    func testGridSizeMatchesTheOutputFontInsteadOfAFixedGuess() {
+        let font = TerminalOutputTextView.outputFont
+        let characterWidth = font.maximumAdvancement.width
+        let lineHeight = NSLayoutManager().defaultLineHeight(for: font) + TerminalOutputTextView.paragraphLineSpacing
+        // 80 columns and 24 rows plus the text insets (16 + 5 padding per side, 16 top and bottom).
+        let size = CGSize(width: 80 * characterWidth + 42 + 0.5, height: 24 * lineHeight + 32 + 0.5)
+        let grid = TerminalOutputTextView.gridSize(for: size, scrollerWidth: 0)
+        XCTAssertEqual(grid.columns, 80)
+        XCTAssertEqual(grid.rows, 24)
+        XCTAssertEqual(TerminalOutputTextView.gridSize(for: size, scrollerWidth: 15).columns,
+                       Int((80 * characterWidth + 0.5 - 15) / characterWidth), "A legacy scroller takes its width from the grid")
+        let tiny = TerminalOutputTextView.gridSize(for: CGSize(width: 10, height: 10), scrollerWidth: 0)
+        XCTAssertEqual(tiny.columns, 20)
+        XCTAssertEqual(tiny.rows, 4)
+    }
+
+    func testSendingAnEmptyLineAnswersAPromptWaitingForReturn() {
+        let session = IntegratedTerminalSession()
+        let marker = "NVE_PTY_RETURN_\(UUID().uuidString)"
+        let directory = FileManager.default.temporaryDirectory
+        session.startIfNeeded(in: directory)
+        // The echoed command shows "$((40+2))"; only the shell's output contains "-42".
+        session.send("read answer; echo \(marker)-$((40+2))", in: directory)
+        session.send("", in: directory)
+
+        let deadline = Date().addingTimeInterval(3)
+        while !session.output.contains(marker + "-42"), Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        XCTAssertTrue(session.output.contains(marker + "-42"), session.output)
+        XCTAssertEqual(session.history.entries, ["read answer; echo \(marker)-$((40+2))"])
+        session.stop()
+    }
+
     func testStoppingSessionTerminatesForegroundProcessGroup() {
         let session = IntegratedTerminalSession()
         let marker = "NVE_PTY_CHILD_\(UUID().uuidString)"

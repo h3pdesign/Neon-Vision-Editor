@@ -2256,3 +2256,24 @@
 "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Macのツールバー: Macではツールバーにエディタメニューがあり、書類に対応が必要なときはメニューバーに表示されます。";
 "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "プロジェクトで表示: Reveal Current File in Projectは、ファイルサイドバーを開いて選択中の書類までスクロールします。";
 "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "プロジェクトサイドバー: プロジェクトのファイルを開くと、余裕があればその行をプロジェクトサイドバーの中央に表示します。";
+
+/* v2.4.1 release highlights */
+"Terminal Paste" = "ターミナルからのペースト";
+"App Store Terminal" = "App Storeのターミナル";
+"Command History" = "コマンド履歴";
+"Shell Restart" = "シェルの再起動";
+"Prompt Answers" = "プロンプトへの応答";
+"What’s New in v2.4.1" = "v2.4.1の新機能";
+"Release highlights for v2.4.1." = "v2.4.1の主な新機能です。";
+"Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "ターミナルからコピーしたテキストは常に挿入され、エディタは引き続き入力を受け付けます。";
+"The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "Mac App Store版にサイドバーのターミナルが加わりました。アプリのサンドボックス内で動作します。";
+"The run console shows a script's output while it runs, and Stop also ends processes the script started." = "実行コンソールはスクリプトの実行中に出力を表示し、停止するとスクリプトが起動したプロセスも終了します。";
+"On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "Macでは、サイドバーのターミナルで上下矢印キーを使って以前のコマンドを呼び出せます。";
+"Sending a command after the shell exited starts a new shell, with no Restart needed." = "シェルの終了後にコマンドを送信すると、再起動しなくても新しいシェルが起動します。";
+"On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "Macでは、ターミナルの空のコマンド欄でReturnを押すと空行が送信され、Returnを待つプロンプトに応答できます。";
+"Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "ターミナルからのペースト: ターミナルからコピーしたテキストは常に挿入され、エディタは引き続き入力を受け付けます。";
+"App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "App Storeのターミナル: Mac App Store版にサイドバーのターミナルが加わりました。アプリのサンドボックス内で動作します。";
+"Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started." = "実行コンソール: 実行コンソールはスクリプトの実行中に出力を表示し、停止するとスクリプトが起動したプロセスも終了します。";
+"Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "コマンド履歴: Macでは、サイドバーのターミナルで上下矢印キーを使って以前のコマンドを呼び出せます。";
+"Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed." = "シェルの再起動: シェルの終了後にコマンドを送信すると、再起動しなくても新しいシェルが起動します。";
+"Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "プロンプトへの応答: Macでは、ターミナルの空のコマンド欄でReturnを押すと空行が送信され、Returnを待つプロンプトに応答できます。";

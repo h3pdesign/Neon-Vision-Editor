@@ -2256,3 +2256,24 @@
 "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Mac-Symbolleiste: Auf dem Mac enthält die Symbolleiste das Menü „Editor“, und die Menüleiste zeigt, wenn ein Dokument Aufmerksamkeit braucht.";
 "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "Im Projekt zeigen: „Reveal Current File in Project“ öffnet die Dateien-Seitenleiste und scrollt zum ausgewählten Dokument.";
 "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "Projektseitenleiste: Beim Öffnen einer Projektdatei wird ihre Zeile in der Projektseitenleiste zentriert, wenn Platz ist.";
+
+/* v2.4.1 release highlights */
+"Terminal Paste" = "Einfügen aus Terminal";
+"App Store Terminal" = "Terminal im App Store";
+"Command History" = "Befehlsverlauf";
+"Shell Restart" = "Shell-Neustart";
+"Prompt Answers" = "Eingabeaufforderungen";
+"What’s New in v2.4.1" = "Neu in v2.4.1";
+"Release highlights for v2.4.1." = "Die wichtigsten Neuerungen in v2.4.1.";
+"Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "Aus Terminal kopierter Text wird immer eingefügt, und der Editor nimmt weiter Eingaben an.";
+"The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "Die Mac App Store-Version enthält jetzt das Seitenleisten-Terminal, das in der App-Sandbox läuft.";
+"The run console shows a script's output while it runs, and Stop also ends processes the script started." = "Die Ausführungskonsole zeigt die Ausgabe eines Skripts schon während der Ausführung, und Stoppen beendet auch Prozesse, die das Skript gestartet hat.";
+"On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "Auf dem Mac ruft das Seitenleisten-Terminal frühere Befehle mit Pfeil nach oben und unten auf.";
+"Sending a command after the shell exited starts a new shell, with no Restart needed." = "Sendest du einen Befehl, nachdem die Shell beendet wurde, startet eine neue Shell, ohne Neustart.";
+"On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "Auf dem Mac sendet Return in einem leeren Terminal-Befehlsfeld eine leere Zeile, sodass du Eingabeaufforderungen beantworten kannst, die auf Return warten.";
+"Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "Einfügen aus Terminal: Aus Terminal kopierter Text wird immer eingefügt, und der Editor nimmt weiter Eingaben an.";
+"App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "Terminal im App Store: Die Mac App Store-Version enthält jetzt das Seitenleisten-Terminal, das in der App-Sandbox läuft.";
+"Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started." = "Ausführungskonsole: Die Ausführungskonsole zeigt die Ausgabe eines Skripts schon während der Ausführung, und Stoppen beendet auch Prozesse, die das Skript gestartet hat.";
+"Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "Befehlsverlauf: Auf dem Mac ruft das Seitenleisten-Terminal frühere Befehle mit Pfeil nach oben und unten auf.";
+"Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed." = "Shell-Neustart: Sendest du einen Befehl, nachdem die Shell beendet wurde, startet eine neue Shell, ohne Neustart.";
+"Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "Eingabeaufforderungen: Auf dem Mac sendet Return in einem leeren Terminal-Befehlsfeld eine leere Zeile, sodass du Eingabeaufforderungen beantworten kannst, die auf Return warten.";

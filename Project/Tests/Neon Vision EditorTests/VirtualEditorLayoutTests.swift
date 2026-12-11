@@ -608,6 +608,34 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertEqual(document.string(), "let")
     }
 
+    /// Text copied from Terminal is often a path. Pasting it must insert the
+    /// text and keep the document editable, not open the path as a file.
+    func testPastingAnExistingPathInsertsItAsText() throws {
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nve-paste-path-\(UUID().uuidString).txt")
+        try "content".write(to: file, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let (document, canvas, _) = makeCanvas(source: "", language: "plain", caret: 0)
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("nve-paste-path-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        var openedFile = false
+        let observer = NotificationCenter.default.addObserver(forName: .pastedFileURL, object: nil, queue: nil) { _ in
+            openedFile = true
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        for text in [file.path, file.absoluteString, NSTemporaryDirectory()] {
+            pasteboard.clearContents()
+            pasteboard.setString(text, forType: .string)
+            canvas.pasteSelection(from: pasteboard)
+        }
+
+        XCTAssertEqual(document.string(), file.path + file.absoluteString + NSTemporaryDirectory())
+        XCTAssertFalse(openedFile, "Pasted text must not be opened as a file")
+        canvas.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+        XCTAssertTrue(document.string().hasSuffix("x"), "Typing must keep working after the paste")
+    }
+
     func testPastingAScriptLongerThanOneViewportShowsTheLinesAtTheCaret() throws {
         let document = FileBackedTextDocument(content: "")
         let documentID = UUID()

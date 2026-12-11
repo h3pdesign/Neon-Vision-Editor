@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.4.1] - 2026-12-11
+
 ### Why Upgrade
 
 - Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.

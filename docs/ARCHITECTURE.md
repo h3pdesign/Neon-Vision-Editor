@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-09 (v2.4.0 release-aligned architecture)
+Last updated: 2026-12-11 (v2.4.1 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -9,6 +9,15 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
 
+### v2.4.1 (2026-12-11)
+
+- On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow.
+- Sending a command after the shell exited starts a new shell, with no Restart needed.
+- On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered.
+- On the Mac, pasting a path copied from Terminal inserts the text instead of trying to open it. Copied files from Finder still open as documents.
+- Stop in the run console now also ends processes the script started, such as a background `sleep` or a server, instead of leaving them running.
+- On the Mac, the sidebar terminal measures its width from the output font, so command output wraps at the panel edge instead of several columns early.
+
 ### v2.4.0 (2026-12-09)
 
 - On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention.
@@ -16,11 +25,6 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 - Opening a project file centers its row in the Project sidebar when there is room.
 - On the Mac, the Layout and Files pickers in Project Previews get their own row so their selected values stay readable.
 - On the Mac, Dictation and other text input methods keep interim text anchored at the original insertion point or selection.
-
-### v2.3.5 (2026-12-08)
-
-- Opening a file in a project brings its row into view and marks it as selected in the Project sidebar.
-- The active file remains visible when it does not match the current sidebar filter.
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

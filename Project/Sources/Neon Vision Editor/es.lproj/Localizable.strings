@@ -1134,6 +1134,8 @@
 "Performance Updates" = "Actualizaciones de rendimiento";
 "Performance Updates: Rearrange macOS document tabs without opening the dragged document first." = "Actualizaciones de rendimiento: reorganiza las pestañas de documentos de macOS sin abrir primero el documento arrastrado.";
 "Persistent shell is running" = "El shell persistente está funcionando";
+"Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available." = "Las flechas arriba y abajo recuperan comandos anteriores. El shell se ejecuta en el sandbox de la app: solo accede a las carpetas que abriste en Neon Vision Editor y su carpeta de inicio es el contenedor de la app, así que tu configuración del shell, tus claves SSH y lo instalado en otras ubicaciones no están disponibles.";
+"Install Python 3, for example with Homebrew, or add a .venv to the project" = "Instala Python 3, por ejemplo con Homebrew, o añade un .venv al proyecto";
 "Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported." = "Shell persistente. Los comandos se ejecutan en la carpeta de proyecto seleccionada. Las aplicaciones de terminal a pantalla completa no son compatibles.";
 "Pick a preset or customize token colors for your editing environment." = "Seleccionar un preset o personalizar los colores de los tokens para tu entorno de edición.";
 "Pin recent file" = "Pegar archivo reciente";

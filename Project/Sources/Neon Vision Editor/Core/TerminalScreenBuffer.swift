@@ -1,5 +1,5 @@
 import Foundation
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
 import AppKit
 import Darwin
 

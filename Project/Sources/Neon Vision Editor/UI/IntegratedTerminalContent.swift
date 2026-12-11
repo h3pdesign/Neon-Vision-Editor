@@ -3,7 +3,7 @@ import Foundation
 import Combine
 import Darwin
 
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
 nonisolated struct TerminalProcessedOutput: @unchecked Sendable {
     let range: NSRange
     let styledText: NSAttributedString
@@ -461,7 +461,7 @@ enum PythonRuntimeResolver {
     }
 }
 
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
 /// The panel intentionally renders scrollback as text rather than a terminal grid.
 /// Remove control sequences so supported shell output remains readable.
 nonisolated final class TerminalDisplaySanitizer {
@@ -950,7 +950,7 @@ struct IntegratedTerminalContent: View {
                         Label("Run Python", systemImage: "play.fill")
                     }
                     .disabled(pythonInterpreter == nil)
-                    .help(pythonInterpreter == nil ? "Configure a Python interpreter in Settings" : "Run the selected Python file")
+                    .help(pythonInterpreter == nil ? pythonMissingHelp : "Run the selected Python file")
                     .accessibilityLabel("Run Python file")
                     .accessibilityHint("Runs the selected Python file in the integrated terminal")
                 }
@@ -1006,7 +1006,7 @@ struct IntegratedTerminalContent: View {
                         .onKeyPress(.downArrow) { browseHistory(older: false) }
                         .focused($commandFieldIsFocused)
                         .accessibilityLabel("Terminal command")
-                        .accessibilityHint("Enter a command or input line. Press Return to send it to the terminal. Use Up and Down Arrow for earlier commands.")
+                        .accessibilityHint("Enter a command or input line. Press Return to send it to the terminal.")
 
                     Button {
                         sendCommand()
@@ -1020,7 +1020,7 @@ struct IntegratedTerminalContent: View {
                     .frame(width: 52, height: 52)
 #endif
                     .accessibilityLabel("Run terminal command")
-                    .accessibilityHint("Send the command directly to the terminal. Starts a new shell if the last one exited.")
+                    .accessibilityHint("Send the command directly to the terminal")
 #if os(macOS)
                     .keyboardShortcut(.return, modifiers: [.command])
 #endif
@@ -1028,7 +1028,13 @@ struct IntegratedTerminalContent: View {
                 .controlSize(.large)
             }
 
-            Text("Persistent shell. Commands run in the selected project folder. Up and Down Arrow recall earlier commands. Full-screen terminal apps are not supported.")
+            Text("Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // Both builds share the App Sandbox entitlements, so the shell and
+            // everything it starts are sandboxed the same way.
+            Text("Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1093,12 +1099,26 @@ struct IntegratedTerminalContent: View {
         return .handled
     }
 
+    private var pythonMissingHelp: LocalizedStringKey {
+#if APP_STORE_BUILD
+        "Install Python 3, for example with Homebrew, or add a .venv to the project"
+#else
+        "Configure a Python interpreter in Settings"
+#endif
+    }
+
     private var isPythonFileSelected: Bool {
         selectedFileURL?.isFileURL == true && selectedFileURL?.pathExtension.lowercased() == "py"
     }
 
     private var pythonInterpreter: String? {
+#if APP_STORE_BUILD
+        // The App Store build has no Python settings tab, so a path saved by
+        // the direct build (same container) can't be seen or cleared there.
+        PythonRuntimeResolver.resolvedInterpreter(preferredPath: "", workingDirectory: workingDirectory)
+#else
         PythonRuntimeResolver.resolvedInterpreter(preferredPath: pythonInterpreterPath, workingDirectory: workingDirectory)
+#endif
     }
 
     private func runSelectedPythonFile() {

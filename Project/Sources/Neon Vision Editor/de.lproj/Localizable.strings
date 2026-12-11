@@ -1134,6 +1134,8 @@
 "Performance Updates" = "Leistungs-Updates";
 "Performance Updates: Rearrange macOS document tabs without opening the dragged document first." = "Leistungs-Updates: Ordnen Sie macOS-Dokument-Tabs neu an, ohne das verschobene Dokument zuerst zu öffnen.";
 "Persistent shell is running" = "Persistente Shell läuft";
+"Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available." = "Pfeil nach oben und unten holen frühere Befehle zurück. Die Shell läuft in der App-Sandbox: Sie erreicht nur Ordner, die du in Neon Vision Editor geöffnet hast, und ihr Home-Ordner ist der Container der App. Deine Shell-Einstellungen, SSH-Schlüssel und Installationen an anderen Orten sind daher nicht verfügbar.";
+"Install Python 3, for example with Homebrew, or add a .venv to the project" = "Installiere Python 3, zum Beispiel mit Homebrew, oder lege eine .venv im Projekt an";
 "Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported." = "Persistente Shell. Befehle werden im ausgewählten Projektordner ausgeführt. Vollbild-Terminal-Apps werden nicht unterstützt.";
 "Pick a preset or customize token colors for your editing environment." = "Wähle ein Preset oder passe die Token-Farben für deine Bearbeitungsumgebung an.";
 "Pin recent file" = "Zuletzt verwendete Datei anheften";
@@ -1474,7 +1476,7 @@
 "Side by Side" = "Seiten an Seite";
 "Sidebar" = "Seitenleiste";
 "Sidebar Content" = "Seitenfenstermanagement";
-"Sidebar Terminal" = "Seitenfenstermanager";
+"Sidebar Terminal" = "Seitenleisten-Terminal";
 "Sidebars and previews hidden" = "Seitenbalken und Vorschauen ausgeblendet";
 "Simple Start Mode" = "Einfacher Startmodus";
 "Size" = "Größe";

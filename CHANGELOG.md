@@ -6,6 +6,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Fixes
+
+- On the Mac, pasting text that names a file or folder, such as a path copied from Terminal, inserts the text instead of trying to open it. The editor keeps accepting typing after the paste. Copied files from Finder still open as documents.
+
+### Maintenance
+
+- Development version 2.4.1 (build 1203).
+
 ## [v2.4.0] - 2026-12-09
 
 ### Why Upgrade

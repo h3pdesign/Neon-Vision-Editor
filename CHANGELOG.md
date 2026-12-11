@@ -6,6 +6,20 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Added
+
+- On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow in the command field.
+
+### Fixed
+
+- Stop in the run console now also ends processes the script started, such as a background `sleep` or a server, instead of leaving them running.
+- On the Mac, pressing Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered.
+- On the Mac, the sidebar terminal measures its width from the output font, so command output wraps at the panel edge instead of several columns early.
+
+### Maintenance
+
+- Development version 2.4.1 (build 1204).
+
 ## [v2.4.0] - 2026-12-09
 
 ### Why Upgrade

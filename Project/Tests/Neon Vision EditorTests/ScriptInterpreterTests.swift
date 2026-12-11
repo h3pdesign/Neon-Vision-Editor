@@ -140,5 +140,44 @@ final class ScriptInterpreterTests: XCTestCase {
                                                         workingDirectory: nil, timeout: 10)
         XCTAssertEqual(result.exitCode, 0)
     }
+
+    /// Stop must end what the script started too, not only the interpreter:
+    /// a background `sleep` used to outlive a cancelled shell script.
+    func testCancellingARunStopsProcessesTheScriptStarted() async throws {
+        let pidFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nve-run-console-child-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: pidFile) }
+        let script = "sleep 30 &\necho $! > '\(pidFile.path)'\nwait\n"
+        let run = Task {
+            await MeierScriptRunner.runProcess(executableURL: URL(fileURLWithPath: "/bin/sh"),
+                                               arguments: ["-s"], input: script, environment: nil,
+                                               workingDirectory: nil, timeout: 30)
+        }
+        var childPID: pid_t?
+        let deadline = Date().addingTimeInterval(5)
+        while childPID == nil, Date() < deadline {
+            try await Task.sleep(nanoseconds: 50_000_000)
+            childPID = (try? String(contentsOf: pidFile, encoding: .utf8))
+                .flatMap { pid_t($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        }
+        let pid = try XCTUnwrap(childPID)
+        XCTAssertEqual(kill(pid, 0), 0, "The background child should be running before Stop")
+
+        run.cancel()
+        let result = await run.value
+        XCTAssertTrue(result.wasCancelled)
+        let exitDeadline = Date().addingTimeInterval(4)
+        while kill(pid, 0) == 0, Date() < exitDeadline {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTAssertEqual(kill(pid, 0), -1, "The script's background child outlived Stop")
+    }
+
+    func testDescendantProcessesSkipsUnknownAndChildlessProcesses() {
+        XCTAssertTrue(MeierScriptRunner.descendantProcesses(of: getpid()).allSatisfy { $0.pid != getpid() })
+        XCTAssertTrue(MeierScriptRunner.descendantProcesses(of: 999_999).isEmpty)
+        XCTAssertNil(MeierScriptRunner.processIdentity(of: 999_999))
+        XCTAssertEqual(MeierScriptRunner.processIdentity(of: getpid())?.pid, getpid())
+    }
 }
 #endif

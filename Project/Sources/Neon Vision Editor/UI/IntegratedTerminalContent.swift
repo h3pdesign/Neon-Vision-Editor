@@ -28,6 +28,52 @@ struct TerminalRenderUpdate {
     let kind: Kind
 }
 
+/// Commands sent from the command field, browsed with Up/Down like a shell's
+/// history. The shell runs without ZLE, so it keeps no history of its own here.
+nonisolated struct TerminalCommandHistory: Sendable {
+    static let limit = 200
+    private(set) var entries: [String] = []
+    private var index: Int?
+    private var draft = ""
+
+    var isBrowsing: Bool { index != nil }
+
+    mutating func record(_ command: String) {
+        index = nil
+        draft = ""
+        guard !command.isEmpty, entries.last != command else { return }
+        entries.append(command)
+        if entries.count > Self.limit {
+            entries.removeFirst(entries.count - Self.limit)
+        }
+    }
+
+    /// The older entry, or nil at the oldest. `current` is kept as the draft
+    /// that Down returns to after the newest entry.
+    mutating func previous(current: String) -> String? {
+        guard !entries.isEmpty else { return nil }
+        if let index {
+            guard index > 0 else { return nil }
+            self.index = index - 1
+            return entries[index - 1]
+        }
+        draft = current
+        index = entries.count - 1
+        return entries[entries.count - 1]
+    }
+
+    /// The newer entry, the saved draft after the newest, or nil when not browsing.
+    mutating func next() -> String? {
+        guard let index else { return nil }
+        if index + 1 < entries.count {
+            self.index = index + 1
+            return entries[index + 1]
+        }
+        self.index = nil
+        return draft
+    }
+}
+
 @MainActor
 final class IntegratedTerminalSession: ObservableObject {
     nonisolated static let maxOutputUTF16Length = 240_000
@@ -43,6 +89,7 @@ final class IntegratedTerminalSession: ObservableObject {
         String(outputBuffer)
     }
 
+    var history = TerminalCommandHistory()
     private var shellProcessID: pid_t = -1
     private var masterTerminalHandle: FileHandle?
     private var masterTerminalFileDescriptor: Int32 = -1
@@ -189,12 +236,14 @@ final class IntegratedTerminalSession: ObservableObject {
 
     func send(_ command: String, in directory: URL) {
         let trimmed = command.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
         startIfNeeded(in: directory)
         guard masterTerminalHandle != nil else {
             enqueueOutput("Terminal is not ready.\r\n", generation: generation)
             return
         }
+        // An empty line is still sent, so prompts such as "Press Return to
+        // continue" can be answered from the command field.
+        history.record(trimmed)
         writeToTerminal("\(trimmed)\n")
     }
 
@@ -675,6 +724,29 @@ struct TerminalOutputTextView: NSViewRepresentable {
         textView.setAccessibilityLabel("Terminal output")
     }
 
+    static let outputFont = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+
+    /// Columns and rows that fit the text view, measured with the output font
+    /// so the shell wraps where the view does. Rounds down: a line one column
+    /// too long would wrap twice.
+    static func gridSize(
+        for size: CGSize,
+        scrollerWidth: CGFloat = NSScroller.scrollerWidth(for: .regular, scrollerStyle: NSScroller.preferredScrollerStyle)
+    ) -> (columns: Int, rows: Int) {
+        let font = outputFont
+        let characterWidth = max(1, font.maximumAdvancement.width)
+        let lineHeight = max(1, NSLayoutManager().defaultLineHeight(for: font) + paragraphLineSpacing)
+        // textContainerInset (16 each side) plus the text container's default 5pt line fragment padding.
+        let usableWidth = size.width - 2 * 16 - 2 * 5 - scrollerWidth
+        let usableHeight = size.height - 2 * 16
+        return (
+            columns: max(20, Int(usableWidth / characterWidth)),
+            rows: max(4, Int(usableHeight / lineHeight))
+        )
+    }
+
+    static let paragraphLineSpacing: CGFloat = 2
+
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? NSTextView else { return }
         context.coordinator.apply(
@@ -883,10 +955,12 @@ struct IntegratedTerminalContent: View {
                         .font(.system(.body, design: .monospaced))
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
                         .onSubmit(sendCommand)
+                        .onKeyPress(.upArrow) { browseHistory(older: true) }
+                        .onKeyPress(.downArrow) { browseHistory(older: false) }
                         .disabled(!session.isRunning)
                         .focused($commandFieldIsFocused)
                         .accessibilityLabel("Terminal command")
-                        .accessibilityHint("Enter a command or input line. Press Return to send it to the terminal.")
+                        .accessibilityHint("Enter a command or input line. Press Return to send it to the terminal. Use Up and Down Arrow for earlier commands.")
 
                     Button {
                         sendCommand()
@@ -899,7 +973,7 @@ struct IntegratedTerminalContent: View {
 #else
                     .frame(width: 52, height: 52)
 #endif
-                    .disabled(!session.isRunning || command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(!session.isRunning)
                     .accessibilityLabel("Run terminal command")
                     .accessibilityHint("Send the command directly to the terminal")
 #if os(macOS)
@@ -909,7 +983,7 @@ struct IntegratedTerminalContent: View {
                 .controlSize(.large)
             }
 
-            Text("Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported.")
+            Text("Persistent shell. Commands run in the selected project folder. Up and Down Arrow recall earlier commands. Full-screen terminal apps are not supported.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -965,6 +1039,15 @@ struct IntegratedTerminalContent: View {
         commandFieldIsFocused = true
     }
 
+    /// Multi-line input keeps the arrows for moving between its lines.
+    private func browseHistory(older: Bool) -> KeyPress.Result {
+        guard !command.contains("\n") else { return .ignored }
+        let recalled = older ? session.history.previous(current: command) : session.history.next()
+        guard let recalled else { return older && session.history.isBrowsing ? .handled : .ignored }
+        command = recalled
+        return .handled
+    }
+
     private var isPythonFileSelected: Bool {
         selectedFileURL?.isFileURL == true && selectedFileURL?.pathExtension.lowercased() == "py"
     }
@@ -982,11 +1065,8 @@ struct IntegratedTerminalContent: View {
     }
 
     private func resizeTerminal(for size: CGSize) {
-        let characterWidth: CGFloat = 8
-        let lineHeight: CGFloat = 17
-        let columns = max(20, Int(size.width / characterWidth))
-        let rows = max(4, Int(size.height / lineHeight))
-        session.resize(columns: columns, rows: rows)
+        let grid = TerminalOutputTextView.gridSize(for: size)
+        session.resize(columns: grid.columns, rows: grid.rows)
     }
 }
 #endif

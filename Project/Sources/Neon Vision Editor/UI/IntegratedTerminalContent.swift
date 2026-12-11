@@ -3,7 +3,7 @@ import Foundation
 import Combine
 import Darwin
 
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
 nonisolated struct TerminalProcessedOutput: @unchecked Sendable {
     let range: NSRange
     let styledText: NSAttributedString
@@ -28,6 +28,52 @@ struct TerminalRenderUpdate {
     let kind: Kind
 }
 
+/// Commands sent from the command field, browsed with Up/Down like a shell's
+/// history. The shell runs without ZLE, so it keeps no history of its own here.
+nonisolated struct TerminalCommandHistory: Sendable {
+    static let limit = 200
+    private(set) var entries: [String] = []
+    private var index: Int?
+    private var draft = ""
+
+    var isBrowsing: Bool { index != nil }
+
+    mutating func record(_ command: String) {
+        index = nil
+        draft = ""
+        guard !command.isEmpty, entries.last != command else { return }
+        entries.append(command)
+        if entries.count > Self.limit {
+            entries.removeFirst(entries.count - Self.limit)
+        }
+    }
+
+    /// The older entry, or nil at the oldest. `current` is kept as the draft
+    /// that Down returns to after the newest entry.
+    mutating func previous(current: String) -> String? {
+        guard !entries.isEmpty else { return nil }
+        if let index {
+            guard index > 0 else { return nil }
+            self.index = index - 1
+            return entries[index - 1]
+        }
+        draft = current
+        index = entries.count - 1
+        return entries[entries.count - 1]
+    }
+
+    /// The newer entry, the saved draft after the newest, or nil when not browsing.
+    mutating func next() -> String? {
+        guard let index else { return nil }
+        if index + 1 < entries.count {
+            self.index = index + 1
+            return entries[index + 1]
+        }
+        self.index = nil
+        return draft
+    }
+}
+
 @MainActor
 final class IntegratedTerminalSession: ObservableObject {
     nonisolated static let maxOutputUTF16Length = 240_000
@@ -43,6 +89,7 @@ final class IntegratedTerminalSession: ObservableObject {
         String(outputBuffer)
     }
 
+    var history = TerminalCommandHistory()
     private var shellProcessID: pid_t = -1
     private var masterTerminalHandle: FileHandle?
     private var masterTerminalFileDescriptor: Int32 = -1
@@ -123,31 +170,43 @@ final class IntegratedTerminalSession: ObservableObject {
         )
         var masterFileDescriptor: Int32 = -1
         var initialSize = Self.windowSize(columns: terminalColumns, rows: terminalRows)
-        let processID = forkpty(&masterFileDescriptor, nil, nil, &initialSize)
-        guard processID >= 0 else {
+        // The app is multithreaded, so the forked child may only make
+        // async-signal-safe calls until exec: no malloc, setenv or Swift
+        // string bridging. Build every C string before forking.
+        let environment = Self.shellEnvironment(
+            inherited: ProcessInfo.processInfo.environment,
+            commandSearchPath: commandSearchPath
+        )
+        var argumentPointers = Self.shellArguments.map { strdup($0) } + [nil]
+        var environmentPointers = environment.map { strdup($0) } + [nil]
+        let directoryPointer = strdup(directory.path)
+        let shellPathPointer = strdup("/bin/zsh")
+        defer {
+            argumentPointers.forEach { free($0) }
+            environmentPointers.forEach { free($0) }
+            free(directoryPointer)
+            free(shellPathPointer)
+        }
+        let processID = argumentPointers.withUnsafeMutableBufferPointer { arguments in
+            environmentPointers.withUnsafeMutableBufferPointer { environment in
+                let processID = forkpty(&masterFileDescriptor, nil, nil, &initialSize)
+                if processID == 0 {
+                    _ = setsid()
+                    _ = ioctl(STDIN_FILENO, TIOCSCTTY, 0)
+                    _ = setpgid(0, 0)
+                    _ = tcsetpgrp(STDIN_FILENO, getpid())
+                    if let directoryPointer { _ = chdir(directoryPointer) }
+                    _ = execve(shellPathPointer, arguments.baseAddress, environment.baseAddress)
+                    _exit(127)
+                }
+                return processID
+            }
+        }
+        guard processID > 0 else {
             isRunning = false
             usesPTY = false
             enqueueOutput("Failed to allocate a terminal session.\r\n", generation: currentGeneration)
             return
-        }
-
-        if processID == 0 {
-            _ = setsid()
-            _ = ioctl(STDIN_FILENO, TIOCSCTTY, 0)
-            _ = setpgid(0, 0)
-            _ = tcsetpgrp(STDIN_FILENO, getpid())
-            _ = chdir(directory.path)
-            setenv("TERM", "xterm-256color", 1)
-            setenv("CLICOLOR", "1", 1)
-            setenv("FORCE_COLOR", "1", 1)
-            setenv("TERM_PROGRAM", "Neon Vision Editor", 1)
-            setenv("PATH", commandSearchPath, 1)
-            var arguments = Self.shellArguments.map { strdup($0) as UnsafeMutablePointer<CChar>? }
-            arguments.append(nil)
-            arguments.withUnsafeMutableBufferPointer {
-                _ = execv("/bin/zsh", $0.baseAddress)
-            }
-            _exit(127)
         }
 
         let masterHandle = FileHandle(fileDescriptor: masterFileDescriptor, closeOnDealloc: true)
@@ -189,12 +248,14 @@ final class IntegratedTerminalSession: ObservableObject {
 
     func send(_ command: String, in directory: URL) {
         let trimmed = command.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
         startIfNeeded(in: directory)
         guard masterTerminalHandle != nil else {
             enqueueOutput("Terminal is not ready.\r\n", generation: generation)
             return
         }
+        // An empty line is still sent, so prompts such as "Press Return to
+        // continue" can be answered from the command field.
+        history.record(trimmed)
         writeToTerminal("\(trimmed)\n")
     }
 
@@ -283,6 +344,21 @@ final class IntegratedTerminalSession: ObservableObject {
         masterTerminalHandle?.closeFile()
         masterTerminalHandle = nil
         masterTerminalFileDescriptor = -1
+    }
+
+    /// `KEY=value` entries for the shell: the app's environment with the
+    /// terminal's own settings replacing any inherited value.
+    nonisolated static func shellEnvironment(inherited: [String: String], commandSearchPath: String) -> [String] {
+        var environment = inherited
+        environment["TERM"] = "xterm-256color"
+        environment["CLICOLOR"] = "1"
+        environment["FORCE_COLOR"] = "1"
+        environment["TERM_PROGRAM"] = "Neon Vision Editor"
+        environment["PATH"] = commandSearchPath
+        return environment
+            .filter { !$0.key.isEmpty && !$0.key.contains("=") }
+            .map { "\($0.key)=\($0.value)" }
+            .sorted()
     }
 
     nonisolated static func commandSearchPath(inheritedPath: String?) -> String {
@@ -385,7 +461,7 @@ enum PythonRuntimeResolver {
     }
 }
 
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
 /// The panel intentionally renders scrollback as text rather than a terminal grid.
 /// Remove control sequences so supported shell output remains readable.
 nonisolated final class TerminalDisplaySanitizer {
@@ -450,6 +526,8 @@ nonisolated final class TerminalANSIFormatter {
     private var foregroundColor: NSColor?
     private var backgroundColor: NSColor?
     private var isBold = false
+    private var isUnderlined = false
+    private var isInverse = false
     private let paragraphStyle: NSParagraphStyle = {
         let style = NSMutableParagraphStyle()
         style.lineSpacing = 2
@@ -469,6 +547,8 @@ nonisolated final class TerminalANSIFormatter {
         foregroundColor = nil
         backgroundColor = nil
         isBold = false
+        isUnderlined = false
+        isInverse = false
     }
 
     func attributedText(from input: String) -> NSAttributedString {
@@ -478,13 +558,19 @@ nonisolated final class TerminalANSIFormatter {
         func flushText() {
             guard !textBuffer.isEmpty else { return }
             var attributes: [NSAttributedString.Key: Any] = [:]
-            if let foregroundColor {
-                attributes[.foregroundColor] = foregroundColor
+            if isInverse {
+                // Reverse video swaps the colors; the defaults swap too, so
+                // zsh's PROMPT_SP marker and pager status lines stay visible.
+                attributes[.foregroundColor] = backgroundColor ?? NSColor.textBackgroundColor
+                attributes[.backgroundColor] = foregroundColor ?? NSColor.textColor
             } else {
-                attributes[.foregroundColor] = NSColor.textColor
+                attributes[.foregroundColor] = foregroundColor ?? NSColor.textColor
+                if let backgroundColor {
+                    attributes[.backgroundColor] = backgroundColor
+                }
             }
-            if let backgroundColor {
-                attributes[.backgroundColor] = backgroundColor
+            if isUnderlined {
+                attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
             }
             attributes[.font] = NSFont.monospacedSystemFont(
                 ofSize: 12,
@@ -550,10 +636,20 @@ nonisolated final class TerminalANSIFormatter {
                 foregroundColor = nil
                 backgroundColor = nil
                 isBold = false
+                isUnderlined = false
+                isInverse = false
             case 1:
                 isBold = true
             case 22:
                 isBold = false
+            case 4:
+                isUnderlined = true
+            case 24:
+                isUnderlined = false
+            case 7:
+                isInverse = true
+            case 27:
+                isInverse = false
             case 39:
                 foregroundColor = nil
             case 49:
@@ -674,6 +770,29 @@ struct TerminalOutputTextView: NSViewRepresentable {
         textView.textContainer?.widthTracksTextView = true
         textView.setAccessibilityLabel("Terminal output")
     }
+
+    static let outputFont = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+
+    /// Columns and rows that fit the text view, measured with the output font
+    /// so the shell wraps where the view does. Rounds down: a line one column
+    /// too long would wrap twice.
+    static func gridSize(
+        for size: CGSize,
+        scrollerWidth: CGFloat = NSScroller.scrollerWidth(for: .regular, scrollerStyle: NSScroller.preferredScrollerStyle)
+    ) -> (columns: Int, rows: Int) {
+        let font = outputFont
+        let characterWidth = max(1, font.maximumAdvancement.width)
+        let lineHeight = max(1, NSLayoutManager().defaultLineHeight(for: font) + paragraphLineSpacing)
+        // textContainerInset (16 each side) plus the text container's default 5pt line fragment padding.
+        let usableWidth = size.width - 2 * 16 - 2 * 5 - scrollerWidth
+        let usableHeight = size.height - 2 * 16
+        return (
+            columns: max(20, Int(usableWidth / characterWidth)),
+            rows: max(4, Int(usableHeight / lineHeight))
+        )
+    }
+
+    static let paragraphLineSpacing: CGFloat = 2
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? NSTextView else { return }
@@ -830,8 +949,8 @@ struct IntegratedTerminalContent: View {
                     } label: {
                         Label("Run Python", systemImage: "play.fill")
                     }
-                    .disabled(!session.isRunning || pythonInterpreter == nil)
-                    .help(pythonInterpreter == nil ? "Configure a Python interpreter in Settings" : "Run the selected Python file")
+                    .disabled(pythonInterpreter == nil)
+                    .help(pythonInterpreter == nil ? pythonMissingHelp : "Run the selected Python file")
                     .accessibilityLabel("Run Python file")
                     .accessibilityHint("Runs the selected Python file in the integrated terminal")
                 }
@@ -883,7 +1002,8 @@ struct IntegratedTerminalContent: View {
                         .font(.system(.body, design: .monospaced))
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
                         .onSubmit(sendCommand)
-                        .disabled(!session.isRunning)
+                        .onKeyPress(.upArrow) { browseHistory(older: true) }
+                        .onKeyPress(.downArrow) { browseHistory(older: false) }
                         .focused($commandFieldIsFocused)
                         .accessibilityLabel("Terminal command")
                         .accessibilityHint("Enter a command or input line. Press Return to send it to the terminal.")
@@ -899,7 +1019,6 @@ struct IntegratedTerminalContent: View {
 #else
                     .frame(width: 52, height: 52)
 #endif
-                    .disabled(!session.isRunning || command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityLabel("Run terminal command")
                     .accessibilityHint("Send the command directly to the terminal")
 #if os(macOS)
@@ -910,6 +1029,12 @@ struct IntegratedTerminalContent: View {
             }
 
             Text("Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // Both builds share the App Sandbox entitlements, so the shell and
+            // everything it starts are sandboxed the same way.
+            Text("Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -965,12 +1090,35 @@ struct IntegratedTerminalContent: View {
         commandFieldIsFocused = true
     }
 
+    /// Multi-line input keeps the arrows for moving between its lines.
+    private func browseHistory(older: Bool) -> KeyPress.Result {
+        guard !command.contains("\n") else { return .ignored }
+        let recalled = older ? session.history.previous(current: command) : session.history.next()
+        guard let recalled else { return older && session.history.isBrowsing ? .handled : .ignored }
+        command = recalled
+        return .handled
+    }
+
+    private var pythonMissingHelp: LocalizedStringKey {
+#if APP_STORE_BUILD
+        "Install Python 3, for example with Homebrew, or add a .venv to the project"
+#else
+        "Configure a Python interpreter in Settings"
+#endif
+    }
+
     private var isPythonFileSelected: Bool {
         selectedFileURL?.isFileURL == true && selectedFileURL?.pathExtension.lowercased() == "py"
     }
 
     private var pythonInterpreter: String? {
+#if APP_STORE_BUILD
+        // The App Store build has no Python settings tab, so a path saved by
+        // the direct build (same container) can't be seen or cleared there.
+        PythonRuntimeResolver.resolvedInterpreter(preferredPath: "", workingDirectory: workingDirectory)
+#else
         PythonRuntimeResolver.resolvedInterpreter(preferredPath: pythonInterpreterPath, workingDirectory: workingDirectory)
+#endif
     }
 
     private func runSelectedPythonFile() {
@@ -982,11 +1130,8 @@ struct IntegratedTerminalContent: View {
     }
 
     private func resizeTerminal(for size: CGSize) {
-        let characterWidth: CGFloat = 8
-        let lineHeight: CGFloat = 17
-        let columns = max(20, Int(size.width / characterWidth))
-        let rows = max(4, Int(size.height / lineHeight))
-        session.resize(columns: columns, rows: rows)
+        let grid = TerminalOutputTextView.gridSize(for: size)
+        session.resize(columns: grid.columns, rows: grid.rows)
     }
 }
 #endif

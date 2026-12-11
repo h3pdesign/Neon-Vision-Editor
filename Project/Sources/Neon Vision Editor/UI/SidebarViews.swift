@@ -1028,7 +1028,7 @@ struct ProjectStructureSidebarView: View {
     @State private var activeTab: ProjectSidebarTab = .files
     @State private var fileFilter: SidebarFileFilter = .all
     @State private var pinchStartSidebarFontSize: Double?
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
     @StateObject private var terminalSession = IntegratedTerminalSession()
 #endif
 
@@ -1036,7 +1036,7 @@ struct ProjectStructureSidebarView: View {
         case files
         case search
         case diff
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
         case terminal
 #endif
     }
@@ -1062,7 +1062,7 @@ struct ProjectStructureSidebarView: View {
             restorePersistedExpansionState()
             applyReveal(revealTarget)
             loadExpandedUnloadedDirectories()
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
             if activateTerminalToken != 0 {
                 activeTab = .terminal
             } else if activateFindInFilesToken != 0 {
@@ -1109,7 +1109,7 @@ struct ProjectStructureSidebarView: View {
             activeTab = .files
             applyReveal(ProjectTreeNode.revealTarget(for: selectedFileURL, in: rootFolderURL, nodes: nodes))
         }
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
         .onChange(of: activateTerminalToken) { _, _ in
             activeTab = .terminal
         }
@@ -1141,7 +1141,7 @@ struct ProjectStructureSidebarView: View {
             findInFilesContent
         case .diff:
             compareDiffContent
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
         case .terminal:
             IntegratedTerminalContent(
                 rootFolderURL: rootFolderURL,
@@ -1162,7 +1162,7 @@ struct ProjectStructureSidebarView: View {
                 if compareDiffPresentation != nil {
                     tabButton(title: "Diff", icon: "rectangle.split.2x1", tab: .diff)
                 }
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
                 tabButton(title: "Terminal", icon: "terminal", tab: .terminal)
 #endif
             }
@@ -1186,7 +1186,7 @@ struct ProjectStructureSidebarView: View {
             HStack(spacing: 5) {
                 Image(systemName: icon)
                     .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
                 if !isCompactWidth || tab != .terminal || isSelected {
                     Text(title)
                         .lineLimit(1)

@@ -2850,15 +2850,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.4.0",
-            subtitle: "Release highlights for v2.4.0.",
+            title: "What’s New in v2.4.1",
+            subtitle: "Release highlights for v2.4.1.",
             bullets: [
-                "Project Previews: Markdown project cards show titles and excerpts before loading thumbnails.",
-                "Preview Theme: Markdown previews use Editor Background until you choose another template.",
-                "Reliable Saves: Failed local saves offer a retry and recovery options while keeping the original document open.",
-                "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention.",
-                "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.",
-                "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room."
+                "Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.",
+                "App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox.",
+                "Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started.",
+                "Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow.",
+                "Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed.",
+                "Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -3679,6 +3679,14 @@ struct WelcomeTourView: View {
     private func whatsNewTitle(for bullet: String, index: Int) -> String {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
+        let releaseCardTitles: Set<String> = [
+            "Terminal Paste", "App Store Terminal", "Run Console",
+            "Command History", "Shell Restart", "Prompt Answers"
+        ]
+        if let separator = cleaned.firstRange(of: ": "),
+           releaseCardTitles.contains(String(cleaned[..<separator.lowerBound])) {
+            return String(cleaned[..<separator.lowerBound])
+        }
         if lowercased.contains("editor navigation") || lowercased.contains("everyday editor navigation") {
             return "Editor Navigation"
         }
@@ -4748,6 +4756,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.4.1", version: "2.4.1", date: "2026-12-11", highlights: [
+            "Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.",
+            "The Mac App Store version now includes the sidebar terminal, running inside the app sandbox.",
+            "The run console shows a script's output while it runs, and Stop also ends processes the script started."
+        ]),
         Release(id: "2.4.0", version: "2.4.0", date: "2026-12-09", highlights: [
             "Markdown project cards show titles and excerpts before loading thumbnails.",
             "Markdown previews use Editor Background until you choose another template.",

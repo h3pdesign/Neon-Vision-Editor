@@ -489,13 +489,11 @@ struct NeonVisionMacAppCommands: Commands {
             }
             .disabled(!hasSelectedTab)
 
-#if !APP_STORE_BUILD
             Divider()
 
             Button("Sidebar Terminal") {
                 post(.showIntegratedTerminalRequested)
             }
-#endif
 
             Divider()
 

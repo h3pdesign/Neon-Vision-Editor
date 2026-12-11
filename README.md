@@ -1,5 +1,7 @@
 <p align="center"><a href="https://apps-h3p.com"><img alt="Docs on h3p apps" src="https://img.shields.io/badge/Docs-h3p%20apps-111827?style=for-the-badge"></a><a href="https://buymeacoffee.com/h3pdesign"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a-Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=111827"></a><a href="https://www.patreon.com/h3p"><img alt="Support on Patreon" src="https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white"></a><a href="https://www.paypal.com/paypalme/HilthartPedersen"><img alt="Support via PayPal" src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a></p>
 
+> Prepared release: **v2.4.1** — not published. See [candidate notes](CHANGELOG.md).
+
 <p align="center">
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.4.0-0A84FF"></a>
   <a href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965"><img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-0A84FF"></a>
@@ -230,7 +232,7 @@ The direct GitHub release is currently ahead of the iOS/iPadOS App Store version
 |---|---|---|---|---|---|
 | **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.4.0** | Current direct download |
 | **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.5** | Current public App Store listing |
-| **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.4** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no terminal, `nve` helper, or Sparkle updater |
+| **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.4** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no `nve` helper or Sparkle updater |
 | **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.5** | Updates after its own App Review |
 | **Beta** | iOS / iPadOS / macOS / visionOS | Testing upcoming changes before stable | [TestFlight Invite](https://testflight.apple.com/join/YWB2fGAP) | **v2.3.2 (1193)** | Latest active build verified in the public group on 2026-12-09 |
 
@@ -308,7 +310,7 @@ Permission model: the helper is optional and user-linked. It calls macOS Launch 
   <img alt="Code Minimap" src="https://img.shields.io/badge/Code%20Minimap-Optional%20Navigation-9333EA?style=for-the-badge">
   <img alt="Quick Open" src="https://img.shields.io/badge/Quick%20Open-Fast%20File%20Jump-7C3AED?style=for-the-badge">
 </p>
-<p align="center"><sub>The macOS Project Sidebar brings files, search, and Git together, with Terminal available in the direct build. Remote Sessions are opt-in. Markdown formatting, preview, and export stay in one contextual flow.</sub></p>
+<p align="center"><sub>The macOS Project Sidebar brings files, search, Git, and a sandboxed Terminal together. Remote Sessions are opt-in. Markdown formatting, preview, and export stay in one contextual flow.</sub></p>
 
 ## Features
 
@@ -396,8 +398,8 @@ Platform-specific availability is tracked in the [Platform Matrix](#platform-mat
 
 - Quick Open (`Cmd+P`), project sidebar navigation, and recursive project tree rendering.
 - Focus Mode hides secondary panes, preview, minimap, and macOS toolbar chrome without changing the open document. Its enabled state belongs to the current scene.
-- The macOS Project Sidebar uses a single Files/Search/Git/Terminal glass rail with clearer active and inactive states, visible Git change counts, compact file-status rows, and a 450 pt default width. The Terminal tab is available only in the direct macOS build.
-- The direct macOS project sidebar includes a Terminal tab that keeps output while switching tabs, offers project/home working-directory choices, and provides clear/restart controls. The App Store macOS build omits the PTY terminal, the Python project runner, and the `nve` helper.
+- The macOS Project Sidebar uses a single Files/Search/Git/Terminal glass rail with clearer active and inactive states, visible Git change counts, compact file-status rows, and a 450 pt default width. The Terminal tab is in both the direct and the Mac App Store build.
+- The direct macOS project sidebar includes a Terminal tab that keeps output while switching tabs, offers project/home working-directory choices, and provides clear/restart controls. Since 2.4.1 the Mac App Store build includes the terminal too; it omits the Python project template, the Python interpreter setting, and the `nve` helper. In both builds the shell runs inside the App Sandbox: it reaches only folders you opened, and its home folder is the app container.
 - The terminal provides a persistent PTY shell with a bounded primary screen and scrollback: ANSI colors and styles, progress-line rewrites, cursor movement, and erase commands render in place, and output is parsed off the main actor. Full-screen (alternate-screen) programs such as `vim` or `top` are not supported.
 - **Run console (macOS):** `Cmd+R` runs the current MeierScript, Python, JavaScript (Node.js), Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell, or Swift document as it is in the editor, with an interpreter installed on the Mac (for example from Homebrew or the Xcode Command Line Tools; MeierScript uses the `meierscript` tool inside an installed SidUI Editor or SidUI Viewer); nothing is bundled or downloaded. `Shift+Cmd+R` and Auto-Check check syntax where the language offers a check, and clicking an error jumps to its line. Output and Errors appear in resizable panes, and the console shows the folder the script starts in (the file's folder, or the app's folder for an unsaved document). Python uses the interpreter set in **Settings > Python** (direct build) or a `.venv` next to the file. In the Mac App Store build, scripts run inside the App Sandbox. **Help > Run Scripts Help…** explains the details.
 - Side by Side (`Option+Cmd+\`) shows two open tabs of one window next to each other, both editable. See [`docs/Side-by-Side-Editor.md`](docs/Side-by-Side-Editor.md).

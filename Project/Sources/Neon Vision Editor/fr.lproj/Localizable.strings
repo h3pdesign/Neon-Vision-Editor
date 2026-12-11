@@ -1134,6 +1134,8 @@
 "Performance Updates" = "Mises à jour de performance";
 "Performance Updates: Rearrange macOS document tabs without opening the dragged document first." = "Mises à jour de performance : réorganiser les onglets de document macOS sans ouvrir le document dragué au préalable.";
 "Persistent shell is running" = "Le terminal persistant tourne";
+"Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available." = "Les flèches haut et bas rappellent les commandes précédentes. Le shell s'exécute dans le bac à sable de l'app : il n'accède qu'aux dossiers ouverts dans Neon Vision Editor et son dossier de départ est le conteneur de l'app, donc vos réglages de shell, vos clés SSH et les installations situées ailleurs ne sont pas disponibles.";
+"Install Python 3, for example with Homebrew, or add a .venv to the project" = "Installez Python 3, par exemple avec Homebrew, ou ajoutez un .venv au projet";
 "Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported." = "Terminal persistant. Les commandes s'exécutent dans le dossier de projet sélectionné. Les applications terminales plein écran ne sont pas prises en charge.";
 "Pick a preset or customize token colors for your editing environment." = "Choisissez un modèle ou personnalisez les couleurs des jetons pour votre environnement d'édition.";
 "Pin recent file" = "Signet de fichier récent";
@@ -1999,6 +2001,7 @@
 "Syntax error" = "Erreur de syntaxe";
 "Exit code %d" = "Code de sortie %d";
 "(output truncated)" = "(sortie tronquée)";
+"Stop the script and keep its output" = "Arrêter le script et conserver sa sortie";
 "Stopped after timeout" = "Arrêté après le délai";
 "meierscript CLI not found. Install SidUI Editor or SidUI Viewer." = "CLI meierscript introuvable. Installez SidUI Editor ou SidUI Viewer.";
 
@@ -2253,3 +2256,24 @@
 "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Barre d’outils Mac: Sur Mac, la barre d’outils contient le menu Éditeur et la barre des menus signale quand un document requiert votre attention.";
 "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "Afficher dans le projet: Reveal Current File in Project ouvre la barre latérale Fichiers et fait défiler jusqu’au document sélectionné.";
 "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "Barre latérale du projet: À l’ouverture d’un fichier de projet, sa ligne est centrée dans la barre latérale du projet quand la place le permet.";
+
+/* v2.4.1 release highlights */
+"Terminal Paste" = "Collage depuis Terminal";
+"App Store Terminal" = "Terminal sur l’App Store";
+"Command History" = "Historique des commandes";
+"Shell Restart" = "Redémarrage du shell";
+"Prompt Answers" = "Réponses aux invites";
+"What’s New in v2.4.1" = "Nouveautés de v2.4.1";
+"Release highlights for v2.4.1." = "Points forts de v2.4.1.";
+"Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "Le texte copié depuis Terminal est toujours inséré, et l’éditeur continue d’accepter la saisie.";
+"The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "La version Mac App Store inclut désormais le terminal de la barre latérale, exécuté dans le bac à sable de l’app.";
+"The run console shows a script's output while it runs, and Stop also ends processes the script started." = "La console d’exécution affiche la sortie d’un script pendant son exécution, et Arrêter met aussi fin aux processus lancés par le script.";
+"On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "Sur Mac, le terminal de la barre latérale rappelle les commandes précédentes avec les flèches haut et bas.";
+"Sending a command after the shell exited starts a new shell, with no Restart needed." = "Envoyer une commande après la fin du shell démarre un nouveau shell, sans redémarrage nécessaire.";
+"On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "Sur Mac, Retour dans un champ de commande vide du terminal envoie une ligne vide, pour répondre aux invites qui attendent Retour.";
+"Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "Collage depuis Terminal: Le texte copié depuis Terminal est toujours inséré, et l’éditeur continue d’accepter la saisie.";
+"App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "Terminal sur l’App Store: La version Mac App Store inclut désormais le terminal de la barre latérale, exécuté dans le bac à sable de l’app.";
+"Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started." = "Console d’exécution: La console d’exécution affiche la sortie d’un script pendant son exécution, et Arrêter met aussi fin aux processus lancés par le script.";
+"Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "Historique des commandes: Sur Mac, le terminal de la barre latérale rappelle les commandes précédentes avec les flèches haut et bas.";
+"Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed." = "Redémarrage du shell: Envoyer une commande après la fin du shell démarre un nouveau shell, sans redémarrage nécessaire.";
+"Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "Réponses aux invites: Sur Mac, Retour dans un champ de commande vide du terminal envoie une ligne vide, pour répondre aux invites qui attendent Retour.";

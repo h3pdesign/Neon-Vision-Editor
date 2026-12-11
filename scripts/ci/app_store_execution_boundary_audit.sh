@@ -16,9 +16,14 @@ require_pattern() {
 
 echo "[app-store-execution-boundary-audit] checking executable-code boundaries"
 
-require_pattern '#if os\(macOS\) && !APP_STORE_BUILD' \
+# Since 2.4.1 the sidebar terminal ships in the App Store build. It stays
+# acceptable only while the app (and so every process it starts) is sandboxed.
+require_pattern '<key>com.apple.security.app-sandbox</key>' \
+  "Project/Sources/Neon Vision Editor/Neon Vision Editor macOS.entitlements" \
+  "sidebar terminal and run console run inside the App Sandbox"
+require_pattern 'The shell runs in the app sandbox' \
   "Project/Sources/Neon Vision Editor/UI/IntegratedTerminalContent.swift" \
-  "integrated PTY terminal excluded from App Store builds"
+  "sidebar terminal tells users it is sandboxed"
 require_pattern '#if os\(macOS\) && !APP_STORE_BUILD' \
   "Project/Sources/Neon Vision Editor/UI/ContentView+Actions.swift" \
   "Python project creation excluded from App Store builds"

@@ -53,26 +53,35 @@ nonisolated enum MeierScriptRunner {
         mode: Mode,
         cliURL: URL,
         workingDirectory: URL?,
-        timeout: TimeInterval
+        timeout: TimeInterval,
+        onProgress: ProgressHandler? = nil
     ) async -> Result {
         let input = mode == .syntaxCheck ? MeierScriptLanguage.syntaxCheckSource(for: source) : source
         var result = await runProcess(executableURL: cliURL, arguments: ["-"], input: input,
-                                      environment: nil, workingDirectory: workingDirectory, timeout: timeout)
+                                      environment: nil, workingDirectory: workingDirectory, timeout: timeout,
+                                      onProgress: onProgress)
         result.standardError = MeierScriptLanguage.remapDiagnostics(
             result.standardError, source: source, preludeLineCount: mode == .syntaxCheck ? 1 : 0)
         return result
     }
 
+    /// Receives stdout and stderr captured so far while the tool runs.
+    typealias ProgressHandler = @Sendable (_ standardOutput: String, _ standardError: String) -> Void
+    static let progressIntervalNanoseconds: UInt64 = 200_000_000
+
     /// Runs one tool with `input` on stdin, capturing stdout and stderr
     /// separately. Shared by the MeierScript CLI and the script interpreters
     /// of the run console (`ScriptInterpreter`). `environment` nil inherits.
+    /// `onProgress`, when set, gets the output so far about five times a
+    /// second while it changes, so long runs show output before they end.
     static func runProcess(
         executableURL: URL,
         arguments: [String],
         input: String,
         environment: [String: String]?,
         workingDirectory: URL?,
-        timeout: TimeInterval
+        timeout: TimeInterval,
+        onProgress: ProgressHandler? = nil
     ) async -> Result {
         let process = Process()
         process.executableURL = executableURL
@@ -112,6 +121,22 @@ nonisolated enum MeierScriptRunner {
             try? writer.close()
         }
 
+        let progressTask = onProgress.map { report in
+            Task.detached(priority: .utility) {
+                var reportedSizes = (0, 0)
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: progressIntervalNanoseconds)
+                    guard !Task.isCancelled else { break }
+                    let output = stdoutCollector.snapshot()
+                    let error = stderrCollector.snapshot()
+                    guard (output.count, error.count) != reportedSizes else { continue }
+                    reportedSizes = (output.count, error.count)
+                    report(String(decoding: output, as: UTF8.self), String(decoding: error, as: UTF8.self))
+                }
+            }
+        }
+        defer { progressTask?.cancel() }
+
         var timedOut = false
         var cancelled = false
         let status: Int32 = await withTaskCancellationHandler {
@@ -136,6 +161,7 @@ nonisolated enum MeierScriptRunner {
             control.stop()
         }
         if Task.isCancelled { cancelled = true; timedOut = false }
+        progressTask?.cancel()
 
         let output = await stdoutCollector.finish()
         let error = await stderrCollector.finish()
@@ -150,19 +176,65 @@ nonisolated enum MeierScriptRunner {
         )
     }
 
-    /// Lets the cancellation handler stop the child; SIGKILL follows if the
-    /// script ignores SIGTERM.
+    /// Lets the cancellation handler stop the child and everything it started
+    /// (a shell script's `sleep`, a server a Python script spawned); SIGKILL
+    /// follows if any of them ignores SIGTERM.
     private final class ProcessControl: @unchecked Sendable {
         private let process: Process
         init(_ process: Process) { self.process = process }
         func stop() {
             guard process.isRunning else { return }
-            process.terminate()
             let pid = process.processIdentifier
+            // Collect before signalling: once the parent exits, its children
+            // are reparented to launchd and can no longer be found from it.
+            let descendants = MeierScriptRunner.descendantProcesses(of: pid)
+            process.terminate()
+            for child in descendants { _ = kill(child.pid, SIGTERM) }
             DispatchQueue.global().asyncAfter(deadline: .now() + 2) { [self] in
                 if self.process.isRunning { kill(pid, SIGKILL) }
+                // Only a process that still has the same start time is the
+                // one collected above; its PID may have been reused since.
+                for child in descendants where MeierScriptRunner.processIdentity(of: child.pid) == child {
+                    _ = kill(child.pid, SIGKILL)
+                }
             }
         }
+    }
+
+    struct ProcessIdentity: Equatable, Sendable {
+        let pid: pid_t
+        let startSeconds: UInt64
+        let startMicroseconds: UInt64
+    }
+
+    static func processIdentity(of pid: pid_t) -> ProcessIdentity? {
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return nil }
+        return ProcessIdentity(pid: pid, startSeconds: info.pbi_start_tvsec, startMicroseconds: info.pbi_start_tvusec)
+    }
+
+    /// All live descendants of `root`, children before grandchildren.
+    static func descendantProcesses(of root: pid_t, limit: Int = 1024) -> [ProcessIdentity] {
+        var found: [ProcessIdentity] = []
+        var visited: Set<pid_t> = [root]
+        var parents = [root]
+        while !parents.isEmpty, found.count < limit {
+            let parent = parents.removeFirst()
+            let estimate = proc_listchildpids(parent, nil, 0)
+            guard estimate > 0 else { continue }
+            var buffer = [pid_t](repeating: 0, count: Int(estimate) + 16)
+            let count = buffer.withUnsafeMutableBytes {
+                proc_listchildpids(parent, $0.baseAddress, Int32($0.count))
+            }
+            guard count > 0 else { continue }
+            for child in buffer.prefix(Int(count)) where child > 0 && visited.insert(child).inserted {
+                guard let identity = processIdentity(of: child) else { continue }
+                found.append(identity)
+                parents.append(child)
+            }
+        }
+        return found
     }
 
     private final class PipeCollector: @unchecked Sendable {
@@ -195,6 +267,10 @@ nonisolated enum MeierScriptRunner {
 
         func detach() {
             handle?.readabilityHandler = nil
+        }
+
+        func snapshot() -> Data {
+            lock.withLock { data }
         }
 
         /// Waits briefly for EOF so the last chunk written before exit is kept.

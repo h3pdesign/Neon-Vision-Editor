@@ -140,5 +140,95 @@ final class ScriptInterpreterTests: XCTestCase {
                                                         workingDirectory: nil, timeout: 10)
         XCTAssertEqual(result.exitCode, 0)
     }
+
+    /// Stop must end what the script started too, not only the interpreter:
+    /// a background `sleep` used to outlive a cancelled shell script.
+    func testCancellingARunStopsProcessesTheScriptStarted() async throws {
+        let pidFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nve-run-console-child-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: pidFile) }
+        let script = "sleep 30 &\necho $! > '\(pidFile.path)'\nwait\n"
+        let run = Task {
+            await MeierScriptRunner.runProcess(executableURL: URL(fileURLWithPath: "/bin/sh"),
+                                               arguments: ["-s"], input: script, environment: nil,
+                                               workingDirectory: nil, timeout: 30)
+        }
+        var childPID: pid_t?
+        let deadline = Date().addingTimeInterval(5)
+        while childPID == nil, Date() < deadline {
+            try await Task.sleep(nanoseconds: 50_000_000)
+            childPID = (try? String(contentsOf: pidFile, encoding: .utf8))
+                .flatMap { pid_t($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        }
+        let pid = try XCTUnwrap(childPID)
+        XCTAssertEqual(kill(pid, 0), 0, "The background child should be running before Stop")
+
+        run.cancel()
+        let result = await run.value
+        XCTAssertTrue(result.wasCancelled)
+        let exitDeadline = Date().addingTimeInterval(4)
+        while kill(pid, 0) == 0, Date() < exitDeadline {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTAssertEqual(kill(pid, 0), -1, "The script's background child outlived Stop")
+    }
+
+    /// A long run reports output before it ends, so the console is not blank
+    /// until the script finishes.
+    func testRunReportsOutputWhileTheToolIsStillRunning() async {
+        final class Reports: @unchecked Sendable {
+            let lock = NSLock()
+            var outputs: [String] = []
+        }
+        let reports = Reports()
+        let result = await MeierScriptRunner.runProcess(
+            executableURL: URL(fileURLWithPath: "/bin/sh"), arguments: ["-s"],
+            input: "echo first\necho warn >&2\nsleep 1\necho second\n", environment: nil,
+            workingDirectory: nil, timeout: 10,
+            onProgress: { output, error in
+                reports.lock.withLock { reports.outputs.append(output + "|" + error) }
+            })
+        XCTAssertEqual(result.standardOutput, "first\nsecond\n")
+        let seen = reports.lock.withLock { reports.outputs }
+        XCTAssertTrue(seen.contains("first\n|warn\n"), "Expected a report before the script ended: \(seen)")
+    }
+
+    @MainActor
+    func testStopKeepsTheOutputTheScriptPrinted() async throws {
+        guard let bash = ScriptInterpreter.forLanguage("bash"),
+              bash.locate(bash.run, workingDirectory: nil) != nil else {
+            throw XCTSkip("bash is not installed")
+        }
+        let model = MeierScriptConsoleModel()
+        model.attach(tabID: UUID(), language: .interpreter(bash))
+        model.run(source: "echo before-stop\nsleep 30\necho after-stop\n", workingDirectory: nil)
+
+        let started = Date().addingTimeInterval(5)
+        while !(model.phase == .running && model.standardOutput.contains("before-stop")), Date() < started {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTAssertEqual(model.phase, .running)
+        XCTAssertTrue(model.standardOutput.contains("before-stop"), "Output should stream while running")
+
+        model.stop()
+        let stopped = Date().addingTimeInterval(5)
+        while model.phase != .stopped, Date() < stopped {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTAssertEqual(model.phase, .stopped)
+        XCTAssertEqual(model.standardOutput, "before-stop\n")
+
+        model.cancel()
+        XCTAssertEqual(model.phase, .stopped, "Cancelling an idle console leaves its last status")
+        model.clear()
+        XCTAssertEqual(model.standardOutput, "")
+    }
+
+    func testDescendantProcessesSkipsUnknownAndChildlessProcesses() {
+        XCTAssertTrue(MeierScriptRunner.descendantProcesses(of: getpid()).allSatisfy { $0.pid != getpid() })
+        XCTAssertTrue(MeierScriptRunner.descendantProcesses(of: 999_999).isEmpty)
+        XCTAssertNil(MeierScriptRunner.processIdentity(of: 999_999))
+        XCTAssertEqual(MeierScriptRunner.processIdentity(of: getpid())?.pid, getpid())
+    }
 }
 #endif

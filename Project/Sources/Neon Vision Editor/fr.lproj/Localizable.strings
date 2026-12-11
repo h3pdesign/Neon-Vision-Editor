@@ -1134,6 +1134,8 @@
 "Performance Updates" = "Mises à jour de performance";
 "Performance Updates: Rearrange macOS document tabs without opening the dragged document first." = "Mises à jour de performance : réorganiser les onglets de document macOS sans ouvrir le document dragué au préalable.";
 "Persistent shell is running" = "Le terminal persistant tourne";
+"Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available." = "Les flèches haut et bas rappellent les commandes précédentes. Le shell s'exécute dans le bac à sable de l'app : il n'accède qu'aux dossiers ouverts dans Neon Vision Editor et son dossier de départ est le conteneur de l'app, donc vos réglages de shell, vos clés SSH et les installations situées ailleurs ne sont pas disponibles.";
+"Install Python 3, for example with Homebrew, or add a .venv to the project" = "Installez Python 3, par exemple avec Homebrew, ou ajoutez un .venv au projet";
 "Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported." = "Terminal persistant. Les commandes s'exécutent dans le dossier de projet sélectionné. Les applications terminales plein écran ne sont pas prises en charge.";
 "Pick a preset or customize token colors for your editing environment." = "Choisissez un modèle ou personnalisez les couleurs des jetons pour votre environnement d'édition.";
 "Pin recent file" = "Signet de fichier récent";
@@ -1999,6 +2001,7 @@
 "Syntax error" = "Erreur de syntaxe";
 "Exit code %d" = "Code de sortie %d";
 "(output truncated)" = "(sortie tronquée)";
+"Stop the script and keep its output" = "Arrêter le script et conserver sa sortie";
 "Stopped after timeout" = "Arrêté après le délai";
 "meierscript CLI not found. Install SidUI Editor or SidUI Viewer." = "CLI meierscript introuvable. Installez SidUI Editor ou SidUI Viewer.";
 

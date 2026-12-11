@@ -339,7 +339,7 @@ extension ContentView {
         }
     }
 
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
     @MainActor
     func showTerminalInProjectSidebar() {
         showProjectStructureSidebar = true

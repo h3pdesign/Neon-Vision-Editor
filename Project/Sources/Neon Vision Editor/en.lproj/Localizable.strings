@@ -1134,6 +1134,8 @@
 "Performance Updates" = "Performance Updates";
 "Performance Updates: Rearrange macOS document tabs without opening the dragged document first." = "Performance Updates: Rearrange macOS document tabs without opening the dragged document first.";
 "Persistent shell is running" = "Persistent shell is running";
+"Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available." = "Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available.";
+"Install Python 3, for example with Homebrew, or add a .venv to the project" = "Install Python 3, for example with Homebrew, or add a .venv to the project";
 "Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported." = "Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported.";
 "Pick a preset or customize token colors for your editing environment." = "Pick a preset or customize token colors for your editing environment.";
 "Pin recent file" = "Pin recent file";
@@ -1999,6 +2001,7 @@
 "Syntax error" = "Syntax error";
 "Exit code %d" = "Exit code %d";
 "(output truncated)" = "(output truncated)";
+"Stop the script and keep its output" = "Stop the script and keep its output";
 "Stopped after timeout" = "Stopped after timeout";
 "meierscript CLI not found. Install SidUI Editor or SidUI Viewer." = "meierscript CLI not found. Install SidUI Editor or SidUI Viewer.";
 

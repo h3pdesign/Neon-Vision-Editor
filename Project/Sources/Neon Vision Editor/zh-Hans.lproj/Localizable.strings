@@ -1134,6 +1134,8 @@
 "Performance Updates" = "性能更新";
 "Performance Updates: Rearrange macOS document tabs without opening the dragged document first." = "性能更新：在未先打开拖动的文件的情况下，重新排列macOS文档标签。";
 "Persistent shell is running" = "持久Shell正在运行";
+"Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available." = "使用上下箭头键可调出之前的命令。Shell 在应用沙盒中运行：它只能访问你在 Neon Vision Editor 中打开的文件夹，其主文件夹是应用的容器，因此你的 Shell 设置、SSH 密钥和其他位置的安装内容不可用。";
+"Install Python 3, for example with Homebrew, or add a .venv to the project" = "请安装 Python 3（例如使用 Homebrew），或在项目中添加 .venv";
 "Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported." = "持久Shell。命令在选定项目文件夹中运行。不支持全屏终端应用程序。";
 "Pick a preset or customize token colors for your editing environment." = "选择预设或自定义编辑环境的令牌颜色。";
 "Pin recent file" = "固定最近文件";
@@ -1999,6 +2001,7 @@
 "Syntax error" = "语法错误";
 "Exit code %d" = "退出代码 %d";
 "(output truncated)" = "（输出已截断）";
+"Stop the script and keep its output" = "停止脚本并保留输出";
 "Stopped after timeout" = "超时后已停止";
 "meierscript CLI not found. Install SidUI Editor or SidUI Viewer." = "未找到 meierscript CLI。请安装 SidUI Editor 或 SidUI Viewer。";
 

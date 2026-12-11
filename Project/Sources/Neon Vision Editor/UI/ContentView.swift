@@ -3162,7 +3162,7 @@ struct ContentView: View {
                 guard !isSafeModeActive else { return }
                 showCodeMinimap.toggle()
             }
-#if os(macOS) && !APP_STORE_BUILD
+#if os(macOS)
             .onReceive(NotificationCenter.default.publisher(for: .showIntegratedTerminalRequested)) { notif in
                 guard matchesCurrentWindow(notif) else { return }
                 showTerminalInProjectSidebar()

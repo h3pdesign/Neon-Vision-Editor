@@ -53,26 +53,35 @@ nonisolated enum MeierScriptRunner {
         mode: Mode,
         cliURL: URL,
         workingDirectory: URL?,
-        timeout: TimeInterval
+        timeout: TimeInterval,
+        onProgress: ProgressHandler? = nil
     ) async -> Result {
         let input = mode == .syntaxCheck ? MeierScriptLanguage.syntaxCheckSource(for: source) : source
         var result = await runProcess(executableURL: cliURL, arguments: ["-"], input: input,
-                                      environment: nil, workingDirectory: workingDirectory, timeout: timeout)
+                                      environment: nil, workingDirectory: workingDirectory, timeout: timeout,
+                                      onProgress: onProgress)
         result.standardError = MeierScriptLanguage.remapDiagnostics(
             result.standardError, source: source, preludeLineCount: mode == .syntaxCheck ? 1 : 0)
         return result
     }
 
+    /// Receives stdout and stderr captured so far while the tool runs.
+    typealias ProgressHandler = @Sendable (_ standardOutput: String, _ standardError: String) -> Void
+    static let progressIntervalNanoseconds: UInt64 = 200_000_000
+
     /// Runs one tool with `input` on stdin, capturing stdout and stderr
     /// separately. Shared by the MeierScript CLI and the script interpreters
     /// of the run console (`ScriptInterpreter`). `environment` nil inherits.
+    /// `onProgress`, when set, gets the output so far about five times a
+    /// second while it changes, so long runs show output before they end.
     static func runProcess(
         executableURL: URL,
         arguments: [String],
         input: String,
         environment: [String: String]?,
         workingDirectory: URL?,
-        timeout: TimeInterval
+        timeout: TimeInterval,
+        onProgress: ProgressHandler? = nil
     ) async -> Result {
         let process = Process()
         process.executableURL = executableURL
@@ -112,6 +121,22 @@ nonisolated enum MeierScriptRunner {
             try? writer.close()
         }
 
+        let progressTask = onProgress.map { report in
+            Task.detached(priority: .utility) {
+                var reportedSizes = (0, 0)
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: progressIntervalNanoseconds)
+                    guard !Task.isCancelled else { break }
+                    let output = stdoutCollector.snapshot()
+                    let error = stderrCollector.snapshot()
+                    guard (output.count, error.count) != reportedSizes else { continue }
+                    reportedSizes = (output.count, error.count)
+                    report(String(decoding: output, as: UTF8.self), String(decoding: error, as: UTF8.self))
+                }
+            }
+        }
+        defer { progressTask?.cancel() }
+
         var timedOut = false
         var cancelled = false
         let status: Int32 = await withTaskCancellationHandler {
@@ -136,6 +161,7 @@ nonisolated enum MeierScriptRunner {
             control.stop()
         }
         if Task.isCancelled { cancelled = true; timedOut = false }
+        progressTask?.cancel()
 
         let output = await stdoutCollector.finish()
         let error = await stderrCollector.finish()
@@ -241,6 +267,10 @@ nonisolated enum MeierScriptRunner {
 
         func detach() {
             handle?.readabilityHandler = nil
+        }
+
+        func snapshot() -> Data {
+            lock.withLock { data }
         }
 
         /// Waits briefly for EOF so the last chunk written before exit is kept.

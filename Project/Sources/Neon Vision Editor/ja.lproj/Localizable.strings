@@ -1134,6 +1134,8 @@
 "Performance Updates" = "性能更新";
 "Performance Updates: Rearrange macOS document tabs without opening the dragged document first." = "性能更新：ドラッグしたドキュメントを開く前にmacOSのドキュメントタブを並べ替え。";
 "Persistent shell is running" = "永続的なシェルが実行されています";
+"Up and Down Arrow recall earlier commands. The shell runs in the app sandbox: it reaches only folders you opened in Neon Vision Editor, and its home folder is the app's container, so your shell settings, SSH keys and installs elsewhere are not available." = "上下矢印キーで以前のコマンドを呼び出せます。シェルはアプリのサンドボックス内で実行されます。Neon Vision Editorで開いたフォルダにのみアクセスでき、ホームフォルダはアプリのコンテナです。そのため、シェルの設定、SSHキー、他の場所にインストールしたものは使用できません。";
+"Install Python 3, for example with Homebrew, or add a .venv to the project" = "Python 3をインストールするか（例：Homebrew）、プロジェクトに.venvを追加してください";
 "Persistent shell. Commands run in the selected project folder. Full-screen terminal apps are not supported." = "永続的なシェル。コマンドは選択されたプロジェクトフォルダーで実行されます。フルスクリーンターミナルアプリはサポートされていません。";
 "Pick a preset or customize token colors for your editing environment." = "編集環境のプリセットを選択するか、トークンカラーをカスタマイズする";
 "Pin recent file" = "最近のファイルをピン留めする";
@@ -1999,6 +2001,7 @@
 "Syntax error" = "構文エラー";
 "Exit code %d" = "終了コード %d";
 "(output truncated)" = "（出力を省略）";
+"Stop the script and keep its output" = "スクリプトを停止して出力を保持";
 "Stopped after timeout" = "タイムアウトで停止";
 "meierscript CLI not found. Install SidUI Editor or SidUI Viewer." = "meierscript CLIが見つかりません。SidUI EditorまたはSidUI Viewerをインストールしてください。";
 

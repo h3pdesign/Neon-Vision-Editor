@@ -118,7 +118,24 @@
     <section class="timeline" aria-label="Neon Vision Editor changelog">
     <!-- CHANGELOG_ENTRIES:START -->
       <article class="release current">
-        <div class="release-header"><h2>v2.4.0</h2><span class="date">9 December 2026</span><span class="latest">Latest</span></div>
+        <div class="release-header"><h2>v2.4.1</h2><span class="date">11 December 2026</span><span class="latest">Latest</span></div>
+        <div class="items">
+          <div class="item"><span class="badge new">New</span><p>On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Sending a command after the shell exited starts a new shell, with no Restart needed.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, pasting a path copied from Terminal inserts the text instead of trying to open it. Copied files from Finder still open as documents.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Stop in the run console now also ends processes the script started, such as a background `sleep` or a server, instead of leaving them running.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, the sidebar terminal measures its width from the output font, so command output wraps at the panel edge instead of several columns early.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Stopping a script in the run console keeps the output it printed and shows Stopped. Command-Period stops it too.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, the sidebar terminal no longer needs Restart after the shell exits: sending a command starts a new shell.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, the sidebar terminal shows underlined and reverse-video text, such as zsh&#x27;s end-of-line marker.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, the sidebar terminal prepares its shell environment before starting the shell, so a busy app can&#x27;t stall the new shell.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>The German name of the Sidebar Terminal menu item is now &quot;Seitenleisten-Terminal&quot;.</p></div>
+          <div class="item"><span class="badge breaking">Breaking</span><p>None.</p></div>
+        </div>
+      </article>
+      <article class="release">
+        <div class="release-header"><h2>v2.4.0</h2><span class="date">9 December 2026</span></div>
         <div class="items">
           <div class="item"><span class="badge new">New</span><p>On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention.</p></div>
           <div class="item"><span class="badge new">New</span><p>Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.</p></div>

@@ -2256,3 +2256,24 @@
 "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Mac-værktøjslinje: På Mac har værktøjslinjen menuen Editor, og menulinjen viser, når et dokument kræver opmærksomhed.";
 "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "Vis i projekt: Reveal Current File in Project åbner sidepanelet Filer og ruller til det valgte dokument.";
 "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "Projektpanel: Når du åbner en projektfil, centreres dens række i projektpanelet, når der er plads.";
+
+/* v2.4.1 release highlights */
+"Terminal Paste" = "Indsæt fra Terminal";
+"App Store Terminal" = "Terminal i App Store";
+"Command History" = "Kommandohistorik";
+"Shell Restart" = "Genstart af shell";
+"Prompt Answers" = "Svar på prompter";
+"What’s New in v2.4.1" = "Nyt i v2.4.1";
+"Release highlights for v2.4.1." = "Højdepunkter i v2.4.1.";
+"Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "Tekst kopieret fra Terminal bliver altid indsat, og editoren tager fortsat imod indtastning.";
+"The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "Mac App Store-versionen indeholder nu sidebjælkens terminal, der kører i appens sandkasse.";
+"The run console shows a script's output while it runs, and Stop also ends processes the script started." = "Kørselskonsollen viser et scripts output, mens det kører, og Stop afslutter også processer, som scriptet har startet.";
+"On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "På Mac henter sidebjælkens terminal tidligere kommandoer frem med pil op og pil ned.";
+"Sending a command after the shell exited starts a new shell, with no Restart needed." = "Sender du en kommando, efter at shellen er afsluttet, starter en ny shell, uden at du skal genstarte.";
+"On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "På Mac sender Retur i et tomt kommandofelt i terminalen en tom linje, så du kan svare på prompter, der venter på Retur.";
+"Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "Indsæt fra Terminal: Tekst kopieret fra Terminal bliver altid indsat, og editoren tager fortsat imod indtastning.";
+"App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "Terminal i App Store: Mac App Store-versionen indeholder nu sidebjælkens terminal, der kører i appens sandkasse.";
+"Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started." = "Kørselskonsol: Kørselskonsollen viser et scripts output, mens det kører, og Stop afslutter også processer, som scriptet har startet.";
+"Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "Kommandohistorik: På Mac henter sidebjælkens terminal tidligere kommandoer frem med pil op og pil ned.";
+"Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed." = "Genstart af shell: Sender du en kommando, efter at shellen er afsluttet, starter en ny shell, uden at du skal genstarte.";
+"Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "Svar på prompter: På Mac sender Retur i et tomt kommandofelt i terminalen en tom linje, så du kan svare på prompter, der venter på Retur.";

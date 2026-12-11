@@ -2256,3 +2256,24 @@
 "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention.";
 "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.";
 "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room.";
+
+/* v2.4.1 release highlights */
+"Terminal Paste" = "Terminal Paste";
+"App Store Terminal" = "App Store Terminal";
+"Command History" = "Command History";
+"Shell Restart" = "Shell Restart";
+"Prompt Answers" = "Prompt Answers";
+"What’s New in v2.4.1" = "What’s New in v2.4.1";
+"Release highlights for v2.4.1." = "Release highlights for v2.4.1.";
+"Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.";
+"The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "The Mac App Store version now includes the sidebar terminal, running inside the app sandbox.";
+"The run console shows a script's output while it runs, and Stop also ends processes the script started." = "The run console shows a script's output while it runs, and Stop also ends processes the script started.";
+"On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow.";
+"Sending a command after the shell exited starts a new shell, with no Restart needed." = "Sending a command after the shell exited starts a new shell, with no Restart needed.";
+"On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered.";
+"Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.";
+"App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox.";
+"Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started." = "Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started.";
+"Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow.";
+"Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed." = "Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed.";
+"Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered.";

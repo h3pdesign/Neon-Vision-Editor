@@ -2256,3 +2256,24 @@
 "Mac Toolbar: On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention." = "Mac 工具栏: 在 Mac 上，工具栏包含“编辑器”菜单，菜单栏会在文稿需要处理时显示提示。";
 "Reveal in Project: Reveal Current File in Project opens the Files sidebar and scrolls to the selected document." = "在项目中显示: Reveal Current File in Project 会打开“文件”侧边栏并滚动到所选文稿。";
 "Project Sidebar: Opening a project file centers its row in the Project sidebar when there is room." = "项目侧边栏: 打开项目文件时，如有空间，其所在行会在项目侧边栏中居中显示。";
+
+/* v2.4.1 release highlights */
+"Terminal Paste" = "从终端粘贴";
+"App Store Terminal" = "App Store 版终端";
+"Command History" = "命令历史";
+"Shell Restart" = "重新启动 Shell";
+"Prompt Answers" = "回应提示";
+"What’s New in v2.4.1" = "v2.4.1 新功能";
+"Release highlights for v2.4.1." = "v2.4.1 版本亮点。";
+"Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "从终端拷贝的文本总会被插入，编辑器也会继续接受输入。";
+"The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "Mac App Store 版本现在包含边栏终端，它在 App 沙盒内运行。";
+"The run console shows a script's output while it runs, and Stop also ends processes the script started." = "运行控制台会在脚本运行时显示其输出，“停止”也会结束脚本启动的进程。";
+"On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "在 Mac 上，边栏终端可用上下箭头键调出之前的命令。";
+"Sending a command after the shell exited starts a new shell, with no Restart needed." = "Shell 退出后再发送命令会启动新的 Shell，无需重新启动。";
+"On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "在 Mac 上，在空的终端命令栏中按 Return 会发送空行，以便回应等待 Return 的提示。";
+"Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing." = "从终端粘贴: 从终端拷贝的文本总会被插入，编辑器也会继续接受输入。";
+"App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox." = "App Store 版终端: Mac App Store 版本现在包含边栏终端，它在 App 沙盒内运行。";
+"Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started." = "运行控制台: 运行控制台会在脚本运行时显示其输出，“停止”也会结束脚本启动的进程。";
+"Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow." = "命令历史: 在 Mac 上，边栏终端可用上下箭头键调出之前的命令。";
+"Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed." = "重新启动 Shell: Shell 退出后再发送命令会启动新的 Shell，无需重新启动。";
+"Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered." = "回应提示: 在 Mac 上，在空的终端命令栏中按 Return 会发送空行，以便回应等待 Return 的提示。";

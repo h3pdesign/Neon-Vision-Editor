@@ -302,6 +302,12 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("pasting text copied from terminal",), "Terminal Paste"),
+        (("now includes the sidebar terminal",), "App Store Terminal"),
+        (("script's output while it runs",), "Run Console"),
+        (("recalls earlier commands",), "Command History"),
+        (("after the shell exited",), "Shell Restart"),
+        (("empty terminal command field",), "Prompt Answers"),
         (("markdown project cards",), "Project Previews"),
         (("markdown previews use editor background",), "Preview Theme"),
         (("failed local saves",), "Reliable Saves"),

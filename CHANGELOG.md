@@ -6,23 +6,42 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Why Upgrade
+
+- Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.
+- The Mac App Store version now includes the sidebar terminal, running inside the app sandbox.
+- The run console shows a script's output while it runs, and Stop also ends processes the script started.
+
+### Highlights
+
+- On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow.
+- Sending a command after the shell exited starts a new shell, with no Restart needed.
+
 ### Added
 
 - On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow in the command field.
 - The run console shows a script's output while it runs, instead of only after it ends.
 - The Mac App Store build now includes the sidebar terminal. Like the run console, it runs inside the App Sandbox: it reaches only folders you opened, its home folder is the app container, and it says so below the command field.
 
-### Fixed
+### Fixes
 
-- On the Mac, pasting text that names a file or folder, such as a path copied from Terminal, inserts the text instead of trying to open it. The editor keeps accepting typing after the paste. Copied files from Finder still open as documents.
+- On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered.
+- On the Mac, pasting a path copied from Terminal inserts the text instead of trying to open it. Copied files from Finder still open as documents.
 - Stop in the run console now also ends processes the script started, such as a background `sleep` or a server, instead of leaving them running.
-- On the Mac, pressing Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered.
 - On the Mac, the sidebar terminal measures its width from the output font, so command output wraps at the panel edge instead of several columns early.
 - Stopping a script in the run console keeps the output it printed and shows Stopped. Command-Period stops it too.
 - On the Mac, the sidebar terminal no longer needs Restart after the shell exits: sending a command starts a new shell.
 - On the Mac, the sidebar terminal shows underlined and reverse-video text, such as zsh's end-of-line marker.
 - On the Mac, the sidebar terminal prepares its shell environment before starting the shell, so a busy app can't stall the new shell.
 - The German name of the Sidebar Terminal menu item is now "Seitenleisten-Terminal".
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
 
 ### Maintenance
 

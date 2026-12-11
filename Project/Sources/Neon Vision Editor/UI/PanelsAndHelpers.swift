@@ -3679,6 +3679,14 @@ struct WelcomeTourView: View {
     private func whatsNewTitle(for bullet: String, index: Int) -> String {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
+        let releaseCardTitles: Set<String> = [
+            "Terminal Paste", "App Store Terminal", "Run Console",
+            "Command History", "Shell Restart", "Prompt Answers"
+        ]
+        if let separator = cleaned.firstRange(of: ": "),
+           releaseCardTitles.contains(String(cleaned[..<separator.lowerBound])) {
+            return String(cleaned[..<separator.lowerBound])
+        }
         if lowercased.contains("editor navigation") || lowercased.contains("everyday editor navigation") {
             return "Editor Navigation"
         }

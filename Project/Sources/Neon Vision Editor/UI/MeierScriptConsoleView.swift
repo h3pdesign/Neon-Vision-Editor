@@ -85,6 +85,8 @@ final class MeierScriptConsoleModel {
         case syntaxError(MeierScriptLanguage.Diagnostic?)
         case finished(exitCode: Int32)
         case timedOut
+        /// Stop ended the run; the output it printed until then stays.
+        case stopped
         case cliMissing
     }
 
@@ -115,6 +117,13 @@ final class MeierScriptConsoleModel {
         standardError = ""
         outputTruncated = false
         if !isBusy { phase = .idle }
+    }
+
+    /// The Stop button: ends the running check or script but, unlike
+    /// `cancel()`, keeps the request current so its output stays visible.
+    func stop() {
+        guard isBusy else { return }
+        task?.cancel()
     }
 
     func cancel() {
@@ -202,7 +211,12 @@ final class MeierScriptConsoleModel {
             phase = .checking
             let check = await execute(source: source, mode: .syntaxCheck, language: language, tool: checkTool,
                                       workingDirectory: nil, timeout: timeout)
-            guard !Task.isCancelled, generation == current, !check.wasCancelled else { return }
+            guard generation == current else { return }
+            // Still the current request, so only Stop can have cancelled it.
+            guard !Task.isCancelled, !check.wasCancelled else {
+                phase = .stopped
+                return
+            }
             guard check.exitCode == 0, !check.timedOut else {
                 standardError = check.standardError
                 // Auto-Run keeps the last good output while you type; a manual
@@ -218,24 +232,49 @@ final class MeierScriptConsoleModel {
             return
         }
         phase = .running
+        // A manual run shows its output as it arrives. Auto-Run keeps the last
+        // complete output while you type, so it only replaces it at the end.
+        var progress: MeierScriptRunner.ProgressHandler?
+        if isManual {
+            standardOutput = ""
+            standardError = ""
+            outputTruncated = false
+            progress = { [weak self] output, error in
+                Task { @MainActor in self?.applyProgress(output: output, error: error, generation: current) }
+            }
+        }
         let result = await execute(source: source, mode: .run, language: language, tool: runTool,
-                                   workingDirectory: workingDirectory, timeout: timeout)
-        guard !Task.isCancelled, generation == current, !result.wasCancelled else { return }
+                                   workingDirectory: workingDirectory, timeout: timeout, onProgress: progress)
+        guard generation == current else { return }
         standardOutput = result.standardOutput
         standardError = result.standardError
         outputTruncated = result.outputTruncated
-        phase = result.timedOut ? .timedOut : .finished(exitCode: result.exitCode)
+        if Task.isCancelled || result.wasCancelled {
+            phase = .stopped
+        } else {
+            phase = result.timedOut ? .timedOut : .finished(exitCode: result.exitCode)
+        }
+    }
+
+    /// Ignores a report that arrives after the run ended or was replaced.
+    private func applyProgress(output: String, error: String, generation: Int) {
+        guard self.generation == generation, phase == .running else { return }
+        standardOutput = output
+        standardError = error
     }
 
     private func execute(source: String, mode: MeierScriptRunner.Mode, language: ScriptConsoleLanguage, tool: URL,
-                         workingDirectory: URL?, timeout: TimeInterval) async -> MeierScriptRunner.Result {
+                         workingDirectory: URL?, timeout: TimeInterval,
+                         onProgress: MeierScriptRunner.ProgressHandler? = nil) async -> MeierScriptRunner.Result {
         switch language {
         case .meierScript:
             return await MeierScriptRunner.execute(source: source, mode: mode, cliURL: tool,
-                                                   workingDirectory: workingDirectory, timeout: timeout)
+                                                   workingDirectory: workingDirectory, timeout: timeout,
+                                                   onProgress: onProgress)
         case .interpreter(let interpreter):
             return await interpreter.execute(source: source, mode: mode, executableURL: tool,
-                                             workingDirectory: workingDirectory, timeout: timeout)
+                                             workingDirectory: workingDirectory, timeout: timeout,
+                                             onProgress: onProgress)
         }
     }
 }
@@ -411,7 +450,9 @@ struct MeierScriptConsoleView: View {
                 .help(Text("Parse the script without running it"))
             }
             if model.isBusy {
-                Button { model.cancel() } label: { Label("Stop", systemImage: "stop.fill") }
+                Button { model.stop() } label: { Label("Stop", systemImage: "stop.fill") }
+                    .keyboardShortcut(".", modifiers: .command)
+                    .help(Text("Stop the script and keep its output"))
             }
             if language.supportsSyntaxCheck {
                 Toggle("Auto-Check", isOn: $autoCheck)
@@ -506,6 +547,13 @@ struct MeierScriptConsoleView: View {
             Label("Stopped after timeout", systemImage: "clock.badge.exclamationmark")
                 .font(.system(size: 11))
                 .foregroundStyle(.orange)
+        case .stopped:
+            HStack(spacing: 4) {
+                Label("Stopped", systemImage: "stop.circle")
+                if model.outputTruncated { Text("(output truncated)") }
+            }
+            .font(.system(size: 11))
+            .foregroundStyle(.secondary)
         case .cliMissing:
             Group {
                 switch language {

@@ -224,7 +224,8 @@ nonisolated struct ScriptInterpreter: Equatable, Sendable {
     }
 
     func execute(source: String, mode: MeierScriptRunner.Mode, executableURL: URL,
-                 workingDirectory: URL?, timeout: TimeInterval) async -> MeierScriptRunner.Result {
+                 workingDirectory: URL?, timeout: TimeInterval,
+                 onProgress: MeierScriptRunner.ProgressHandler? = nil) async -> MeierScriptRunner.Result {
         guard var command = mode == .syntaxCheck ? syntaxCheck : run else {
             return MeierScriptRunner.Result(standardOutput: "", standardError: "", exitCode: 0, timedOut: false,
                                             wasCancelled: false, duration: 0, outputTruncated: false)
@@ -262,7 +263,8 @@ nonisolated struct ScriptInterpreter: Equatable, Sendable {
             input: command.input == .standardInput ? source : "",
             environment: environment,
             workingDirectory: workingDirectory,
-            timeout: timeout)
+            timeout: timeout,
+            onProgress: onProgress)
         if let fileURL {
             // Messages name the temporary file; show the plain file name instead.
             let name = fileURL.lastPathComponent

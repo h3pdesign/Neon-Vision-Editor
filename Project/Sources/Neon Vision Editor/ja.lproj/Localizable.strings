@@ -1999,6 +1999,7 @@
 "Syntax error" = "構文エラー";
 "Exit code %d" = "終了コード %d";
 "(output truncated)" = "（出力を省略）";
+"Stop the script and keep its output" = "スクリプトを停止して出力を保持";
 "Stopped after timeout" = "タイムアウトで停止";
 "meierscript CLI not found. Install SidUI Editor or SidUI Viewer." = "meierscript CLIが見つかりません。SidUI EditorまたはSidUI Viewerをインストールしてください。";
 

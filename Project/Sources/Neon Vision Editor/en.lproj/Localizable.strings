@@ -1999,6 +1999,7 @@
 "Syntax error" = "Syntax error";
 "Exit code %d" = "Exit code %d";
 "(output truncated)" = "(output truncated)";
+"Stop the script and keep its output" = "Stop the script and keep its output";
 "Stopped after timeout" = "Stopped after timeout";
 "meierscript CLI not found. Install SidUI Editor or SidUI Viewer." = "meierscript CLI not found. Install SidUI Editor or SidUI Viewer.";
 

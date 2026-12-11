@@ -312,6 +312,79 @@ final class IntegratedTerminalSessionTests: XCTestCase {
         session.stop()
     }
 
+    func testShellEnvironmentOverridesInheritedTerminalSettings() {
+        let environment = IntegratedTerminalSession.shellEnvironment(
+            inherited: ["TERM": "dumb", "HOME": "/Users/test", "PATH": "/usr/bin", "": "x", "BAD=KEY": "y"],
+            commandSearchPath: "/opt/homebrew/bin:/usr/bin"
+        )
+        XCTAssertEqual(environment, [
+            "CLICOLOR=1",
+            "FORCE_COLOR=1",
+            "HOME=/Users/test",
+            "PATH=/opt/homebrew/bin:/usr/bin",
+            "TERM=xterm-256color",
+            "TERM_PROGRAM=Neon Vision Editor"
+        ])
+    }
+
+    func testShellStartsWithTheTerminalEnvironmentAndDirectory() {
+        let session = IntegratedTerminalSession()
+        let directory = FileManager.default.temporaryDirectory
+        guard let resolved = realpath(directory.path, nil) else { return XCTFail("realpath failed") }
+        let physicalPath = String(cString: resolved)
+        free(resolved)
+        session.startIfNeeded(in: directory)
+        // One value per line: the screen wraps at the terminal width, so a
+        // single long line could be split by the buffer.
+        session.send("printf '%s\\n' ENV-$((1+1)) \"$TERM\" \"$TERM_PROGRAM\" \"$(pwd -P)\" ENV-END", in: directory)
+        // The first value shares its row with the prompt, so it is checked on its own.
+        let expected = "xterm-256color\nNeon Vision Editor\n\(physicalPath)\nENV-END"
+        let deadline = Date().addingTimeInterval(3)
+        while !session.output.contains(expected), Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        XCTAssertTrue(session.output.contains(expected), session.output)
+        XCTAssertTrue(session.output.contains("ENV-2"), session.output)
+        session.stop()
+    }
+
+    func testSendingAfterTheShellExitedStartsANewShell() {
+        let session = IntegratedTerminalSession()
+        let directory = FileManager.default.temporaryDirectory
+        session.startIfNeeded(in: directory)
+        session.send("exit", in: directory)
+        let exitDeadline = Date().addingTimeInterval(3)
+        while session.isRunning, Date() < exitDeadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        XCTAssertFalse(session.isRunning)
+
+        let marker = "NVE_PTY_RESTARTED_\(UUID().uuidString)"
+        session.send("echo \(marker)-$((2+3))", in: directory)
+        let deadline = Date().addingTimeInterval(3)
+        while !session.output.contains(marker + "-5"), Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        XCTAssertTrue(session.isRunning)
+        XCTAssertTrue(session.output.contains(marker + "-5"), session.output)
+        session.stop()
+    }
+
+    func testTerminalANSIFormatterAppliesUnderlineAndInverse() {
+        let formatter = TerminalANSIFormatter()
+        let text = formatter.attributedText(from: "\u{1B}[4mU\u{1B}[24m\u{1B}[7mI\u{1B}[31;7mR\u{1B}[0mN")
+        XCTAssertEqual(text.string, "UIRN")
+        func attributes(_ index: Int) -> [NSAttributedString.Key: Any] { text.attributes(at: index, effectiveRange: nil) }
+        XCTAssertEqual(attributes(0)[.underlineStyle] as? Int, NSUnderlineStyle.single.rawValue)
+        XCTAssertNil(attributes(1)[.underlineStyle])
+        XCTAssertEqual(attributes(1)[.foregroundColor] as? NSColor, NSColor.textBackgroundColor)
+        XCTAssertEqual(attributes(1)[.backgroundColor] as? NSColor, NSColor.textColor)
+        XCTAssertNotNil(attributes(2)[.backgroundColor] as? NSColor)
+        XCTAssertNotEqual(attributes(2)[.backgroundColor] as? NSColor, NSColor.textColor, "Inverse red puts red behind the text")
+        XCTAssertNil(attributes(3)[.backgroundColor])
+        XCTAssertEqual(attributes(3)[.foregroundColor] as? NSColor, NSColor.textColor)
+    }
+
     func testStoppingSessionTerminatesForegroundProcessGroup() {
         let session = IntegratedTerminalSession()
         let marker = "NVE_PTY_CHILD_\(UUID().uuidString)"

@@ -1999,6 +1999,7 @@
 "Syntax error" = "语法错误";
 "Exit code %d" = "退出代码 %d";
 "(output truncated)" = "（输出已截断）";
+"Stop the script and keep its output" = "停止脚本并保留输出";
 "Stopped after timeout" = "超时后已停止";
 "meierscript CLI not found. Install SidUI Editor or SidUI Viewer." = "未找到 meierscript CLI。请安装 SidUI Editor 或 SidUI Viewer。";
 

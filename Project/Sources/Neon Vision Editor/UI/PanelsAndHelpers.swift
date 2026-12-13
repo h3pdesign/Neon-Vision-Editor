@@ -2857,15 +2857,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.4.1",
-            subtitle: "Release highlights for v2.4.1.",
+            title: "What’s New in v2.4.2",
+            subtitle: "Release highlights for v2.4.2.",
             bullets: [
-                "Terminal Paste: Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.",
-                "App Store Terminal: The Mac App Store version now includes the sidebar terminal, running inside the app sandbox.",
-                "Run Console: The run console shows a script's output while it runs, and Stop also ends processes the script started.",
-                "Command History: On the Mac, the sidebar terminal recalls earlier commands with Up and Down Arrow.",
-                "Shell Restart: Sending a command after the shell exited starts a new shell, with no Restart needed.",
-                "Prompt Answers: On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered."
+                "Readable Colors: Syntax colors stay readable in every theme, in light and dark appearance.",
+                "Markdown Code: Code inside Markdown fenced blocks is highlighted as code, not as headings and lists.",
+                "Translations: Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons.",
+                "Theme Contrast: Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept.",
+                "Markdown Prose: In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter.",
+                "Minimap Marker: On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4763,6 +4763,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.4.2", version: "2.4.2", date: "2026-12-13", highlights: [
+            "Syntax colors stay readable in every theme, in light and dark appearance.",
+            "Code inside Markdown fenced blocks is highlighted as code, not as headings and lists.",
+            "Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons."
+        ]),
         Release(id: "2.4.1", version: "2.4.1", date: "2026-12-11", highlights: [
             "Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.",
             "The Mac App Store version now includes the sidebar terminal, running inside the app sandbox.",

@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.4.2] - 2026-12-13
+
 ### Why Upgrade
 
 - Syntax colors stay readable in every theme, in light and dark appearance.

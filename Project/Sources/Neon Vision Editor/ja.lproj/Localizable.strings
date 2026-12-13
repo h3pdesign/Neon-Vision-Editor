@@ -2300,3 +2300,6 @@
 "%lld hits" = "%lld件";
 "PDF document with %lld page." = "%lldページのPDF書類。";
 "PDF document with %lld pages." = "%lldページのPDF書類。";
+"Choose and Reorder Icons" = "アイコンを選択して並べ替え";
+"Choose Custom Toolbar Icons" = "ツールバーのアイコンを選択";
+"Choose up to %lld icons · tap Edit to reorder" = "最大%lld個のアイコンを選択・並べ替えるには「編集」をタップ";

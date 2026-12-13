@@ -2300,3 +2300,6 @@
 "%lld hits" = "%lld Treffer";
 "PDF document with %lld page." = "PDF-Dokument mit %lld Seite.";
 "PDF document with %lld pages." = "PDF-Dokument mit %lld Seiten.";
+"Choose and Reorder Icons" = "Symbole auswählen und anordnen";
+"Choose Custom Toolbar Icons" = "Eigene Symbolleistensymbole auswählen";
+"Choose up to %lld icons · tap Edit to reorder" = "Bis zu %lld Symbole wählen · zum Anordnen auf „Bearbeiten“ tippen";

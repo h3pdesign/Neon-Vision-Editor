@@ -2300,3 +2300,6 @@
 "%lld hits" = "%lld 个结果";
 "PDF document with %lld page." = "包含 %lld 页的 PDF 文稿。";
 "PDF document with %lld pages." = "包含 %lld 页的 PDF 文稿。";
+"Choose and Reorder Icons" = "选择并重新排列图标";
+"Choose Custom Toolbar Icons" = "选择自定工具栏图标";
+"Choose up to %lld icons · tap Edit to reorder" = "最多选择 %lld 个图标 · 轻点“编辑”以重新排列";

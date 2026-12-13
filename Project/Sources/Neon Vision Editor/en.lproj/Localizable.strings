@@ -2300,3 +2300,6 @@
 "%lld hits" = "%lld hits";
 "PDF document with %lld page." = "PDF document with %lld page.";
 "PDF document with %lld pages." = "PDF document with %lld pages.";
+"Choose and Reorder Icons" = "Choose and Reorder Icons";
+"Choose Custom Toolbar Icons" = "Choose Custom Toolbar Icons";
+"Choose up to %lld icons · tap Edit to reorder" = "Choose up to %lld icons · tap Edit to reorder";

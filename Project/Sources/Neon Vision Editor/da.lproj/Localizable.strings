@@ -2300,3 +2300,6 @@
 "%lld hits" = "%lld resultater";
 "PDF document with %lld page." = "PDF-dokument med %lld side.";
 "PDF document with %lld pages." = "PDF-dokument med %lld sider.";
+"Choose and Reorder Icons" = "Vælg og omarranger symboler";
+"Choose Custom Toolbar Icons" = "Vælg egne værktøjslinjesymboler";
+"Choose up to %lld icons · tap Edit to reorder" = "Vælg op til %lld symboler · tryk på Rediger for at omarrangere";

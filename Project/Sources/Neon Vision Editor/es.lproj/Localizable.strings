@@ -2300,3 +2300,6 @@
 "%lld hits" = "%lld coincidencias";
 "PDF document with %lld page." = "Documento PDF con %lld página.";
 "PDF document with %lld pages." = "Documento PDF con %lld páginas.";
+"Choose and Reorder Icons" = "Elegir y reordenar iconos";
+"Choose Custom Toolbar Icons" = "Elegir iconos de la barra de herramientas";
+"Choose up to %lld icons · tap Edit to reorder" = "Elige hasta %lld iconos · toca Editar para reordenar";

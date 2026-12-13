@@ -768,7 +768,7 @@ struct TerminalOutputTextView: NSViewRepresentable {
             height: CGFloat.greatestFiniteMagnitude
         )
         textView.textContainer?.widthTracksTextView = true
-        textView.setAccessibilityLabel("Terminal output")
+        textView.setAccessibilityLabel(NSLocalizedString("Terminal output", comment: "Accessibility label for the terminal output view"))
     }
 
     static let outputFont = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)

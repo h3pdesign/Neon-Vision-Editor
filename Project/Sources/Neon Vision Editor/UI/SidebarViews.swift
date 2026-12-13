@@ -506,7 +506,7 @@ struct SidebarView: View {
         }
 
         return toc.isEmpty
-            ? [placeholderTOCItem(id: "none", title: "No headers found")]
+            ? [placeholderTOCItem(id: "none", title: NSLocalizedString("No headers found", comment: "Table of contents empty state"))]
             : toc
     }
 
@@ -2642,7 +2642,12 @@ private struct SidebarCompareDiffView: View {
                         .font(isCompactWidth ? .subheadline.weight(.semibold) : .headline)
                         .lineLimit(isCompactWidth ? 2 : 1)
                         .truncationMode(.middle)
-                    Text("\(presentation.diff.hunks.count) changes")
+                    Text(String.localizedStringWithFormat(
+                        presentation.diff.hunks.count == 1
+                            ? NSLocalizedString("%lld change", comment: "Diff change count")
+                            : NSLocalizedString("%lld changes", comment: "Diff change count"),
+                        Int64(presentation.diff.hunks.count)
+                    ))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }

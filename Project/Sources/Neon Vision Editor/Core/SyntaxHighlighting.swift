@@ -258,6 +258,11 @@ nonisolated struct SyntaxLiteralScanner: Sendable, Equatable {
     /// True when single-line strings and comments are reported as well and
     /// mask every token matched inside them.
     let masksInnerTokens: Bool
+    /// Markdown mode: report the lines inside ``` or ~~~ fenced code blocks
+    /// (not the fence lines) so prose rules don't color code. The state is the
+    /// opening fence run; a closing fence needs the same character and at least
+    /// as many of them.
+    var markdownFences = false
 
     static func forLanguage(_ language: String) -> SyntaxLiteralScanner? {
         switch canonicalSyntaxLanguage(language) {
@@ -276,6 +281,10 @@ nonisolated struct SyntaxLiteralScanner: Sendable, Equatable {
         case "toml":
             return SyntaxLiteralScanner(tripleDelimiters: ["\"\"\"", "'''"], rawDelimiters: ["'''"], singleLineQuotes: [(34, 34), (39, 39)],
                                         lineCommentPrefix: "#", blockComment: nil, masksInnerTokens: false)
+        case "markdown":
+            return SyntaxLiteralScanner(tripleDelimiters: [], rawDelimiters: [], singleLineQuotes: [],
+                                        lineCommentPrefix: "", blockComment: nil, masksInnerTokens: false,
+                                        markdownFences: true)
         default:
             return nil
         }
@@ -290,12 +299,14 @@ nonisolated struct SyntaxLiteralScanner: Sendable, Equatable {
             && lhs.blockComment?.open == rhs.blockComment?.open
             && lhs.blockComment?.close == rhs.blockComment?.close
             && lhs.masksInnerTokens == rhs.masksInnerTokens
+            && lhs.markdownFences == rhs.markdownFences
     }
 
     /// Returns the literals inside `range`, delimiters included, in order.
     /// `state` is the literal still open at `range.location`; on return it
     /// holds the state at the end of the range.
     func literals(in text: NSString, range: NSRange, state: inout State) -> [Literal] {
+        if markdownFences { return fencedCodeLines(in: text, range: range, state: &state) }
         var result: [Literal] = []
         let end = min(NSMaxRange(range), text.length)
         var index = range.location
@@ -360,6 +371,60 @@ nonisolated struct SyntaxLiteralScanner: Sendable, Equatable {
         if let closing = state, end > openStart, masksInnerTokens || closing != blockComment?.close {
             result.append(Literal(range: NSRange(location: openStart, length: end - openStart),
                                   isComment: closing == blockComment?.close))
+        }
+        return result
+    }
+}
+
+extension SyntaxLiteralScanner {
+    /// CommonMark-style fences: up to three spaces of indent, then three or more
+    /// backticks or tildes. A range may start mid-line (for example at a wrapped
+    /// visual line on iOS); that partial line continues the state and is never a fence.
+    nonisolated fileprivate func fencedCodeLines(in text: NSString, range: NSRange, state: inout State) -> [Literal] {
+        var result: [Literal] = []
+        let end = min(NSMaxRange(range), text.length)
+        var lineStart = range.location
+        var isContinuation = lineStart > 0 && lineStart <= text.length
+            && text.character(at: lineStart - 1) != 10 && text.character(at: lineStart - 1) != 13
+        while lineStart < end {
+            var lineEnd = lineStart
+            while lineEnd < end, text.character(at: lineEnd) != 10, text.character(at: lineEnd) != 13 { lineEnd += 1 }
+            var index = lineStart
+            while index < lineEnd, index - lineStart < 4, text.character(at: index) == 32 { index += 1 }
+            var fence: (character: unichar, count: Int)?
+            if !isContinuation, index - lineStart <= 3, index < lineEnd {
+                let marker = text.character(at: index)
+                if marker == 96 || marker == 126 { // ` or ~
+                    var runEnd = index
+                    while runEnd < lineEnd, text.character(at: runEnd) == marker { runEnd += 1 }
+                    if runEnd - index >= 3 { fence = (marker, runEnd - index) }
+                    if let found = fence {
+                        let rest = text.substring(with: NSRange(location: runEnd, length: lineEnd - runEnd))
+                        if let open = state {
+                            // A closing fence has nothing but whitespace after the run.
+                            let openMarker = (open as NSString).character(at: 0)
+                            let closes = found.character == openMarker
+                                && found.count >= (open as NSString).length
+                                && rest.trimmingCharacters(in: .whitespaces).isEmpty
+                            if !closes { fence = nil }
+                        } else if found.character == 96, rest.contains("`") {
+                            fence = nil // A backtick info string can't contain backticks.
+                        }
+                    }
+                }
+            }
+            if let found = fence {
+                state = state == nil
+                    ? String(repeating: Character(UnicodeScalar(found.character) ?? "`"), count: found.count)
+                    : nil
+            } else if state != nil, lineEnd > lineStart {
+                result.append(Literal(range: NSRange(location: lineStart, length: lineEnd - lineStart), isComment: false))
+            }
+            // Step over the line break (CRLF counts as one).
+            isContinuation = false
+            lineStart = lineEnd
+            if lineStart < end, text.character(at: lineStart) == 13 { lineStart += 1 }
+            if lineStart < end, text.character(at: lineStart) == 10 { lineStart += 1 }
         }
         return result
     }
@@ -848,7 +913,7 @@ private func baseSyntaxPatterns(
             #"`{1,3}[^`\n]+`{1,3}"#: colors.string,
             #"(?m)^\s{0,3}```[A-Za-z0-9_+.-]*\s*$|(?m)^\s{0,3}~~~[A-Za-z0-9_+.-]*\s*$"#: colors.keyword,
             #"(?m)^\s*[-*+]\s+\[[ xX]\]\s+.*$"#: colors.atom,
-            #"(?m)^\s*[-*+]\s+.*$|(?m)^\s*\d+\.\s+.*$"#: colors.keyword,
+            #"(?m)^\s*(?:[-*+]|\d+\.)(?=\s)"#: colors.keyword,
             #"(?m)^\s{0,3}\|.*\|\s*$"#: colors.property,
             #"(?m)^\s{0,3}\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$"#: colors.meta,
             #"\*\*[^*\n]+\*\*|__[^_\n]+__"#: colors.def,
@@ -860,7 +925,7 @@ private func baseSyntaxPatterns(
             #"<https?://[^>\s]+>|https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+"#: colors.atom,
             #"(?m)^\s{0,3}>\s?.*$"#: colors.comment,
             #"(?s)<!--.*?-->"#: colors.comment,
-            #"(?m)^\s{0,3}[A-Za-z0-9_.-]+:\s+.*$"#: colors.property
+            #"(?m)^[a-z_][A-Za-z0-9_.-]*:(?=\s)"#: colors.property
         ]
     case "tex":
         return [

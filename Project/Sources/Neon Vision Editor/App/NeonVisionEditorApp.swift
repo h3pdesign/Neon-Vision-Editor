@@ -670,30 +670,33 @@ struct NeonVisionEditorApp: App {
     /// Reads the model inside the caller's body so SwiftUI observes the tab,
     /// save failure and conflict state of the window the status describes.
     fileprivate static func menuBarDocumentStatus(for model: EditorViewModel?) -> (title: String, badge: String?, color: NSColor, detail: String?) {
+        func status(_ format: String, _ name: String) -> String {
+            String.localizedStringWithFormat(format, name)
+        }
         guard let model, let tab = model.selectedTab else {
-            return ("No Document Open", nil, .labelColor, nil)
+            return (NSLocalizedString("No Document Open", comment: "Menu bar document status"), nil, .labelColor, nil)
         }
         if let failure = model.localSaveFailure(for: tab.id) {
-            return ("\(tab.name) · Save Failed", "exclamationmark.octagon", .systemRed, failure.message)
+            return (status(NSLocalizedString("%@ · Save Failed", comment: "Menu bar document status: document name"), tab.name), "exclamationmark.octagon", .systemRed, failure.message)
         }
         if let issue = model.pendingRemoteSaveIssue, issue.tabID == tab.id {
             return issue.isConflict
-                ? ("\(tab.name) · Remote Conflict", "exclamationmark.triangle", .systemOrange, issue.detail)
-                : ("\(tab.name) · Save Failed", "exclamationmark.octagon", .systemRed, issue.detail)
+                ? (status(NSLocalizedString("%@ · Remote Conflict", comment: "Menu bar document status: document name"), tab.name), "exclamationmark.triangle", .systemOrange, issue.detail)
+                : (status(NSLocalizedString("%@ · Save Failed", comment: "Menu bar document status: document name"), tab.name), "exclamationmark.octagon", .systemRed, issue.detail)
         }
         if model.pendingExternalFileConflict?.tabID == tab.id {
-            return ("\(tab.name) · External Conflict", "exclamationmark.triangle", .systemOrange, nil)
+            return (status(NSLocalizedString("%@ · External Conflict", comment: "Menu bar document status: document name"), tab.name), "exclamationmark.triangle", .systemOrange, nil)
         }
         if tab.isLoadingContent {
-            return ("\(tab.name) · Working", "clock", .systemBlue, nil)
+            return (status(NSLocalizedString("%@ · Working", comment: "Menu bar document status: document name"), tab.name), "clock", .systemBlue, nil)
         }
         if tab.isDirty {
-            return ("\(tab.name) · Unsaved Changes", "exclamationmark.triangle", .systemOrange, nil)
+            return (status(NSLocalizedString("%@ · Unsaved Changes", comment: "Menu bar document status: document name"), tab.name), "exclamationmark.triangle", .systemOrange, nil)
         }
         if tab.fileURL == nil && tab.remotePreviewPath == nil {
-            return ("\(tab.name) · Untitled", nil, .labelColor, nil)
+            return (status(NSLocalizedString("%@ · Untitled", comment: "Menu bar document status: document name"), tab.name), nil, .labelColor, nil)
         }
-        return ("\(tab.name) · Saved", nil, .labelColor, nil)
+        return (status(NSLocalizedString("%@ · Saved", comment: "Menu bar document status: document name"), tab.name), nil, .labelColor, nil)
     }
 
     fileprivate static func menuBarIcon(badge: String?, color: NSColor, title: String) -> NSImage? {

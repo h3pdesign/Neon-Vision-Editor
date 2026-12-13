@@ -1983,6 +1983,11 @@ struct NeonSettingsView: View {
                         Label(localized("Choose Custom Toolbar Icons"), systemImage: "line.3.horizontal.decrease.circle")
                     }
                     .buttonStyle(.bordered)
+                } else {
+                    Button(action: chooseAndReorderToolbarIconsIOS) {
+                        Label(localized("Choose and Reorder Icons"), systemImage: "line.3.horizontal.decrease.circle")
+                    }
+                    .buttonStyle(.bordered)
                 }
             }
         }
@@ -2140,6 +2145,14 @@ struct NeonSettingsView: View {
             Text(localized("Each preset shows its own fixed set of toolbar symbols. Settings and preset help remain available in every preset."))
                 .font(Typography.footnote)
                 .foregroundStyle(.secondary)
+            if !toolbarUseCustomFiveIOS {
+                iOSLabeledRow(LocalizedStringKey(localized("Toolbar Icons"))) {
+                    Button(action: chooseAndReorderToolbarIconsIOS) {
+                        Label(localized("Choose and Reorder Icons"), systemImage: "line.3.horizontal.decrease.circle")
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
             iOSToggleRow(
                 LocalizedStringKey(localized("Show Mobile Button Labels")),
                 isOn: $toolbarButtonLabelsIOS
@@ -2767,6 +2780,23 @@ struct NeonSettingsView: View {
             }
             .environment(\.editMode, $toolbarChooserEditMode)
         }
+    }
+
+    /// Choosing or reordering individual icons is a Custom preset feature; switch to it
+    /// (seeding the selection like the preset picker does) and open the chooser.
+    private func chooseAndReorderToolbarIconsIOS() {
+        // Start from the icons the current preset shows, so the toolbar does not
+        // change just because the chooser was opened. An earlier custom set is kept.
+        if toolbarCustomFiveIDsIOS.isEmpty {
+            toolbarCustomFiveIDsIOS = (ToolbarPreset(rawValue: toolbarPresetIOSRaw) ?? .standard).mobileIDs
+                .filter {
+                    ToolbarPreset.mobileSelectableIDs.contains($0)
+                        && !ToolbarActionSelection.universallyAvailableMobileActionIDs.contains($0)
+                }
+                .joined(separator: ",")
+        }
+        toolbarPresetBinding.wrappedValue = ToolbarPreset.custom.rawValue
+        showToolbarIconChooser = true
     }
 
     private func moveToolbarCustomIcons(from source: IndexSet, to destination: Int) {

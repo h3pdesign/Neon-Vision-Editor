@@ -636,6 +636,50 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertTrue(document.string().hasSuffix("x"), "Typing must keep working after the paste")
     }
 
+    func testResizingTheEditorRepublishesTheViewportForTheMinimap() {
+        let content = (1...400).map { "line \($0) of a document that is long enough to scroll" }.joined(separator: "\n")
+        let document = FileBackedTextDocument(content: content)
+        let documentID = UUID()
+        let scrollView = VirtualEditorScrollView(frame: NSRect(x: 0, y: 0, width: 800, height: 300))
+        var published: [Double] = []
+        let observer = NotificationCenter.default.addObserver(
+            forName: .editorViewportDidChange, object: nil, queue: nil
+        ) { notification in
+            guard notification.userInfo?[EditorCommandUserInfo.documentID] as? String == documentID.uuidString,
+                  let height = notification.userInfo?[EditorCommandUserInfo.viewportHeightFraction] as? Double else { return }
+            published.append(height)
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        scrollView.configure(
+            document: document, documentID: documentID, resourceID: documentID.uuidString,
+            displayName: "Long.txt", contentRevision: 0, externalContentRevision: 0,
+            caret: 0, language: "plain", colorScheme: .dark,
+            fontSize: 14, fontName: "", lineHeightMultiplier: 1, isReadOnly: false,
+            translucentBackgroundEnabled: false, showsLineNumbers: true, highlightCurrentLine: false,
+            lineWrapEnabled: true, showsInvisibleCharacters: false, showsIndentationGuides: false,
+            showsScopeGuides: false, highlightsScopeBackground: false, highlightsMatchingBrackets: false,
+            autoIndentEnabled: true, autoCloseBracketsEnabled: false,
+            isSplitPaneResizeInProgress: false,
+            onFontSizeChange: nil, onTextMutation: nil
+        )
+        scrollView.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        let before = published.last
+
+        // A move to a taller display or a window resize changes only the frame; no scroll follows.
+        scrollView.setFrameSize(NSSize(width: 800, height: 900))
+        scrollView.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+
+        guard let after = published.last else {
+            return XCTFail("The editor never published its viewport after resizing")
+        }
+        if let before {
+            XCTAssertGreaterThan(after, before * 2, "The minimap viewport marker must grow with the editor")
+        }
+    }
+
     func testPastingAScriptLongerThanOneViewportShowsTheLinesAtTheCaret() throws {
         let document = FileBackedTextDocument(content: "")
         let documentID = UUID()

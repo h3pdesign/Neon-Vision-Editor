@@ -6,6 +6,41 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.4.2] - 2026-12-13
+
+### Why Upgrade
+
+- Syntax colors stay readable in every theme, in light and dark appearance.
+- Code inside Markdown fenced blocks is highlighted as code, not as headings and lists.
+- Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons.
+
+### Highlights
+
+- Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept.
+- In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter.
+
+### Fixes
+
+- On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display.
+- In Markdown, lines between ``` or ~~~ fences keep code colors on Mac, iPhone and iPad.
+- On iPhone, iPad and Apple Vision Pro, Choose and Reorder Icons is available in every toolbar preset. It switches to Custom, starting from the icons the current preset shows.
+- VoiceOver reads the Project Sidebar, Clear Editor, Insert Template, Welcome Tour and More Actions toolbar buttons by name on iPhone and iPad.
+- The Couldn't Save Document alert, its messages and its buttons, the Mac menu bar document status, Find in Files hit counts, PDF page counts in Project Previews, and the Terminal output and color well labels are translated.
+- The diff and folder compare views say "1 change" instead of "1 changes".
+- A custom property color in a theme is used for properties instead of the string color.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
+
+### Maintenance
+
+- Development version 2.4.2 (build 1208).
+
 ## [v2.4.1] - 2026-12-11
 
 ### Why Upgrade

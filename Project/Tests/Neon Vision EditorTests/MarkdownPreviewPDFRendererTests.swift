@@ -285,7 +285,8 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
         for (dark, background, link) in [(false, "#ffffff", "#0969da"), (true, "#0d1117", "#58a6ff")] {
             let css = contentView.markdownPreviewCSS(template: "github-docs", preferDarkMode: dark)
             XCTAssertTrue(css.components(separatedBy: "--md-content-background: ").last?.hasPrefix("\(background);") == true)
-            XCTAssertTrue(css.components(separatedBy: "--md-link-color: ").last?.hasPrefix("\(link);") == true)
+            // The first declaration is the template palette; a later @media print block overrides links for paper.
+            XCTAssertTrue(css.components(separatedBy: "--md-link-color: ").dropFirst().first?.hasPrefix("\(link);") == true)
             XCTAssertTrue(css.contains("h1, h2 { border-bottom: 1px solid var(--md-hr-color); }"))
             XCTAssertTrue(css.contains("--md-heading-color: var(--md-text-color);"))
             XCTAssertTrue(css.contains("--md-accent-color: var(--md-link-color);"))

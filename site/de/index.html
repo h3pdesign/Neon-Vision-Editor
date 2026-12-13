@@ -322,10 +322,7 @@
     }
 
     .hero-art {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      overflow: visible;
     }
 
     .hero-art img { display: block; width: 100%; height: auto; }
@@ -1385,19 +1382,19 @@
         <picture>
           <source
             type="image/avif"
-            srcset="../docs/media/neon-hero-960.avif 960w, ../docs/media/neon-hero-1600.avif 1600w, ../docs/media/neon-hero-2400.avif 2400w"
+            srcset="../docs/media/neon-hero-devices-960.avif 960w, ../docs/media/neon-hero-devices-1600.avif 1600w, ../docs/media/neon-hero-devices-2400.avif 2400w"
             sizes="(max-width: 760px) calc(100vw - 24px), min(1220px, calc(100vw - 32px))">
           <source
             type="image/webp"
-            srcset="../docs/media/neon-hero-960.webp 960w, ../docs/media/neon-hero-1600.webp 1600w, ../docs/media/neon-hero-2400.webp 2400w"
+            srcset="../docs/media/neon-hero-devices-960.webp 960w, ../docs/media/neon-hero-devices-1600.webp 1600w, ../docs/media/neon-hero-devices-2400.webp 2400w"
             sizes="(max-width: 760px) calc(100vw - 24px), min(1220px, calc(100vw - 32px))">
           <img
-            src="../docs/media/neon-hero-1600.webp"
+            src="../docs/media/neon-hero-devices-1600.webp"
             width="1600"
-            height="837"
+            height="564"
             fetchpriority="high"
             decoding="async"
-            alt="Neon Vision Editor on a MacBook with a code editor window">
+            alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
         </picture>
       </div>
     </section>

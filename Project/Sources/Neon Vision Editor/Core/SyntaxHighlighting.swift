@@ -378,18 +378,21 @@ nonisolated struct SyntaxLiteralScanner: Sendable, Equatable {
 
 extension SyntaxLiteralScanner {
     /// CommonMark-style fences: up to three spaces of indent, then three or more
-    /// backticks or tildes. `range` starts at a line start (callers pass whole lines).
+    /// backticks or tildes. A range may start mid-line (for example at a wrapped
+    /// visual line on iOS); that partial line continues the state and is never a fence.
     nonisolated fileprivate func fencedCodeLines(in text: NSString, range: NSRange, state: inout State) -> [Literal] {
         var result: [Literal] = []
         let end = min(NSMaxRange(range), text.length)
         var lineStart = range.location
+        var isContinuation = lineStart > 0 && lineStart <= text.length
+            && text.character(at: lineStart - 1) != 10 && text.character(at: lineStart - 1) != 13
         while lineStart < end {
             var lineEnd = lineStart
             while lineEnd < end, text.character(at: lineEnd) != 10, text.character(at: lineEnd) != 13 { lineEnd += 1 }
             var index = lineStart
             while index < lineEnd, index - lineStart < 4, text.character(at: index) == 32 { index += 1 }
             var fence: (character: unichar, count: Int)?
-            if index - lineStart <= 3, index < lineEnd {
+            if !isContinuation, index - lineStart <= 3, index < lineEnd {
                 let marker = text.character(at: index)
                 if marker == 96 || marker == 126 { // ` or ~
                     var runEnd = index
@@ -418,6 +421,7 @@ extension SyntaxLiteralScanner {
                 result.append(Literal(range: NSRange(location: lineStart, length: lineEnd - lineStart), isComment: false))
             }
             // Step over the line break (CRLF counts as one).
+            isContinuation = false
             lineStart = lineEnd
             if lineStart < end, text.character(at: lineStart) == 13 { lineStart += 1 }
             if lineStart < end, text.character(at: lineStart) == 10 { lineStart += 1 }

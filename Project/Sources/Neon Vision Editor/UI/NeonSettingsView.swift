@@ -2785,6 +2785,16 @@ struct NeonSettingsView: View {
     /// Choosing or reordering individual icons is a Custom preset feature; switch to it
     /// (seeding the selection like the preset picker does) and open the chooser.
     private func chooseAndReorderToolbarIconsIOS() {
+        // Start from the icons the current preset shows, so the toolbar does not
+        // change just because the chooser was opened. An earlier custom set is kept.
+        if toolbarCustomFiveIDsIOS.isEmpty {
+            toolbarCustomFiveIDsIOS = selectedIOSPreset.mobileIDs
+                .filter {
+                    ToolbarPreset.mobileSelectableIDs.contains($0)
+                        && !ToolbarActionSelection.universallyAvailableMobileActionIDs.contains($0)
+                }
+                .joined(separator: ",")
+        }
         toolbarPresetBinding.wrappedValue = ToolbarPreset.custom.rawValue
         showToolbarIconChooser = true
     }

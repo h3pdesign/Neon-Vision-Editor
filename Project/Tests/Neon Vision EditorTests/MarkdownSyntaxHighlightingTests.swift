@@ -210,6 +210,15 @@ final class MarkdownSyntaxHighlightingTests: XCTestCase {
         XCTAssertNil(try fencedLines("    ```").state, "Four spaces of indent make an indented code line, not a fence")
         XCTAssertNil(try fencedLines("``` has ` backtick").state)
         XCTAssertEqual(try fencedLines("a\r\n```\r\ncode\r\n```\r\nb").lines, ["code"])
+
+        // A range that starts in the middle of a wrapped line must not open a fence there.
+        let scanner = try XCTUnwrap(SyntaxLiteralScanner.forLanguage("markdown"))
+        let wrapped = "prose that wraps ```swift\nnext line" as NSString
+        var midLineState: SyntaxLiteralScanner.State = nil
+        let start = wrapped.range(of: "```").location
+        _ = scanner.literals(in: wrapped, range: NSRange(location: 0, length: start), state: &midLineState)
+        _ = scanner.literals(in: wrapped, range: NSRange(location: start, length: wrapped.length - start), state: &midLineState)
+        XCTAssertNil(midLineState)
     }
 
     func testMarkdownProseRulesNoLongerPaintWholeLinesOrMismatchedBackticks() throws {

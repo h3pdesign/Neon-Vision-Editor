@@ -2788,7 +2788,7 @@ struct NeonSettingsView: View {
         // Start from the icons the current preset shows, so the toolbar does not
         // change just because the chooser was opened. An earlier custom set is kept.
         if toolbarCustomFiveIDsIOS.isEmpty {
-            toolbarCustomFiveIDsIOS = selectedIOSPreset.mobileIDs
+            toolbarCustomFiveIDsIOS = (ToolbarPreset(rawValue: toolbarPresetIOSRaw) ?? .standard).mobileIDs
                 .filter {
                     ToolbarPreset.mobileSelectableIDs.contains($0)
                         && !ToolbarActionSelection.universallyAvailableMobileActionIDs.contains($0)

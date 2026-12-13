@@ -2303,3 +2303,25 @@
 "Choose and Reorder Icons" = "アイコンを選択して並べ替え";
 "Choose Custom Toolbar Icons" = "ツールバーのアイコンを選択";
 "Choose up to %lld icons · tap Edit to reorder" = "最大%lld個のアイコンを選択・並べ替えるには「編集」をタップ";
+
+/* v2.4.2 release highlights */
+"Readable Colors" = "読みやすい色";
+"Markdown Code" = "Markdown のコード";
+"Translations" = "翻訳";
+"Theme Contrast" = "テーマのコントラスト";
+"Markdown Prose" = "Markdown のテキスト";
+"Minimap Marker" = "ミニマップのマーカー";
+"What’s New in v2.4.2" = "v2.4.2 の新機能";
+"Release highlights for v2.4.2." = "v2.4.2 の主な変更点。";
+"Syntax colors stay readable in every theme, in light and dark appearance." = "シンタックスカラーは、ライトとダークのどちらの外観でも、すべてのテーマで読みやすくなります。";
+"Code inside Markdown fenced blocks is highlighted as code, not as headings and lists." = "Markdown のフェンス付きコードブロック内のコードは、見出しやリストではなくコードとして強調表示されます。";
+"Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons." = "保存エラー、メニューバーの状況、件数があなたの言語で表示され、VoiceOver がツールバーのボタン名を読み上げます。";
+"Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "Neon Glow の青い文字列など読みにくかったテーマの色が WCAG AA のコントラスト比を満たします。自分で選んだ色はそのままです。";
+"In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "Markdown では、リスト項目は行頭記号だけが色付けされ、通常のテキストはフロントマターのように色付けされなくなりました。";
+"On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "Mac では、ウインドウのサイズを変更したり別のディスプレイに移動したりすると、ミニマップの表示範囲マーカーがエディタに追従します。";
+"Readable Colors: Syntax colors stay readable in every theme, in light and dark appearance." = "読みやすい色: シンタックスカラーは、ライトとダークのどちらの外観でも、すべてのテーマで読みやすくなります。";
+"Markdown Code: Code inside Markdown fenced blocks is highlighted as code, not as headings and lists." = "Markdown のコード: Markdown のフェンス付きコードブロック内のコードは、見出しやリストではなくコードとして強調表示されます。";
+"Translations: Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons." = "翻訳: 保存エラー、メニューバーの状況、件数があなたの言語で表示され、VoiceOver がツールバーのボタン名を読み上げます。";
+"Theme Contrast: Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "テーマのコントラスト: Neon Glow の青い文字列など読みにくかったテーマの色が WCAG AA のコントラスト比を満たします。自分で選んだ色はそのままです。";
+"Markdown Prose: In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "Markdown のテキスト: Markdown では、リスト項目は行頭記号だけが色付けされ、通常のテキストはフロントマターのように色付けされなくなりました。";
+"Minimap Marker: On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "ミニマップのマーカー: Mac では、ウインドウのサイズを変更したり別のディスプレイに移動したりすると、ミニマップの表示範囲マーカーがエディタに追従します。";

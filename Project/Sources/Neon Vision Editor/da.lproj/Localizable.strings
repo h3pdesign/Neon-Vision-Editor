@@ -2303,3 +2303,25 @@
 "Choose and Reorder Icons" = "Vælg og omarranger symboler";
 "Choose Custom Toolbar Icons" = "Vælg egne værktøjslinjesymboler";
 "Choose up to %lld icons · tap Edit to reorder" = "Vælg op til %lld symboler · tryk på Rediger for at omarrangere";
+
+/* v2.4.2 release highlights */
+"Readable Colors" = "Læsbare farver";
+"Markdown Code" = "Markdown-kode";
+"Translations" = "Oversættelser";
+"Theme Contrast" = "Temakontrast";
+"Markdown Prose" = "Markdown-tekst";
+"Minimap Marker" = "Minimap-markør";
+"What’s New in v2.4.2" = "Nyt i v2.4.2";
+"Release highlights for v2.4.2." = "Højdepunkter i v2.4.2.";
+"Syntax colors stay readable in every theme, in light and dark appearance." = "Syntaksfarver forbliver læsbare i alle temaer, i lyst og mørkt udseende.";
+"Code inside Markdown fenced blocks is highlighted as code, not as headings and lists." = "Kode i Markdown-kodeblokke fremhæves som kode, ikke som overskrifter og lister.";
+"Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons." = "Fejl ved arkivering, status i menulinjen og antal vises på dit sprog, og VoiceOver nævner værktøjslinjens knapper ved navn.";
+"Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "Temafarver, der var svære at læse, som Neon Glows blå strenge, opfylder nu WCAG AA-kontrastforholdet. Farver, du har valgt, bevares.";
+"In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "I Markdown farves kun punkttegnet i listeelementer, og almindelig tekst farves ikke længere som front matter.";
+"On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "På Mac følger minimappens visningsmarkør editoren, når du ændrer vinduets størrelse eller flytter det til en anden skærm.";
+"Readable Colors: Syntax colors stay readable in every theme, in light and dark appearance." = "Læsbare farver: Syntaksfarver forbliver læsbare i alle temaer, i lyst og mørkt udseende.";
+"Markdown Code: Code inside Markdown fenced blocks is highlighted as code, not as headings and lists." = "Markdown-kode: Kode i Markdown-kodeblokke fremhæves som kode, ikke som overskrifter og lister.";
+"Translations: Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons." = "Oversættelser: Fejl ved arkivering, status i menulinjen og antal vises på dit sprog, og VoiceOver nævner værktøjslinjens knapper ved navn.";
+"Theme Contrast: Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "Temakontrast: Temafarver, der var svære at læse, som Neon Glows blå strenge, opfylder nu WCAG AA-kontrastforholdet. Farver, du har valgt, bevares.";
+"Markdown Prose: In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "Markdown-tekst: I Markdown farves kun punkttegnet i listeelementer, og almindelig tekst farves ikke længere som front matter.";
+"Minimap Marker: On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "Minimap-markør: På Mac følger minimappens visningsmarkør editoren, når du ændrer vinduets størrelse eller flytter det til en anden skærm.";

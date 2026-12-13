@@ -2303,3 +2303,25 @@
 "Choose and Reorder Icons" = "Elegir y reordenar iconos";
 "Choose Custom Toolbar Icons" = "Elegir iconos de la barra de herramientas";
 "Choose up to %lld icons · tap Edit to reorder" = "Elige hasta %lld iconos · toca Editar para reordenar";
+
+/* v2.4.2 release highlights */
+"Readable Colors" = "Colores legibles";
+"Markdown Code" = "Código Markdown";
+"Translations" = "Traducciones";
+"Theme Contrast" = "Contraste de temas";
+"Markdown Prose" = "Texto Markdown";
+"Minimap Marker" = "Marcador del minimapa";
+"What’s New in v2.4.2" = "Novedades de la v2.4.2";
+"Release highlights for v2.4.2." = "Lo más destacado de la v2.4.2.";
+"Syntax colors stay readable in every theme, in light and dark appearance." = "Los colores de sintaxis siguen siendo legibles en todos los temas, en apariencia clara y oscura.";
+"Code inside Markdown fenced blocks is highlighted as code, not as headings and lists." = "El código de los bloques Markdown delimitados se resalta como código, no como encabezados y listas.";
+"Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons." = "Los errores al guardar, el estado de la barra de menús y los recuentos aparecen en tu idioma, y VoiceOver nombra los botones de la barra de herramientas.";
+"Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "Los colores de tema poco legibles, como las cadenas azules de Neon Glow, cumplen ahora el contraste WCAG AA. Se conservan los colores que elegiste.";
+"In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "En Markdown, los elementos de lista solo colorean su viñeta y el texto normal ya no se colorea como front matter.";
+"On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "En Mac, el marcador de vista del minimapa sigue al editor cuando cambias el tamaño de la ventana o la mueves a otra pantalla.";
+"Readable Colors: Syntax colors stay readable in every theme, in light and dark appearance." = "Colores legibles: Los colores de sintaxis siguen siendo legibles en todos los temas, en apariencia clara y oscura.";
+"Markdown Code: Code inside Markdown fenced blocks is highlighted as code, not as headings and lists." = "Código Markdown: El código de los bloques Markdown delimitados se resalta como código, no como encabezados y listas.";
+"Translations: Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons." = "Traducciones: Los errores al guardar, el estado de la barra de menús y los recuentos aparecen en tu idioma, y VoiceOver nombra los botones de la barra de herramientas.";
+"Theme Contrast: Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "Contraste de temas: Los colores de tema poco legibles, como las cadenas azules de Neon Glow, cumplen ahora el contraste WCAG AA. Se conservan los colores que elegiste.";
+"Markdown Prose: In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "Texto Markdown: En Markdown, los elementos de lista solo colorean su viñeta y el texto normal ya no se colorea como front matter.";
+"Minimap Marker: On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "Marcador del minimapa: En Mac, el marcador de vista del minimapa sigue al editor cuando cambias el tamaño de la ventana o la mueves a otra pantalla.";

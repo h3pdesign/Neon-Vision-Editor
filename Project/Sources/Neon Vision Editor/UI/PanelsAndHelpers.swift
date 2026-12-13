@@ -3687,8 +3687,8 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
-            "Terminal Paste", "App Store Terminal", "Run Console",
-            "Command History", "Shell Restart", "Prompt Answers"
+            "Readable Colors", "Markdown Code", "Translations",
+            "Theme Contrast", "Markdown Prose", "Minimap Marker"
         ]
         if let separator = cleaned.firstRange(of: ": "),
            releaseCardTitles.contains(String(cleaned[..<separator.lowerBound])) {

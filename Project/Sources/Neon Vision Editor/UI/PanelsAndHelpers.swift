@@ -2146,7 +2146,14 @@ struct FindInFilesPanel: View {
         let matches: [FindInFilesMatch]
 
         var id: String { fileURL.standardizedFileURL.path }
-        var matchCountText: String { matches.count == 1 ? "1 hit" : "\(matches.count) hits" }
+        var matchCountText: String {
+            String.localizedStringWithFormat(
+                matches.count == 1
+                    ? NSLocalizedString("%lld hit", comment: "Find in files match count")
+                    : NSLocalizedString("%lld hits", comment: "Find in files match count"),
+                Int64(matches.count)
+            )
+        }
     }
 
     private func submitPrimaryAction() {
@@ -3680,8 +3687,8 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
-            "Terminal Paste", "App Store Terminal", "Run Console",
-            "Command History", "Shell Restart", "Prompt Answers"
+            "Readable Colors", "Markdown Code", "Translations",
+            "Theme Contrast", "Markdown Prose", "Minimap Marker"
         ]
         if let separator = cleaned.firstRange(of: ": "),
            releaseCardTitles.contains(String(cleaned[..<separator.lowerBound])) {

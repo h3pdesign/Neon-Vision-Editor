@@ -116,6 +116,40 @@ private func blend(_ source: Color, with target: Color, amount: Double) -> Color
     )
 }
 
+/// WCAG 2 relative luminance (linearized sRGB), used for contrast ratios.
+private func wcagLuminance(_ components: RGBColorComponents) -> Double {
+    func linear(_ value: Double) -> Double {
+        value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+    }
+    return (0.2126 * linear(components.red)) + (0.7152 * linear(components.green)) + (0.0722 * linear(components.blue))
+}
+
+func wcagContrastRatio(_ foreground: Color, _ background: Color) -> Double? {
+    guard let fg = colorComponents(foreground), let bg = colorComponents(background) else { return nil }
+    let lighter = max(wcagLuminance(fg), wcagLuminance(bg))
+    let darker = min(wcagLuminance(fg), wcagLuminance(bg))
+    return (lighter + 0.05) / (darker + 0.05)
+}
+
+/// Blends a syntax color toward white on dark backgrounds (black on light ones)
+/// only as far as needed to reach `minimumContrast`; readable colors are unchanged.
+func readableSyntaxColor(_ color: Color, on background: Color, minimumContrast: Double) -> Color {
+    guard let ratio = wcagContrastRatio(color, background), ratio < minimumContrast,
+          let backgroundComponents = colorComponents(background) else {
+        return color
+    }
+    let target: Color = wcagLuminance(backgroundComponents) < 0.18 ? .white : .black
+    var amount = 0.05
+    while amount < 1.0 {
+        let candidate = blend(color, with: target, amount: amount)
+        if let candidateRatio = wcagContrastRatio(candidate, background), candidateRatio >= minimumContrast {
+            return candidate
+        }
+        amount += 0.05
+    }
+    return blend(color, with: target, amount: 1.0)
+}
+
 private func modeAdjustedEditorBackground(_ background: Color, colorScheme: ColorScheme) -> Color {
     guard let components = colorComponents(background) else { return background }
     let luminance = relativeLuminance(components)
@@ -1003,7 +1037,7 @@ func currentEditorTheme(
             number: colorFromHex(themeOverrides["number"] ?? "", fallback: palette.number),
             comment: colorFromHex(themeOverrides["comment"] ?? "", fallback: palette.comment),
             type: colorFromHex(themeOverrides["type"] ?? "", fallback: palette.type),
-            property: colorFromHex(themeOverrides["string"] ?? "", fallback: palette.property),
+            property: colorFromHex(themeOverrides["property"] ?? themeOverrides["string"] ?? "", fallback: palette.property),
             builtin: colorFromHex(themeOverrides["builtin"] ?? "", fallback: palette.builtin)
         )
     }
@@ -1080,20 +1114,35 @@ func currentEditorTheme(
             brightenInDark: 0.08
         )
 
+    // Keep generated token colors legible: code tokens meet WCAG AA (4.5:1) and
+    // comments stay de-emphasized but readable (3:1). Colors the user picked are kept.
+    func legible(_ color: Color, key: String, minimum: Double = 4.5) -> Color {
+        themeOverrides[key] != nil ? color : readableSyntaxColor(color, on: editorBackground, minimumContrast: minimum)
+    }
+    let legibleKeyword = legible(keyword, key: "keyword")
+    let legibleString = legible(string, key: "string")
+    let legibleNumber = legible(number, key: "number")
+    let legibleComment = legible(comment, key: "comment", minimum: 3.0)
+    let legibleType = legible(type, key: "type")
+    let legibleProperty = themeOverrides["property"] != nil || themeOverrides["string"] != nil
+        ? property
+        : readableSyntaxColor(property, on: editorBackground, minimumContrast: 4.5)
+    let legibleBuiltin = legible(builtin, key: "builtin")
+
     let syntax = SyntaxColors(
-        keyword: keyword,
-        string: string,
-        number: number,
-        comment: comment,
-        attribute: property,
-        variable: property,
-        def: type,
-        property: property,
-        meta: builtin,
-        tag: keyword,
-        atom: builtin,
-        builtin: builtin,
-        type: type
+        keyword: legibleKeyword,
+        string: legibleString,
+        number: legibleNumber,
+        comment: legibleComment,
+        attribute: legibleProperty,
+        variable: legibleProperty,
+        def: legibleType,
+        property: legibleProperty,
+        meta: legibleBuiltin,
+        tag: legibleKeyword,
+        atom: legibleBuiltin,
+        builtin: legibleBuiltin,
+        type: legibleType
     )
 
     let resolvedTheme = EditorTheme(

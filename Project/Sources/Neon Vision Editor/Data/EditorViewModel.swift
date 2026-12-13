@@ -2294,7 +2294,9 @@ class EditorViewModel {
                 self.pendingExternalFileConflict = ExternalFileConflictState(tabID: tabID, fileURL: destinationURL, diskModifiedAt: nil)
             } catch {
                 self.reportLocalSaveFailure(tabID: tabID, destination: destinationURL, saveAs: saveAs,
-                    priorRecoveryDate: priorRecoveryDate, message: "Couldn’t save \(destinationURL.lastPathComponent). \(error.localizedDescription)")
+                    priorRecoveryDate: priorRecoveryDate, message: String.localizedStringWithFormat(
+                        NSLocalizedString("Couldn’t save %@. %@", comment: "Local save failure message: file name, error"),
+                        destinationURL.lastPathComponent, error.localizedDescription))
             }
         }
         localSaveTasks[tabID] = (saveID, task)
@@ -2456,9 +2458,13 @@ class EditorViewModel {
                 let message: String
                 if let cocoaError = error as? CocoaError,
                    cocoaError.code == .fileWriteInapplicableStringEncoding {
-                    message = "Couldn’t save using \(snapshotEncoding.displayName). The document was left unchanged; choose another text encoding if it contains unsupported characters."
+                    message = String.localizedStringWithFormat(
+                        NSLocalizedString("Couldn’t save using %@. The document was left unchanged; choose another text encoding if it contains unsupported characters.", comment: "Local save encoding failure message: encoding name"),
+                        snapshotEncoding.displayName)
                 } else {
-                    message = "Couldn’t save \(destinationURL.lastPathComponent). The document was left unchanged. \(error.localizedDescription)"
+                    message = String.localizedStringWithFormat(
+                        NSLocalizedString("Couldn’t save %@. The document was left unchanged. %@", comment: "Local save failure message: file name, error"),
+                        destinationURL.lastPathComponent, error.localizedDescription)
                 }
                 if (error as? CocoaError)?.code == .fileWriteFileExists {
                     self.pendingExternalFileConflict = ExternalFileConflictState(
@@ -2519,7 +2525,9 @@ class EditorViewModel {
                     _ = try await Self.writeFileContent(text, to: destination, encoding: .utf8, lineEnding: lineEnding)
                 }
             } catch {
-                self?.fileEncodingErrorMessage = "Couldn’t save a copy. \(error.localizedDescription)"
+                self?.fileEncodingErrorMessage = String.localizedStringWithFormat(
+                    NSLocalizedString("Couldn’t save a copy. %@", comment: "Save copy failure message: error"),
+                    error.localizedDescription)
             }
         }
     }

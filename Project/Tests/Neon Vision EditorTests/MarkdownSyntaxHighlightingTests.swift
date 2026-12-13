@@ -153,6 +153,87 @@ final class MarkdownSyntaxHighlightingTests: XCTestCase {
         }
     }
 
+    private func fencedLines(_ text: String, state initial: SyntaxLiteralScanner.State = nil) throws -> (lines: [String], state: SyntaxLiteralScanner.State) {
+        let scanner = try XCTUnwrap(SyntaxLiteralScanner.forLanguage("markdown"))
+        let source = text as NSString
+        var state = initial
+        let literals = scanner.literals(in: source, range: NSRange(location: 0, length: source.length), state: &state)
+        XCTAssertFalse(literals.contains { $0.isComment })
+        return (literals.map { source.substring(with: $0.range) }, state)
+    }
+
+    func testMarkdownFenceScannerReportsOnlyLinesInsideFencedBlocks() throws {
+        let sample = """
+        # Title
+        ```python
+        # not a heading
+        - not a list
+        key: value
+        ```
+        - real list
+        ~~~
+        > code
+        ~~~
+        """
+        let result = try fencedLines(sample)
+        XCTAssertEqual(result.lines, ["# not a heading", "- not a list", "key: value", "> code"])
+        XCTAssertNil(result.state)
+    }
+
+    func testMarkdownFenceScannerHandlesNestedLongerFencesAndNonClosingLines() throws {
+        let sample = """
+        ````markdown
+        ```swift
+        let x = 1
+        ```
+        ```` trailing text does not close
+        still code
+        ````
+        after
+        """
+        let result = try fencedLines(sample)
+        XCTAssertEqual(result.lines, ["```swift", "let x = 1", "```", "```` trailing text does not close", "still code"])
+        XCTAssertNil(result.state)
+    }
+
+    func testMarkdownFenceScannerCarriesStateAcrossLinesAndIgnoresInlineAndIndentedRuns() throws {
+        // Lines are highlighted one at a time on the Mac, so the open fence must carry over.
+        var state: SyntaxLiteralScanner.State = nil
+        state = try fencedLines("```js", state: state).state
+        XCTAssertEqual(state, "```")
+        XCTAssertEqual(try fencedLines("const a = 1", state: state).lines, ["const a = 1"])
+        XCTAssertEqual(try fencedLines("~~~", state: state).lines, ["~~~"], "A tilde run cannot close a backtick fence")
+        state = try fencedLines("```", state: state).state
+        XCTAssertNil(state)
+
+        XCTAssertNil(try fencedLines("Use ``` inline ``` code").state)
+        XCTAssertNil(try fencedLines("    ```").state, "Four spaces of indent make an indented code line, not a fence")
+        XCTAssertNil(try fencedLines("``` has ` backtick").state)
+        XCTAssertEqual(try fencedLines("a\r\n```\r\ncode\r\n```\r\nb").lines, ["code"])
+
+        // A range that starts in the middle of a wrapped line must not open a fence there.
+        let scanner = try XCTUnwrap(SyntaxLiteralScanner.forLanguage("markdown"))
+        let wrapped = "prose that wraps ```swift\nnext line" as NSString
+        var midLineState: SyntaxLiteralScanner.State = nil
+        let start = wrapped.range(of: "```").location
+        _ = scanner.literals(in: wrapped, range: NSRange(location: 0, length: start), state: &midLineState)
+        _ = scanner.literals(in: wrapped, range: NSRange(location: start, length: wrapped.length - start), state: &midLineState)
+        XCTAssertNil(midLineState)
+    }
+
+    func testMarkdownProseRulesNoLongerPaintWholeLinesOrMismatchedBackticks() throws {
+        let patterns = markdownPatterns()
+        func matches(_ fragment: String, in text: String) throws -> [String] {
+            let pattern = try XCTUnwrap(patterns.keys.first { $0.contains(fragment) }, fragment)
+            let regex = try XCTUnwrap(cachedSyntaxRegex(pattern: pattern, options: [.anchorsMatchLines]))
+            let source = text as NSString
+            return regex.matches(in: text, range: NSRange(location: 0, length: source.length)).map { source.substring(with: $0.range) }
+        }
+        XCTAssertEqual(try matches("(?:[-*+]|\\d+\\.)", in: "- first item\n12. numbered"), ["-", "12."])
+        XCTAssertEqual(try matches("[a-z_][A-Za-z0-9_.-]*:", in: "title: Notes\nNote: prose stays prose"), ["title:"])
+        XCTAssertEqual(try matches("[^`\\n]+", in: "use `x` or ``y``"), ["`x`", "``y``"])
+    }
+
     func testMarkdownCodeFenceRegexKeepsSeparateFences() {
         let sample = """
         Intro paragraph.

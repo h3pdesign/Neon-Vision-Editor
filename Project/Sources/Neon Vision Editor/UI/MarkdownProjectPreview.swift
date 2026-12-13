@@ -371,7 +371,12 @@ final class MarkdownProjectPreviewModel: ObservableObject {
             relativePath: card.relativePath,
             title: card.title,
             excerpt: artwork.pageCount.map { count in
-                "PDF document with \(count) \(count == 1 ? "page" : "pages")."
+                String.localizedStringWithFormat(
+                    count == 1
+                        ? NSLocalizedString("PDF document with %lld page.", comment: "Project preview PDF excerpt")
+                        : NSLocalizedString("PDF document with %lld pages.", comment: "Project preview PDF excerpt"),
+                    Int64(count)
+                )
             } ?? card.excerpt,
             fileSize: card.fileSize,
             modificationDate: card.modificationDate,

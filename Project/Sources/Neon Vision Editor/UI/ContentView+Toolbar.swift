@@ -862,6 +862,7 @@ extension ContentView {
             Image(systemName: "sidebar.right")
         }
         .help("Toggle Project Structure Sidebar")
+        .accessibilityLabel("Toggle Project Structure Sidebar")
     }
 
     @ViewBuilder
@@ -1499,6 +1500,7 @@ extension ContentView {
             Image(systemName: "eraser")
         }
         .help("Clear Editor")
+        .accessibilityLabel("Clear Editor")
     }
 
     @ViewBuilder
@@ -1507,6 +1509,7 @@ extension ContentView {
             Image(systemName: "doc.badge.plus")
         }
         .help("Insert Template for Current Language")
+        .accessibilityLabel("Insert Template for Current Language")
     }
 
     @ViewBuilder
@@ -1816,6 +1819,7 @@ extension ContentView {
             Image(systemName: "sparkles.rectangle.stack")
         }
         .help("Welcome Tour")
+        .accessibilityLabel("Welcome Tour")
     }
 
     @ViewBuilder
@@ -2102,6 +2106,7 @@ extension ContentView {
                 .contentShape(Rectangle())
         }
         .help("More Actions")
+        .accessibilityLabel("More Actions")
         .frame(minWidth: 44, minHeight: 44)
     }
 

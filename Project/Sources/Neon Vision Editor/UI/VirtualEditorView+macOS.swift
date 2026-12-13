@@ -149,7 +149,9 @@ private final class VirtualEditorColorPickerViewController: NSViewController {
         colorWell.toolTip = String.localizedStringWithFormat(
             NSLocalizedString("Edit %@", comment: "Edit color token tooltip"), token
         )
-        colorWell.setAccessibilityLabel("Color for \(token)")
+        colorWell.setAccessibilityLabel(String.localizedStringWithFormat(
+            NSLocalizedString("Color for %@", comment: "Accessibility label for a color token well"), token
+        ))
         colorWell.target = self
         colorWell.action = #selector(colorChanged(_:))
     }

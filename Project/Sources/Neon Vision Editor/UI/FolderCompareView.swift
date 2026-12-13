@@ -303,7 +303,12 @@ struct FolderCompareView: View {
                 statBadge(count: c.modified.count, label: "Modified", color: .orange)
                 statBadge(count: c.unchanged.count, label: "Unchanged", color: .secondary)
                 Spacer()
-                Text("\(c.totalChanges) changes")
+                Text(String.localizedStringWithFormat(
+                    c.totalChanges == 1
+                        ? NSLocalizedString("%lld change", comment: "Folder compare change count")
+                        : NSLocalizedString("%lld changes", comment: "Folder compare change count"),
+                    Int64(c.totalChanges)
+                ))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

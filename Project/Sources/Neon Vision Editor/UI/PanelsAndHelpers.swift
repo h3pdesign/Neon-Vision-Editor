@@ -2146,7 +2146,14 @@ struct FindInFilesPanel: View {
         let matches: [FindInFilesMatch]
 
         var id: String { fileURL.standardizedFileURL.path }
-        var matchCountText: String { matches.count == 1 ? "1 hit" : "\(matches.count) hits" }
+        var matchCountText: String {
+            String.localizedStringWithFormat(
+                matches.count == 1
+                    ? NSLocalizedString("%lld hit", comment: "Find in files match count")
+                    : NSLocalizedString("%lld hits", comment: "Find in files match count"),
+                Int64(matches.count)
+            )
+        }
     }
 
     private func submitPrimaryAction() {

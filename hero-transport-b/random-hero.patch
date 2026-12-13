@@ -1,0 +1,168 @@
+diff --git a/site/da/index.html b/site/da/index.html
+index 9ccbb91..00c16d6 100644
+--- a/site/da/index.html
++++ b/site/da/index.html
+@@ -1395,6 +1395,19 @@
+             decoding="async"
+             alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
+         </picture>
++        <script>
++          // Show one of the two hero variations at random.
++          (function () {
++            if (Math.random() < 0.5) return;
++            var picture = document.currentScript.previousElementSibling;
++            picture.querySelectorAll("source, img").forEach(function (el) {
++              ["srcset", "src"].forEach(function (attr) {
++                var value = el.getAttribute(attr);
++                if (value) el.setAttribute(attr, value.replace(/neon-hero-devices-(\d)/g, "neon-hero-devices-b-$1"));
++              });
++            });
++          })();
++        </script>
+       </div>
+     </section>
+ 
+diff --git a/site/de/index.html b/site/de/index.html
+index 77b8c5e..f2d38b1 100644
+--- a/site/de/index.html
++++ b/site/de/index.html
+@@ -1396,6 +1396,19 @@
+             decoding="async"
+             alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
+         </picture>
++        <script>
++          // Show one of the two hero variations at random.
++          (function () {
++            if (Math.random() < 0.5) return;
++            var picture = document.currentScript.previousElementSibling;
++            picture.querySelectorAll("source, img").forEach(function (el) {
++              ["srcset", "src"].forEach(function (attr) {
++                var value = el.getAttribute(attr);
++                if (value) el.setAttribute(attr, value.replace(/neon-hero-devices-(\d)/g, "neon-hero-devices-b-$1"));
++              });
++            });
++          })();
++        </script>
+       </div>
+     </section>
+ 
+diff --git a/site/es/index.html b/site/es/index.html
+index fa06fa7..87ac99c 100644
+--- a/site/es/index.html
++++ b/site/es/index.html
+@@ -1395,6 +1395,19 @@
+             decoding="async"
+             alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
+         </picture>
++        <script>
++          // Show one of the two hero variations at random.
++          (function () {
++            if (Math.random() < 0.5) return;
++            var picture = document.currentScript.previousElementSibling;
++            picture.querySelectorAll("source, img").forEach(function (el) {
++              ["srcset", "src"].forEach(function (attr) {
++                var value = el.getAttribute(attr);
++                if (value) el.setAttribute(attr, value.replace(/neon-hero-devices-(\d)/g, "neon-hero-devices-b-$1"));
++              });
++            });
++          })();
++        </script>
+       </div>
+     </section>
+ 
+diff --git a/site/fr/index.html b/site/fr/index.html
+index 941294c..d828734 100644
+--- a/site/fr/index.html
++++ b/site/fr/index.html
+@@ -1395,6 +1395,19 @@
+             decoding="async"
+             alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
+         </picture>
++        <script>
++          // Show one of the two hero variations at random.
++          (function () {
++            if (Math.random() < 0.5) return;
++            var picture = document.currentScript.previousElementSibling;
++            picture.querySelectorAll("source, img").forEach(function (el) {
++              ["srcset", "src"].forEach(function (attr) {
++                var value = el.getAttribute(attr);
++                if (value) el.setAttribute(attr, value.replace(/neon-hero-devices-(\d)/g, "neon-hero-devices-b-$1"));
++              });
++            });
++          })();
++        </script>
+       </div>
+     </section>
+ 
+diff --git a/site/index.html b/site/index.html
+index 928a925..cc782f0 100644
+--- a/site/index.html
++++ b/site/index.html
+@@ -1440,6 +1440,19 @@
+             decoding="async"
+             alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
+         </picture>
++        <script>
++          // Show one of the two hero variations at random.
++          (function () {
++            if (Math.random() < 0.5) return;
++            var picture = document.currentScript.previousElementSibling;
++            picture.querySelectorAll("source, img").forEach(function (el) {
++              ["srcset", "src"].forEach(function (attr) {
++                var value = el.getAttribute(attr);
++                if (value) el.setAttribute(attr, value.replace(/neon-hero-devices-(\d)/g, "neon-hero-devices-b-$1"));
++              });
++            });
++          })();
++        </script>
+       </div>
+     </section>
+ 
+diff --git a/site/ja/index.html b/site/ja/index.html
+index edc4ef4..0ef8af8 100644
+--- a/site/ja/index.html
++++ b/site/ja/index.html
+@@ -1395,6 +1395,19 @@
+             decoding="async"
+             alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
+         </picture>
++        <script>
++          // Show one of the two hero variations at random.
++          (function () {
++            if (Math.random() < 0.5) return;
++            var picture = document.currentScript.previousElementSibling;
++            picture.querySelectorAll("source, img").forEach(function (el) {
++              ["srcset", "src"].forEach(function (attr) {
++                var value = el.getAttribute(attr);
++                if (value) el.setAttribute(attr, value.replace(/neon-hero-devices-(\d)/g, "neon-hero-devices-b-$1"));
++              });
++            });
++          })();
++        </script>
+       </div>
+     </section>
+ 
+diff --git a/site/zh-Hans/index.html b/site/zh-Hans/index.html
+index 5e63b86..34846ce 100644
+--- a/site/zh-Hans/index.html
++++ b/site/zh-Hans/index.html
+@@ -1395,6 +1395,19 @@
+             decoding="async"
+             alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
+         </picture>
++        <script>
++          // Show one of the two hero variations at random.
++          (function () {
++            if (Math.random() < 0.5) return;
++            var picture = document.currentScript.previousElementSibling;
++            picture.querySelectorAll("source, img").forEach(function (el) {
++              ["srcset", "src"].forEach(function (attr) {
++                var value = el.getAttribute(attr);
++                if (value) el.setAttribute(attr, value.replace(/neon-hero-devices-(\d)/g, "neon-hero-devices-b-$1"));
++              });
++            });
++          })();
++        </script>
+       </div>
+     </section>
+ 

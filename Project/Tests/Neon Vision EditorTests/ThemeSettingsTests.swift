@@ -232,8 +232,9 @@ final class ThemeSettingsTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(darkComponents?.red ?? 0, 98)
         XCTAssertGreaterThanOrEqual(darkComponents?.green ?? 0, 86)
         XCTAssertLessThanOrEqual(darkComponents?.blue ?? 100, 15)
-        XCTAssertGreaterThanOrEqual(lightComponents?.red ?? 0, 75)
-        XCTAssertGreaterThanOrEqual(lightComponents?.green ?? 0, 65)
+        // Light mode keeps a yellow hue but is darkened until it is readable on the light background.
+        XCTAssertGreaterThan(lightComponents?.red ?? 0, (lightComponents?.blue ?? 100) * 4)
+        XCTAssertGreaterThan(lightComponents?.green ?? 0, (lightComponents?.blue ?? 100) * 4)
         XCTAssertLessThanOrEqual(lightComponents?.blue ?? 100, 10)
         XCTAssertGreaterThan(testRelativeLuminance(darkBuiltin), testRelativeLuminance(lightBuiltin))
     }
@@ -320,6 +321,88 @@ final class ThemeSettingsTests: XCTestCase {
             XCTAssertLessThanOrEqual(testRelativeLuminance(darkTheme.background), 0.34, "\(themeName) should use a dark default background in dark mode.")
             XCTAssertGreaterThanOrEqual(testRelativeLuminance(darkTheme.text), 0.68, "\(themeName) should use light default text in dark mode.")
         }
+    }
+
+    func testBuiltInSyntaxColorsMeetContrastFloorInBothAppearances() {
+        let previousTheme = UserDefaults.standard.string(forKey: "SettingsThemeName")
+        let previousOverrides = UserDefaults.standard.data(forKey: "SettingsThemeHexOverrides")
+        let previousOverridesVersion = UserDefaults.standard.string(forKey: "SettingsThemeOverridesVersion")
+        defer {
+            if let previousTheme {
+                UserDefaults.standard.set(previousTheme, forKey: "SettingsThemeName")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "SettingsThemeName")
+            }
+            if let previousOverrides {
+                UserDefaults.standard.set(previousOverrides, forKey: "SettingsThemeHexOverrides")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "SettingsThemeHexOverrides")
+            }
+            if let previousOverridesVersion {
+                UserDefaults.standard.set(previousOverridesVersion, forKey: "SettingsThemeOverridesVersion")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "SettingsThemeOverridesVersion")
+            }
+        }
+
+        UserDefaults.standard.set("v2", forKey: "SettingsThemeOverridesVersion")
+        UserDefaults.standard.removeObject(forKey: "SettingsThemeHexOverrides")
+
+        for themeName in editorThemeNames {
+            UserDefaults.standard.set(themeName, forKey: "SettingsThemeName")
+            for scheme in [ColorScheme.light, .dark] {
+                let theme = currentEditorTheme(colorScheme: scheme)
+                let tokens: [(String, Color, Double)] = [
+                    ("keyword", theme.syntax.keyword, 4.5),
+                    ("string", theme.syntax.string, 4.5),
+                    ("number", theme.syntax.number, 4.5),
+                    ("type", theme.syntax.type, 4.5),
+                    ("property", theme.syntax.property, 4.5),
+                    ("builtin", theme.syntax.builtin, 4.5),
+                    ("comment", theme.syntax.comment, 3.0)
+                ]
+                for (token, color, minimum) in tokens {
+                    let ratio = wcagContrastRatio(color, theme.background) ?? 0
+                    XCTAssertGreaterThanOrEqual(
+                        ratio, minimum - 0.01,
+                        "\(themeName) \(scheme) \(token) contrast \(ratio) is below \(minimum):1."
+                    )
+                }
+            }
+        }
+    }
+
+    func testReadableSyntaxColorKeepsAlreadyReadableColorsAndUserOverrides() throws {
+        let background = Color(red: 0.06, green: 0.07, blue: 0.09)
+        let readable = Color(red: 0.94, green: 0.94, blue: 0.94)
+        XCTAssertEqual(testColorComponents(readableSyntaxColor(readable, on: background, minimumContrast: 4.5)),
+                       testColorComponents(readable))
+        let pureBlue = Color(red: 0.0, green: 0.243137, blue: 1.0)
+        XCTAssertLessThan(wcagContrastRatio(pureBlue, background) ?? 99, 4.5)
+        XCTAssertGreaterThanOrEqual(wcagContrastRatio(readableSyntaxColor(pureBlue, on: background, minimumContrast: 4.5), background) ?? 0, 4.5)
+
+        let previousTheme = UserDefaults.standard.string(forKey: "SettingsThemeName")
+        let previousOverrides = UserDefaults.standard.data(forKey: "SettingsThemeHexOverrides")
+        let previousOverridesVersion = UserDefaults.standard.string(forKey: "SettingsThemeOverridesVersion")
+        defer {
+            if let previousTheme { UserDefaults.standard.set(previousTheme, forKey: "SettingsThemeName") }
+            else { UserDefaults.standard.removeObject(forKey: "SettingsThemeName") }
+            if let previousOverrides { UserDefaults.standard.set(previousOverrides, forKey: "SettingsThemeHexOverrides") }
+            else { UserDefaults.standard.removeObject(forKey: "SettingsThemeHexOverrides") }
+            if let previousOverridesVersion { UserDefaults.standard.set(previousOverridesVersion, forKey: "SettingsThemeOverridesVersion") }
+            else { UserDefaults.standard.removeObject(forKey: "SettingsThemeOverridesVersion") }
+        }
+        UserDefaults.standard.set("v2", forKey: "SettingsThemeOverridesVersion")
+        UserDefaults.standard.set("Neon Glow", forKey: "SettingsThemeName")
+        UserDefaults.standard.set(
+            try JSONEncoder().encode(["Neon Glow": ["string": "#003EFF", "property": "#123456"]]),
+            forKey: "SettingsThemeHexOverrides"
+        )
+        let theme = currentEditorTheme(colorScheme: .dark)
+        // An explicit user color is kept as chosen, and property reads its own override key.
+        XCTAssertNotEqual(testColorComponents(theme.syntax.property), testColorComponents(theme.syntax.string))
+        XCTAssertLessThan(wcagContrastRatio(theme.syntax.property, theme.background) ?? 99, 4.5)
+        XCTAssertLessThan(wcagContrastRatio(theme.syntax.string, theme.background) ?? 99, 4.5)
     }
 
     func testTextOverrideDoesNotCreateDarkLightModeBackground() throws {

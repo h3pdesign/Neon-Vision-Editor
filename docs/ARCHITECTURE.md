@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-11 (v2.4.1 release-aligned architecture)
+Last updated: 2026-12-13 (v2.4.2 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -8,6 +8,15 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
+
+### v2.4.2 (2026-12-13)
+
+- Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept.
+- In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter.
+- On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display.
+- In Markdown, lines between ``` or ~~~ fences keep code colors on Mac, iPhone and iPad.
+- On iPhone, iPad and Apple Vision Pro, Choose and Reorder Icons is available in every toolbar preset. It switches to Custom, starting from the icons the current preset shows.
+- VoiceOver reads the Project Sidebar, Clear Editor, Insert Template, Welcome Tour and More Actions toolbar buttons by name on iPhone and iPad.
 
 ### v2.4.1 (2026-12-11)
 
@@ -17,14 +26,6 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 - On the Mac, pasting a path copied from Terminal inserts the text instead of trying to open it. Copied files from Finder still open as documents.
 - Stop in the run console now also ends processes the script started, such as a background `sleep` or a server, instead of leaving them running.
 - On the Mac, the sidebar terminal measures its width from the output font, so command output wraps at the panel edge instead of several columns early.
-
-### v2.4.0 (2026-12-09)
-
-- On the Mac, the toolbar has the Editor menu, and the menu bar shows when a document needs attention.
-- Reveal Current File in Project opens the Files sidebar and scrolls to the selected document.
-- Opening a project file centers its row in the Project sidebar when there is room.
-- On the Mac, the Layout and Files pickers in Project Previews get their own row so their selected values stay readable.
-- On the Mac, Dictation and other text input methods keep interim text anchored at the original insertion point or selection.
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

@@ -973,6 +973,10 @@ final class VirtualEditorScrollView: NSScrollView {
         guard didResize || canvas.frame.width <= 1 else { return }
         canvas.recalculateVisualMetrics()
         canvas.setFrameSize(NSSize(width: canvas.contentWidth, height: canvas.logicalHeight))
+        // A resize (window resize, move to another display) changes the visible
+        // fraction without a scroll, and the bounds handler then sees no resize.
+        // Publish here so the minimap viewport marker follows the new geometry.
+        scheduleViewportPublication()
     }
 
     private var visibleViewportSize: CGSize? {

@@ -1396,6 +1396,19 @@
             decoding="async"
             alt="Neon Vision Editor on iPad, Mac, iPhone Duo, iPhone and Apple Watch">
         </picture>
+        <script>
+          // Show one of the two hero variations at random.
+          (function () {
+            if (Math.random() < 0.5) return;
+            var picture = document.currentScript.previousElementSibling;
+            picture.querySelectorAll("source, img").forEach(function (el) {
+              ["srcset", "src"].forEach(function (attr) {
+                var value = el.getAttribute(attr);
+                if (value) el.setAttribute(attr, value.replace(/neon-hero-devices-(\d)/g, "neon-hero-devices-b-$1"));
+              });
+            });
+          })();
+        </script>
       </div>
     </section>
 

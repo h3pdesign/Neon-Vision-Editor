@@ -3188,6 +3188,12 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             NotificationCenter.default.post(name: .markdownFormattingRequested, object: command)
             return
         }
+        if language == "markdown",
+           modifiers == [.command, .shift],
+           let command = EditorCommandSemantics.markdownShiftCommand(for: event.charactersIgnoringModifiers) {
+            NotificationCenter.default.post(name: .markdownFormattingRequested, object: command)
+            return
+        }
         // Arrow keys always carry the function and numeric-pad flags, and
         // Caps Lock is a state, so none of them count as modifiers here.
         let typedModifiers = modifiers.subtracting([.function, .numericPad, .capsLock])
@@ -3400,7 +3406,11 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         case #selector(deleteForward(_:)): deleteForward()
         case #selector(insertNewline(_:)): insertNewline()
         case #selector(insertTab(_:)):
-            if !acceptInlineSuggestion(), !expandEmmetAtCaret() { insertConfiguredIndentation() }
+            if !acceptInlineSuggestion(), !expandEmmetAtCaret(), !moveToAdjacentMarkdownTableCell(backwards: false) {
+                insertConfiguredIndentation()
+            }
+        case #selector(insertBacktab(_:)):
+            if !moveToAdjacentMarkdownTableCell(backwards: true) { super.doCommand(by: selector) }
         case #selector(moveLeft(_:)): moveCaret(-1, extending: false)
         case #selector(moveRight(_:)): moveCaret(1, extending: false)
         case #selector(moveUp(_:)): moveCaretVertically(-1, extending: false)
@@ -4050,9 +4060,21 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         // Terminal, is always inserted as text. Treating text that names an
         // existing path as a file to open swallowed the paste and could leave
         // the window on a document that failed to load (App Store review).
-        guard let text = plainString(from: pasteboard) else { return }
+        let pastedText = plainString(from: pasteboard)
+        if pastedText == nil, !isReadOnly, isMarkdownSyntaxLanguage(language),
+           let imageData = markdownImageData(from: pasteboard) {
+            // A copied screenshot in a Markdown document is saved as an asset.
+            publishClipboardNotification(.pastedMarkdownImageData, value: imageData)
+            return
+        }
+        guard let text = pastedText else { return }
         guard !isReadOnly else { return }
-        let sanitized = EditorTextSanitizer.sanitize(text)
+        var sanitized = EditorTextSanitizer.sanitize(text)
+        if isMarkdownSyntaxLanguage(language), selection.length > 0,
+           let selected = selectedEditorText(),
+           let link = MarkdownEditing.smartLinkPaste(selectedText: selected, pastedText: sanitized) {
+            sanitized = link
+        }
         guard replaceSelection(with: sanitized) else { return }
         revealCaretAfterInsertion()
         publishClipboardNotification(.pastedText, value: sanitized)
@@ -4103,6 +4125,44 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             return attributed.string
         }
         return nil
+    }
+
+    /// PNG data for an image on the pasteboard, such as a copied screenshot.
+    private func markdownImageData(from pasteboard: NSPasteboard) -> Data? {
+        if let png = pasteboard.data(forType: .png) { return png }
+        guard let tiff = pasteboard.data(forType: .tiff),
+              let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
+        return bitmap.representation(using: .png, properties: [:])
+    }
+
+    private func selectedEditorText() -> String? {
+        guard selection.length > 0, selection.length <= 4_096 else { return nil }
+        let local = selection.location - viewportStartUTF16
+        if foldModel.isEmpty, local >= 0, NSMaxRange(selection) <= viewportStartUTF16 + viewportText.utf16.count {
+            return (viewportText as NSString).substring(with: NSRange(location: local, length: selection.length))
+        }
+        guard let document else { return nil }
+        let location = min(max(0, selection.location), document.utf16Length)
+        let length = min(max(0, selection.length), document.utf16Length - location)
+        return try? document.text(inUTF16Range: NSRange(location: location, length: length))
+    }
+
+    /// Tab and Shift-Tab move between Markdown table cells and select the cell.
+    private func moveToAdjacentMarkdownTableCell(backwards: Bool) -> Bool {
+        guard isMarkdownSyntaxLanguage(language), foldModel.isEmpty else { return false }
+        let local = absoluteCaret - viewportStartUTF16
+        guard local >= 0, local <= viewportText.utf16.count,
+              let cell = MarkdownEditing.adjacentTableCell(in: viewportText, from: local, backwards: backwards) else {
+            return false
+        }
+        clearInlineSuggestion()
+        selection = NSRange(location: viewportStartUTF16 + cell.location, length: cell.length)
+        selectionAnchor = selection.location
+        absoluteCaret = NSMaxRange(selection)
+        ensureCaretVisible()
+        publishCaret()
+        needsDisplay = true
+        return true
     }
 
     private func selectAllContent() {

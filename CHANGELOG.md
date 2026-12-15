@@ -6,13 +6,30 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Added
+
+- Markdown preview now uses Apple's swift-markdown (cmark-gfm) parser: nested lists, indented code, nested quotes, multi-paragraph list items, ordered lists that start at any number and reference links render like on GitHub.
+- Markdown preview shows YAML front matter as a collapsible table, and renders footnotes and GitHub alerts (Note, Tip, Important, Warning, Caution).
+- Links in the Markdown preview work: #heading links scroll to the heading, and links to local Markdown files open them in a tab. Headings get GitHub-style ids.
+- Click a task checkbox in the Markdown preview, or press Shift-Command-X in the editor, to check or uncheck tasks.
+- Paste or drop an image into a saved Markdown document to store it in an assets folder next to the document and insert the image link.
+- Markdown > Format Table aligns a table's columns, and Tab and Shift-Tab move between table cells.
+- Pasting a URL over selected text in Markdown creates a link.
+- Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.
+- Selecting text in a Markdown document shows its word count and reading time in the status bar.
+
 ### Changed
+
+- Quick Look for Markdown draws code blocks, nested and task lists, quotes, tables and front matter instead of flattening them into plain paragraphs.
+- The Markdown outline in the sidebar ignores `#` lines inside code blocks and front matter.
 
 - Project Preview cards appear left of the editor by default. A Cards position you picked before is kept, and Settings > Editor > Markdown Project Preview > Cards position still offers left of the editor, left of the Markdown preview and right of the Markdown preview.
 
 ### Maintenance
 
 - Development version 2.4.3 (build 1214), App Store follow-up build.
+- Development version 2.5.0 (build 1215): adds the swift-markdown 0.9.0 package.
+- The `-Werror NoUseUnstructuredThrowingTask` check moved from the CI command lines into the project's Debug settings, so it no longer reaches Swift package targets (it conflicts with their `-suppress-warnings`).
 
 ## [v2.4.3] - 2026-12-15
 

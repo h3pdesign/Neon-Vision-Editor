@@ -951,7 +951,8 @@ class EditorInputTextView: UITextView {
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         if action == #selector(paste(_:)) {
-            return isEditable && (UIPasteboard.general.hasStrings || UIPasteboard.general.hasURLs)
+            return isEditable && (UIPasteboard.general.hasStrings || UIPasteboard.general.hasURLs
+                || (markdownFormattingEnabled && UIPasteboard.general.hasImages))
         }
         return super.canPerformAction(action, withSender: sender)
     }
@@ -1093,7 +1094,8 @@ class EditorInputTextView: UITextView {
         let markdownCommands = markdownFormattingEnabled ? [
             markdownFormattingCommand(input: "b", action: #selector(requestMarkdownBold), title: "Bold"),
             markdownFormattingCommand(input: "i", action: #selector(requestMarkdownItalic), title: "Italic"),
-            markdownFormattingCommand(input: "k", action: #selector(requestMarkdownLink), title: "Link")
+            markdownFormattingCommand(input: "k", action: #selector(requestMarkdownLink), title: "Link"),
+            markdownFormattingCommand(input: "x", modifiers: [.command, .shift], action: #selector(requestMarkdownToggleTask), title: "Toggle Task")
         ] : []
         commands.insert(
             contentsOf: [
@@ -1119,8 +1121,13 @@ class EditorInputTextView: UITextView {
     @objc private func foldAllFromHardwareKeyboard() { structureFolding.foldAll() }
     @objc private func unfoldAllFromHardwareKeyboard() { structureFolding.unfoldAll() }
 
-    private func markdownFormattingCommand(input: String, action: Selector, title: String) -> UIKeyCommand {
-        let command = UIKeyCommand(input: input, modifierFlags: .command, action: action)
+    private func markdownFormattingCommand(
+        input: String,
+        modifiers: UIKeyModifierFlags = .command,
+        action: Selector,
+        title: String
+    ) -> UIKeyCommand {
+        let command = UIKeyCommand(input: input, modifierFlags: modifiers, action: action)
         command.discoverabilityTitle = title
         return command
     }
@@ -1128,6 +1135,7 @@ class EditorInputTextView: UITextView {
     @objc private func requestMarkdownBold() { NotificationCenter.default.post(name: .markdownFormattingRequested, object: "bold") }
     @objc private func requestMarkdownItalic() { NotificationCenter.default.post(name: .markdownFormattingRequested, object: "italic") }
     @objc private func requestMarkdownLink() { NotificationCenter.default.post(name: .markdownFormattingRequested, object: "link") }
+    @objc private func requestMarkdownToggleTask() { NotificationCenter.default.post(name: .markdownFormattingRequested, object: "toggleTask") }
 
     @objc private func selectAllFromHardwareKeyboard() {
         selectAll(nil)
@@ -1180,8 +1188,23 @@ class EditorInputTextView: UITextView {
     override func paste(_ sender: Any?) {
         // Force plain-text fallback so simulator/device paste remains reliable
         // even when the pasteboard advertises rich content first.
+        if markdownFormattingEnabled, !UIPasteboard.general.hasStrings,
+           let image = UIPasteboard.general.image, let data = image.pngData() {
+            // A copied image in a Markdown document is saved as an asset.
+            NotificationCenter.default.post(
+                name: .pastedMarkdownImageData,
+                object: data,
+                userInfo: [EditorCommandUserInfo.sourceTextView: self]
+            )
+            return
+        }
         if let raw = UIPasteboard.general.string, !raw.isEmpty {
-            let sanitized = EditorTextSanitizer.sanitize(raw)
+            var sanitized = EditorTextSanitizer.sanitize(raw)
+            if markdownFormattingEnabled, selectedRange.length > 0, selectedRange.length <= 4_096,
+               let selected = (text as NSString?)?.substring(with: selectedRange),
+               let link = MarkdownEditing.smartLinkPaste(selectedText: selected, pastedText: sanitized) {
+                sanitized = link
+            }
             if let selection = selectedTextRange {
                 replace(selection, withText: sanitized)
             } else {

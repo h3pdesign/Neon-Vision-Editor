@@ -362,14 +362,34 @@ extension ContentView {
     private var selectionStatusText: String? {
         guard !currentSelectionSnapshotText.isEmpty else { return nil }
         let lines = selectionLineCount(for: currentSelectionSnapshotText)
+        let base: String
         if lines > 1 {
-            return String.localizedStringWithFormat(NSLocalizedString("Sel: %lld lines", comment: "Selection status"), Int64(lines))
+            base = String.localizedStringWithFormat(NSLocalizedString("Sel: %lld lines", comment: "Selection status"), Int64(lines))
+        } else {
+            let count = currentSelectionSnapshotText.count
+            let format = count == 1
+                ? NSLocalizedString("Sel: %lld char", comment: "Selection status")
+                : NSLocalizedString("Sel: %lld chars", comment: "Selection status")
+            base = String.localizedStringWithFormat(format, Int64(count))
         }
-        let count = currentSelectionSnapshotText.count
-        let format = count == 1
-            ? NSLocalizedString("Sel: %lld char", comment: "Selection status")
-            : NSLocalizedString("Sel: %lld chars", comment: "Selection status")
-        return String.localizedStringWithFormat(format, Int64(count))
+        guard let reading = markdownSelectionReadingText else { return base }
+        return "\(base), \(reading)"
+    }
+
+    /// Word count and reading time of the selection in Markdown documents.
+    private var markdownSelectionReadingText: String? {
+        guard currentLanguage == "markdown",
+              currentSelectionSnapshotText.utf16.count <= 500_000 else { return nil }
+        let words = EditorViewModel.wordCount(for: currentSelectionSnapshotText)
+        guard words > 1 else { return nil }
+        let minutes = MarkdownEditing.readingMinutes(forWordCount: words)
+        let wordText = String.localizedStringWithFormat(
+            NSLocalizedString("%lld words", comment: "Selection word count"), Int64(words)
+        )
+        let minuteText = String.localizedStringWithFormat(
+            NSLocalizedString("%lld min read", comment: "Selection reading time"), Int64(minutes)
+        )
+        return "\(wordText), \(minuteText)"
     }
 
     private func selectionLineCount(for text: String) -> Int {

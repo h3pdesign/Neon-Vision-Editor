@@ -71,6 +71,18 @@ extension ContentView {
             defaultFilename: markdownPDFExportFilename
         ) { result in
             if case .failure(let error) = result {
+                markdownExportErrorTitle = "PDF Export Failed"
+                markdownPDFExportErrorMessage = error.localizedDescription
+            }
+        }
+        .fileExporter(
+            isPresented: $showMarkdownHTMLExporter,
+            document: markdownHTMLExportDocument,
+            contentType: .html,
+            defaultFilename: markdownHTMLExportFilename
+        ) { result in
+            if case .failure(let error) = result {
+                markdownExportErrorTitle = "HTML Export Failed"
                 markdownPDFExportErrorMessage = error.localizedDescription
             }
         }
@@ -146,6 +158,9 @@ extension ContentView {
         Menu {
             Button(action: { exportMarkdownPreviewPDF() }) {
                 Label(NSLocalizedString("Export PDF", comment: ""), systemImage: "square.and.arrow.down")
+            }
+            Button(action: { exportMarkdownPreviewHTMLFile() }) {
+                Label(NSLocalizedString("Export HTML", comment: ""), systemImage: "chevron.left.slash.chevron.right")
             }
 
             Menu {
@@ -527,6 +542,12 @@ extension ContentView {
     @ViewBuilder
     private var markdownPreviewMoreActionsMenu: some View {
         Menu {
+            Button {
+                exportMarkdownPreviewHTMLFile()
+            } label: {
+                Label(NSLocalizedString("Export HTML", comment: ""), systemImage: "chevron.left.slash.chevron.right")
+            }
+
             Button {
                 copyMarkdownPreviewHTML()
             } label: {

@@ -1082,9 +1082,13 @@ struct ContentView: View {
     @State var iosExportContentType: UTType = .text
     @State var iosExportTabID: UUID? = nil
     @State var showMarkdownPDFExporter: Bool = false
+    @State var showMarkdownHTMLExporter: Bool = false
+    @State var markdownHTMLExportDocument: HTMLExportDocument = HTMLExportDocument()
+    @State var markdownHTMLExportFilename: String = "Markdown-Preview.html"
     @State var markdownPDFExportDocument: PDFExportDocument = PDFExportDocument()
     @State var markdownPDFExportFilename: String = "Markdown-Preview.pdf"
     @State var markdownPDFExportErrorMessage: String?
+    @State var markdownExportErrorTitle: String = "PDF Export Failed"
     @State var markdownPreviewActionStatusMessage: String = ""
     @State var markdownPreviewActionStatusToken: UUID = UUID()
     @State var showQuickSwitcher: Bool = false
@@ -2397,6 +2401,15 @@ struct ContentView: View {
 
         let viewWithDroppedFileLoadEvents = AnyView(
             viewWithClipboardEvents
+            .onReceive(NotificationCenter.default.publisher(for: .markdownPreviewToggleTaskRequested)) { notif in
+                handleMarkdownPreviewToggleTaskNotification(notif)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .markdownPreviewOpenLocalDocument)) { notif in
+                handleMarkdownPreviewOpenLocalDocumentNotification(notif)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .pastedMarkdownImageData)) { notif in
+                handlePastedMarkdownImageNotification(notif)
+            }
             .onReceive(NotificationCenter.default.publisher(for: .droppedFileLoadStarted)) { notif in
                 droppedFileLoadInProgress = true
                 droppedFileProgressDeterminate = (notif.userInfo?["isDeterminate"] as? Bool) ?? true
@@ -2528,6 +2541,13 @@ struct ContentView: View {
             urls = list
         }
         guard !urls.isEmpty else { return }
+        if currentLanguage == "markdown",
+           viewModel.selectedTab?.fileURL != nil,
+           urls.allSatisfy(MarkdownEditing.isImageFile) {
+            // Images pasted or dropped into a saved Markdown document become assets.
+            insertMarkdownImageFiles(urls)
+            return
+        }
         for url in urls {
             viewModel.openFile(url: url)
         }
@@ -2535,6 +2555,28 @@ struct ContentView: View {
             updateLargeFileModeForCurrentContext()
             scheduleHighlightRefresh()
         }
+    }
+
+    private func handleMarkdownPreviewToggleTaskNotification(_ notif: Notification) {
+        guard let line = notif.userInfo?[EditorCommandUserInfo.lineNumber] as? Int,
+              let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
+              documentID == viewModel.selectedTab?.id else { return }
+        toggleMarkdownTaskFromPreview(line: line)
+    }
+
+    private func handleMarkdownPreviewOpenLocalDocumentNotification(_ notif: Notification) {
+        guard let url = notif.userInfo?[EditorCommandUserInfo.fileURL] as? URL,
+              let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
+              documentID == viewModel.selectedTab?.id else { return }
+        _ = viewModel.openFile(url: url)
+    }
+
+    private func handlePastedMarkdownImageNotification(_ notif: Notification) {
+#if os(macOS)
+        guard matchesClipboardWindow(notif) else { return }
+#endif
+        guard currentLanguage == "markdown", let data = notif.object as? Data else { return }
+        insertMarkdownImages([(data: data, fileExtension: "png", name: nil)])
     }
 
     private func handleDroppedFileNotification(_ notif: Notification) {
@@ -3544,7 +3586,7 @@ struct ContentView: View {
                 Text(whitespaceInspectorMessage ?? "")
             }
             .alert(
-                "PDF Export Failed",
+                LocalizedStringKey(markdownExportErrorTitle),
                 isPresented: Binding(
                     get: { markdownPDFExportErrorMessage != nil },
                     set: { if !$0 { markdownPDFExportErrorMessage = nil } }

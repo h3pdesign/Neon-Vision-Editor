@@ -2370,3 +2370,14 @@
 "Left of Editor" = "エディタの左側";
 "Project Folder" = "プロジェクトフォルダ";
 "%lld files" = "%lld 個のファイル";
+"Toggle Task" = "タスクを切り替え";
+"Format Table" = "表を整形";
+"Export HTML" = "HTMLを書き出す";
+"Export Markdown Preview as HTML" = "MarkdownプレビューをHTMLとして書き出す";
+"Markdown Preview Exported HTML: %@" = "MarkdownプレビューをHTMLで書き出しました: %@";
+"HTML Export Failed" = "HTMLの書き出しに失敗しました";
+"Image Not Added" = "画像を追加できませんでした";
+"Save the document before adding images." = "画像を追加する前に書類を保存してください。";
+"Couldn't save the image next to the document. Open its folder as a project to allow this." = "書類の横に画像を保存できませんでした。許可するには、そのフォルダをプロジェクトとして開いてください。";
+"%lld words" = "%lld 語";
+"%lld min read" = "約%lld分で読めます";

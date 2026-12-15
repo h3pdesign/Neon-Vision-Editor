@@ -677,6 +677,14 @@ extension ContentView {
     var maxPersistedDraftUTF16Length: Int { 1_000_000 }
     var maxPersistedDraftTotalUTF16Length: Int { 4_000_000 }
 
+    /// Changes whenever a dirty tab's content or name changes, so renaming an
+    /// unsaved tab rewrites its draft snapshot (#1232).
+    static func unsavedDraftSignature(for dirtyTabs: [TabData]) -> String {
+        dirtyTabs.isEmpty
+            ? "clean"
+            : dirtyTabs.map { "\($0.id.uuidString):\($0.contentRevision):\($0.name)" }.joined(separator: "|")
+    }
+
     func persistUnsavedDraftSnapshotIfNeeded() {
 #if os(macOS)
         if MacDocumentWindowTabs.shared.isTerminating { return }
@@ -687,9 +695,7 @@ extension ContentView {
         }
         let defaults = UserDefaults.standard
         let dirtyTabs = sessionDocumentTabs.filter(\.isDirty)
-        let signature = dirtyTabs.isEmpty
-            ? "clean"
-            : dirtyTabs.map { "\($0.id.uuidString):\($0.contentRevision)" }.joined(separator: "|")
+        let signature = Self.unsavedDraftSignature(for: dirtyTabs)
         guard signature != lastPersistedDraftSignature else { return }
         lastPersistedDraftSignature = signature
         var registry = defaults.stringArray(forKey: unsavedDraftSnapshotRegistryKey) ?? []

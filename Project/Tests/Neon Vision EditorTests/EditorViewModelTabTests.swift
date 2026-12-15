@@ -595,6 +595,16 @@ final class EditorViewModelTabTests: XCTestCase {
         XCTAssertEqual(tab.name, "Queries", "An empty name keeps the current one")
     }
 
+    func testRenamingAnUnsavedTabChangesItsDraftSignature() throws {
+        let model = EditorViewModel()
+        let tab = try XCTUnwrap(model.selectedTab)
+        model.updateTabContent(tabID: tab.id, content: "draft")
+        let before = ContentView.unsavedDraftSignature(for: [tab])
+        model.renameTab(tabID: tab.id, newName: "Queries")
+        XCTAssertNotEqual(ContentView.unsavedDraftSignature(for: [tab]), before,
+                          "A rename without an edit must still rewrite the draft snapshot")
+    }
+
     func testSavedAndRestoredTabsKeepTheirNames() throws {
         let model = EditorViewModel()
         model.restoreTabsFromSnapshot([

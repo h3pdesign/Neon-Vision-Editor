@@ -2360,11 +2360,11 @@
 "Reopen Tabs" = "タブを再度開く";
 "On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first." = "Mac では「ファイル」>「閉じたタブを再度開く」（Shift＋Command＋T）で、閉じたファイルを新しい順に開き直せます。";
 "On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them." = "Mac では「エディタ」>「ブックマーク」で Command＋F2 で行に印を付け、F2 と Shift＋F2 で行き来できます。";
-"On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows the selection from a word to quotes, brackets, the line and the whole document." = "Mac では「選択範囲を拡大」（Control＋Shift＋Command＋右矢印）で、選択範囲を単語から引用符、括弧、行、書類全体へと広げられます。";
+"On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document." = "Mac では「選択範囲を拡大」（Control＋Shift＋Command＋右矢印）で、選択範囲を単語から括弧、行、書類全体へと広げられます。";
 "On the Mac, a column guide at 80, 100 or 120 characters shows where long lines begin (Settings > Editor)." = "Mac では 80、100、120 文字の位置に列ガイドを表示して、長い行の始まりを示せます（「設定」>「エディタ」）。";
 "Reopen Tabs: On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first." = "タブを再度開く: Mac では「ファイル」>「閉じたタブを再度開く」（Shift＋Command＋T）で、閉じたファイルを新しい順に開き直せます。";
 "Bookmarks: On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them." = "ブックマーク: Mac では「エディタ」>「ブックマーク」で Command＋F2 で行に印を付け、F2 と Shift＋F2 で行き来できます。";
-"Expand Selection: On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows the selection from a word to quotes, brackets, the line and the whole document." = "選択範囲を拡大: Mac では「選択範囲を拡大」（Control＋Shift＋Command＋右矢印）で、選択範囲を単語から引用符、括弧、行、書類全体へと広げられます。";
+"Expand Selection: On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document." = "選択範囲を拡大: Mac では「選択範囲を拡大」（Control＋Shift＋Command＋右矢印）で、選択範囲を単語から括弧、行、書類全体へと広げられます。";
 "Column Guide: On the Mac, a column guide at 80, 100 or 120 characters shows where long lines begin (Settings > Editor)." = "列ガイド: Mac では 80、100、120 文字の位置に列ガイドを表示して、長い行の始まりを示せます（「設定」>「エディタ」）。";
 "Left of editor" = "エディタの左側";
 "Left of Editor" = "エディタの左側";

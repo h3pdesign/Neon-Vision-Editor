@@ -44,6 +44,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 - Development version 2.5.0 (build 1215): adds the swift-markdown 0.9.0 package.
 - Development version 2.5.0 (build 1216): Project Preview marks cards of open tabs.
+- Development version 2.5.0 (build 1217): the Welcome Tour shows the 2.5.0 release page, for the early iOS App Store release.
 - The `-Werror NoUseUnstructuredThrowingTask` check moved from the CI command lines into the project's Debug settings, so it no longer reaches Swift package targets (it conflicts with their `-suppress-warnings`).
 
 ## [v2.4.3] - 2026-12-15

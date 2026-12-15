@@ -319,7 +319,7 @@ struct NeonSettingsView: View {
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewEnabled) private var markdownProjectPreviewEnabled: Bool = true
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewMode) private var markdownProjectPreviewModeRaw: String = MarkdownProjectPreviewMode.grid.rawValue
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewContentFilter) private var markdownProjectPreviewContentFilterRaw: String = MarkdownProjectPreviewContentFilter.markdown.rawValue
-    @AppStorage(SettingsPreferenceKey.markdownProjectPreviewPlacement) private var markdownProjectPreviewPlacementRaw: String = MarkdownProjectPreviewPlacement.trailing.rawValue
+    @AppStorage(SettingsPreferenceKey.markdownProjectPreviewPlacement) private var markdownProjectPreviewPlacementRaw: String = MarkdownProjectPreviewPlacement.defaultPlacement.rawValue
     @AppStorage(SettingsPreferenceKey.markdownPreviewSynchronousScroll) private var markdownPreviewSynchronousScroll: Bool = false
 
     // MARK: - Theme Persistence Helpers

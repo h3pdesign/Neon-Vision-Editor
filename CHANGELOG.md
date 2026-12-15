@@ -6,6 +6,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Changed
+
+- Project Preview cards appear left of the editor by default. A Cards position you picked before is kept, and Settings > Editor > Markdown Project Preview > Cards position still offers left of the editor, left of the Markdown preview and right of the Markdown preview.
+
+### Maintenance
+
+- Development version 2.4.3 (build 1214), App Store follow-up build.
+
 ## [v2.4.3] - 2026-12-15
 
 ### Why Upgrade

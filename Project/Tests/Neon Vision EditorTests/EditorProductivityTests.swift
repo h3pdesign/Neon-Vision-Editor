@@ -175,6 +175,14 @@ final class EditorProductivityTests: XCTestCase {
 
     // MARK: Project preview folders
 
+    func testProjectPreviewCardsDefaultToLeftOfEditorAndKeepAStoredChoice() {
+        XCTAssertEqual(MarkdownProjectPreviewPlacement.defaultPlacement, .editorLeading)
+        XCTAssertEqual(MarkdownProjectPreviewPlacement.resolved(""), .editorLeading)
+        XCTAssertEqual(MarkdownProjectPreviewPlacement.resolved("unknown"), .editorLeading)
+        XCTAssertEqual(MarkdownProjectPreviewPlacement.resolved(MarkdownProjectPreviewPlacement.trailing.rawValue), .trailing)
+        XCTAssertEqual(MarkdownProjectPreviewPlacement.resolved(MarkdownProjectPreviewPlacement.leading.rawValue), .leading)
+    }
+
     private func card(_ relativePath: String, modified: TimeInterval = 0) -> MarkdownProjectPreviewCardData {
         MarkdownProjectPreviewCardData(
             id: "/project/" + relativePath, url: URL(fileURLWithPath: "/project/" + relativePath),

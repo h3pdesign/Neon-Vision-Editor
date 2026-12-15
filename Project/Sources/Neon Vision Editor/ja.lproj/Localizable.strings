@@ -2402,3 +2402,4 @@
 "Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "タスクのチェック: プレビューでチェックボックスをクリックするか、エディタで Shift-Command-X を押すとタスクをチェックできます。";
 "Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "画像の貼り付け: 保存済みの Markdown 書類に画像をペーストまたはドロップすると、assets フォルダに保存されリンクが挿入されます。";
 "Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "表を整形: Markdown > 表を整形 で表の列をそろえます。Mac では Tab と Shift-Tab でセル間を移動できます。";
+"Open in Tab" = "タブで開いています";

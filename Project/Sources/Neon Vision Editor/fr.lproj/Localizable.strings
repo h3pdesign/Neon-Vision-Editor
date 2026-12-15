@@ -2402,3 +2402,4 @@
 "Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "Cases de tâches: Cochez une tâche en cliquant sur sa case dans l’aperçu, ou avec Maj-Commande-X dans l’éditeur.";
 "Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "Coller des images: Collez ou déposez une image dans un document Markdown enregistré : elle est rangée dans assets et son lien est inséré.";
 "Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Formater le tableau: Markdown > Formater le tableau aligne les colonnes et, sur Mac, Tab et Maj-Tab passent d’une cellule à l’autre.";
+"Open in Tab" = "Ouvert dans un onglet";

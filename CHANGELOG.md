@@ -23,6 +23,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs.
 - Headings in the Markdown preview get GitHub-style ids, so links to them match GitHub.
 - Project Preview cards appear left of the editor by default. A Cards position you picked before is kept, and Settings > Editor > Markdown Project Preview > Cards position still offers left of the editor, left of the Markdown preview and right of the Markdown preview.
+- Project Preview cards of files that are open in a tab are tinted and show an Open in Tab badge, for Markdown and PDF cards alike.
+- Project Preview shows the project folder and its top-level folders in a larger, bold heading, with a divider and extra space before each one.
 
 ### Fixes
 
@@ -41,6 +43,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 ### Maintenance
 
 - Development version 2.5.0 (build 1215): adds the swift-markdown 0.9.0 package.
+- Development version 2.5.0 (build 1216): Project Preview marks cards of open tabs.
 - The `-Werror NoUseUnstructuredThrowingTask` check moved from the CI command lines into the project's Debug settings, so it no longer reaches Swift package targets (it conflicts with their `-suppress-warnings`).
 
 ## [v2.4.3] - 2026-12-15

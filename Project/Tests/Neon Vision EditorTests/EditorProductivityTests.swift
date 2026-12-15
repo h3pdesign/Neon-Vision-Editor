@@ -183,6 +183,25 @@ final class EditorProductivityTests: XCTestCase {
         XCTAssertEqual(MarkdownProjectPreviewPlacement.resolved(MarkdownProjectPreviewPlacement.leading.rawValue), .leading)
     }
 
+    func testProjectPreviewMarksCardsOfFilesOpenInTabs() {
+        let openPaths = MarkdownProjectPreviewCardData.openTabPaths(from: [
+            URL(fileURLWithPath: "/project/docs/../README.md"),
+            URL(fileURLWithPath: "/project/manual.pdf"),
+            nil
+        ])
+        XCTAssertTrue(card("README.md").isOpen(inTabPaths: openPaths))
+        XCTAssertTrue(card("manual.pdf").isOpen(inTabPaths: openPaths))
+        XCTAssertFalse(card("docs/guide.md").isOpen(inTabPaths: openPaths))
+        XCTAssertFalse(card("README.md").isOpen(inTabPaths: []))
+    }
+
+    func testProjectPreviewMainFoldersAreRootAndTopLevelFolders() {
+        let sections = MarkdownProjectPreviewFolderSection.sections(for: [
+            card("README.md"), card("docs/a.md"), card("docs/guides/b.md")
+        ])
+        XCTAssertEqual(sections.map(\.isMainFolder), [true, true, false])
+    }
+
     private func card(_ relativePath: String, modified: TimeInterval = 0) -> MarkdownProjectPreviewCardData {
         MarkdownProjectPreviewCardData(
             id: "/project/" + relativePath, url: URL(fileURLWithPath: "/project/" + relativePath),

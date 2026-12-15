@@ -32,7 +32,7 @@ Markdown, rendered like on GitHub:
 • Links in the preview work: #heading links scroll, and links to local Markdown files open in a tab.
 • Check tasks by tapping their box in the preview.
 • Paste an image into a saved Markdown document to store it in an assets folder and insert its link.
-• Markdown > Format Table aligns columns; with a keyboard, Tab and Shift-Tab move between cells.
+• Markdown > Format Table aligns columns.
 • Paste a URL over selected text to make a link.
 • Export the preview as an HTML file.
 • Selected text shows its word count and reading time.

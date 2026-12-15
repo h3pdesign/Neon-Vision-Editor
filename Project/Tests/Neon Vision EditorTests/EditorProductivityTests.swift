@@ -94,6 +94,16 @@ final class EditorProductivityTests: XCTestCase {
         XCTAssertNil(EditorSelectionExpansion.expandedRange(in: "" as NSString, from: NSRange(location: 0, length: 0)))
     }
 
+    func testExpandSelectionStaysFastWithManyUnmatchedBrackets() {
+        let text = String(repeating: "(", count: 16_000) + "word" as NSString
+        let start = Date()
+        let expanded = EditorSelectionExpansion.expandedRange(
+            in: text, from: NSRange(location: text.length - 2, length: 0))
+        let elapsed = Date().timeIntervalSince(start)
+        XCTAssertEqual(expanded.map { text.substring(with: $0) }, "word")
+        XCTAssertLessThan(elapsed, 1.0, "Expanding took \(elapsed) s")
+    }
+
     func testShrinkSelectionWalksBackOnlyThroughExpandSteps() {
         var history = EditorSelectionExpansion.History()
         let caret = NSRange(location: 3, length: 0)

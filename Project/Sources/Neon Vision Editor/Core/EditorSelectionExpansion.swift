@@ -6,6 +6,9 @@ import Foundation
 enum EditorSelectionExpansion {
     /// Bracket scans stop after this many UTF-16 units in each direction.
     static let bracketScanLimit = 200_000
+    /// All bracket scans of one expansion together read at most this many
+    /// UTF-16 units, so many unmatched openers cannot make the work quadratic.
+    static let bracketScanBudget = 400_000
 
     private static let openers: [unichar: unichar] = [0x28: 0x29, 0x5B: 0x5D, 0x7B: 0x7D] // ( [ {
     private static let closers: [unichar: unichar] = [0x29: 0x28, 0x5D: 0x5B, 0x7D: 0x7B]
@@ -131,15 +134,18 @@ enum EditorSelectionExpansion {
         let lowerBound = max(0, selection.location - bracketScanLimit)
         let upperBound = min(text.length, NSMaxRange(selection) + bracketScanLimit)
         var pendingClosers: [unichar] = []
+        var budget = bracketScanBudget
         var index = selection.location - 1
-        while index >= lowerBound, ranges.count < 8 {
+        while index >= lowerBound, ranges.count < 8, budget > 0 {
+            budget -= 1
             let character = text.character(at: index)
             if closers[character] != nil {
                 pendingClosers.append(character)
             } else if let closer = openers[character] {
                 if let last = pendingClosers.last {
                     if last == closer { pendingClosers.removeLast() }
-                } else if let close = matchingCloser(for: index, closer: closer, in: text, upperBound: upperBound),
+                } else if let close = matchingCloser(for: index, closer: closer, in: text,
+                                                     upperBound: upperBound, budget: &budget),
                           close >= NSMaxRange(selection) {
                     ranges.append(NSRange(location: index + 1, length: close - index - 1))
                     ranges.append(NSRange(location: index, length: close - index + 1))
@@ -150,10 +156,13 @@ enum EditorSelectionExpansion {
         return ranges
     }
 
-    private static func matchingCloser(for open: Int, closer: unichar, in text: NSString, upperBound: Int) -> Int? {
+    private static func matchingCloser(
+        for open: Int, closer: unichar, in text: NSString, upperBound: Int, budget: inout Int
+    ) -> Int? {
         var stack: [unichar] = []
         var index = open + 1
-        while index < upperBound {
+        while index < upperBound, budget > 0 {
+            budget -= 1
             let character = text.character(at: index)
             if let expected = openers[character] {
                 stack.append(expected)

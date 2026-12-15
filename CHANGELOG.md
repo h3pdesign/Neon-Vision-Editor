@@ -6,30 +6,42 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
-### Added
+### Why Upgrade
 
-- Markdown preview now uses Apple's swift-markdown (cmark-gfm) parser: nested lists, indented code, nested quotes, multi-paragraph list items, ordered lists that start at any number and reference links render like on GitHub.
-- Markdown preview shows YAML front matter as a collapsible table, and renders footnotes and GitHub alerts (Note, Tip, Important, Warning, Caution).
-- Links in the Markdown preview work: #heading links scroll to the heading, and links to local Markdown files open them in a tab. Headings get GitHub-style ids.
-- Click a task checkbox in the Markdown preview, or press Shift-Command-X in the editor, to check or uncheck tasks.
-- Paste or drop an image into a saved Markdown document to store it in an assets folder next to the document and insert the image link.
-- Markdown > Format Table aligns a table's columns, and Tab and Shift-Tab move between table cells.
-- Pasting a URL over selected text in Markdown creates a link.
+- The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
+- The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.
+- Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab.
+- Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor.
+- Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link.
+- Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells.
+
+### Highlights
+
 - Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.
+- Pasting a URL over selected text in Markdown creates a link.
 - Selecting text in a Markdown document shows its word count and reading time in the status bar.
-- Project Preview cards of files that are open in a tab are tinted and show an Open in Tab badge, for Markdown and PDF cards alike.
-
-### Changed
-
-- Project Preview shows the project folder and its top-level folders in a larger, bold heading, with a divider and extra space before each one.
-- Quick Look for Markdown draws code blocks, nested and task lists, quotes, tables and front matter instead of flattening them into plain paragraphs.
-- The Markdown outline in the sidebar ignores `#` lines inside code blocks and front matter.
-
+- Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs.
+- Headings in the Markdown preview get GitHub-style ids, so links to them match GitHub.
 - Project Preview cards appear left of the editor by default. A Cards position you picked before is kept, and Settings > Editor > Markdown Project Preview > Cards position still offers left of the editor, left of the Markdown preview and right of the Markdown preview.
+- Project Preview cards of files that are open in a tab are tinted and show an Open in Tab badge, for Markdown and PDF cards alike.
+- Project Preview shows the project folder and its top-level folders in a larger, bold heading, with a divider and extra space before each one.
+
+### Fixes
+
+- The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep their structure.
+- Ordered lists keep their start number in the Markdown preview and in exports.
+- The Markdown outline in the sidebar no longer lists `#` lines inside code blocks or front matter as headings.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
 
 ### Maintenance
 
-- Development version 2.4.3 (build 1214), App Store follow-up build.
 - Development version 2.5.0 (build 1215): adds the swift-markdown 0.9.0 package.
 - Development version 2.5.0 (build 1216): Project Preview marks cards of open tabs.
 - The `-Werror NoUseUnstructuredThrowingTask` check moved from the CI command lines into the project's Debug settings, so it no longer reaches Swift package targets (it conflicts with their `-suppress-warnings`).

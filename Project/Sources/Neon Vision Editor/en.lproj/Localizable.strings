@@ -2381,4 +2381,25 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "Couldn't save the image next to the document. Open its folder as a project to allow this.";
 "%lld words" = "%lld words";
 "%lld min read" = "%lld min read";
+
+/* v2.5.0 release highlights */
+"Markdown Parser" = "Markdown Parser";
+"Alerts and Footnotes" = "Alerts and Footnotes";
+"Preview Links" = "Preview Links";
+"Task Checkboxes" = "Task Checkboxes";
+"Image Paste" = "Image Paste";
+"What’s New in v2.5.0" = "What’s New in v2.5.0";
+"Release highlights for v2.5.0." = "Release highlights for v2.5.0.";
+"The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.";
+"The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.";
+"Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab.";
+"Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor.";
+"Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link.";
+"Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells.";
+"Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.";
+"Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.";
+"Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab.";
+"Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor.";
+"Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link.";
+"Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells.";
 "Open in Tab" = "Open in Tab";

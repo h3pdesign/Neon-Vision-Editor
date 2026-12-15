@@ -2381,4 +2381,25 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "Billedet kunne ikke gemmes ved siden af dokumentet. Åbn mappen som et projekt for at tillade det.";
 "%lld words" = "%lld ord";
 "%lld min read" = "%lld min. læsning";
+
+/* v2.5.0 release highlights */
+"Markdown Parser" = "Markdown-parser";
+"Alerts and Footnotes" = "Advarsler og fodnoter";
+"Preview Links" = "Links i eksemplet";
+"Task Checkboxes" = "Afkryds opgaver";
+"Image Paste" = "Indsæt billeder";
+"What’s New in v2.5.0" = "Nyt i v2.5.0";
+"Release highlights for v2.5.0." = "De vigtigste nyheder i v2.5.0.";
+"The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown-eksemplet bruger Apples swift-markdown-parser, så indlejrede lister, citater og kode vises som på GitHub.";
+"The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Markdown-eksemplet viser fodnoter, GitHub-advarsler som Note og Warning samt YAML front matter.";
+"Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Links i Markdown-eksemplet virker: #overskrift-links ruller, og links til lokale Markdown-filer åbnes i en fane.";
+"Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "Afkryds en opgave ved at klikke på dens felt i eksemplet eller med Skift-Kommando-X i editoren.";
+"Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "Indsæt eller træk et billede ind i et gemt Markdown-dokument for at gemme det i mappen assets og indsætte et link.";
+"Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Markdown > Formatér tabel justerer tabellens kolonner, og på Mac flytter Tab og Skift-Tab mellem cellerne.";
+"Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown-parser: Markdown-eksemplet bruger Apples swift-markdown-parser, så indlejrede lister, citater og kode vises som på GitHub.";
+"Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Advarsler og fodnoter: Markdown-eksemplet viser fodnoter, GitHub-advarsler som Note og Warning samt YAML front matter.";
+"Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Links i eksemplet: Links i Markdown-eksemplet virker: #overskrift-links ruller, og links til lokale Markdown-filer åbnes i en fane.";
+"Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "Afkryds opgaver: Afkryds en opgave ved at klikke på dens felt i eksemplet eller med Skift-Kommando-X i editoren.";
+"Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "Indsæt billeder: Indsæt eller træk et billede ind i et gemt Markdown-dokument for at gemme det i mappen assets og indsætte et link.";
+"Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Formatér tabel: Markdown > Formatér tabel justerer tabellens kolonner, og på Mac flytter Tab og Skift-Tab mellem cellerne.";
 "Open in Tab" = "Åben i fane";

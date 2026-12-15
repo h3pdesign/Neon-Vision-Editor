@@ -2381,4 +2381,25 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "書類の横に画像を保存できませんでした。許可するには、そのフォルダをプロジェクトとして開いてください。";
 "%lld words" = "%lld 語";
 "%lld min read" = "約%lld分で読めます";
+
+/* v2.5.0 release highlights */
+"Markdown Parser" = "Markdown パーサ";
+"Alerts and Footnotes" = "アラートと脚注";
+"Preview Links" = "プレビューのリンク";
+"Task Checkboxes" = "タスクのチェック";
+"Image Paste" = "画像の貼り付け";
+"What’s New in v2.5.0" = "v2.5.0 の新機能";
+"Release highlights for v2.5.0." = "v2.5.0 の主な新機能。";
+"The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown プレビューは Apple の swift-markdown パーサを使い、入れ子のリスト、引用、コードを GitHub と同じように表示します。";
+"The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Markdown プレビューは脚注、Note や Warning などの GitHub アラート、YAML フロントマターを表示します。";
+"Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Markdown プレビューのリンクが機能します。#見出しリンクはスクロールし、ローカルの Markdown ファイルはタブで開きます。";
+"Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "プレビューでチェックボックスをクリックするか、エディタで Shift-Command-X を押すとタスクをチェックできます。";
+"Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "保存済みの Markdown 書類に画像をペーストまたはドロップすると、assets フォルダに保存されリンクが挿入されます。";
+"Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Markdown > 表を整形 で表の列をそろえます。Mac では Tab と Shift-Tab でセル間を移動できます。";
+"Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown パーサ: Markdown プレビューは Apple の swift-markdown パーサを使い、入れ子のリスト、引用、コードを GitHub と同じように表示します。";
+"Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "アラートと脚注: Markdown プレビューは脚注、Note や Warning などの GitHub アラート、YAML フロントマターを表示します。";
+"Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "プレビューのリンク: Markdown プレビューのリンクが機能します。#見出しリンクはスクロールし、ローカルの Markdown ファイルはタブで開きます。";
+"Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "タスクのチェック: プレビューでチェックボックスをクリックするか、エディタで Shift-Command-X を押すとタスクをチェックできます。";
+"Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "画像の貼り付け: 保存済みの Markdown 書類に画像をペーストまたはドロップすると、assets フォルダに保存されリンクが挿入されます。";
+"Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "表を整形: Markdown > 表を整形 で表の列をそろえます。Mac では Tab と Shift-Tab でセル間を移動できます。";
 "Open in Tab" = "タブで開いています";

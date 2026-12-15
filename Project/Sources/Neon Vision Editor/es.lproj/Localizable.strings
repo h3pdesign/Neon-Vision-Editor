@@ -2381,4 +2381,25 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "No se pudo guardar la imagen junto al documento. Abre su carpeta como proyecto para permitirlo.";
 "%lld words" = "%lld palabras";
 "%lld min read" = "%lld min de lectura";
+
+/* v2.5.0 release highlights */
+"Markdown Parser" = "Analizador Markdown";
+"Alerts and Footnotes" = "Alertas y notas";
+"Preview Links" = "Enlaces en la vista";
+"Task Checkboxes" = "Casillas de tareas";
+"Image Paste" = "Pegar imágenes";
+"What’s New in v2.5.0" = "Novedades de la v2.5.0";
+"Release highlights for v2.5.0." = "Lo más destacado de la v2.5.0.";
+"The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "La vista previa de Markdown usa el analizador swift-markdown de Apple: listas anidadas, citas y código se ven como en GitHub.";
+"The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "La vista previa de Markdown muestra notas al pie, alertas de GitHub como Note y Warning, y front matter YAML.";
+"Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Los enlaces de la vista previa funcionan: los enlaces #título se desplazan y los archivos Markdown locales se abren en una pestaña.";
+"Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "Marca una tarea haciendo clic en su casilla en la vista previa, o con Mayúsculas-Comando-X en el editor.";
+"Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "Pega o arrastra una imagen a un documento Markdown guardado para guardarla en la carpeta assets e insertar su enlace.";
+"Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Markdown > Formatear tabla alinea las columnas y, en el Mac, Tab y Mayúsculas-Tab pasan de una celda a otra.";
+"Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Analizador Markdown: La vista previa de Markdown usa el analizador swift-markdown de Apple: listas anidadas, citas y código se ven como en GitHub.";
+"Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Alertas y notas: La vista previa de Markdown muestra notas al pie, alertas de GitHub como Note y Warning, y front matter YAML.";
+"Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Enlaces en la vista: Los enlaces de la vista previa funcionan: los enlaces #título se desplazan y los archivos Markdown locales se abren en una pestaña.";
+"Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "Casillas de tareas: Marca una tarea haciendo clic en su casilla en la vista previa, o con Mayúsculas-Comando-X en el editor.";
+"Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "Pegar imágenes: Pega o arrastra una imagen a un documento Markdown guardado para guardarla en la carpeta assets e insertar su enlace.";
+"Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Formatear tabla: Markdown > Formatear tabla alinea las columnas y, en el Mac, Tab y Mayúsculas-Tab pasan de una celda a otra.";
 "Open in Tab" = "Abierto en pestaña";

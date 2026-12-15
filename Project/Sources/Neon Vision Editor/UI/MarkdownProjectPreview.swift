@@ -68,6 +68,14 @@ enum MarkdownProjectPreviewPlacement: String, CaseIterable, Identifiable {
     case leading
     case trailing
 
+    /// Used until the person picks a Cards position; a stored choice is kept.
+    static let defaultPlacement: Self = .editorLeading
+
+    /// The stored setting, or the default when none (or an unknown value) is stored.
+    static func resolved(_ rawValue: String) -> Self {
+        Self(rawValue: rawValue) ?? defaultPlacement
+    }
+
     var id: String { rawValue }
     var title: String {
         switch self {

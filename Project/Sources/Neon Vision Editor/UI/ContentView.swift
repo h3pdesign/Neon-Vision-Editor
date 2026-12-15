@@ -1139,7 +1139,7 @@ struct ContentView: View {
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewEnabled) var markdownProjectPreviewEnabled: Bool = true
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewMode) var markdownProjectPreviewModeRaw: String = MarkdownProjectPreviewMode.grid.rawValue
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewContentFilter) var markdownProjectPreviewContentFilterRaw: String = MarkdownProjectPreviewContentFilter.markdown.rawValue
-    @AppStorage(SettingsPreferenceKey.markdownProjectPreviewPlacement) var markdownProjectPreviewPlacementRaw: String = MarkdownProjectPreviewPlacement.trailing.rawValue
+    @AppStorage(SettingsPreferenceKey.markdownProjectPreviewPlacement) var markdownProjectPreviewPlacementRaw: String = MarkdownProjectPreviewPlacement.defaultPlacement.rawValue
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewSortOrder) var markdownProjectPreviewSortOrderRaw: String = MarkdownProjectPreviewSortOrder.name.rawValue
     @State var projectRefreshStatusMessage: String = ""
     @State var projectRefreshStatusTask: Task<Void, Never>? = nil

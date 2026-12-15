@@ -24,7 +24,7 @@ extension ContentView {
     }
 
     var markdownProjectPreviewPlacement: MarkdownProjectPreviewPlacement {
-        MarkdownProjectPreviewPlacement(rawValue: markdownProjectPreviewPlacementRaw) ?? .trailing
+        MarkdownProjectPreviewPlacement.resolved(markdownProjectPreviewPlacementRaw)
     }
 
     var markdownProjectPreviewSortOrder: MarkdownProjectPreviewSortOrder {

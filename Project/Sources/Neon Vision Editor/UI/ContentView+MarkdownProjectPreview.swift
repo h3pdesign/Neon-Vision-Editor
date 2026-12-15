@@ -200,6 +200,8 @@ extension ContentView {
     private var markdownProjectPreviewPanelContent: some View {
         MarkdownProjectPreviewPanel(
             cards: markdownProjectPreviewModel.cards,
+            folderSections: markdownProjectPreviewModel.folderSections,
+            projectRootName: projectRootFolderURL?.lastPathComponent,
             artworkRevision: markdownProjectPreviewModel.artworkRevision,
             currentPreviewURL: markdownProjectPreviewCurrentURL,
             isIndexing: !markdownProjectPreviewSession.isIndexReady && isProjectFileIndexing,

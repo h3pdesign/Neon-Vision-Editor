@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 struct RecentFilesStore {
     struct Item: Identifiable, Equatable {
@@ -348,4 +349,43 @@ final class EditorPreferenceWriter {
             queue.async { continuation.resume() }
         }
     }
+}
+
+/// Files whose tabs were closed in this app session, newest first, so
+/// File > Reopen Closed Tab can bring them back. Kept in memory only.
+@Observable
+final class ClosedTabHistory {
+    static let shared = ClosedTabHistory()
+    static let maximumCount = 20
+
+    private(set) var urls: [URL] = []
+    @ObservationIgnored private let fileExists: (URL) -> Bool
+
+    init(fileExists: @escaping (URL) -> Bool = { FileManager.default.fileExists(atPath: $0.path) }) {
+        self.fileExists = fileExists
+    }
+
+    var canReopen: Bool { urls.contains(where: fileExists) }
+
+    func record(_ url: URL?) {
+        guard let url, url.isFileURL else { return }
+        let path = url.standardizedFileURL.path
+        urls.removeAll { $0.standardizedFileURL.path == path }
+        urls.insert(url, at: 0)
+        if urls.count > Self.maximumCount { urls.removeLast(urls.count - Self.maximumCount) }
+    }
+
+    /// Removes and returns the most recently closed file that still exists.
+    /// Prefers the Open Recent bookmark URL, which keeps sandbox access.
+    func takeMostRecent(bookmarkedURLs: [URL] = RecentFilesStore.items().map(\.url)) -> URL? {
+        while !urls.isEmpty {
+            let url = urls.removeFirst()
+            guard fileExists(url) else { continue }
+            let path = url.standardizedFileURL.path
+            return bookmarkedURLs.first { $0.standardizedFileURL.path == path } ?? url
+        }
+        return nil
+    }
+
+    func removeAll() { urls.removeAll() }
 }

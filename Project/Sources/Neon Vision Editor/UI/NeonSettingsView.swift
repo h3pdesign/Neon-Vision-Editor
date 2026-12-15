@@ -110,6 +110,7 @@ struct NeonSettingsView: View {
     @AppStorage("SettingsHighlightCurrentLine") private var highlightCurrentLine: Bool = false
     @AppStorage("SettingsHighlightMatchingBrackets") private var highlightMatchingBrackets: Bool = false
     @AppStorage("SettingsShowIndentationGuides") private var showIndentationGuides: Bool = false
+    @AppStorage("SettingsColumnGuide") private var columnGuide: Int = 0
     @AppStorage("SettingsShowScopeGuides") private var showScopeGuides: Bool = false
     @AppStorage("SettingsHighlightScopeBackground") private var highlightScopeBackground: Bool = false
     @AppStorage(SettingsPreferenceKey.lineWrapEnabled) private var lineWrapEnabled: Bool = true
@@ -3538,6 +3539,7 @@ struct NeonSettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 Picker("Cards position", selection: $markdownProjectPreviewPlacementRaw) {
+                    Text("Left of editor").tag(MarkdownProjectPreviewPlacement.editorLeading.rawValue)
                     Text("Left of preview").tag(MarkdownProjectPreviewPlacement.leading.rawValue)
                     Text("Right of preview").tag(MarkdownProjectPreviewPlacement.trailing.rawValue)
                 }
@@ -3587,6 +3589,14 @@ struct NeonSettingsView: View {
                     Toggle("Highlight Current Line", isOn: $highlightCurrentLine)
                     Toggle("Highlight Matching Brackets", isOn: $highlightMatchingBrackets)
                     Toggle("Show Indentation Guides", isOn: $showIndentationGuides)
+                    Picker("Column Guide", selection: $columnGuide) {
+                        Text("Off").tag(0)
+                        ForEach(VirtualEditorColumnGuide.choices, id: \.self) { column in
+                            Text(String(format: NSLocalizedString("%d Characters", comment: "Column guide position"), column))
+                                .tag(column)
+                        }
+                    }
+                    .accessibilityHint("Draws a thin vertical line after this many characters.")
                     Toggle("Show Scope Guides (Non-Swift)", isOn: $showScopeGuides)
                     Toggle("Highlight Scoped Region", isOn: $highlightScopeBackground)
                     Toggle("Line Wrap", isOn: $lineWrapEnabled)
@@ -4480,11 +4490,12 @@ struct NeonSettingsView: View {
             }
 
             Picker("Cards position", selection: $markdownProjectPreviewPlacementRaw) {
+                Text("Left of editor").tag(MarkdownProjectPreviewPlacement.editorLeading.rawValue)
                 Text("Left of Markdown preview").tag(MarkdownProjectPreviewPlacement.leading.rawValue)
                 Text("Right of Markdown preview").tag(MarkdownProjectPreviewPlacement.trailing.rawValue)
             }
 
-            Text("Choose a grid or vertically stacked cards and place them on either side of the Markdown preview. Local images are shown as bounded thumbnails; remote images are not fetched automatically.")
+            Text("Choose a grid or vertically stacked cards and place them left of the editor or on either side of the Markdown preview. Local images are shown as bounded thumbnails; remote images are not fetched automatically.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

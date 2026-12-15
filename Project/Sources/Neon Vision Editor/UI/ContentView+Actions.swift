@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import Foundation
 import Dispatch
 import UniformTypeIdentifiers
@@ -1279,6 +1280,69 @@ extension ContentView {
                 EditorCommandUserInfo.replacementTexts: mutations.map(\.replacement)
             ]
         )
+    }
+
+    /// Expand/Shrink Selection and the bookmark commands share one receiver,
+    /// which keeps ContentView's modifier chain small enough to type-check.
+    static let editorProductivityCommandPublisher = Publishers.MergeMany(
+        [Notification.Name.expandSelectionRequested, .shrinkSelectionRequested, .toggleBookmarkRequested,
+         .nextBookmarkRequested, .previousBookmarkRequested, .clearBookmarksRequested]
+            .map { NotificationCenter.default.publisher(for: $0) }
+    )
+
+    func handleEditorProductivityCommand(_ name: Notification.Name) {
+        switch name {
+        case .expandSelectionRequested: expandEditorSelection()
+        case .shrinkSelectionRequested: shrinkEditorSelection()
+        case .toggleBookmarkRequested: toggleBookmarkAtCaret()
+        case .nextBookmarkRequested: jumpToBookmark(forward: true)
+        case .previousBookmarkRequested: jumpToBookmark(forward: false)
+        case .clearBookmarksRequested: viewModel.selectedTab?.clearBookmarks()
+        default: break
+        }
+    }
+
+    /// Bookmarks > Toggle Bookmark on the caret's line.
+    func toggleBookmarkAtCaret() {
+        guard let tab = viewModel.selectedTab, let line = currentCaretLineNumber, line > 0 else { return }
+        tab.toggleBookmark(line: line - 1)
+    }
+
+    /// Bookmarks > Next or Previous Bookmark, wrapping around the document.
+    func jumpToBookmark(forward: Bool) {
+        guard let tab = viewModel.selectedTab, !tab.bookmarkedLines.isEmpty else { return }
+        let caretLine = (currentCaretLineNumber ?? 1) - 1
+        let target = forward
+            ? EditorLineBookmarks.next(after: caretLine, in: tab.bookmarkedLines)
+            : EditorLineBookmarks.previous(before: caretLine, in: tab.bookmarkedLines)
+        guard let target else { return }
+        submitGoToLine(target + 1)
+    }
+
+    /// Edit > Expand Selection: word, quoted text, brackets, line, document.
+    func expandEditorSelection() {
+#if os(macOS)
+        guard let tab = viewModel.selectedTab,
+              currentSelectionSnapshotTabID == nil || currentSelectionSnapshotTabID == tab.id,
+              let current = currentSelectionSnapshotRange else { return }
+        guard !requiresMaterializedEditorTransform() else { return }
+        let source = tab.document.string() as NSString
+        guard let expanded = EditorSelectionExpansion.expandedRange(in: source, from: current) else { return }
+        selectionExpansionHistory.recordExpansion(from: current, to: expanded)
+        currentSelectionSnapshotRange = expanded
+        postEditorRangeSelection(expanded, focusEditor: true, documentID: tab.id)
+#endif
+    }
+
+    /// Edit > Shrink Selection: back to the selection before the last Expand.
+    func shrinkEditorSelection() {
+#if os(macOS)
+        guard let tab = viewModel.selectedTab,
+              let current = currentSelectionSnapshotRange,
+              let previous = selectionExpansionHistory.shrink(from: current) else { return }
+        currentSelectionSnapshotRange = previous
+        postEditorRangeSelection(previous, focusEditor: true, documentID: tab.id)
+#endif
     }
 
     func addNextMatchSelection() {

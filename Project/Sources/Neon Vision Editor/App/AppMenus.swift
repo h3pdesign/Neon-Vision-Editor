@@ -18,6 +18,7 @@ struct NeonVisionMacAppCommands: Commands {
     let isUpdaterEnabled: Bool
     let recentFilesProvider: () -> [RecentFilesStore.Item]
     let clearRecentFiles: () -> Void
+    let openFileURLs: ([URL]) -> Void
 
     @Binding var useAppleIntelligence: Bool
     @Binding var appleAIStatus: String
@@ -265,6 +266,13 @@ struct NeonVisionMacAppCommands: Commands {
             }
             .modifier(dynamicShortcut(.closeTab))
             .disabled(!hasActiveEditorWindow() || !hasSelectedTab)
+
+            Button("Reopen Closed Tab") {
+                guard let url = ClosedTabHistory.shared.takeMostRecent() else { return }
+                openFileURLs([url])
+            }
+            .keyboardShortcut("t", modifiers: [.command, .shift])
+            .disabled(!ClosedTabHistory.shared.canReopen)
             #if os(macOS)
             Button("Close Window") {
                 NSApp.keyWindow?.performClose(nil)
@@ -807,6 +815,11 @@ struct MacEditorMenuItems: View {
 
     private var hasSelectedTab: Bool { model.selectedTab != nil }
 
+    /// F2, as in other editors' bookmark commands (AppKit's NSF2FunctionKey).
+    private static let f2Key = KeyEquivalent(Character(Unicode.Scalar(UInt16(0xF705))!))
+
+    private var hasBookmarks: Bool { !(model.selectedTab?.bookmarkedLines.isEmpty ?? true) }
+
     private var hasSavableSelectedTab: Bool {
         guard let tab = model.selectedTab else { return false }
         return !tab.isReadOnlyPreview && !tab.isLoadingContent
@@ -866,6 +879,45 @@ struct MacEditorMenuItems: View {
         }
         .keyboardShortcut("d", modifiers: .command)
         .disabled(!hasSelectedTab)
+
+        Button("Expand Selection") {
+            send(.expandSelectionRequested)
+        }
+        .keyboardShortcut(.rightArrow, modifiers: [.control, .shift, .command])
+        .disabled(!hasSelectedTab)
+
+        Button("Shrink Selection") {
+            send(.shrinkSelectionRequested)
+        }
+        .keyboardShortcut(.leftArrow, modifiers: [.control, .shift, .command])
+        .disabled(!hasSelectedTab)
+
+        Menu("Bookmarks") {
+            Button("Toggle Bookmark") {
+                send(.toggleBookmarkRequested)
+            }
+            .keyboardShortcut(Self.f2Key, modifiers: [.command])
+            .disabled(!hasSelectedTab)
+
+            Button("Next Bookmark") {
+                send(.nextBookmarkRequested)
+            }
+            .keyboardShortcut(Self.f2Key, modifiers: [])
+            .disabled(!hasBookmarks)
+
+            Button("Previous Bookmark") {
+                send(.previousBookmarkRequested)
+            }
+            .keyboardShortcut(Self.f2Key, modifiers: [.shift])
+            .disabled(!hasBookmarks)
+
+            Divider()
+
+            Button("Clear Bookmarks") {
+                send(.clearBookmarksRequested)
+            }
+            .disabled(!hasBookmarks)
+        }
 
         Divider()
 

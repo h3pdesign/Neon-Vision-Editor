@@ -63,14 +63,18 @@ enum MarkdownProjectPreviewSortOrder: String, CaseIterable, Identifiable, Sendab
 }
 
 enum MarkdownProjectPreviewPlacement: String, CaseIterable, Identifiable {
+    /// Left of the editor, so cards and the Markdown preview frame the text.
+    case editorLeading
     case leading
     case trailing
 
     var id: String { rawValue }
     var title: String {
-        self == .leading
-            ? NSLocalizedString("Left of Markdown Preview", comment: "Project preview position")
-            : NSLocalizedString("Right of Markdown Preview", comment: "Project preview position")
+        switch self {
+        case .editorLeading: return NSLocalizedString("Left of Editor", comment: "Project preview position")
+        case .leading: return NSLocalizedString("Left of Markdown Preview", comment: "Project preview position")
+        case .trailing: return NSLocalizedString("Right of Markdown Preview", comment: "Project preview position")
+        }
     }
 }
 
@@ -117,6 +121,44 @@ struct MarkdownProjectPreviewCardData: Identifiable, Sendable, Hashable {
     }
 }
 
+/// Cards of one folder, in display order. `id` is the folder's path relative to
+/// the project root; the project root itself is "".
+struct MarkdownProjectPreviewFolderSection: Identifiable, Hashable, Sendable {
+    let id: String
+    let range: Range<Int>
+
+    var isProjectRoot: Bool { id.isEmpty }
+
+    /// The folder part of a card's relative path: "" for files in the project root.
+    nonisolated static func folderPath(forRelativePath relativePath: String) -> String {
+        guard let slash = relativePath.lastIndex(of: "/") else { return "" }
+        return String(relativePath[..<slash])
+    }
+
+    /// Project root first, then subfolders by path, so a folder's subfolders follow it.
+    nonisolated static func folderPrecedes(_ lhs: String, _ rhs: String) -> Bool {
+        if lhs.isEmpty != rhs.isEmpty { return lhs.isEmpty }
+        return lhs.localizedStandardCompare(rhs) == .orderedAscending
+    }
+
+    /// Sections over cards that are already sorted by folder, in one pass.
+    nonisolated static func sections(for cards: [MarkdownProjectPreviewCardData]) -> [Self] {
+        var sections: [Self] = []
+        var start = 0
+        var currentFolder: String?
+        for (index, card) in cards.enumerated() {
+            let folder = folderPath(forRelativePath: card.relativePath)
+            if folder != currentFolder {
+                if let currentFolder { sections.append(Self(id: currentFolder, range: start..<index)) }
+                currentFolder = folder
+                start = index
+            }
+        }
+        if let currentFolder { sections.append(Self(id: currentFolder, range: start..<cards.count)) }
+        return sections
+    }
+}
+
 /// Project browsing belongs to the window group, not to a selected document.
 @Observable @MainActor
 final class MarkdownProjectPreviewSession {
@@ -145,6 +187,9 @@ final class MarkdownProjectPreviewSession {
 @MainActor
 final class MarkdownProjectPreviewModel: ObservableObject {
     @Published private(set) var cards: [MarkdownProjectPreviewCardData] = []
+    /// Folder groups over `cards`, replaced together with `cards` so one change
+    /// publishes once. Artwork updates keep the order and the sections.
+    private(set) var folderSections: [MarkdownProjectPreviewFolderSection] = []
     @Published private(set) var isLoading = false
     @Published private(set) var loadingStatus = ""
     private(set) var sortOrder: MarkdownProjectPreviewSortOrder = .name
@@ -166,7 +211,7 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     func setSortOrder(_ sortOrder: MarkdownProjectPreviewSortOrder) {
         guard self.sortOrder != sortOrder else { return }
         self.sortOrder = sortOrder
-        cards = sortedCards(cards)
+        setSortedCards(cards)
     }
 
     func refresh(
@@ -181,7 +226,7 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         let generation = refreshGeneration
         guard let projectRoot else {
             metadataCache.removeAll()
-            cards = []
+            setSortedCards([])
             isLoading = false
             loadingStatus = ""
             return
@@ -203,7 +248,7 @@ final class MarkdownProjectPreviewModel: ObservableObject {
             return (isMarkdown && contentFilter.includesMarkdown) || (isPDF && contentFilter.includesPDF)
         }.sorted { $0.standardizedPath.localizedCaseInsensitiveCompare($1.standardizedPath) == .orderedAscending }
         if changedProject {
-            cards = []
+            setSortedCards([])
         } else {
             cards = cards.map { $0.withoutArtwork() }
         }
@@ -401,7 +446,7 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     private func mergeLoadedCards(_ loaded: [MarkdownProjectPreviewCardData]) {
         let withArtwork = Dictionary(uniqueKeysWithValues: cards.lazy
             .filter { $0.imageData != nil || $0.pageCount != nil }.map { ($0.id, $0) })
-        cards = sortedCards(loaded.map { card in
+        setSortedCards(loaded.map { card in
             guard let existing = withArtwork[card.id], existing.modificationDate == card.modificationDate,
                   existing.fileSize == card.fileSize else { return card }
             return existing
@@ -441,13 +486,27 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     func cancel() {
         stopLoadingWork()
         metadataCache.removeAll()
-        if !cards.isEmpty { cards = [] }
+        if !cards.isEmpty { setSortedCards([]) }
         if isLoading { isLoading = false }
         if !loadingStatus.isEmpty { loadingStatus = "" }
     }
 
-    private func sortedCards(_ cards: [MarkdownProjectPreviewCardData]) -> [MarkdownProjectPreviewCardData] {
-        cards.sorted { lhs, rhs in
+    private func setSortedCards(_ unsorted: [MarkdownProjectPreviewCardData]) {
+        let sorted = sortedCards(unsorted)
+        folderSections = MarkdownProjectPreviewFolderSection.sections(for: sorted)
+        cards = sorted
+    }
+
+    /// Groups by folder (project root first), then applies the chosen order
+    /// inside each folder. Folder paths are computed once per card.
+    func sortedCards(_ cards: [MarkdownProjectPreviewCardData]) -> [MarkdownProjectPreviewCardData] {
+        let keyed = cards.map { (folder: MarkdownProjectPreviewFolderSection.folderPath(forRelativePath: $0.relativePath), card: $0) }
+        return keyed.sorted { lhsEntry, rhsEntry in
+            if lhsEntry.folder != rhsEntry.folder {
+                return MarkdownProjectPreviewFolderSection.folderPrecedes(lhsEntry.folder, rhsEntry.folder)
+            }
+            let lhs = lhsEntry.card
+            let rhs = rhsEntry.card
             switch sortOrder {
             case .name:
                 let titleOrder = lhs.displayTitle.localizedCaseInsensitiveCompare(rhs.displayTitle)
@@ -460,7 +519,7 @@ final class MarkdownProjectPreviewModel: ObservableObject {
                 if lhsDate != rhsDate { return lhsDate > rhsDate }
                 return lhs.relativePath.localizedCaseInsensitiveCompare(rhs.relativePath) == .orderedAscending
             }
-        }
+        }.map(\.card)
     }
 }
 
@@ -634,6 +693,8 @@ struct MarkdownProjectPreviewPanel: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     let cards: [MarkdownProjectPreviewCardData]
+    let folderSections: [MarkdownProjectPreviewFolderSection]
+    let projectRootName: String?
     let artworkRevision: Int
     let currentPreviewURL: URL?
     let isIndexing: Bool
@@ -645,6 +706,9 @@ struct MarkdownProjectPreviewPanel: View {
     @Binding var mode: MarkdownProjectPreviewMode
     @Binding var contentFilter: MarkdownProjectPreviewContentFilter
     @Binding var sortOrder: MarkdownProjectPreviewSortOrder
+    /// The card last scrolled into view, so loading more cards does not
+    /// pull the list back after the person scrolls away.
+    @State private var revealedPreviewCardID: String?
     let onOpen: (URL) -> Void
     let onLoadArtwork: (URL) -> Void
     let onReleaseArtwork: (URL) -> Void
@@ -683,6 +747,8 @@ struct MarkdownProjectPreviewPanel: View {
 
     init(
         cards: [MarkdownProjectPreviewCardData],
+        folderSections: [MarkdownProjectPreviewFolderSection]? = nil,
+        projectRootName: String? = nil,
         artworkRevision: Int = 0,
         currentPreviewURL: URL?,
         isIndexing: Bool,
@@ -701,6 +767,8 @@ struct MarkdownProjectPreviewPanel: View {
         onRefresh: @escaping () -> Void
     ) {
         self.cards = cards
+        self.folderSections = folderSections ?? MarkdownProjectPreviewFolderSection.sections(for: cards)
+        self.projectRootName = projectRootName
         self.artworkRevision = artworkRevision
         self.currentPreviewURL = currentPreviewURL
         self.isIndexing = isIndexing
@@ -894,23 +962,50 @@ struct MarkdownProjectPreviewPanel: View {
                 ContentUnavailableView("No matching files", systemImage: "doc.text.magnifyingglass", description: Text("Change the project preview filter or open a project containing Markdown or PDF files."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
+                ScrollViewReader { proxy in
                 ScrollView {
                     if mode == .grid {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 10)], spacing: 10) {
-                            ForEach(cards) { card in
-                                MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: false, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
+                            ForEach(folderSections) { section in
+                                Section {
+                                    ForEach(cards[cardRange(for: section)]) { card in
+                                        MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: false, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
+                                            .id(card.id)
+                                    }
+                                } header: {
+                                    folderHeader(for: section)
+                                }
                             }
                         }
                     } else {
                         LazyVStack(spacing: 10) {
-                            ForEach(cards) { card in
-                                MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: true, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
+                            ForEach(folderSections) { section in
+                                Section {
+                                    ForEach(cards[cardRange(for: section)]) { card in
+                                        MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: true, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
+                                            .id(card.id)
+                                    }
+                                } header: {
+                                    folderHeader(for: section)
+                                }
                             }
                         }
                     }
                 }
                 .padding(10)
                 .scrollIndicators(.never)
+                .onAppear { revealCurrentPreviewCard(with: proxy, animated: false) }
+                .onChange(of: currentPreviewURL) { _, _ in
+                    revealedPreviewCardID = nil
+                    revealCurrentPreviewCard(with: proxy, animated: true)
+                }
+                // Cards can arrive after the new tab is selected; reveal once they do.
+                .onChange(of: cards.count) { _, _ in revealCurrentPreviewCard(with: proxy, animated: false) }
+                .onChange(of: mode) { _, _ in
+                    revealedPreviewCardID = nil
+                    revealCurrentPreviewCard(with: proxy, animated: false)
+                }
+                }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -937,6 +1032,53 @@ struct MarkdownProjectPreviewPanel: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Markdown files in current project")
+    }
+
+    /// Scrolls the card of the selected document into view, for example after
+    /// a card opened its file in a new tab.
+    private func revealCurrentPreviewCard(with proxy: ScrollViewProxy, animated: Bool) {
+        guard let currentPreviewURL else { return }
+        let path = currentPreviewURL.standardizedFileURL.path
+        guard let card = cards.first(where: { $0.url.standardizedFileURL.path == path }),
+              card.id != revealedPreviewCardID else { return }
+        revealedPreviewCardID = card.id
+        if animated {
+            withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(card.id, anchor: .center) }
+        } else {
+            proxy.scrollTo(card.id, anchor: .center)
+        }
+    }
+
+    /// A section's cards, clamped so a section can never index past `cards`.
+    private func cardRange(for section: MarkdownProjectPreviewFolderSection) -> Range<Int> {
+        section.range.clamped(to: cards.indices)
+    }
+
+    /// The project root shows its folder name; a subfolder shows only its
+    /// path relative to the project root.
+    private func folderHeader(for section: MarkdownProjectPreviewFolderSection) -> some View {
+        let title = section.isProjectRoot
+            ? (projectRootName ?? NSLocalizedString("Project Folder", comment: "Project preview root folder section"))
+            : section.id
+        let count = cardRange(for: section).count
+        return HStack(spacing: 6) {
+            Image(systemName: section.isProjectRoot ? "folder.fill" : "folder")
+                .foregroundStyle(.secondary)
+            Text(verbatim: title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .truncationMode(.head)
+            Text(verbatim: "\(count)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+        }
+        .padding(.top, section.range.lowerBound == 0 ? 0 : 6)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityValue(Text(String.localizedStringWithFormat(
+            NSLocalizedString("%lld files", comment: "Project preview folder file count"), Int64(count))))
+        .accessibilityAddTraits(.isHeader)
     }
 
     private func isCurrentPreview(_ card: MarkdownProjectPreviewCardData) -> Bool {

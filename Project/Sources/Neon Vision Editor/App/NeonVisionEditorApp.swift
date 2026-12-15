@@ -1014,6 +1014,7 @@ struct NeonVisionEditorApp: App {
                 isUpdaterEnabled: ReleaseRuntimePolicy.isUpdaterEnabledForCurrentDistribution,
                 recentFilesProvider: { RecentFilesStore.items(limit: 10) },
                 clearRecentFiles: { RecentFilesStore.clearUnpinned() },
+                openFileURLs: { appDelegate.handleExternalOpenURLs($0) },
                 useAppleIntelligence: $useAppleIntelligence,
                 appleAIStatus: $appleAIStatus,
                 appleAIRoundTripMS: $appleAIRoundTripMS,

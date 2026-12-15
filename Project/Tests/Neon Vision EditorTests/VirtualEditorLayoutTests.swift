@@ -636,6 +636,66 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertTrue(document.string().hasSuffix("x"), "Typing must keep working after the paste")
     }
 
+    /// Release smoke test for everyday editing: typing, Return, Delete,
+    /// Select All, Copy, Cut, Paste, Undo and Redo on one document.
+    func testEverydayTypingCopyCutPasteAndUndo() throws {
+        let general = NSPasteboard.general
+        let savedClipboard = general.string(forType: .string)
+        defer {
+            general.clearContents()
+            if let savedClipboard { general.setString(savedClipboard, forType: .string) }
+        }
+        let (document, canvas, _) = makeCanvas(source: "", language: "plain", caret: 0)
+        let undoManager = try XCTUnwrap(canvas.undoManager)
+        // In the app every key press and menu command is its own event and so
+        // its own undo step. A test runs in one event, so group explicitly.
+        undoManager.groupsByEvent = false
+        func event(_ body: () throws -> Void) rethrows {
+            undoManager.beginUndoGrouping()
+            defer { undoManager.endUndoGrouping() }
+            try body()
+        }
+        let typed = "Hello, 世界 😀"
+        for character in typed {
+            event { canvas.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        }
+        try event { try pressReturn(canvas) }
+        try event { try pressReturn(canvas) }
+        event { canvas.insertText("World", replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        event { canvas.doCommand(by: #selector(NSResponder.deleteBackward(_:))) }
+        event { canvas.insertText("d!", replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        let expected = typed + "\n\nWorld!"
+        XCTAssertEqual(document.string(), expected)
+
+        canvas.selectAll(nil)
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 0, length: (expected as NSString).length))
+        canvas.copy(nil)
+        XCTAssertEqual(general.string(forType: .string), expected, "Copy puts the selection on the clipboard")
+        XCTAssertEqual(document.string(), expected, "Copy leaves the document unchanged")
+
+        event { canvas.cut(nil) }
+        XCTAssertEqual(document.string(), "", "Cut removes the selection")
+        XCTAssertEqual(general.string(forType: .string), expected)
+
+        event { canvas.paste(nil) }
+        XCTAssertEqual(document.string(), expected, "Paste inserts the clipboard text")
+        event { canvas.paste(nil) }
+        XCTAssertEqual(document.string(), expected + expected, "A second paste inserts it again at the caret")
+
+        undoManager.undo()
+        XCTAssertEqual(document.string(), expected, "Undo reverts the last paste")
+        undoManager.undo()
+        XCTAssertEqual(document.string(), "", "A second Undo reverts the first paste")
+        undoManager.undo()
+        XCTAssertEqual(document.string(), expected, "A third Undo reverts the cut")
+        undoManager.redo()
+        XCTAssertEqual(document.string(), "", "Redo reapplies the cut")
+
+        event { canvas.paste(nil) }
+        event { canvas.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        XCTAssertEqual(document.string(), expected + "x", "Typing keeps working after clipboard edits")
+    }
+
     func testResizingTheEditorRepublishesTheViewportForTheMinimap() {
         let content = (1...400).map { "line \($0) of a document that is long enough to scroll" }.joined(separator: "\n")
         let document = FileBackedTextDocument(content: content)

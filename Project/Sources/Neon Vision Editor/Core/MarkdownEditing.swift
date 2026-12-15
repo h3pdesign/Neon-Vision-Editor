@@ -73,7 +73,10 @@ nonisolated enum MarkdownEditing {
         let source = text as NSString
         guard let ranges = tableLineRanges(in: source, around: selection.location) else { return nil }
         let indentation = String(source.substring(with: ranges[0]).prefix { $0 == " " || $0 == "\t" })
-        var rows = ranges.map { ContentView.splitMarkdownTableRow(source.substring(with: contentRange(of: $0, in: source))) }
+        // Cells keep their source text (escapes included), so formatting only changes spacing.
+        var rows = ranges.map { range in
+            cellRanges(in: source, line: contentRange(of: range, in: source)).map { source.substring(with: $0) }
+        }
         let columnCount = rows.map(\.count).max() ?? 0
         guard columnCount > 0 else { return nil }
         rows = rows.map { $0 + Array(repeating: "", count: columnCount - $0.count) }

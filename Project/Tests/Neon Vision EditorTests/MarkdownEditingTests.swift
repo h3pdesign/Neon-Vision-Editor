@@ -80,6 +80,12 @@ struct MarkdownEditingTests {
         #expect(unnamed.hasPrefix("assets/Notes-"))
     }
 
+    @Test func formatTableKeepsEscapedPipes() throws {
+        let text = "| a\\|b | c |\n|---|---|\n| 1 | 2 |"
+        let replacement = try #require(MarkdownEditing.formatTable(in: text, selection: NSRange(location: 2, length: 0)))
+        #expect(replacement.text == "| a\\|b | c   |\n| ---- | --- |\n| 1    | 2   |")
+    }
+
     @Test func outlineSkipsCodeFencesAndFrontMatter() {
         let content = "---\ntitle: Notes\n---\n# Intro\n```bash\n# not a heading\n```\n## Setup\n"
         let titles = SidebarView.tocItemsForTesting(content: content, language: "markdown").map(\.title)

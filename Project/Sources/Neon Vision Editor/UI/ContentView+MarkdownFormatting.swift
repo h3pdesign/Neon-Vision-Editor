@@ -481,6 +481,14 @@ extension ContentView {
     }
 
     func toggleMarkdownTaskFromPreview(line: Int) {
+#if os(macOS)
+        // Reading View replaces the editor, so no source editor may exist to take the edit.
+        if isMarkdownPreviewReadingViewVisible, let tab = viewModel.selectedTab {
+            guard let replacement = MarkdownEditing.toggleTask(in: tab.document.string(), line: line) else { return }
+            viewModel.applyTabContentEdit(tabID: tab.id, range: replacement.range, replacement: replacement.text)
+            return
+        }
+#endif
         applyMarkdownEdit { text, _, apply in
             guard let replacement = MarkdownEditing.toggleTask(in: text, line: line) else { return }
             apply((replacement.range, replacement.text, replacement.selection))

@@ -9,6 +9,8 @@ struct MobileNativeFileTabSnapshot: Equatable, Identifiable {
     let isDirty: Bool
     let isRemote: Bool
     let isReadOnly: Bool
+    /// Unsaved tabs can be renamed from their context menu (#1232).
+    var canRename = false
 }
 
 struct MobileNativeFileTabBar: UIViewRepresentable {
@@ -20,6 +22,7 @@ struct MobileNativeFileTabBar: UIViewRepresentable {
     let onClose: (UUID) -> Void
     let onMove: (UUID, UUID, Bool) -> Void
     let onAdd: () -> Void
+    var onRename: ((UUID) -> Void)? = nil
 
     func makeUIView(context: Context) -> MobileNativeFileTabBarView {
         let view = MobileNativeFileTabBarView()
@@ -36,6 +39,7 @@ struct MobileNativeFileTabBar: UIViewRepresentable {
         view.onClose = onClose
         view.onMove = onMove
         view.onAdd = onAdd
+        view.onRename = onRename
         view.setTrailingTransitionColor(transitionColor, opacity: transitionOpacity)
         view.apply(tabs: tabs, selectedTabID: selectedTabID)
     }
@@ -47,6 +51,7 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
     var onClose: ((UUID) -> Void)?
     var onMove: ((UUID, UUID, Bool) -> Void)?
     var onAdd: (() -> Void)?
+    var onRename: ((UUID) -> Void)?
 
     private let scrollView = UIScrollView()
     private let tabsView = UIView()
@@ -174,6 +179,7 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
                 tabView = MobileNativeFileTabItemView(tabID: snapshot.id)
                 tabView.onSelect = { [weak self] id in self?.onSelect?(id) }
                 tabView.onClose = { [weak self] id in self?.onClose?(id) }
+                tabView.onRename = { [weak self] id in self?.onRename?(id) }
                 tabView.onMove = { [weak self] source, destination, before in
                     self?.onMove?(source, destination, before)
                 }
@@ -274,6 +280,7 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
 
     func selectTabForTesting(_ id: UUID) { onSelect?(id) }
     func closeTabForTesting(_ id: UUID) { onClose?(id) }
+    func renameTabForTesting(_ id: UUID) { tabViewsByID[id]?.renameIfAllowed() }
     func moveTabForTesting(_ source: UUID, destination: UUID, before: Bool) {
         onMove?(source, destination, before)
     }
@@ -319,6 +326,7 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
     let tabID: UUID
     var onSelect: ((UUID) -> Void)?
     var onClose: ((UUID) -> Void)?
+    var onRename: ((UUID) -> Void)?
     var onMove: ((UUID, UUID, Bool) -> Void)?
     var allowsReordering = false {
         didSet {
@@ -411,6 +419,34 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
 
         addInteraction(dragInteraction)
         addInteraction(dropInteraction)
+        // UIControl owns a context menu interaction; enable it for the tab menu.
+        isContextMenuInteractionEnabled = true
+    }
+
+    override func contextMenuInteraction(
+        _ interaction: UIContextMenuInteraction,
+        configurationForMenuAtLocation location: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            guard let self else { return nil }
+            var actions: [UIMenuElement] = []
+            if self.snapshot?.canRename == true {
+                actions.append(UIAction(
+                    title: NSLocalizedString("Rename Tab…", comment: "Rename unsaved tab menu item"),
+                    image: UIImage(systemName: "pencil")
+                ) { [weak self] _ in self?.renameIfAllowed() })
+            }
+            actions.append(UIAction(
+                title: NSLocalizedString("Close Tab", comment: "Close editor tab menu item"),
+                image: UIImage(systemName: "xmark")
+            ) { [weak self] _ in self?.closeTab() })
+            return UIMenu(children: actions)
+        }
+    }
+
+    func renameIfAllowed() {
+        guard snapshot?.canRename == true else { return }
+        onRename?(tabID)
     }
 
     required init?(coder: NSCoder) {
@@ -529,6 +565,13 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
         var actions = [
             UIAccessibilityCustomAction(name: "Close Tab", target: self, selector: #selector(closeForAccessibility))
         ]
+        if snapshot?.canRename == true {
+            actions.append(UIAccessibilityCustomAction(
+                name: NSLocalizedString("Rename Tab…", comment: "Rename unsaved tab menu item"),
+                target: self,
+                selector: #selector(renameForAccessibility)
+            ))
+        }
         guard allowsReordering else {
             accessibilityCustomActions = actions
             return
@@ -549,6 +592,11 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
 
     @objc private func selectTab() { onSelect?(tabID) }
     @objc private func closeTab() { onClose?(tabID) }
+
+    @objc private func renameForAccessibility() -> Bool {
+        renameIfAllowed()
+        return true
+    }
 
     @objc private func closeForAccessibility() -> Bool {
         onClose?(tabID)

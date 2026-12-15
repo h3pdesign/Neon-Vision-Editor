@@ -1,6 +1,6 @@
 # App Store Connect text — v2.4.2
 
-For the 2.4.2 versions on macOS, iOS/iPadOS and visionOS (English U.S.). Build 1208.
+For the 2.4.2 versions on macOS, iOS/iPadOS and visionOS (English U.S.). Build 1209.
 
 - Live before this release: macOS 2.4.1 (1207); iOS and visionOS 2.4.0 (1202).
 - Archived locally with Xcode 27.2 (27B52, public release) from develop, scheme `Neon Vision Editor AppStore`.

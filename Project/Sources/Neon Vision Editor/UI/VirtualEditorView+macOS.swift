@@ -187,6 +187,36 @@ struct VirtualEditorVisualFragment {
     let line: CTLine
 }
 
+/// The selected part of one visual row. `continuesPastRowEnd` is true when
+/// the selection covers the row's line break or wraps on to the next row, so
+/// the highlight runs to the right edge like NSTextView and stays continuous
+/// across blank lines (#1230).
+struct VirtualEditorRowSelection: Equatable {
+    let start: Int
+    let end: Int
+    let continuesPastRowEnd: Bool
+
+    static func make(
+        rowStart: Int,
+        rowLength: Int,
+        endsLogicalLine: Bool,
+        selectionStart: Int,
+        selectionEnd: Int
+    ) -> VirtualEditorRowSelection? {
+        guard selectionEnd > selectionStart else { return nil }
+        let rowEnd = rowStart + rowLength
+        let start = max(rowStart, selectionStart)
+        let end = min(rowEnd, selectionEnd)
+        // A wrapped row's end is the next row's start, so a selection that
+        // begins there belongs to the next row. A logical line's end is its
+        // line break, which a selection starting there does include.
+        let startsBeforeBreak = endsLogicalLine ? selectionStart <= rowEnd : selectionStart < rowEnd
+        let continues = selectionEnd > rowEnd && startsBeforeBreak
+        guard start < end || continues else { return nil }
+        return VirtualEditorRowSelection(start: start, end: max(start, end), continuesPastRowEnd: continues)
+    }
+}
+
 struct VirtualEditorViewportLine: Sendable {
     let localLine: Int
     let startUTF16: Int
@@ -381,6 +411,29 @@ struct VirtualEditorVisualRowIndex {
     }
 }
 
+enum VirtualEditorVisualMetricSampling {
+    /// Lines measured for the rows-per-line estimate: every line up to the
+    /// limit, otherwise evenly spread blocks of consecutive lines. Single lines
+    /// at a fixed stride alias with regular patterns such as Markdown's
+    /// alternating paragraph and blank lines, which hid every wrapped
+    /// paragraph from the estimate and left the document end out of reach
+    /// of the scroll extent (#1228).
+    static func sampledLineIndices(lineCount: Int, limit: Int, blockLength: Int = 8) -> [Int] {
+        guard lineCount > 0, limit > 0 else { return [] }
+        guard lineCount > limit else { return Array(0..<lineCount) }
+        let block = max(1, min(blockLength, limit))
+        let blockCount = max(1, limit / block)
+        let lastStart = lineCount - block
+        var indices: [Int] = []
+        indices.reserveCapacity(blockCount * block)
+        for blockIndex in 0..<blockCount {
+            let start = blockCount == 1 ? 0 : blockIndex * lastStart / (blockCount - 1)
+            for offset in 0..<block { indices.append(start + offset) }
+        }
+        return indices
+    }
+}
+
 enum VirtualEditorScrollAnchorPolicy {
     static func anchorLine(
         scrollY: CGFloat,
@@ -514,6 +567,8 @@ struct VirtualEditorView: NSViewRepresentable {
     let autoCloseBracketsEnabled: Bool
     let indentStyle: String
     let indentWidth: Int
+    var columnGuide: Int = 0
+    var bookmarkedLines: [Int] = []
     let isSplitPaneResizeInProgress: Bool
     let preferredLayoutWidth: CGFloat?
     let focusesEditorOnInitialWindowAttachment: Bool
@@ -575,11 +630,29 @@ struct VirtualEditorView: NSViewRepresentable {
             autoCloseBracketsEnabled: autoCloseBracketsEnabled,
             indentStyle: indentStyle,
             indentWidth: indentWidth,
+            columnGuide: columnGuide,
+            bookmarkedLines: bookmarkedLines,
             isSplitPaneResizeInProgress: isSplitPaneResizeInProgress,
             onFontSizeChange: onFontSizeChange,
             onTextMutation: onTextMutation,
             onFirstDraw: onFirstDraw
         )
+    }
+}
+
+/// A vertical line after a fixed number of characters (80, 100 or 120).
+enum VirtualEditorColumnGuide {
+    static let choices = [80, 100, 120]
+
+    /// 0 (off) or one of `choices`; any other stored value turns the guide off.
+    static func normalized(_ column: Int) -> Int {
+        choices.contains(column) ? column : 0
+    }
+
+    static func lineX(column: Int, characterWidth: CGFloat, textOriginX: CGFloat) -> CGFloat? {
+        let column = normalized(column)
+        guard column > 0, characterWidth > 0 else { return nil }
+        return textOriginX + CGFloat(column) * characterWidth
     }
 }
 
@@ -887,7 +960,8 @@ final class VirtualEditorScrollView: NSScrollView {
         lineWrapEnabled: Bool, showsInvisibleCharacters: Bool, showsIndentationGuides: Bool,
         showsScopeGuides: Bool, highlightsScopeBackground: Bool,
         highlightsMatchingBrackets: Bool, autoIndentEnabled: Bool, autoCloseBracketsEnabled: Bool,
-        indentStyle: String = "spaces", indentWidth: Int = 4,
+        indentStyle: String = "spaces", indentWidth: Int = 4, columnGuide: Int = 0,
+        bookmarkedLines: [Int] = [],
         isSplitPaneResizeInProgress: Bool,
         onFontSizeChange: ((CGFloat) -> Void)?, onTextMutation: ((EditorTextMutation) -> Bool)?,
         onFirstDraw: ((UUID, String) -> Void)? = nil
@@ -913,6 +987,8 @@ final class VirtualEditorScrollView: NSScrollView {
             autoCloseBracketsEnabled: autoCloseBracketsEnabled,
             indentStyle: indentStyle,
             indentWidth: indentWidth,
+            columnGuide: columnGuide,
+            bookmarkedLines: bookmarkedLines,
             onFontSizeChange: onFontSizeChange, onTextMutation: onTextMutation,
             onFirstDraw: onFirstDraw
         )
@@ -1245,6 +1321,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private var autoCloseBracketsEnabled = false
     private var indentStyle = "spaces"
     private var indentWidth = 4
+    private var columnGuide = 0
+    private var bookmarkedLines: Set<Int> = []
     private var isVimInsertMode = true
     private var inlineSuggestion: String?
     private var inlineSuggestionLocation: Int?
@@ -1469,11 +1547,12 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private func measuredRowsPerLogicalLine() -> (rowsPerLogicalLine: CGFloat, isComplete: Bool) {
         guard !viewportLines.isEmpty else { return (1, true) }
         let availableWidth = max(1, viewportSize.width - gutterWidth - 16)
-        let step = max(1, Int(ceil(Double(viewportLines.count) / Double(visualMetricSampleLineLimit))))
         var sampledLineCount = 0
         var measuredRowCount = 0
-        var index = 0
-        while index < viewportLines.count, sampledLineCount < visualMetricSampleLineLimit {
+        for index in VirtualEditorVisualMetricSampling.sampledLineIndices(
+            lineCount: viewportLines.count,
+            limit: visualMetricSampleLineLimit
+        ) {
             let viewportLine = viewportLines[index]
             measuredRowCount += cachedVisualFragments(
                 for: viewportLine.text,
@@ -1482,7 +1561,6 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
                 width: availableWidth
             ).count
             sampledLineCount += 1
-            index += step
         }
         let coversWholeDocument = viewport?.lineRange.lowerBound == 0
             && (viewport?.lineRange.upperBound ?? -1) >= max(0, (document?.lineCount ?? 1) - 1)
@@ -1820,11 +1898,17 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         lineWrapEnabled: Bool, showsInvisibleCharacters: Bool, showsIndentationGuides: Bool,
         showsScopeGuides: Bool, highlightsScopeBackground: Bool,
         highlightsMatchingBrackets: Bool, autoIndentEnabled: Bool, autoCloseBracketsEnabled: Bool,
-        indentStyle: String = "spaces", indentWidth: Int = 4,
+        indentStyle: String = "spaces", indentWidth: Int = 4, columnGuide: Int = 0,
+        bookmarkedLines: [Int] = [],
         onFontSizeChange: ((CGFloat) -> Void)?, onTextMutation: ((EditorTextMutation) -> Bool)?,
         onFirstDraw: ((UUID, String) -> Void)? = nil
     ) {
         self.onFirstDraw = onFirstDraw
+        let nextBookmarkedLines = Set(bookmarkedLines)
+        if nextBookmarkedLines != self.bookmarkedLines {
+            self.bookmarkedLines = nextBookmarkedLines
+            needsDisplay = true
+        }
         let previousResourceID = self.resourceID
         let previousDocumentID = self.documentID
         let isNewDocument = previousResourceID != resourceID || previousDocumentID != documentID
@@ -1842,7 +1926,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         // each part of the configuration key repeated UserDefaults reads and
         // theme-key generation on the main actor during every tab switch.
         let resolvedTheme = currentEditorTheme(colorScheme: colorScheme)
-        let structuralConfigurationKey = "\(resourceID)|\(language)|\(fontSize)|\(fontName)|\(lineHeightMultiplier)|\(colorScheme)|\(translucentBackgroundEnabled)|\(showsLineNumbers)|\(highlightCurrentLine)|\(lineWrapEnabled)|\(showsInvisibleCharacters)|\(showsIndentationGuides)|\(showsScopeGuides)|\(highlightsScopeBackground)|\(highlightsMatchingBrackets)|\(autoIndentEnabled)|\(autoCloseBracketsEnabled)|\(indentStyle)|\(indentWidth)"
+        let structuralConfigurationKey = "\(resourceID)|\(language)|\(fontSize)|\(fontName)|\(lineHeightMultiplier)|\(colorScheme)|\(translucentBackgroundEnabled)|\(showsLineNumbers)|\(highlightCurrentLine)|\(lineWrapEnabled)|\(showsInvisibleCharacters)|\(showsIndentationGuides)|\(showsScopeGuides)|\(highlightsScopeBackground)|\(highlightsMatchingBrackets)|\(autoIndentEnabled)|\(autoCloseBracketsEnabled)|\(indentStyle)|\(indentWidth)|\(columnGuide)"
         let themeConfigurationKey = "\(themeRefreshToken)|\(syntaxThemeKey(for: resolvedTheme))|\(editorBaseThemeKey(for: resolvedTheme))"
         let key = "\(structuralConfigurationKey)|\(themeConfigurationKey)"
         let contentChanged = configuredContentRevision != contentRevision || configuredExternalContentRevision != externalContentRevision
@@ -1920,6 +2004,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         self.autoCloseBracketsEnabled = autoCloseBracketsEnabled
         self.indentStyle = indentStyle
         self.indentWidth = max(1, indentWidth)
+        self.columnGuide = VirtualEditorColumnGuide.normalized(columnGuide)
         self.onFontSizeChange = onFontSizeChange
         self.onTextMutation = onTextMutation.map { apply in
             { [weak self] mutation in
@@ -2125,8 +2210,13 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         drawCurrentLineHighlight(rows: rows)
         drawFindMatchBackgrounds(rows: visibleRows)
         drawSelectionBackground(rows: visibleRows)
+        drawColumnGuide(in: dirtyRect, dark: dark)
         for row in visibleRows {
             context.saveGState()
+            if row.isFirstFragment, !bookmarkedLines.isEmpty,
+               bookmarkedLines.contains(documentLine(forCanvasLine: row.logicalLine)) {
+                drawBookmarkMarker(for: row)
+            }
             if showsLineNumbers, row.isFirstFragment {
                 let lineNumber = "\(documentLine(forCanvasLine: row.logicalLine) + 1)" as NSString
                 let numberWidth = lineNumber.size(withAttributes: [.font: editorFont]).width
@@ -2400,6 +2490,25 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         )
     }
 
+    private func drawBookmarkMarker(for row: VisualRow) {
+        NSColor.controlAccentColor.setFill()
+        NSBezierPath(
+            roundedRect: NSRect(x: 4, y: row.baseline - lineHeight + 3, width: 4, height: max(4, lineHeight - 4)),
+            xRadius: 2, yRadius: 2
+        ).fill()
+    }
+
+    private func drawColumnGuide(in dirtyRect: NSRect, dark: Bool) {
+        let characterWidth = ("m" as NSString).size(withAttributes: [.font: editorFont]).width
+        guard let x = VirtualEditorColumnGuide.lineX(
+            column: columnGuide,
+            characterWidth: characterWidth,
+            textOriginX: gutterWidth + Geometry.gutterTextInset
+        ), x >= dirtyRect.minX - 1, x <= dirtyRect.maxX + 1 else { return }
+        (dark ? NSColor.secondaryLabelColor : NSColor.tertiaryLabelColor).withAlphaComponent(0.35).setFill()
+        NSRect(x: x.rounded(.down), y: dirtyRect.minY, width: 1, height: dirtyRect.height).fill()
+    }
+
     private func drawWhitespaceAndIndentationDecorations(for row: VisualRow, dark: Bool) {
         guard showsInvisibleCharacters || showsIndentationGuides else { return }
         let start = row.fragment.absoluteStartUTF16
@@ -2453,6 +2562,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let fragment: VirtualEditorVisualFragment
         let baseline: CGFloat
         let isFirstFragment: Bool
+        var isLastFragment = true
 
         private var fragmentStartInLine: Int {
             fragment.absoluteStartUTF16 - localStart
@@ -2521,7 +2631,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
                     localStart: viewportLine.startUTF16,
                     fragment: fragment,
                     baseline: baseline,
-                    isFirstFragment: index == 0
+                    isFirstFragment: index == 0,
+                    isLastFragment: index == fragments.count - 1
                 ))
                 baseline += lineHeight
             }
@@ -2691,23 +2802,31 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         NSColor(resolvedEditorTheme.selection)
             .withAlphaComponent(0.32)
             .setFill()
+        let textOriginX = gutterWidth + Geometry.gutterTextInset
         for row in rows {
-            let start = row.fragment.absoluteStartUTF16
-            let end = start + row.fragment.lengthUTF16
-            let left = max(start, selectedStart)
-            let right = min(end, selectedEnd)
-            guard left < right else { continue }
+            guard let rowSelection = VirtualEditorRowSelection.make(
+                rowStart: row.fragment.absoluteStartUTF16,
+                rowLength: row.fragment.lengthUTF16,
+                endsLogicalLine: row.isLastFragment,
+                selectionStart: selectedStart,
+                selectionEnd: selectedEnd
+            ) else { continue }
             let x = CGFloat(CTLineGetOffsetForStringIndex(
                 row.fragment.line,
-                row.coreTextStringIndex(forViewportOffset: left),
+                row.coreTextStringIndex(forViewportOffset: rowSelection.start),
                 nil
             ))
-            let rightX = CGFloat(CTLineGetOffsetForStringIndex(
-                row.fragment.line,
-                row.coreTextStringIndex(forViewportOffset: right),
-                nil
-            ))
-            NSRect(x: gutterWidth + Geometry.gutterTextInset + x, y: row.baseline - lineHeight + 2, width: max(2, rightX - x), height: lineHeight).fill()
+            let rightX: CGFloat
+            if rowSelection.continuesPastRowEnd {
+                rightX = max(x + 2, bounds.maxX - textOriginX)
+            } else {
+                rightX = CGFloat(CTLineGetOffsetForStringIndex(
+                    row.fragment.line,
+                    row.coreTextStringIndex(forViewportOffset: rowSelection.end),
+                    nil
+                ))
+            }
+            NSRect(x: textOriginX + x, y: row.baseline - lineHeight + 2, width: max(2, rightX - x), height: lineHeight).fill()
         }
     }
 
@@ -4141,8 +4260,36 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         // caretPoint intentionally falls back to the top for an unrendered row.
         if visualRow(containing: local, in: visualRows()) == nil {
             ensureLineVisible(lineForAbsoluteOffset(absoluteCaret))
+            revealRowsUntilCaretIsLaidOut()
         }
-        scrollToVisible(NSRect(origin: caretPoint(localLocation: local), size: NSSize(width: 4, height: lineHeight)))
+        // Scrolling can reload the viewport, so resolve the caret again. A row
+        // that is still not laid out would fall back to the top of the canvas,
+        // which jumped Command-Down back to the start instead of the end (#1228).
+        let laidOutLocal = absoluteCaret - viewportLineOriginStartUTF16
+        guard laidOutLocal >= 0, laidOutLocal <= viewportText.utf16.count,
+              visualRow(containing: laidOutLocal, in: visualRows()) != nil else { return }
+        scrollToVisible(NSRect(origin: caretPoint(localLocation: laidOutLocal), size: NSSize(width: 4, height: lineHeight)))
+    }
+
+    /// The row estimate can place a wrapped line below the rows laid out for
+    /// the scrolled-to region. Step down through the real rows until the
+    /// caret's row exists, within the reachable scroll extent.
+    private func revealRowsUntilCaretIsLaidOut() {
+        guard let scrollView = enclosingScrollView else { return }
+        let clipView = scrollView.contentView
+        for _ in 0..<32 {
+            let local = absoluteCaret - viewportLineOriginStartUTF16
+            guard local >= 0, local <= viewportText.utf16.count else { return }
+            let rows = visualRows()
+            guard visualRow(containing: local, in: rows) == nil,
+                  let last = rows.last,
+                  local >= last.fragment.absoluteStartUTF16 + last.fragment.lengthUTF16 else { return }
+            let maximumY = max(0, frame.height - clipView.bounds.height)
+            let targetY = min(maximumY, max(0, last.baseline - lineHeight))
+            guard targetY - clipView.bounds.minY >= 1 else { return }
+            clipView.scroll(to: NSPoint(x: clipView.bounds.minX, y: targetY))
+            scrollView.reflectScrolledClipView(clipView)
+        }
     }
 
     private func ensureLineVisible(_ line: Int) {

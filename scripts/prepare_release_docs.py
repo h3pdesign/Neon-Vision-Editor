@@ -302,6 +302,16 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("reopen closed tab",), "Reopen Tabs"),
+        (("editor > bookmarks marks lines",), "Bookmarks"),
+        (("expand selection (control",), "Expand Selection"),
+        (("a column guide at 80",), "Column Guide"),
+        (("first line of text as the title",), "Tab Titles"),
+        (("rename an unsaved tab",), "Rename Tabs"),
+        (("one continuous block",), "Continuous Selection"),
+        (("custom tab names are restored",), "Saved Tab Names"),
+        (("get distinct numbers",), "Untitled Numbers"),
+        (("command-down arrow reaches",), "Command-Down"),
         (("stay readable in every theme",), "Readable Colors"),
         (("markdown fenced blocks is highlighted",), "Markdown Code"),
         (("appear in your language",), "Translations"),
@@ -585,6 +595,10 @@ def release_timeline_title(section_body: str) -> str:
         section_body, "Highlights", limit=2
     )
     text = " ".join(title_items or summarize_section(section_body, limit=2)).lower()
+    if "reopen closed tab" in text:
+        return "Reopen tabs and bookmark lines"
+    if "unsaved tab" in text:
+        return "Scratch tabs with names"
     if "readable in every theme" in text:
         return "Readable in every theme"
     if "markdown" in text:
@@ -739,6 +753,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.4.3": ("Tabs wieder öffnen, Zeilen markieren", "Geschlossene Tabs kommen mit Umschalt-Befehl-T zurück, und Lesezeichen markieren wichtige Zeilen.", ["Tabs", "Editor"]),
         "v2.4.2": ("Lesbar in jedem Design", "Syntaxfarben bleiben in jedem Design und Erscheinungsbild lesbar. Code in Markdown-Codeblöcken wird als Code hervorgehoben.", ["Designs", "Markdown", "Bedienungshilfen"]),
         "v2.4.1": ("Ein Terminal neben dem Code", "Aus Terminal kopierter Text wird immer eingefügt, und der Editor nimmt weiter Eingaben an.", ["Terminal", "Ausführungskonsole"]),
         "v2.4.0": ("Schnellere Projektvorschauen", "Markdown-Karten zeigen Titel und Auszüge früher. Unveränderte Dateien werden beim Aktualisieren wiederverwendet.", ["Markdown", "Projekte"]),
@@ -802,6 +817,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.4.3": ("Genåbn faner, bogmærk linjer", "Lukkede faner kommer tilbage med Skift-Kommando-T, og bogmærker markerer vigtige linjer.", ["Faner", "Editor"]),
         "v2.4.2": ("Læsbar i alle temaer", "Syntaksfarver forbliver læsbare i alle temaer og udseender. Kode i Markdown-kodeblokke fremhæves som kode.", ["Temaer", "Markdown", "Tilgængelighed"]),
         "v2.4.1": ("En terminal ved siden af koden", "Tekst kopieret fra Terminal bliver altid indsat, og editoren tager fortsat imod indtastning.", ["Terminal", "Kørselskonsol"]),
         "v2.4.0": ("Hurtigere projektforhåndsvisninger", "Markdown-kort viser titler og uddrag tidligere. Ved opdatering genbruges kortdata for uændrede filer.", ["Markdown", "Projekter"]),
@@ -865,6 +881,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.4.3": ("Rouvrir des onglets, marquer des lignes", "Les onglets fermés reviennent avec Maj-Commande-T, et des signets marquent les lignes importantes.", ["Onglets", "Éditeur"]),
         "v2.4.2": ("Lisible dans tous les thèmes", "Les couleurs syntaxiques restent lisibles dans tous les thèmes et apparences. Le code des blocs Markdown est coloré comme du code.", ["Thèmes", "Markdown", "Accessibilité"]),
         "v2.4.1": ("Un terminal à côté du code", "Le texte copié depuis Terminal est toujours inséré, et l’éditeur continue d’accepter la saisie.", ["Terminal", "Console d’exécution"]),
         "v2.4.0": ("Aperçus de projet plus rapides", "Les cartes Markdown affichent plus tôt les titres et les extraits. L’actualisation réutilise les données des fichiers inchangés.", ["Markdown", "Projets"]),
@@ -928,6 +945,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.4.3": ("Reabre pestañas y marca líneas", "Las pestañas cerradas vuelven con Mayúsculas-Comando-T, y los marcadores señalan las líneas importantes.", ["Pestañas", "Editor"]),
         "v2.4.2": ("Legible en todos los temas", "Los colores de sintaxis siguen siendo legibles en todos los temas y apariencias. El código de los bloques Markdown se resalta como código.", ["Temas", "Markdown", "Accesibilidad"]),
         "v2.4.1": ("Un terminal junto al código", "El texto copiado de Terminal siempre se inserta, y el editor sigue aceptando lo que escribes.", ["Terminal", "Consola de ejecución"]),
         "v2.4.0": ("Vistas previas de proyecto más rápidas", "Las tarjetas Markdown muestran antes los títulos y extractos. Al actualizar, se reutilizan los datos de los archivos sin cambios.", ["Markdown", "Proyectos"]),
@@ -991,6 +1009,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.4.3": ("タブを再度開き、行をブックマーク", "閉じたタブは Shift＋Command＋T で戻り、ブックマークで大事な行に印を付けられます。", ["タブ", "エディタ"]),
         "v2.4.2": ("すべてのテーマで読みやすく", "シンタックスカラーはすべてのテーマと外観で読みやすくなります。Markdown のコードブロック内のコードはコードとして強調表示されます。", ["テーマ", "Markdown", "アクセシビリティ"]),
         "v2.4.1": ("コードの隣にターミナル", "ターミナルからコピーしたテキストは常に挿入され、エディタは引き続き入力を受け付けます。", ["ターミナル", "実行コンソール"]),
         "v2.4.0": ("プロジェクトプレビューの高速化", "Markdown カードのタイトルと抜粋を先に表示します。更新時は、変更のないファイルのカード情報を再利用します。", ["Markdown", "プロジェクト"]),
@@ -1054,6 +1073,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.4.3": ("重新打开标签页，为行添加书签", "用 Shift＋Command＋T 找回关闭的标签页，并用书签标记重要的行。", ["标签页", "编辑器"]),
         "v2.4.2": ("每个主题都清晰易读", "语法颜色在所有主题和外观中都清晰易读。Markdown 代码块中的代码会按代码高亮显示。", ["主题", "Markdown", "辅助功能"]),
         "v2.4.1": ("代码旁的终端", "从终端拷贝的文本总会被插入，编辑器也会继续接受输入。", ["终端", "运行控制台"]),
         "v2.4.0": ("更快的项目预览", "Markdown 卡片会优先显示标题和摘录。刷新时会复用未更改文件的卡片数据。", ["Markdown", "项目"]),

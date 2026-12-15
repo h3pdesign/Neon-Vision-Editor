@@ -2857,15 +2857,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.4.2",
-            subtitle: "Release highlights for v2.4.2.",
+            title: "What’s New in v2.4.3",
+            subtitle: "Release highlights for v2.4.3.",
             bullets: [
-                "Readable Colors: Syntax colors stay readable in every theme, in light and dark appearance.",
-                "Markdown Code: Code inside Markdown fenced blocks is highlighted as code, not as headings and lists.",
-                "Translations: Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons.",
-                "Theme Contrast: Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept.",
-                "Markdown Prose: In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter.",
-                "Minimap Marker: On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display."
+                "Reopen Tabs: On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.",
+                "Bookmarks: On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them.",
+                "Expand Selection: On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document.",
+                "Column Guide: On the Mac, a column guide at 80, 100 or 120 characters shows where long lines begin (Settings > Editor).",
+                "Tab Titles: Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart.",
+                "Rename Tabs: Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -3687,8 +3687,8 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
-            "Readable Colors", "Markdown Code", "Translations",
-            "Theme Contrast", "Markdown Prose", "Minimap Marker"
+            "Reopen Tabs", "Bookmarks", "Expand Selection",
+            "Column Guide", "Tab Titles", "Rename Tabs"
         ]
         if let separator = cleaned.firstRange(of: ": "),
            releaseCardTitles.contains(String(cleaned[..<separator.lowerBound])) {
@@ -4716,6 +4716,12 @@ extension Notification.Name {
     static let zoomEditorFontRequested = Notification.Name("zoomEditorFontRequested")
     static let inspectWhitespaceScalarsRequested = Notification.Name("inspectWhitespaceScalarsRequested")
     static let addNextMatchRequested = Notification.Name("addNextMatchRequested")
+    static let expandSelectionRequested = Notification.Name("expandSelectionRequested")
+    static let shrinkSelectionRequested = Notification.Name("shrinkSelectionRequested")
+    static let toggleBookmarkRequested = Notification.Name("toggleBookmarkRequested")
+    static let nextBookmarkRequested = Notification.Name("nextBookmarkRequested")
+    static let previousBookmarkRequested = Notification.Name("previousBookmarkRequested")
+    static let clearBookmarksRequested = Notification.Name("clearBookmarksRequested")
     static let whitespaceScalarInspectionResult = Notification.Name("whitespaceScalarInspectionResult")
     static let insertBracketHelperTokenRequested = Notification.Name("insertBracketHelperTokenRequested")
     static let keyboardAccessoryBarVisibilityChanged = Notification.Name("keyboardAccessoryBarVisibilityChanged")
@@ -4763,6 +4769,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.4.3", version: "2.4.3", date: "2026-12-15", highlights: [
+            "On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.",
+            "On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them.",
+            "On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document."
+        ]),
         Release(id: "2.4.2", version: "2.4.2", date: "2026-12-13", highlights: [
             "Syntax colors stay readable in every theme, in light and dark appearance.",
             "Code inside Markdown fenced blocks is highlighted as code, not as headings and lists.",

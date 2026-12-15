@@ -22,7 +22,7 @@ enum MacDocumentTabPolicy {
     }
 
     static func windowTitle(for model: EditorViewModel) -> String {
-        model.selectedTab?.name ?? "Untitled"
+        model.selectedTab?.displayName ?? "Untitled"
     }
 
     static func configureWindowChrome(_ window: NSWindow) {
@@ -438,6 +438,9 @@ final class MacDocumentWindowTabs {
 
     func unregister(_ model: EditorViewModel) {
         guard !isTerminating else { return }
+        for tab in model.tabs where tab.remotePreviewPath == nil {
+            ClosedTabHistory.shared.record(tab.fileURL)
+        }
         closedModels.add(model)
         // Stops the closed document's preview refresh, secondary tasks and
         // shared-import observer, which would otherwise outlive the tab.
@@ -578,6 +581,18 @@ final class MacDocumentWindowTabs {
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: .nativeDocumentTabGroupDidChange, object: nil)
         }
+    }
+
+    /// Tab names of every open or pending document window except `model`,
+    /// so a new untitled document gets a number no other window uses (#1232).
+    func openTabNames(excluding model: EditorViewModel) -> Set<String> {
+        var names = Set<String>()
+        let models = entries.values.compactMap { entry in entry.window == nil ? nil : entry.model }
+            + pending.values.map(\.model)
+        for other in models where other !== model {
+            names.formUnion(other.tabs.map(\.name))
+        }
+        return names
     }
 
     private func modelsByWindow() -> [ObjectIdentifier: EditorViewModel] {

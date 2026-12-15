@@ -636,6 +636,66 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertTrue(document.string().hasSuffix("x"), "Typing must keep working after the paste")
     }
 
+    /// Release smoke test for everyday editing: typing, Return, Delete,
+    /// Select All, Copy, Cut, Paste, Undo and Redo on one document.
+    func testEverydayTypingCopyCutPasteAndUndo() throws {
+        let general = NSPasteboard.general
+        let savedClipboard = general.string(forType: .string)
+        defer {
+            general.clearContents()
+            if let savedClipboard { general.setString(savedClipboard, forType: .string) }
+        }
+        let (document, canvas, _) = makeCanvas(source: "", language: "plain", caret: 0)
+        let undoManager = try XCTUnwrap(canvas.undoManager)
+        // In the app every key press and menu command is its own event and so
+        // its own undo step. A test runs in one event, so group explicitly.
+        undoManager.groupsByEvent = false
+        func event(_ body: () throws -> Void) rethrows {
+            undoManager.beginUndoGrouping()
+            defer { undoManager.endUndoGrouping() }
+            try body()
+        }
+        let typed = "Hello, 世界 😀"
+        for character in typed {
+            event { canvas.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        }
+        try event { try pressReturn(canvas) }
+        try event { try pressReturn(canvas) }
+        event { canvas.insertText("World", replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        event { canvas.doCommand(by: #selector(NSResponder.deleteBackward(_:))) }
+        event { canvas.insertText("d!", replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        let expected = typed + "\n\nWorld!"
+        XCTAssertEqual(document.string(), expected)
+
+        canvas.selectAll(nil)
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 0, length: (expected as NSString).length))
+        canvas.copy(nil)
+        XCTAssertEqual(general.string(forType: .string), expected, "Copy puts the selection on the clipboard")
+        XCTAssertEqual(document.string(), expected, "Copy leaves the document unchanged")
+
+        event { canvas.cut(nil) }
+        XCTAssertEqual(document.string(), "", "Cut removes the selection")
+        XCTAssertEqual(general.string(forType: .string), expected)
+
+        event { canvas.paste(nil) }
+        XCTAssertEqual(document.string(), expected, "Paste inserts the clipboard text")
+        event { canvas.paste(nil) }
+        XCTAssertEqual(document.string(), expected + expected, "A second paste inserts it again at the caret")
+
+        undoManager.undo()
+        XCTAssertEqual(document.string(), expected, "Undo reverts the last paste")
+        undoManager.undo()
+        XCTAssertEqual(document.string(), "", "A second Undo reverts the first paste")
+        undoManager.undo()
+        XCTAssertEqual(document.string(), expected, "A third Undo reverts the cut")
+        undoManager.redo()
+        XCTAssertEqual(document.string(), "", "Redo reapplies the cut")
+
+        event { canvas.paste(nil) }
+        event { canvas.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        XCTAssertEqual(document.string(), expected + "x", "Typing keeps working after clipboard edits")
+    }
+
     func testResizingTheEditorRepublishesTheViewportForTheMinimap() {
         let content = (1...400).map { "line \($0) of a document that is long enough to scroll" }.joined(separator: "\n")
         let document = FileBackedTextDocument(content: content)
@@ -1387,6 +1447,50 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertEqual(index.rowOrigin(forLogicalLine: 0), 0)
         XCTAssertEqual(index.rowOrigin(forLogicalLine: 25), 50)
         XCTAssertEqual(index.rowOrigin(forLogicalLine: 99), 198)
+    }
+
+    func testVisualMetricSamplingMeasuresConsecutiveLineBlocks() {
+        XCTAssertEqual(VirtualEditorVisualMetricSampling.sampledLineIndices(lineCount: 5, limit: 128), [0, 1, 2, 3, 4])
+        XCTAssertEqual(VirtualEditorVisualMetricSampling.sampledLineIndices(lineCount: 0, limit: 128), [])
+        let indices = VirtualEditorVisualMetricSampling.sampledLineIndices(lineCount: 400, limit: 128)
+        XCTAssertEqual(indices.count, 128)
+        XCTAssertEqual(Set(indices).count, 128)
+        XCTAssertEqual(indices.first, 0)
+        XCTAssertEqual(indices.last, 399)
+        // Alternating paragraph/blank lines (#1228) must be sampled evenly.
+        XCTAssertEqual(indices.filter { $0.isMultiple(of: 2) }.count, 64)
+    }
+
+    func testCommandDownRevealsTheEndOfAWrappedMarkdownDocument() {
+        let paragraph = String(repeating: "Wrapped markdown prose ", count: 20)
+        let source = (0..<400).map { $0.isMultiple(of: 2) ? "" : paragraph }.joined(separator: "\n")
+        let document = FileBackedTextDocument(content: source)
+        let documentID = UUID()
+        let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+        let canvas = VirtualEditorCanvas(frame: scrollView.bounds)
+        scrollView.documentView = canvas
+        _ = canvas.setViewportSize(scrollView.contentSize)
+        canvas.configure(
+            document: document, documentID: documentID, resourceID: documentID.uuidString,
+            displayName: "Notes.md", contentRevision: 0, externalContentRevision: 0,
+            caret: 0, language: "markdown", colorScheme: .light,
+            fontSize: 14, fontName: "", lineHeightMultiplier: 1, isReadOnly: false,
+            translucentBackgroundEnabled: false, showsLineNumbers: true, highlightCurrentLine: false,
+            lineWrapEnabled: true, showsInvisibleCharacters: false, showsIndentationGuides: false,
+            showsScopeGuides: false, highlightsScopeBackground: false, highlightsMatchingBrackets: false,
+            autoIndentEnabled: true, autoCloseBracketsEnabled: false,
+            onFontSizeChange: nil,
+            onTextMutation: { _ in false }
+        )
+        canvas.recalculateVisualMetrics()
+        canvas.setFrameSize(NSSize(width: canvas.contentWidth, height: canvas.logicalHeight))
+
+        canvas.doCommand(by: #selector(NSResponder.moveToEndOfDocument(_:)))
+
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: (source as NSString).length, length: 0))
+        let visible = scrollView.contentView.bounds
+        XCTAssertGreaterThan(visible.minY, 0, "Command-Down must not leave the view at the top")
+        XCTAssertGreaterThanOrEqual(visible.maxY, canvas.frame.height - 100, "Command-Down must reveal the document end")
     }
 
     func testScrollAnchorPolicyLoadsTheFinalDocumentLineAtTheBottom() {
@@ -2378,6 +2482,108 @@ final class VirtualEditorLayoutTests: XCTestCase {
             onFontSizeChange: nil,
             onTextMutation: nil
         )
+    }
+
+    func testRowSelectionCoversBlankLinesAndLineBreaks() {
+        // "alpha\n\nbeta": rows start at 0 (5), 6 (0), 7 (4); selection 0..<11.
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: true, selectionStart: 0, selectionEnd: 11),
+            VirtualEditorRowSelection(start: 0, end: 5, continuesPastRowEnd: true)
+        )
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 6, rowLength: 0, endsLogicalLine: true, selectionStart: 0, selectionEnd: 11),
+            VirtualEditorRowSelection(start: 6, end: 6, continuesPastRowEnd: true),
+            "A selected blank line must be highlighted (#1230)"
+        )
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 7, rowLength: 4, endsLogicalLine: true, selectionStart: 0, selectionEnd: 11),
+            VirtualEditorRowSelection(start: 7, end: 11, continuesPastRowEnd: false)
+        )
+        // A selection that starts at a line break still covers that break.
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: true, selectionStart: 5, selectionEnd: 7),
+            VirtualEditorRowSelection(start: 5, end: 5, continuesPastRowEnd: true)
+        )
+        // A wrapped row's end is the next row's start: no highlight there.
+        XCTAssertNil(VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: false, selectionStart: 5, selectionEnd: 7))
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: false, selectionStart: 2, selectionEnd: 7),
+            VirtualEditorRowSelection(start: 2, end: 5, continuesPastRowEnd: true)
+        )
+        // Selections inside a row, outside it, or empty stay unchanged.
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: true, selectionStart: 1, selectionEnd: 3),
+            VirtualEditorRowSelection(start: 1, end: 3, continuesPastRowEnd: false)
+        )
+        XCTAssertNil(VirtualEditorRowSelection.make(rowStart: 6, rowLength: 0, endsLogicalLine: true, selectionStart: 7, selectionEnd: 11))
+        XCTAssertNil(VirtualEditorRowSelection.make(rowStart: 6, rowLength: 0, endsLogicalLine: true, selectionStart: 0, selectionEnd: 6))
+        XCTAssertNil(VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: true, selectionStart: 3, selectionEnd: 3))
+    }
+
+    func testSelectionHighlightIsContinuousAcrossBlankLines() throws {
+        let document = FileBackedTextDocument(content: "alpha\n\n\nbeta\nafter\n")
+        let documentID = UUID()
+        let scrollView = VirtualEditorScrollView(frame: NSRect(x: 0, y: 0, width: 600, height: 300))
+        let canvas = try XCTUnwrap(scrollView.documentView as? VirtualEditorCanvas)
+        scrollView.configure(
+            document: document,
+            documentID: documentID,
+            resourceID: "selection-blank-lines-1230",
+            displayName: "Selection.txt",
+            contentRevision: 0,
+            externalContentRevision: 0,
+            caret: 0,
+            language: "plain",
+            colorScheme: .light,
+            fontSize: 14,
+            fontName: "",
+            lineHeightMultiplier: 1,
+            isReadOnly: false,
+            translucentBackgroundEnabled: false,
+            showsLineNumbers: true,
+            highlightCurrentLine: false,
+            lineWrapEnabled: true,
+            showsInvisibleCharacters: false,
+            showsIndentationGuides: false,
+            showsScopeGuides: false,
+            highlightsScopeBackground: false,
+            highlightsMatchingBrackets: false,
+            autoIndentEnabled: true,
+            autoCloseBracketsEnabled: false,
+            isSplitPaneResizeInProgress: false,
+            onFontSizeChange: nil,
+            onTextMutation: { _ in false }
+        )
+        // Select "alpha" through "beta", across two blank lines.
+        NotificationCenter.default.post(name: .moveCursorToRange, object: nil, userInfo: [
+            EditorCommandUserInfo.documentID: documentID.uuidString,
+            EditorCommandUserInfo.rangeLocation: 0,
+            EditorCommandUserInfo.rangeLength: 12,
+            EditorCommandUserInfo.centerSelection: false
+        ])
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 0, length: 12))
+        let visible = scrollView.contentView.bounds
+        let bitmap = try XCTUnwrap(canvas.bitmapImageRepForCachingDisplay(in: visible))
+        canvas.cacheDisplay(in: visible, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / visible.width
+
+        let font = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+        let rowHeight = font.ascender - font.descender + font.leading + 4
+        // The canvas is flipped, so the cached image's rows count from the top.
+        func pixel(row: Int, x: CGFloat) throws -> NSColor {
+            let y = CGFloat(row) * rowHeight + font.ascender + 4 - rowHeight / 2 - visible.minY
+            return try XCTUnwrap(bitmap.colorAt(x: Int(x * scale), y: Int(y * scale))?.usingColorSpace(.deviceRGB))
+        }
+        func differs(_ lhs: NSColor, _ rhs: NSColor) -> Bool {
+            abs(lhs.redComponent - rhs.redComponent) + abs(lhs.greenComponent - rhs.greenComponent)
+                + abs(lhs.blueComponent - rhs.blueComponent) > 0.03
+        }
+        let farRight = visible.width - 40
+        let background = try pixel(row: 4, x: farRight)
+        XCTAssertTrue(differs(try pixel(row: 1, x: 120), background), "Blank line 2 must be highlighted")
+        XCTAssertTrue(differs(try pixel(row: 2, x: 120), background), "Blank line 3 must be highlighted")
+        XCTAssertTrue(differs(try pixel(row: 0, x: farRight), background), "A selected line break extends to the edge")
+        XCTAssertFalse(differs(try pixel(row: 3, x: farRight), background), "The last selected line ends at the selection")
     }
 
     private func waitForBoldFont(in canvas: VirtualEditorCanvas, line: String, at index: Int) async -> Bool {

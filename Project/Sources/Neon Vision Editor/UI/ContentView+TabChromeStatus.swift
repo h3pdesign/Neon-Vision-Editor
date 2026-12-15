@@ -787,7 +787,7 @@ extension ContentView {
     }
 
     private func tabAccessibilityLabel(for tab: TabData) -> String {
-        var parts: [String] = [tab.name]
+        var parts: [String] = [tab.displayName]
         if tab.isRemoteDocument {
             parts.append(tab.isReadOnlyPreview ? "remote read only document" : "remote editable document")
         } else {
@@ -814,10 +814,11 @@ extension ContentView {
                 tabs: viewModel.tabs.map {
                     MobileNativeFileTabSnapshot(
                         id: $0.id,
-                        title: $0.name,
+                        title: $0.displayName,
                         isDirty: $0.isDirty,
                         isRemote: $0.isRemoteDocument,
-                        isReadOnly: $0.isReadOnlyPreview
+                        isReadOnly: $0.isReadOnlyPreview,
+                        canRename: $0.fileURL == nil && !$0.isRemoteDocument && !$0.isLoadingContent
                     )
                 },
                 selectedTabID: viewModel.selectedTabID,
@@ -835,7 +836,11 @@ extension ContentView {
                         insertBefore: insertBefore
                     )
                 },
-                onAdd: { viewModel.addNewTab() }
+                onAdd: { viewModel.addNewTab() },
+                onRename: { tabID in
+                    viewModel.selectTab(id: tabID)
+                    viewModel.beginRenamingSelectedTab()
+                }
             )
 #elseif os(visionOS)
             GlassSurface(
@@ -989,7 +994,7 @@ extension ContentView {
     private func fileTabTitleContent(for tab: TabData, isSelected: Bool) -> some View {
         HStack(spacing: 6) {
             tabRemoteBadge(for: tab)
-            Text(tab.name + (tab.isDirty ? " •" : ""))
+            Text(tab.displayName + (tab.isDirty ? " •" : ""))
                 .lineLimit(1)
                 .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
             if tab.isReadOnlyPreview {

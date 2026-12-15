@@ -13,7 +13,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab.
 - Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor.
 - Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link.
-- Markdown > Format Table aligns a table's columns, and Tab and Shift-Tab move between its cells.
+- Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells.
 
 ### Highlights
 

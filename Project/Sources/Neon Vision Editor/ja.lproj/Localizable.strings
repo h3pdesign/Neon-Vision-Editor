@@ -2395,10 +2395,10 @@
 "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Markdown プレビューのリンクが機能します。#見出しリンクはスクロールし、ローカルの Markdown ファイルはタブで開きます。";
 "Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "プレビューでチェックボックスをクリックするか、エディタで Shift-Command-X を押すとタスクをチェックできます。";
 "Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "保存済みの Markdown 書類に画像をペーストまたはドロップすると、assets フォルダに保存されリンクが挿入されます。";
-"Markdown > Format Table aligns a table's columns, and Tab and Shift-Tab move between its cells." = "Markdown > 表を整形 で表の列をそろえ、Tab と Shift-Tab でセル間を移動できます。";
+"Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "Markdown > 表を整形 で表の列をそろえます。Mac では Tab と Shift-Tab でセル間を移動できます。";
 "Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown パーサ: Markdown プレビューは Apple の swift-markdown パーサを使い、入れ子のリスト、引用、コードを GitHub と同じように表示します。";
 "Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "アラートと脚注: Markdown プレビューは脚注、Note や Warning などの GitHub アラート、YAML フロントマターを表示します。";
 "Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "プレビューのリンク: Markdown プレビューのリンクが機能します。#見出しリンクはスクロールし、ローカルの Markdown ファイルはタブで開きます。";
 "Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "タスクのチェック: プレビューでチェックボックスをクリックするか、エディタで Shift-Command-X を押すとタスクをチェックできます。";
 "Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "画像の貼り付け: 保存済みの Markdown 書類に画像をペーストまたはドロップすると、assets フォルダに保存されリンクが挿入されます。";
-"Format Table: Markdown > Format Table aligns a table's columns, and Tab and Shift-Tab move between its cells." = "表を整形: Markdown > 表を整形 で表の列をそろえ、Tab と Shift-Tab でセル間を移動できます。";
+"Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells." = "表を整形: Markdown > 表を整形 で表の列をそろえます。Mac では Tab と Shift-Tab でセル間を移動できます。";

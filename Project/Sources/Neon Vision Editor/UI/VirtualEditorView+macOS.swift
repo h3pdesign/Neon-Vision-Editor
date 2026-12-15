@@ -187,6 +187,36 @@ struct VirtualEditorVisualFragment {
     let line: CTLine
 }
 
+/// The selected part of one visual row. `continuesPastRowEnd` is true when
+/// the selection covers the row's line break or wraps on to the next row, so
+/// the highlight runs to the right edge like NSTextView and stays continuous
+/// across blank lines (#1230).
+struct VirtualEditorRowSelection: Equatable {
+    let start: Int
+    let end: Int
+    let continuesPastRowEnd: Bool
+
+    static func make(
+        rowStart: Int,
+        rowLength: Int,
+        endsLogicalLine: Bool,
+        selectionStart: Int,
+        selectionEnd: Int
+    ) -> VirtualEditorRowSelection? {
+        guard selectionEnd > selectionStart else { return nil }
+        let rowEnd = rowStart + rowLength
+        let start = max(rowStart, selectionStart)
+        let end = min(rowEnd, selectionEnd)
+        // A wrapped row's end is the next row's start, so a selection that
+        // begins there belongs to the next row. A logical line's end is its
+        // line break, which a selection starting there does include.
+        let startsBeforeBreak = endsLogicalLine ? selectionStart <= rowEnd : selectionStart < rowEnd
+        let continues = selectionEnd > rowEnd && startsBeforeBreak
+        guard start < end || continues else { return nil }
+        return VirtualEditorRowSelection(start: start, end: max(start, end), continuesPastRowEnd: continues)
+    }
+}
+
 struct VirtualEditorViewportLine: Sendable {
     let localLine: Int
     let startUTF16: Int
@@ -2476,6 +2506,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let fragment: VirtualEditorVisualFragment
         let baseline: CGFloat
         let isFirstFragment: Bool
+        var isLastFragment = true
 
         private var fragmentStartInLine: Int {
             fragment.absoluteStartUTF16 - localStart
@@ -2544,7 +2575,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
                     localStart: viewportLine.startUTF16,
                     fragment: fragment,
                     baseline: baseline,
-                    isFirstFragment: index == 0
+                    isFirstFragment: index == 0,
+                    isLastFragment: index == fragments.count - 1
                 ))
                 baseline += lineHeight
             }
@@ -2714,23 +2746,31 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         NSColor(resolvedEditorTheme.selection)
             .withAlphaComponent(0.32)
             .setFill()
+        let textOriginX = gutterWidth + Geometry.gutterTextInset
         for row in rows {
-            let start = row.fragment.absoluteStartUTF16
-            let end = start + row.fragment.lengthUTF16
-            let left = max(start, selectedStart)
-            let right = min(end, selectedEnd)
-            guard left < right else { continue }
+            guard let rowSelection = VirtualEditorRowSelection.make(
+                rowStart: row.fragment.absoluteStartUTF16,
+                rowLength: row.fragment.lengthUTF16,
+                endsLogicalLine: row.isLastFragment,
+                selectionStart: selectedStart,
+                selectionEnd: selectedEnd
+            ) else { continue }
             let x = CGFloat(CTLineGetOffsetForStringIndex(
                 row.fragment.line,
-                row.coreTextStringIndex(forViewportOffset: left),
+                row.coreTextStringIndex(forViewportOffset: rowSelection.start),
                 nil
             ))
-            let rightX = CGFloat(CTLineGetOffsetForStringIndex(
-                row.fragment.line,
-                row.coreTextStringIndex(forViewportOffset: right),
-                nil
-            ))
-            NSRect(x: gutterWidth + Geometry.gutterTextInset + x, y: row.baseline - lineHeight + 2, width: max(2, rightX - x), height: lineHeight).fill()
+            let rightX: CGFloat
+            if rowSelection.continuesPastRowEnd {
+                rightX = max(x + 2, bounds.maxX - textOriginX)
+            } else {
+                rightX = CGFloat(CTLineGetOffsetForStringIndex(
+                    row.fragment.line,
+                    row.coreTextStringIndex(forViewportOffset: rowSelection.end),
+                    nil
+                ))
+            }
+            NSRect(x: textOriginX + x, y: row.baseline - lineHeight + 2, width: max(2, rightX - x), height: lineHeight).fill()
         }
     }
 

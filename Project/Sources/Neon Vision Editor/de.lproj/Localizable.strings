@@ -2325,3 +2325,28 @@
 "Theme Contrast: Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "Design-Kontrast: Schwer lesbare Designfarben wie die blauen Strings von Neon Glow erreichen jetzt das WCAG-AA-Kontrastverhältnis. Eigene Farben bleiben erhalten.";
 "Markdown Prose: In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "Markdown-Text: In Markdown wird bei Listeneinträgen nur der Aufzählungspunkt eingefärbt, und normaler Text wird nicht mehr wie Front Matter gefärbt.";
 "Minimap Marker: On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "Minimap-Markierung: Auf dem Mac folgt die Ansichtsmarkierung der Minimap dem Editor, wenn du das Fenster vergrößerst oder auf einen anderen Bildschirm bewegst.";
+"Rename Tab" = "Tab umbenennen";
+"Rename Tab…" = "Tab umbenennen …";
+"The name is kept with the unsaved document. No file is created." = "Der Name bleibt beim ungesicherten Dokument. Es wird keine Datei erstellt.";
+
+/* v2.4.3 release highlights */
+"Tab Titles" = "Tab-Titel";
+"Rename Tabs" = "Tabs umbenennen";
+"Continuous Selection" = "Durchgehende Auswahl";
+"Saved Tab Names" = "Gespeicherte Tab-Namen";
+"Untitled Numbers" = "Untitled-Nummern";
+"Command-Down" = "Befehl-Pfeil nach unten";
+"What’s New in v2.4.3" = "Neu in v2.4.3";
+"Release highlights for v2.4.3." = "Die wichtigsten Neuerungen in v2.4.3.";
+"Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart." = "Ungesicherte Tabs zeigen ihre erste Textzeile als Titel, damit sich Notiztabs für SQL, Skripte und Notizen leicht unterscheiden.";
+"Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad." = "Benenne einen ungesicherten Tab um, ohne eine Datei zu sichern: auf dem Mac mit Ablage > Tab umbenennen …, auf iPhone und iPad im Menü des Tabs.";
+"On the Mac, a selection over several lines is highlighted as one continuous block, blank lines included." = "Auf dem Mac wird eine Auswahl über mehrere Zeilen als durchgehender Block hervorgehoben, auch über Leerzeilen.";
+"Custom tab names are restored with their unsaved documents when the app reopens your session." = "Eigene Tab-Namen werden mit ihren ungesicherten Dokumenten wiederhergestellt, wenn die App deine Sitzung wieder öffnet.";
+"New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1." = "Neue Dokumente ohne Titel erhalten eigene Nummern wie Untitled 1 und Untitled 2, statt alle Untitled 1 zu heißen.";
+"On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228)." = "Auf dem Mac erreicht Befehl-Pfeil nach unten in langen Markdown-Dokumenten jedes Mal das Ende (#1228).";
+"Tab Titles: Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart." = "Tab-Titel: Ungesicherte Tabs zeigen ihre erste Textzeile als Titel, damit sich Notiztabs für SQL, Skripte und Notizen leicht unterscheiden.";
+"Rename Tabs: Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad." = "Tabs umbenennen: Benenne einen ungesicherten Tab um, ohne eine Datei zu sichern: auf dem Mac mit Ablage > Tab umbenennen …, auf iPhone und iPad im Menü des Tabs.";
+"Continuous Selection: On the Mac, a selection over several lines is highlighted as one continuous block, blank lines included." = "Durchgehende Auswahl: Auf dem Mac wird eine Auswahl über mehrere Zeilen als durchgehender Block hervorgehoben, auch über Leerzeilen.";
+"Saved Tab Names: Custom tab names are restored with their unsaved documents when the app reopens your session." = "Gespeicherte Tab-Namen: Eigene Tab-Namen werden mit ihren ungesicherten Dokumenten wiederhergestellt, wenn die App deine Sitzung wieder öffnet.";
+"Untitled Numbers: New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1." = "Untitled-Nummern: Neue Dokumente ohne Titel erhalten eigene Nummern wie Untitled 1 und Untitled 2, statt alle Untitled 1 zu heißen.";
+"Command-Down: On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228)." = "Befehl-Pfeil nach unten: Auf dem Mac erreicht Befehl-Pfeil nach unten in langen Markdown-Dokumenten jedes Mal das Ende (#1228).";

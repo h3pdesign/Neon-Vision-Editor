@@ -218,12 +218,10 @@ struct NeonVisionMacAppCommands: Commands {
             .modifier(dynamicShortcut(.saveAs))
             .disabled(!hasSelectedTabWithSaveAsSupport)
 
-            Button("Rename") {
-                let current = activeEditorViewModel()
-                current.showingRename = true
-                current.renameText = current.selectedTab?.name ?? "Untitled"
+            Button("Rename Tab…") {
+                activeEditorViewModel().beginRenamingSelectedTab()
             }
-            .disabled(!hasSelectedTab)
+            .disabled(!activeEditorViewModel().canRenameSelectedTab)
 
             Divider()
 

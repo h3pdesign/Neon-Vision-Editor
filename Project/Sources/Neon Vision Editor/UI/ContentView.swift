@@ -2158,7 +2158,7 @@ struct ContentView: View {
         guard let targetWindow = window ?? hostWindowNumber.flatMap({ NSApp.window(withWindowNumber: $0) }) else { return }
         if MacDocumentWindowTabs.shared.isForeignDocumentWindow(targetWindow, for: viewModel) { return }
         MacDocumentTabPolicy.applyDocumentMetadata(
-            title: viewModel.selectedTab?.name ?? "Neon Vision Editor",
+            title: viewModel.selectedTab?.displayName ?? "Neon Vision Editor",
             url: viewModel.selectedTab?.fileURL,
             edited: viewModel.tabs.contains(where: \.isDirty), to: targetWindow)
         MacDocumentWindowTabs.shared.updateTabAppearance(for: viewModel)
@@ -3547,6 +3547,27 @@ struct ContentView: View {
                 Button("OK", role: .cancel) { }
             } message: {
                 Text(markdownPDFExportErrorMessage ?? "")
+            }
+            .alert(
+                NSLocalizedString("Rename Tab", comment: "Rename unsaved tab alert title"),
+                isPresented: Binding(
+                    get: { viewModel.showingRename },
+                    set: { viewModel.showingRename = $0 }
+                )
+            ) {
+                TextField(
+                    NSLocalizedString("Name", comment: "Rename unsaved tab name field placeholder"),
+                    text: Binding(
+                        get: { viewModel.renameText },
+                        set: { viewModel.renameText = $0 }
+                    )
+                )
+                Button(NSLocalizedString("Rename", comment: "Rename unsaved tab confirm button")) {
+                    viewModel.commitRenamingSelectedTab()
+                }
+                Button("Cancel", role: .cancel) { viewModel.showingRename = false }
+            } message: {
+                Text(NSLocalizedString("The name is kept with the unsaved document. No file is created.", comment: "Rename unsaved tab alert message"))
             }
             .alert("Allow Shared Imports?", isPresented: $showSharedImportAccessExplanation) {
                 Button("Not Now", role: .cancel) {

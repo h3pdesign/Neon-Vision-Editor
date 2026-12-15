@@ -130,6 +130,37 @@ final class MobileNativeFileTabBarTests: XCTestCase {
         XCTAssertEqual(view.accessibilityActionsForTesting(id), ["Close Tab", "Move Tab Left", "Move Tab Right"])
     }
 
+    func testOnlyUnsavedTabsOfferRenameAndItOpensTheRenamePrompt() throws {
+        let model = EditorViewModel()
+        let unsaved = try XCTUnwrap(model.selectedTab)
+        model.updateTabContent(tabID: unsaved.id, content: "SELECT 1;\n")
+        let savedID = UUID()
+        let view = MobileNativeFileTabBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 42))
+        var renamed: [UUID] = []
+        view.onRename = { tabID in
+            renamed.append(tabID)
+            model.selectTab(id: tabID)
+            model.beginRenamingSelectedTab()
+        }
+        view.apply(tabs: [
+            MobileNativeFileTabSnapshot(id: unsaved.id, title: unsaved.displayName, isDirty: true,
+                                        isRemote: false, isReadOnly: false, canRename: true),
+            MobileNativeFileTabSnapshot(id: savedID, title: "main.swift", isDirty: false,
+                                        isRemote: false, isReadOnly: false)
+        ], selectedTabID: unsaved.id)
+        view.layoutIfNeeded()
+
+        XCTAssertEqual(unsaved.displayName, "SELECT 1;")
+        XCTAssertEqual(view.accessibilityActionsForTesting(unsaved.id)?.contains("Rename Tab…"), true)
+        XCTAssertEqual(view.accessibilityActionsForTesting(savedID)?.contains("Rename Tab…"), false)
+        view.renameTabForTesting(savedID)
+        XCTAssertTrue(renamed.isEmpty, "A saved tab must not be renamed")
+        view.renameTabForTesting(unsaved.id)
+        XCTAssertEqual(renamed, [unsaved.id])
+        XCTAssertTrue(model.showingRename)
+        XCTAssertEqual(model.renameText, "SELECT 1;")
+    }
+
     func testAddButtonStaysOutsideHorizontallyScrollingTabs() {
         let view = MobileNativeFileTabBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 42))
         view.apply(

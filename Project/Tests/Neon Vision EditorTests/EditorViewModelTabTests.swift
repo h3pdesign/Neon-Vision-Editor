@@ -42,7 +42,8 @@ final class EditorViewModelTabTests: XCTestCase {
         model.addNewTab()
         model.resetToBlankDocumentForStartup()
         XCTAssertEqual(model.tabs.count, 1)
-        XCTAssertEqual(model.selectedTab?.name, "Untitled 1")
+        // Numbered after any untitled document open in another window (#1232).
+        XCTAssertTrue(EditorTabTitlePolicy.isDefaultUntitledName(try XCTUnwrap(model.selectedTab?.name)))
         XCTAssertEqual(model.selectedTab?.document.string(), "")
         XCTAssertFalse(model.selectedTab?.isDirty ?? true)
         XCTAssertNil(model.selectedTab?.fileURL)
@@ -525,5 +526,96 @@ final class EditorViewModelTabTests: XCTestCase {
         await fulfillment(of: [invalidated], timeout: 1)
         XCTAssertEqual(tab.document.string(), "# Loaded\n")
         XCTAssertEqual(tab.document.utf16Length, 9)
+    }
+
+    // MARK: - Unsaved tab titles (#1232)
+
+    func testUntitledNamePolicyNumbersUniquelyAndRecognizesDefaults() {
+        XCTAssertTrue(EditorTabTitlePolicy.isDefaultUntitledName("Untitled"))
+        XCTAssertTrue(EditorTabTitlePolicy.isDefaultUntitledName("Untitled 12"))
+        XCTAssertFalse(EditorTabTitlePolicy.isDefaultUntitledName("Untitled Notes"))
+        XCTAssertFalse(EditorTabTitlePolicy.isDefaultUntitledName("Untitled 2.swift"))
+        XCTAssertFalse(EditorTabTitlePolicy.isDefaultUntitledName("Queries"))
+        XCTAssertEqual(EditorTabTitlePolicy.nextUntitledName(usedNames: []), "Untitled 1")
+        XCTAssertEqual(EditorTabTitlePolicy.nextUntitledName(usedNames: ["Untitled 1", "Untitled 3"]), "Untitled 2")
+        XCTAssertEqual(EditorTabTitlePolicy.automaticTitle(fromSample: "\n  \n  SELECT * FROM users;  \nmore"), "SELECT * FROM users;")
+        XCTAssertNil(EditorTabTitlePolicy.automaticTitle(fromSample: " \n\t\n"))
+        let long = String(repeating: "word ", count: 20)
+        let title = try? XCTUnwrap(EditorTabTitlePolicy.automaticTitle(fromSample: long))
+        XCTAssertEqual(title?.count, EditorTabTitlePolicy.automaticTitleMaximumLength)
+        XCTAssertEqual(title?.hasSuffix("…"), true)
+    }
+
+    func testNewUntitledTabsGetDistinctNumbersAfterClosingOne() throws {
+        let model = EditorViewModel()
+        model.addNewTab()
+        model.addNewTab()
+        let names = model.tabs.map(\.name)
+        XCTAssertEqual(Set(names).count, 3, "Untitled tabs must not share a name: \(names)")
+        XCTAssertTrue(names.allSatisfy(EditorTabTitlePolicy.isDefaultUntitledName))
+        let closedName = names[0]
+        model.closeTab(tabID: model.tabs[0].id)
+        model.addNewTab()
+        XCTAssertEqual(Set(model.tabs.map(\.name)).count, 3, "Untitled tabs must not share a name")
+        XCTAssertEqual(model.tabs.last?.name, closedName, "The lowest free number is reused")
+    }
+
+    func testUnsavedTabShowsItsFirstLineUntilRenamed() throws {
+        let model = EditorViewModel()
+        let tab = try XCTUnwrap(model.selectedTab)
+        let defaultName = tab.name
+        XCTAssertTrue(EditorTabTitlePolicy.isDefaultUntitledName(defaultName))
+        XCTAssertEqual(tab.displayName, defaultName)
+        model.updateTabContent(tabID: tab.id, content: "\n-- active users\nSELECT * FROM users;\n")
+        XCTAssertEqual(tab.displayName, "-- active users")
+        #if os(macOS)
+        XCTAssertEqual(MacDocumentTabPolicy.windowTitle(for: model), "-- active users")
+        #endif
+        XCTAssertTrue(tab.replaceContent(in: NSRange(location: 1, length: 15), with: "# report", markDirty: true))
+        XCTAssertEqual(tab.displayName, "# report")
+        model.updateTabContent(tabID: tab.id, content: "")
+        XCTAssertEqual(tab.displayName, defaultName, "An emptied tab falls back to its numbered name")
+
+        model.updateTabContent(tabID: tab.id, content: "first line\n")
+        XCTAssertTrue(model.canRenameSelectedTab)
+        model.beginRenamingSelectedTab()
+        XCTAssertTrue(model.showingRename)
+        XCTAssertEqual(model.renameText, "first line")
+        model.renameText = "  Queries  "
+        model.commitRenamingSelectedTab()
+        XCTAssertFalse(model.showingRename)
+        XCTAssertEqual(tab.name, "Queries")
+        XCTAssertNil(tab.fileURL, "Renaming must not create a file")
+        model.updateTabContent(tabID: tab.id, content: "changed first line\n")
+        XCTAssertEqual(tab.displayName, "Queries", "Editing the first line keeps a custom title")
+
+        model.beginRenamingSelectedTab()
+        model.renameText = "   "
+        model.commitRenamingSelectedTab()
+        XCTAssertEqual(tab.name, "Queries", "An empty name keeps the current one")
+    }
+
+    func testSavedAndRestoredTabsKeepTheirNames() throws {
+        let model = EditorViewModel()
+        model.restoreTabsFromSnapshot([
+            .init(name: "Queries", content: "SELECT 1;", language: "sql", fileURL: nil,
+                  languageLocked: false, isDirty: true, lastSavedFingerprint: nil,
+                  lastKnownFileModificationDate: nil, fileEncodingRawValue: String.Encoding.utf8.rawValue),
+            .init(name: "Untitled 2", content: "notes for later", language: "plain", fileURL: nil,
+                  languageLocked: false, isDirty: true, lastSavedFingerprint: nil,
+                  lastKnownFileModificationDate: nil, fileEncodingRawValue: String.Encoding.utf8.rawValue),
+            .init(name: "main.swift", content: "print(1)", language: "swift",
+                  fileURL: URL(fileURLWithPath: "/tmp/nve-1232/main.swift"),
+                  languageLocked: false, isDirty: false, lastSavedFingerprint: nil,
+                  lastKnownFileModificationDate: nil, fileEncodingRawValue: String.Encoding.utf8.rawValue)
+        ], selectedIndex: 0)
+        let names = model.tabs.map(\.displayName)
+        XCTAssertTrue(names.contains("Queries"), "\(names)")
+        XCTAssertTrue(names.contains("notes for later"), "\(names)")
+        XCTAssertTrue(names.contains("main.swift"), "\(names)")
+        if let saved = model.tabs.first(where: { $0.fileURL != nil }) {
+            model.selectTab(id: saved.id)
+            XCTAssertFalse(model.canRenameSelectedTab, "A saved tab's name is its file name")
+        }
     }
 }

@@ -2325,3 +2325,28 @@
 "Theme Contrast: Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "Temakontrast: Temafarver, der var svære at læse, som Neon Glows blå strenge, opfylder nu WCAG AA-kontrastforholdet. Farver, du har valgt, bevares.";
 "Markdown Prose: In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "Markdown-tekst: I Markdown farves kun punkttegnet i listeelementer, og almindelig tekst farves ikke længere som front matter.";
 "Minimap Marker: On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "Minimap-markør: På Mac følger minimappens visningsmarkør editoren, når du ændrer vinduets størrelse eller flytter det til en anden skærm.";
+"Rename Tab" = "Omdøb fane";
+"Rename Tab…" = "Omdøb fane …";
+"The name is kept with the unsaved document. No file is created." = "Navnet gemmes med det ikke-gemte dokument. Der oprettes ingen fil.";
+
+/* v2.4.3 release highlights */
+"Tab Titles" = "Fanetitler";
+"Rename Tabs" = "Omdøb faner";
+"Continuous Selection" = "Sammenhængende markering";
+"Saved Tab Names" = "Gemte fanenavne";
+"Untitled Numbers" = "Untitled-numre";
+"Command-Down" = "Kommando-pil ned";
+"What’s New in v2.4.3" = "Nyt i v2.4.3";
+"Release highlights for v2.4.3." = "Højdepunkter i v2.4.3.";
+"Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart." = "Faner, der ikke er gemt, viser deres første tekstlinje som titel, så kladdefaner til SQL, scripts og noter er lette at skelne.";
+"Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad." = "Omdøb en fane, der ikke er gemt, uden at gemme en fil: på Mac med Arkiv > Omdøb fane …, på iPhone og iPad i fanens menu.";
+"On the Mac, a selection over several lines is highlighted as one continuous block, blank lines included." = "På Mac fremhæves en markering over flere linjer som én sammenhængende blok, også over tomme linjer.";
+"Custom tab names are restored with their unsaved documents when the app reopens your session." = "Egne fanenavne gendannes sammen med deres ikke-gemte dokumenter, når appen åbner din session igen.";
+"New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1." = "Nye dokumenter uden titel får forskellige numre som Untitled 1 og Untitled 2 i stedet for alle at hedde Untitled 1.";
+"On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228)." = "På Mac når Kommando-pil ned altid slutningen af lange Markdown-dokumenter (#1228).";
+"Tab Titles: Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart." = "Fanetitler: Faner, der ikke er gemt, viser deres første tekstlinje som titel, så kladdefaner til SQL, scripts og noter er lette at skelne.";
+"Rename Tabs: Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad." = "Omdøb faner: Omdøb en fane, der ikke er gemt, uden at gemme en fil: på Mac med Arkiv > Omdøb fane …, på iPhone og iPad i fanens menu.";
+"Continuous Selection: On the Mac, a selection over several lines is highlighted as one continuous block, blank lines included." = "Sammenhængende markering: På Mac fremhæves en markering over flere linjer som én sammenhængende blok, også over tomme linjer.";
+"Saved Tab Names: Custom tab names are restored with their unsaved documents when the app reopens your session." = "Gemte fanenavne: Egne fanenavne gendannes sammen med deres ikke-gemte dokumenter, når appen åbner din session igen.";
+"Untitled Numbers: New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1." = "Untitled-numre: Nye dokumenter uden titel får forskellige numre som Untitled 1 og Untitled 2 i stedet for alle at hedde Untitled 1.";
+"Command-Down: On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228)." = "Kommando-pil ned: På Mac når Kommando-pil ned altid slutningen af lange Markdown-dokumenter (#1228).";

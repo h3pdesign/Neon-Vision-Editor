@@ -87,6 +87,7 @@ struct MarkdownPreviewWebView: NSViewRepresentable {
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             if handleMarkdownPreviewCodeCopyMessage(message) { return }
+            if handleMarkdownPreviewTaskToggleMessage(message, documentID: documentID) { return }
             guard message.name == Self.scrollMessageName,
                   let payload = message.body as? [String: Any],
                   let fraction = payload["fraction"] as? Double,
@@ -169,6 +170,12 @@ struct MarkdownPreviewWebView: NSViewRepresentable {
                 Task { @MainActor in
                     openExternalPreviewURL(url)
                 }
+                decisionHandler(.cancel)
+                return
+            }
+            if navigationAction.navigationType == .linkActivated,
+               let url = navigationAction.request.url {
+                handleMarkdownPreviewLocalLink(url, in: webView, documentID: documentID)
                 decisionHandler(.cancel)
                 return
             }
@@ -263,6 +270,7 @@ struct MarkdownPreviewWebView: UIViewRepresentable {
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             if handleMarkdownPreviewCodeCopyMessage(message) { return }
+            if handleMarkdownPreviewTaskToggleMessage(message, documentID: documentID) { return }
             guard message.name == Self.scrollMessageName,
                   let payload = message.body as? [String: Any],
                   let fraction = payload["fraction"] as? Double,
@@ -354,6 +362,12 @@ struct MarkdownPreviewWebView: UIViewRepresentable {
                 decisionHandler(.cancel)
                 return
             }
+            if navigationAction.navigationType == .linkActivated,
+               let url = navigationAction.request.url {
+                handleMarkdownPreviewLocalLink(url, in: webView, documentID: documentID)
+                decisionHandler(.cancel)
+                return
+            }
             guard navigationAction.navigationType == .other,
                   let url = navigationAction.request.url,
                   isSafePreviewNavigationURL(url, relativeTo: lastBaseURL) else {
@@ -422,6 +436,7 @@ private func makeConfiguredWebView(
     }
     if let scrollMessageHandler {
         installMarkdownPreviewCodeCopyBridge(in: configuration.userContentController, handler: scrollMessageHandler)
+        installMarkdownPreviewTaskToggleBridge(in: configuration.userContentController, handler: scrollMessageHandler)
     }
 #if os(macOS)
     configuration.userContentController.addUserScript(makeMacPreviewOverlayScrollerUserScript())
@@ -497,6 +512,99 @@ func makeMacPreviewOverlayScrollerUserScript() -> WKUserScript {
 let markdownPreviewCodeCopyMessageName = "nvePreviewCopyCode"
 
 /// The Markdown preview runs with page JavaScript disabled, so the code block
+/// Handles a clicked non-web link without navigating the preview: in-page
+/// anchors scroll to their heading or footnote, and local files are offered to
+/// the editor, which opens supported documents in a tab.
+@MainActor
+func handleMarkdownPreviewLocalLink(_ url: URL, in webView: WKWebView, documentID: UUID?) {
+    if let fragment = markdownPreviewInPageFragment(of: url, documentURL: webView.url) {
+        guard let data = try? JSONSerialization.data(withJSONObject: [fragment]),
+              let encoded = String(data: data, encoding: .utf8) else { return }
+        let script = "(() => { const id = \(encoded)[0]; const target = document.getElementById(id) || document.getElementsByName(id)[0]; if (target) { target.scrollIntoView({ block: 'start' }); } return !!target; })();"
+        webView.evaluateJavaScript(script, completionHandler: nil)
+        return
+    }
+    guard url.isFileURL, !url.hasDirectoryPath else { return }
+    var userInfo: [String: Any] = [EditorCommandUserInfo.fileURL: url]
+    if let documentID {
+        userInfo[EditorCommandUserInfo.documentID] = documentID.uuidString
+    }
+    NotificationCenter.default.post(name: .markdownPreviewOpenLocalDocument, object: nil, userInfo: userInfo)
+}
+
+/// The decoded fragment when `url` points into the loaded preview document.
+nonisolated func markdownPreviewInPageFragment(of url: URL, documentURL: URL?) -> String? {
+    guard let components = URLComponents(url: url, resolvingAgainstBaseURL: true),
+          let fragment = components.fragment, !fragment.isEmpty else { return nil }
+    func withoutFragment(_ value: URL?) -> String? {
+        guard let value else { return nil }
+        return value.absoluteString.components(separatedBy: "#").first
+    }
+    let target = withoutFragment(url)
+    if url.scheme?.lowercased() == "about" || target == withoutFragment(documentURL) || url.hasDirectoryPath {
+        return fragment
+    }
+    return nil
+}
+
+let markdownPreviewTaskToggleMessageName = "nvePreviewToggleTask"
+
+/// Task checkboxes stay disabled and inert for document content. This app-owned
+/// script runs in an isolated world and reports a click on a checkbox together
+/// with the task's source line, so the editor can toggle it.
+@MainActor
+func installMarkdownPreviewTaskToggleBridge(in controller: WKUserContentController, handler: WKScriptMessageHandler) {
+    controller.add(handler, contentWorld: .defaultClient, name: markdownPreviewTaskToggleMessageName)
+    controller.addUserScript(
+        WKUserScript(
+            source: """
+            (() => {
+              document.addEventListener('click', (event) => {
+                if (!event.isTrusted) return;
+                const target = event.target;
+                const item = target && target.closest ? target.closest('li.task-list-item[data-source-line]') : null;
+                if (!item) return;
+                const box = item.querySelector(':scope > input[type="checkbox"]');
+                if (!box) return;
+                const rect = box.getBoundingClientRect();
+                const slop = 4;
+                if (event.clientX < rect.left - slop || event.clientX > rect.right + slop ||
+                    event.clientY < rect.top - slop || event.clientY > rect.bottom + slop) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const line = Number(item.dataset.sourceLine);
+                if (!Number.isInteger(line) || line < 0) return;
+                window.webkit.messageHandlers.\(markdownPreviewTaskToggleMessageName).postMessage({ line });
+              }, true);
+            })();
+            """,
+            injectionTime: .atDocumentEnd,
+            forMainFrameOnly: true,
+            in: .defaultClient
+        )
+    )
+}
+
+/// Returns true when the message was a task toggle request (handled or rejected).
+@MainActor
+func handleMarkdownPreviewTaskToggleMessage(_ message: WKScriptMessage, documentID: UUID?) -> Bool {
+    guard message.name == markdownPreviewTaskToggleMessageName else { return false }
+    guard message.frameInfo.isMainFrame,
+          let documentID,
+          let payload = message.body as? [String: Any],
+          let line = (payload["line"] as? NSNumber)?.intValue,
+          line >= 0 else { return true }
+    NotificationCenter.default.post(
+        name: .markdownPreviewToggleTaskRequested,
+        object: nil,
+        userInfo: [
+            EditorCommandUserInfo.documentID: documentID.uuidString,
+            EditorCommandUserInfo.lineNumber: line
+        ]
+    )
+    return true
+}
+
 /// Copy button needs an app-owned script. It lives in an isolated content world:
 /// authored HTML/SVG preview content can neither see nor call this handler (#1081).
 @MainActor

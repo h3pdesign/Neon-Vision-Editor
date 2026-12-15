@@ -2370,3 +2370,14 @@
 "Left of Editor" = "Left of Editor";
 "Project Folder" = "Project Folder";
 "%lld files" = "%lld files";
+"Toggle Task" = "Toggle Task";
+"Format Table" = "Format Table";
+"Export HTML" = "Export HTML";
+"Export Markdown Preview as HTML" = "Export Markdown Preview as HTML";
+"Markdown Preview Exported HTML: %@" = "Markdown Preview Exported HTML: %@";
+"HTML Export Failed" = "HTML Export Failed";
+"Image Not Added" = "Image Not Added";
+"Save the document before adding images." = "Save the document before adding images.";
+"Couldn't save the image next to the document. Open its folder as a project to allow this." = "Couldn't save the image next to the document. Open its folder as a project to allow this.";
+"%lld words" = "%lld words";
+"%lld min read" = "%lld min read";

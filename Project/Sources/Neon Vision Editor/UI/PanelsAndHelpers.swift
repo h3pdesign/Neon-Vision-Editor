@@ -306,6 +306,24 @@ struct PlainTextDocument: FileDocument {
     }
 }
 
+struct HTMLExportDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.html] }
+
+    var data: Data
+
+    init(data: Data = Data()) {
+        self.data = data
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        self.data = configuration.file.regularFileContents ?? Data()
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}
+
 struct PDFExportDocument: FileDocument {
     static var readableContentTypes: [UTType] { [.pdf] }
 
@@ -4755,6 +4773,9 @@ extension Notification.Name {
     static let virtualEditorTextDidChange = Notification.Name("virtualEditorTextDidChange")
     static let showVirtualEditorInlineSuggestion = Notification.Name("showVirtualEditorInlineSuggestion")
     static let markdownPreviewViewportDidChange = Notification.Name("markdownPreviewViewportDidChange")
+    static let markdownPreviewOpenLocalDocument = Notification.Name("markdownPreviewOpenLocalDocument")
+    static let markdownPreviewToggleTaskRequested = Notification.Name("markdownPreviewToggleTaskRequested")
+    static let pastedMarkdownImageData = Notification.Name("pastedMarkdownImageData")
     static let scrollEditorViewportToFraction = Notification.Name("scrollEditorViewportToFraction")
 }
 
@@ -5010,6 +5031,8 @@ extension NSRange {
 enum EditorCommandUserInfo {
     nonisolated static let windowNumber = "targetWindowNumber"
     nonisolated static let documentID = "documentID"
+    nonisolated static let fileURL = "fileURL"
+    nonisolated static let lineNumber = "lineNumber"
     nonisolated static let inspectionMessage = "inspectionMessage"
     nonisolated static let rangeLocation = "rangeLocation"
     nonisolated static let rangeLength = "rangeLength"

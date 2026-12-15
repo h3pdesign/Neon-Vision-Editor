@@ -2370,3 +2370,14 @@
 "Left of Editor" = "A la izquierda del editor";
 "Project Folder" = "Carpeta del proyecto";
 "%lld files" = "%lld archivos";
+"Toggle Task" = "Alternar tarea";
+"Format Table" = "Formatear tabla";
+"Export HTML" = "Exportar HTML";
+"Export Markdown Preview as HTML" = "Exportar vista previa de Markdown como HTML";
+"Markdown Preview Exported HTML: %@" = "Vista previa de Markdown exportada como HTML: %@";
+"HTML Export Failed" = "Error al exportar HTML";
+"Image Not Added" = "Imagen no añadida";
+"Save the document before adding images." = "Guarda el documento antes de añadir imágenes.";
+"Couldn't save the image next to the document. Open its folder as a project to allow this." = "No se pudo guardar la imagen junto al documento. Abre su carpeta como proyecto para permitirlo.";
+"%lld words" = "%lld palabras";
+"%lld min read" = "%lld min de lectura";

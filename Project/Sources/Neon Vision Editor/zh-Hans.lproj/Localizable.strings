@@ -2370,3 +2370,14 @@
 "Left of Editor" = "编辑器左侧";
 "Project Folder" = "项目文件夹";
 "%lld files" = "%lld 个文件";
+"Toggle Task" = "切换任务";
+"Format Table" = "格式化表格";
+"Export HTML" = "导出 HTML";
+"Export Markdown Preview as HTML" = "将 Markdown 预览导出为 HTML";
+"Markdown Preview Exported HTML: %@" = "Markdown 预览已导出 HTML：%@";
+"HTML Export Failed" = "HTML 导出失败";
+"Image Not Added" = "未添加图片";
+"Save the document before adding images." = "请先保存文稿再添加图片。";
+"Couldn't save the image next to the document. Open its folder as a project to allow this." = "无法将图片存储在文稿旁边。将其文件夹作为项目打开即可允许此操作。";
+"%lld words" = "%lld 个词";
+"%lld min read" = "阅读约 %lld 分钟";

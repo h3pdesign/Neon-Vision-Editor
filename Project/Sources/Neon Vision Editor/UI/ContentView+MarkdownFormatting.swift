@@ -5,6 +5,7 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
     case bold, italic, link, quote, inlineCode, codeBlock
     case heading, heading1, heading2, heading3, heading4, heading5
     case bulletList, numberedList, checklist, divider, image, table
+    case toggleTask, formatTable
 
     var id: Self { self }
 
@@ -28,6 +29,8 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
         case .divider: "Divider"
         case .image: "Image"
         case .table: "Table"
+        case .toggleTask: "Toggle Task"
+        case .formatTable: "Format Table"
         }
     }
 
@@ -46,6 +49,8 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
         case .divider: "minus"
         case .image: "photo"
         case .table: "tablecells"
+        case .toggleTask: "checkmark.square"
+        case .formatTable: "tablecells.badge.ellipsis"
         }
     }
 
@@ -54,6 +59,7 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
         case .bold: "Cmd-B"
         case .italic: "Cmd-I"
         case .link: "Cmd-K"
+        case .toggleTask: "Shift-Cmd-X"
         default: nil
         }
     }
@@ -63,6 +69,8 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
         case "bold": self = .bold
         case "italic": self = .italic
         case "link": self = .link
+        case "toggleTask": self = .toggleTask
+        case "formatTable": self = .formatTable
         default: return nil
         }
     }
@@ -343,10 +351,12 @@ extension ContentView {
         markdownFormattingMenuButton(.bulletList)
         markdownFormattingMenuButton(.numberedList)
         markdownFormattingMenuButton(.checklist)
+        markdownFormattingMenuButton(.toggleTask)
         Divider()
         markdownFormattingMenuButton(.divider)
         markdownFormattingMenuButton(.image)
         markdownFormattingMenuButton(.table)
+        markdownFormattingMenuButton(.formatTable)
     }
 
     private var markdownHeadingMenu: some View {
@@ -427,12 +437,22 @@ extension ContentView {
     }
 
     func applyMarkdownFormatting(_ action: MarkdownFormattingAction) {
+        applyMarkdownEdit { text, selection, apply in
+            applyMarkdownFormatting(action, text: text, selection: selection, apply: apply)
+        }
+    }
+
+    /// Runs a Markdown text transform on the active editor's text and selection
+    /// and applies its single replacement through the platform editor.
+    func applyMarkdownEdit(
+        _ transform: (String, NSRange, ((range: NSRange, text: String, selection: NSRange)) -> Void) -> Void
+    ) {
 #if os(macOS)
         guard let tab = viewModel.selectedTab,
               let selection = currentSelectionSnapshotRange,
               NSMaxRange(selection) <= tab.document.utf16Length,
               !requiresMaterializedEditorTransform() else { return }
-        applyMarkdownFormatting(action, text: tab.document.string(), selection: selection) { replacement in
+        transform(tab.document.string(), selection) { replacement in
             NotificationCenter.default.post(
                 name: .replaceEditorRangeRequested,
                 object: nil,
@@ -449,7 +469,7 @@ extension ContentView {
         }
 #elseif canImport(UIKit)
         guard let textView = activeEditorInputTextView() else { return }
-        applyMarkdownFormatting(action, text: textView.text ?? "", selection: textView.selectedRange) { replacement in
+        transform(textView.text ?? "", textView.selectedRange) { replacement in
             guard NSMaxRange(replacement.range) <= textView.textStorage.length else { return }
             textView.textStorage.replaceCharacters(in: replacement.range, with: replacement.text)
             textView.selectedRange = Self.clampedSelection(replacement.selection, textLength: textView.textStorage.length)
@@ -458,6 +478,74 @@ extension ContentView {
             textView.becomeFirstResponder()
         }
 #endif
+    }
+
+    func toggleMarkdownTaskFromPreview(line: Int) {
+#if os(macOS)
+        // Reading View replaces the editor, so no source editor may exist to take the edit.
+        if isMarkdownPreviewReadingViewVisible, let tab = viewModel.selectedTab {
+            guard let replacement = MarkdownEditing.toggleTask(in: tab.document.string(), line: line) else { return }
+            viewModel.applyTabContentEdit(tabID: tab.id, range: replacement.range, replacement: replacement.text)
+            return
+        }
+#endif
+        applyMarkdownEdit { text, _, apply in
+            guard let replacement = MarkdownEditing.toggleTask(in: text, line: line) else { return }
+            apply((replacement.range, replacement.text, replacement.selection))
+        }
+    }
+
+    func insertMarkdownImageFiles(_ urls: [URL]) {
+        var images: [(data: Data, fileExtension: String, name: String?)] = []
+        for url in urls {
+            let didAccess = url.startAccessingSecurityScopedResource()
+            defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: url) else { continue }
+            images.append((data, url.pathExtension, url.deletingPathExtension().lastPathComponent))
+        }
+        insertMarkdownImages(images)
+    }
+
+    /// Saves pasted or dropped images in an `assets` folder next to the saved
+    /// Markdown document and inserts image references at the selection.
+    func insertMarkdownImages(_ images: [(data: Data, fileExtension: String, name: String?)]) {
+        guard !images.isEmpty else { return }
+        guard let documentURL = viewModel.selectedTab?.fileURL, documentURL.isFileURL else {
+            markdownExportErrorTitle = "Image Not Added"
+            markdownPDFExportErrorMessage = NSLocalizedString("Save the document before adding images.", comment: "")
+            return
+        }
+        // Sandboxed builds can write next to the document only inside an opened project folder.
+        let scope = projectRootFolderURL.flatMap { root in
+            documentURL.standardizedFileURL.path.hasPrefix(root.standardizedFileURL.path + "/") ? root : nil
+        }
+        let didAccessScope = scope?.startAccessingSecurityScopedResource() ?? false
+        defer { if didAccessScope { scope?.stopAccessingSecurityScopedResource() } }
+        var references: [String] = []
+        for image in images {
+            do {
+                let path = try MarkdownEditing.storeImage(
+                    image.data,
+                    fileExtension: image.fileExtension,
+                    preferredName: image.name,
+                    nextTo: documentURL
+                )
+                references.append(MarkdownEditing.imageMarkdown(relativePath: path, alt: image.name ?? "image"))
+            } catch {
+                markdownExportErrorTitle = "Image Not Added"
+                markdownPDFExportErrorMessage = NSLocalizedString(
+                    "Couldn't save the image next to the document. Open its folder as a project to allow this.",
+                    comment: ""
+                )
+                break
+            }
+        }
+        guard !references.isEmpty else { return }
+        let markdown = references.joined(separator: "\n")
+        applyMarkdownEdit { _, selection, apply in
+            let caret = selection.location + (markdown as NSString).length
+            apply((selection, markdown, NSRange(location: caret, length: 0)))
+        }
     }
 
     private func finalizeMarkdownFormattingMutation(_ text: String) {
@@ -521,6 +609,12 @@ extension ContentView {
         case .divider: replace("---\n", caretOffset: 4)
         case .image: replace("![alt text](url)", caretOffset: 2)
         case .table: replace("| Column | Column |\n| --- | --- |\n| Value | Value |", caretOffset: 2)
+        case .toggleTask:
+            guard let replacement = MarkdownEditing.toggleTasks(in: text, selection: range) else { return }
+            apply((replacement.range, replacement.text, replacement.selection))
+        case .formatTable:
+            guard let replacement = MarkdownEditing.formatTable(in: text, selection: range) else { return }
+            apply((replacement.range, replacement.text, replacement.selection))
         }
     }
 

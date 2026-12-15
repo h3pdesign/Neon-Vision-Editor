@@ -180,21 +180,104 @@ private struct MarkdownQuickLookBlockView: View {
     let block: MarkdownQuickLookDocument.Block
 
     var body: some View {
+        content
+            .padding(.top, block.followsListItem ? 3 : (block.isFirst ? 0 : 12))
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch block.kind {
         case let .heading(level, title):
-            Text(markdownAttributed(title))
+            Text(inlineAttributed(title))
                 .font(headingFont(for: level))
                 .fontWeight(.bold)
                 .foregroundStyle(.primary)
                 .padding(.top, level == 1 ? 4 : 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-        case let .body(source):
-            Text(markdownAttributed(source))
-                .font(.system(size: 10))
-                .foregroundStyle(.primary)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
+        case let .paragraph(source):
+            bodyText(source)
+        case let .code(text):
+            ScrollView(.horizontal) {
+                Text(text)
+                    .font(.system(size: 10, design: .monospaced))
+                    .fixedSize(horizontal: true, vertical: true)
+                    .padding(10)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        case let .listItem(depth, marker, text):
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                listMarker(marker)
+                bodyText(text)
+            }
+            .padding(.leading, CGFloat(depth) * 16 + 4)
+        case let .quote(text):
+            HStack(alignment: .top, spacing: 10) {
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(Color.secondary.opacity(0.45))
+                    .frame(width: 3)
+                bodyText(text)
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        case let .table(header, rows):
+            ScrollView(.horizontal) {
+                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
+                    GridRow {
+                        ForEach(header.indices, id: \.self) { column in
+                            Text(inlineAttributed(header[column]))
+                                .font(.system(size: 10, weight: .semibold))
+                        }
+                    }
+                    Divider()
+                        .gridCellUnsizedAxes(.horizontal)
+                    ForEach(rows.indices, id: \.self) { row in
+                        GridRow {
+                            ForEach(header.indices, id: \.self) { column in
+                                Text(inlineAttributed(column < rows[row].count ? rows[row][column] : ""))
+                                    .font(.system(size: 10))
+                            }
+                        }
+                    }
+                }
+                .padding(10)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        case .rule:
+            Divider()
+        case let .frontMatter(text):
+            Text(text)
+                .font(.system(size: 9, design: .monospaced))
+                .foregroundStyle(.secondary)
+                .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+    }
+
+    private func bodyText(_ source: String) -> some View {
+        Text(inlineAttributed(source))
+            .font(.system(size: 10))
+            .foregroundStyle(.primary)
+            .lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func listMarker(_ marker: MarkdownQuickLookDocument.ListMarker) -> some View {
+        switch marker {
+        case .bullet:
+            Text("•")
+                .font(.system(size: 10, weight: .bold))
+        case let .ordered(number):
+            Text(verbatim: "\(number).")
+                .font(.system(size: 10).monospacedDigit())
+        case let .task(isChecked):
+            Image(systemName: isChecked ? "checkmark.square.fill" : "square")
+                .font(.system(size: 10))
+                .foregroundStyle(isChecked ? Color.accentColor : Color.secondary)
         }
     }
 
@@ -207,30 +290,48 @@ private struct MarkdownQuickLookBlockView: View {
         }
     }
 
-    private func markdownAttributed(_ source: String) -> AttributedString {
+    private func inlineAttributed(_ source: String) -> AttributedString {
         let options = AttributedString.MarkdownParsingOptions(
-            interpretedSyntax: .full,
+            interpretedSyntax: .inlineOnlyPreservingWhitespace,
             failurePolicy: .returnPartiallyParsedIfPossible
         )
         return (try? AttributedString(markdown: source, options: options)) ?? AttributedString(source)
     }
 }
 
-private struct MarkdownQuickLookDocument {
+/// Splits Markdown into the block structure Quick Look draws natively:
+/// headings, paragraphs, fenced code, nested and task lists, quotes,
+/// tables, rules and YAML front matter. Inline syntax is left to
+/// `AttributedString(markdown:)`.
+struct MarkdownQuickLookDocument {
     struct Heading: Identifiable {
         let id: String
         let level: Int
         let title: String
     }
 
+    enum ListMarker: Equatable {
+        case bullet
+        case ordered(Int)
+        case task(Bool)
+    }
+
     struct Block: Identifiable {
         enum Kind {
             case heading(level: Int, title: String)
-            case body(String)
+            case paragraph(String)
+            case code(String)
+            case listItem(depth: Int, marker: ListMarker, text: String)
+            case quote(String)
+            case table(header: [String], rows: [[String]])
+            case rule
+            case frontMatter(String)
         }
 
         let id: String
         let kind: Kind
+        var isFirst = false
+        var followsListItem = false
     }
 
     let blocks: [Block]
@@ -242,33 +343,133 @@ private struct MarkdownQuickLookDocument {
             .components(separatedBy: "\n")
         var parsedBlocks: [Block] = []
         var parsedHeadings: [Heading] = []
-        var bodyLines: [String] = []
+        var paragraphLines: [String] = []
+        var paragraphStart = 0
 
-        func flushBody(before index: Int) {
-            let body = bodyLines.joined(separator: "\n")
-            guard !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                bodyLines.removeAll(keepingCapacity: true)
-                return
+        func append(_ kind: Block.Kind, at index: Int, prefix: String) {
+            var block = Block(id: "\(prefix)-\(index)", kind: kind)
+            block.isFirst = parsedBlocks.isEmpty
+            if case .listItem = kind, let previous = parsedBlocks.last, case .listItem = previous.kind {
+                block.followsListItem = true
             }
-            parsedBlocks.append(Block(id: "body-\(index)", kind: .body(body)))
-            bodyLines.removeAll(keepingCapacity: true)
+            parsedBlocks.append(block)
         }
 
-        for (index, line) in lines.enumerated() {
-            guard let heading = Self.heading(in: line) else {
-                bodyLines.append(line)
+        func flushParagraph() {
+            let text = paragraphLines.joined(separator: "\n")
+            if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                append(.paragraph(text), at: paragraphStart, prefix: "body")
+            }
+            paragraphLines.removeAll(keepingCapacity: true)
+        }
+
+        var index = 0
+        if let end = Self.frontMatterEnd(in: lines) {
+            append(.frontMatter(lines[1..<end].joined(separator: "\n")), at: 0, prefix: "front-matter")
+            index = end + 1
+        }
+
+        while index < lines.count {
+            let line = lines[index]
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+
+            if trimmed.isEmpty {
+                flushParagraph()
+                index += 1
                 continue
             }
 
-            flushBody(before: index)
-            let id = "heading-\(index)"
-            parsedHeadings.append(Heading(id: id, level: heading.level, title: heading.title))
-            parsedBlocks.append(Block(id: id, kind: .heading(level: heading.level, title: heading.title)))
+            if let fence = Self.fence(in: line) {
+                flushParagraph()
+                var codeLines: [String] = []
+                var cursor = index + 1
+                while cursor < lines.count {
+                    let candidate = lines[cursor].trimmingCharacters(in: .whitespaces)
+                    if candidate.hasPrefix(fence), candidate.allSatisfy({ $0 == fence.first }) { break }
+                    codeLines.append(lines[cursor])
+                    cursor += 1
+                }
+                append(.code(codeLines.joined(separator: "\n")), at: index, prefix: "code")
+                index = cursor + 1
+                continue
+            }
+
+            if let heading = Self.heading(in: line) {
+                flushParagraph()
+                let id = "heading-\(index)"
+                parsedHeadings.append(Heading(id: id, level: heading.level, title: heading.title))
+                append(.heading(level: heading.level, title: heading.title), at: index, prefix: "heading")
+                index += 1
+                continue
+            }
+
+            if Self.isRule(trimmed) {
+                flushParagraph()
+                append(.rule, at: index, prefix: "rule")
+                index += 1
+                continue
+            }
+
+            if trimmed.contains("|"), index + 1 < lines.count, Self.isTableSeparator(lines[index + 1]) {
+                flushParagraph()
+                let header = Self.tableCells(in: line)
+                var rows: [[String]] = []
+                var cursor = index + 2
+                while cursor < lines.count {
+                    let row = lines[cursor]
+                    guard row.contains("|"), !row.trimmingCharacters(in: .whitespaces).isEmpty else { break }
+                    rows.append(Self.tableCells(in: row))
+                    cursor += 1
+                }
+                append(.table(header: header, rows: rows), at: index, prefix: "table")
+                index = cursor
+                continue
+            }
+
+            if trimmed.hasPrefix(">") {
+                flushParagraph()
+                var quoteLines: [String] = []
+                var cursor = index
+                while cursor < lines.count {
+                    let candidate = lines[cursor].trimmingCharacters(in: .whitespaces)
+                    guard candidate.hasPrefix(">") else { break }
+                    var content = candidate.dropFirst()
+                    if content.first == " " { content = content.dropFirst() }
+                    quoteLines.append(String(content))
+                    cursor += 1
+                }
+                append(.quote(quoteLines.joined(separator: "\n")), at: index, prefix: "quote")
+                index = cursor
+                continue
+            }
+
+            if let item = Self.listItem(in: line) {
+                flushParagraph()
+                var text = item.text
+                var cursor = index + 1
+                while cursor < lines.count {
+                    let next = lines[cursor]
+                    let nextTrimmed = next.trimmingCharacters(in: .whitespaces)
+                    guard !nextTrimmed.isEmpty,
+                          Self.indentWidth(of: next) >= item.contentIndent,
+                          Self.listItem(in: next) == nil,
+                          Self.fence(in: next) == nil else { break }
+                    text += "\n" + nextTrimmed
+                    cursor += 1
+                }
+                append(.listItem(depth: item.depth, marker: item.marker, text: text), at: index, prefix: "list")
+                index = cursor
+                continue
+            }
+
+            if paragraphLines.isEmpty { paragraphStart = index }
+            paragraphLines.append(trimmed)
+            index += 1
         }
-        flushBody(before: lines.count)
+        flushParagraph()
 
         if parsedBlocks.isEmpty {
-            parsedBlocks = [Block(id: "body-empty", kind: .body(source))]
+            parsedBlocks = [Block(id: "body-empty", kind: .paragraph(source), isFirst: true)]
         }
         blocks = parsedBlocks
         headings = parsedHeadings
@@ -284,5 +485,104 @@ private struct MarkdownQuickLookDocument {
         let title = afterHashes.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return nil }
         return (level, title)
+    }
+
+    private static func frontMatterEnd(in lines: [String]) -> Int? {
+        guard lines.first?.trimmingCharacters(in: .whitespaces) == "---", lines.count > 2 else { return nil }
+        for index in 1..<lines.count {
+            let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
+            if trimmed == "---" || trimmed == "..." {
+                return index > 1 ? index : nil
+            }
+            if trimmed.isEmpty, index == 1 { return nil }
+        }
+        return nil
+    }
+
+    private static func fence(in line: String) -> String? {
+        guard indentWidth(of: line) <= 3 else { return nil }
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        for marker: Character in ["`", "~"] {
+            let run = trimmed.prefix { $0 == marker }
+            if run.count >= 3 { return String(run) }
+        }
+        return nil
+    }
+
+    private static func isRule(_ trimmed: String) -> Bool {
+        let compact = trimmed.filter { $0 != " " && $0 != "\t" }
+        guard compact.count >= 3, let first = compact.first, "-*_".contains(first) else { return false }
+        return compact.allSatisfy { $0 == first }
+    }
+
+    private static func isTableSeparator(_ line: String) -> Bool {
+        let cells = tableCells(in: line)
+        guard !cells.isEmpty else { return false }
+        return cells.allSatisfy { cell in
+            let core = cell.trimmingCharacters(in: CharacterSet(charactersIn: ":"))
+            return !core.isEmpty && core.allSatisfy { $0 == "-" }
+        }
+    }
+
+    private static func tableCells(in line: String) -> [String] {
+        var trimmed = line.trimmingCharacters(in: .whitespaces)
+        if trimmed.hasPrefix("|") { trimmed.removeFirst() }
+        if trimmed.hasSuffix("|"), !trimmed.hasSuffix("\\|") { trimmed.removeLast() }
+        var cells: [String] = []
+        var current = ""
+        var previous: Character?
+        var inCode = false
+        for character in trimmed {
+            if character == "`" { inCode.toggle() }
+            if character == "|", previous != "\\", !inCode {
+                cells.append(current.trimmingCharacters(in: .whitespaces))
+                current = ""
+            } else {
+                current.append(character)
+            }
+            previous = character
+        }
+        cells.append(current.trimmingCharacters(in: .whitespaces))
+        return cells
+    }
+
+    private static func indentWidth(of line: String) -> Int {
+        var width = 0
+        for character in line {
+            if character == " " { width += 1 } else if character == "\t" { width += 4 } else { break }
+        }
+        return width
+    }
+
+    private static func listItem(in line: String) -> (depth: Int, marker: ListMarker, text: String, contentIndent: Int)? {
+        let indent = indentWidth(of: line)
+        let rest = line.drop { $0 == " " || $0 == "\t" }
+        var marker: ListMarker
+        var markerLength: Int
+        if let first = rest.first, "-*+".contains(first) {
+            marker = .bullet
+            markerLength = 1
+        } else {
+            let digits = rest.prefix { $0.isASCII && $0.isNumber }
+            guard (1...9).contains(digits.count),
+                  let delimiter = rest.dropFirst(digits.count).first,
+                  delimiter == "." || delimiter == ")" else { return nil }
+            marker = .ordered(Int(digits) ?? 1)
+            markerLength = digits.count + 1
+        }
+        let afterMarker = rest.dropFirst(markerLength)
+        guard let separator = afterMarker.first, separator == " " || separator == "\t" else { return nil }
+        var text = afterMarker.drop { $0 == " " || $0 == "\t" }
+        if marker == .bullet, text.count >= 3, text.hasPrefix("["),
+           let state = text.dropFirst().first, text.dropFirst(2).first == "]",
+           text.count == 3 || text.dropFirst(3).first == " " {
+            if state == " " {
+                marker = .task(false)
+            } else if state == "x" || state == "X" {
+                marker = .task(true)
+            }
+            if case .task = marker { text = text.dropFirst(3).drop { $0 == " " } }
+        }
+        return (indent / 2, marker, String(text), indent + markerLength + 1)
     }
 }

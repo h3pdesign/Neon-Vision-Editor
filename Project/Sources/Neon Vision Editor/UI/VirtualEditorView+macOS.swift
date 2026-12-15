@@ -381,6 +381,29 @@ struct VirtualEditorVisualRowIndex {
     }
 }
 
+enum VirtualEditorVisualMetricSampling {
+    /// Lines measured for the rows-per-line estimate: every line up to the
+    /// limit, otherwise evenly spread blocks of consecutive lines. Single lines
+    /// at a fixed stride alias with regular patterns such as Markdown's
+    /// alternating paragraph and blank lines, which hid every wrapped
+    /// paragraph from the estimate and left the document end out of reach
+    /// of the scroll extent (#1228).
+    static func sampledLineIndices(lineCount: Int, limit: Int, blockLength: Int = 8) -> [Int] {
+        guard lineCount > 0, limit > 0 else { return [] }
+        guard lineCount > limit else { return Array(0..<lineCount) }
+        let block = max(1, min(blockLength, limit))
+        let blockCount = max(1, limit / block)
+        let lastStart = lineCount - block
+        var indices: [Int] = []
+        indices.reserveCapacity(blockCount * block)
+        for blockIndex in 0..<blockCount {
+            let start = blockCount == 1 ? 0 : blockIndex * lastStart / (blockCount - 1)
+            for offset in 0..<block { indices.append(start + offset) }
+        }
+        return indices
+    }
+}
+
 enum VirtualEditorScrollAnchorPolicy {
     static func anchorLine(
         scrollY: CGFloat,
@@ -1469,11 +1492,12 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private func measuredRowsPerLogicalLine() -> (rowsPerLogicalLine: CGFloat, isComplete: Bool) {
         guard !viewportLines.isEmpty else { return (1, true) }
         let availableWidth = max(1, viewportSize.width - gutterWidth - 16)
-        let step = max(1, Int(ceil(Double(viewportLines.count) / Double(visualMetricSampleLineLimit))))
         var sampledLineCount = 0
         var measuredRowCount = 0
-        var index = 0
-        while index < viewportLines.count, sampledLineCount < visualMetricSampleLineLimit {
+        for index in VirtualEditorVisualMetricSampling.sampledLineIndices(
+            lineCount: viewportLines.count,
+            limit: visualMetricSampleLineLimit
+        ) {
             let viewportLine = viewportLines[index]
             measuredRowCount += cachedVisualFragments(
                 for: viewportLine.text,
@@ -1482,7 +1506,6 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
                 width: availableWidth
             ).count
             sampledLineCount += 1
-            index += step
         }
         let coversWholeDocument = viewport?.lineRange.lowerBound == 0
             && (viewport?.lineRange.upperBound ?? -1) >= max(0, (document?.lineCount ?? 1) - 1)
@@ -4141,8 +4164,36 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         // caretPoint intentionally falls back to the top for an unrendered row.
         if visualRow(containing: local, in: visualRows()) == nil {
             ensureLineVisible(lineForAbsoluteOffset(absoluteCaret))
+            revealRowsUntilCaretIsLaidOut()
         }
-        scrollToVisible(NSRect(origin: caretPoint(localLocation: local), size: NSSize(width: 4, height: lineHeight)))
+        // Scrolling can reload the viewport, so resolve the caret again. A row
+        // that is still not laid out would fall back to the top of the canvas,
+        // which jumped Command-Down back to the start instead of the end (#1228).
+        let laidOutLocal = absoluteCaret - viewportLineOriginStartUTF16
+        guard laidOutLocal >= 0, laidOutLocal <= viewportText.utf16.count,
+              visualRow(containing: laidOutLocal, in: visualRows()) != nil else { return }
+        scrollToVisible(NSRect(origin: caretPoint(localLocation: laidOutLocal), size: NSSize(width: 4, height: lineHeight)))
+    }
+
+    /// The row estimate can place a wrapped line below the rows laid out for
+    /// the scrolled-to region. Step down through the real rows until the
+    /// caret's row exists, within the reachable scroll extent.
+    private func revealRowsUntilCaretIsLaidOut() {
+        guard let scrollView = enclosingScrollView else { return }
+        let clipView = scrollView.contentView
+        for _ in 0..<32 {
+            let local = absoluteCaret - viewportLineOriginStartUTF16
+            guard local >= 0, local <= viewportText.utf16.count else { return }
+            let rows = visualRows()
+            guard visualRow(containing: local, in: rows) == nil,
+                  let last = rows.last,
+                  local >= last.fragment.absoluteStartUTF16 + last.fragment.lengthUTF16 else { return }
+            let maximumY = max(0, frame.height - clipView.bounds.height)
+            let targetY = min(maximumY, max(0, last.baseline - lineHeight))
+            guard targetY - clipView.bounds.minY >= 1 else { return }
+            clipView.scroll(to: NSPoint(x: clipView.bounds.minX, y: targetY))
+            scrollView.reflectScrolledClipView(clipView)
+        }
     }
 
     private func ensureLineVisible(_ line: Int) {

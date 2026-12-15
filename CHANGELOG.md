@@ -10,7 +10,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 - On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.
 - On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them.
-- On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows the selection from a word to quotes, brackets, the line and the whole document.
+- On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document.
 - On the Mac, a column guide at 80, 100 or 120 characters shows where long lines begin (Settings > Editor).
 - Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart.
 - Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad.

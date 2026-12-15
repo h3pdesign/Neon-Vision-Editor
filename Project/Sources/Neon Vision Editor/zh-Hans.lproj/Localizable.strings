@@ -2360,11 +2360,11 @@
 "Reopen Tabs" = "重新打开标签页";
 "On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first." = "在 Mac 上，“文件”>“重新打开关闭的标签页”（Shift＋Command＋T）会按从新到旧的顺序找回你关闭的文件。";
 "On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them." = "在 Mac 上，“编辑器”>“书签”可用 Command＋F2 标记行，并用 F2 和 Shift＋F2 在书签之间跳转。";
-"On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows the selection from a word to quotes, brackets, the line and the whole document." = "在 Mac 上，“扩大选择范围”（Control＋Shift＋Command＋右箭头）可将选择范围从单词扩大到引号、括号、整行和整个文稿。";
+"On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document." = "在 Mac 上，“扩大选择范围”（Control＋Shift＋Command＋右箭头）可将选择范围从单词扩大到括号、整行和整个文稿。";
 "On the Mac, a column guide at 80, 100 or 120 characters shows where long lines begin (Settings > Editor)." = "在 Mac 上，可在 80、100 或 120 个字符处显示列参考线，标出长行的起点（“设置”>“编辑器”）。";
 "Reopen Tabs: On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first." = "重新打开标签页: 在 Mac 上，“文件”>“重新打开关闭的标签页”（Shift＋Command＋T）会按从新到旧的顺序找回你关闭的文件。";
 "Bookmarks: On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them." = "书签: 在 Mac 上，“编辑器”>“书签”可用 Command＋F2 标记行，并用 F2 和 Shift＋F2 在书签之间跳转。";
-"Expand Selection: On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows the selection from a word to quotes, brackets, the line and the whole document." = "扩大选择范围: 在 Mac 上，“扩大选择范围”（Control＋Shift＋Command＋右箭头）可将选择范围从单词扩大到引号、括号、整行和整个文稿。";
+"Expand Selection: On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document." = "扩大选择范围: 在 Mac 上，“扩大选择范围”（Control＋Shift＋Command＋右箭头）可将选择范围从单词扩大到括号、整行和整个文稿。";
 "Column Guide: On the Mac, a column guide at 80, 100 or 120 characters shows where long lines begin (Settings > Editor)." = "列参考线: 在 Mac 上，可在 80、100 或 120 个字符处显示列参考线，标出长行的起点（“设置”>“编辑器”）。";
 "Left of editor" = "编辑器左侧";
 "Left of Editor" = "编辑器左侧";

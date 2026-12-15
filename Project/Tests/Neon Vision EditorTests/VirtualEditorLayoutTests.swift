@@ -1389,6 +1389,50 @@ final class VirtualEditorLayoutTests: XCTestCase {
         XCTAssertEqual(index.rowOrigin(forLogicalLine: 99), 198)
     }
 
+    func testVisualMetricSamplingMeasuresConsecutiveLineBlocks() {
+        XCTAssertEqual(VirtualEditorVisualMetricSampling.sampledLineIndices(lineCount: 5, limit: 128), [0, 1, 2, 3, 4])
+        XCTAssertEqual(VirtualEditorVisualMetricSampling.sampledLineIndices(lineCount: 0, limit: 128), [])
+        let indices = VirtualEditorVisualMetricSampling.sampledLineIndices(lineCount: 400, limit: 128)
+        XCTAssertEqual(indices.count, 128)
+        XCTAssertEqual(Set(indices).count, 128)
+        XCTAssertEqual(indices.first, 0)
+        XCTAssertEqual(indices.last, 399)
+        // Alternating paragraph/blank lines (#1228) must be sampled evenly.
+        XCTAssertEqual(indices.filter { $0.isMultiple(of: 2) }.count, 64)
+    }
+
+    func testCommandDownRevealsTheEndOfAWrappedMarkdownDocument() {
+        let paragraph = String(repeating: "Wrapped markdown prose ", count: 20)
+        let source = (0..<400).map { $0.isMultiple(of: 2) ? "" : paragraph }.joined(separator: "\n")
+        let document = FileBackedTextDocument(content: source)
+        let documentID = UUID()
+        let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+        let canvas = VirtualEditorCanvas(frame: scrollView.bounds)
+        scrollView.documentView = canvas
+        _ = canvas.setViewportSize(scrollView.contentSize)
+        canvas.configure(
+            document: document, documentID: documentID, resourceID: documentID.uuidString,
+            displayName: "Notes.md", contentRevision: 0, externalContentRevision: 0,
+            caret: 0, language: "markdown", colorScheme: .light,
+            fontSize: 14, fontName: "", lineHeightMultiplier: 1, isReadOnly: false,
+            translucentBackgroundEnabled: false, showsLineNumbers: true, highlightCurrentLine: false,
+            lineWrapEnabled: true, showsInvisibleCharacters: false, showsIndentationGuides: false,
+            showsScopeGuides: false, highlightsScopeBackground: false, highlightsMatchingBrackets: false,
+            autoIndentEnabled: true, autoCloseBracketsEnabled: false,
+            onFontSizeChange: nil,
+            onTextMutation: { _ in false }
+        )
+        canvas.recalculateVisualMetrics()
+        canvas.setFrameSize(NSSize(width: canvas.contentWidth, height: canvas.logicalHeight))
+
+        canvas.doCommand(by: #selector(NSResponder.moveToEndOfDocument(_:)))
+
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: (source as NSString).length, length: 0))
+        let visible = scrollView.contentView.bounds
+        XCTAssertGreaterThan(visible.minY, 0, "Command-Down must not leave the view at the top")
+        XCTAssertGreaterThanOrEqual(visible.maxY, canvas.frame.height - 100, "Command-Down must reveal the document end")
+    }
+
     func testScrollAnchorPolicyLoadsTheFinalDocumentLineAtTheBottom() {
         XCTAssertEqual(
             VirtualEditorScrollAnchorPolicy.anchorLine(

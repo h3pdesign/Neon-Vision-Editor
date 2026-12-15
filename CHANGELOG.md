@@ -6,6 +6,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Fixed
+
+- On the Mac, Command-Down Arrow moves to the end of long Markdown documents every time. Before, it could leave the view at the top when paragraphs alternate with blank lines (#1228).
+
+### Maintenance
+
+- Development version 2.4.3 (build 1210).
+
 ## [v2.4.2] - 2026-12-13
 
 ### Why Upgrade

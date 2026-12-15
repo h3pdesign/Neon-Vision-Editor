@@ -3,9 +3,9 @@
   "source": "b0064f7b51a441d610e9cc438b8bee3660b7a41e",
   "date": "2026-12-15",
   "build": 1213,
-  "published_tag": "v2.4.2",
-  "published_build": 1209,
-  "status": "prepared",
+  "published_tag": "v2.4.3",
+  "published_build": 1213,
+  "status": "published",
   "cloud": {
     "product_id": "6BA578EC-8F26-47BC-81A9-94246EAF48E0",
     "max_number": 1132

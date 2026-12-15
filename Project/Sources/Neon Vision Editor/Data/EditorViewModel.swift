@@ -346,6 +346,46 @@ private struct EditorFileSavePayload: Sendable {
     let fingerprint: UInt64
 }
 
+/// Titles for unsaved tabs (#1232): default names are numbered uniquely, and
+/// an unsaved tab that the user hasn't renamed shows its first line of text.
+enum EditorTabTitlePolicy {
+    nonisolated static let untitledBaseName = "Untitled"
+    nonisolated static let automaticTitleMaximumLength = 40
+    /// Enough text to find a first line without reading a large buffer.
+    nonisolated static let automaticTitleSampleUTF16Length = 512
+
+    nonisolated static func isDefaultUntitledName(_ name: String) -> Bool {
+        guard name.hasPrefix(untitledBaseName) else { return false }
+        let suffix = name.dropFirst(untitledBaseName.count)
+        if suffix.isEmpty { return true }
+        guard suffix.first == " " else { return false }
+        let number = suffix.dropFirst()
+        return !number.isEmpty && number.allSatisfy(\.isASCII) && number.allSatisfy(\.isNumber)
+    }
+
+    /// The lowest "Untitled N" that no open tab uses.
+    nonisolated static func nextUntitledName(usedNames: Set<String>) -> String {
+        var number = 1
+        while usedNames.contains("\(untitledBaseName) \(number)") {
+            number += 1
+        }
+        return "\(untitledBaseName) \(number)"
+    }
+
+    /// The first non-blank line of `sample`, trimmed and shortened.
+    nonisolated static func automaticTitle(fromSample sample: String) -> String? {
+        for line in sample.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty else { continue }
+            guard trimmed.count > automaticTitleMaximumLength else { return trimmed }
+            let prefix = trimmed.prefix(automaticTitleMaximumLength - 1)
+                .trimmingCharacters(in: .whitespaces)
+            return prefix + "…"
+        }
+        return nil
+    }
+}
+
 // MARK: - Tab Model
 // Represents one editor tab and its mutable editing state.
 @MainActor
@@ -379,6 +419,18 @@ final class TabData: Identifiable {
     fileprivate(set) var isReadOnlyPreview: Bool
     fileprivate(set) var isPartialFilePreview: Bool
     fileprivate(set) var fileByteCount: Int
+    /// First line of an unsaved buffer. Only set when it changes, so typing
+    /// elsewhere in the buffer does not invalidate the tab's title.
+    private(set) var automaticTitle: String? = nil
+
+    /// The title the tab shows: an unsaved tab that still has its default
+    /// "Untitled N" name shows its first line instead (#1232).
+    var displayName: String {
+        guard fileURL == nil, remotePreviewPath == nil,
+              EditorTabTitlePolicy.isDefaultUntitledName(name),
+              let automaticTitle else { return name }
+        return automaticTitle
+    }
 
     init(
         id: UUID = UUID(),
@@ -424,6 +476,20 @@ final class TabData: Identifiable {
         self.isReadOnlyPreview = isReadOnlyPreview
         self.isPartialFilePreview = isPartialFilePreview
         self.fileByteCount = fileByteCount
+        refreshAutomaticTitle()
+    }
+
+    private func refreshAutomaticTitle() {
+        var title: String?
+        if fileURL == nil, remotePreviewPath == nil {
+            let length = min(contentStorage.utf16Length, EditorTabTitlePolicy.automaticTitleSampleUTF16Length)
+            if length > 0, let sample = try? contentStorage.text(inUTF16Range: NSRange(location: 0, length: length)) {
+                title = EditorTabTitlePolicy.automaticTitle(fromSample: sample)
+            }
+        }
+        if title != automaticTitle {
+            automaticTitle = title
+        }
     }
 
     var document: any EditorDocument {
@@ -444,6 +510,7 @@ final class TabData: Identifiable {
         guard !isRemoteDocument else { return }
         guard let document else { return }
         contentStorage = document
+        refreshAutomaticTitle()
     }
 
     /// Installs a freshly loaded local document without replacing its piece-table
@@ -455,6 +522,7 @@ final class TabData: Identifiable {
         document.markClean()
         isDirty = false
         contentRevision &+= 1
+        refreshAutomaticTitle()
         return true
     }
 
@@ -480,6 +548,7 @@ final class TabData: Identifiable {
         }
         contentStorage.markClean()
         contentRevision &+= 1
+        refreshAutomaticTitle()
         if markDirty && !isDirty {
             isDirty = true
         }
@@ -504,6 +573,7 @@ final class TabData: Identifiable {
             return false
         }
         contentRevision &+= 1
+        refreshAutomaticTitle()
         if markDirty && !isDirty {
             isDirty = true
         }
@@ -518,6 +588,7 @@ final class TabData: Identifiable {
             return false
         }
         contentRevision &+= 1
+        refreshAutomaticTitle()
         isDirty = true
         return true
     }
@@ -1578,7 +1649,12 @@ class EditorViewModel {
     // MARK: - Tab Lifecycle
 
     private func nextUntitledTabName() -> String {
-        "Untitled \(tabs.count + 1)"
+        var usedNames = Set(tabs.map(\.name))
+        #if os(macOS)
+        // Each native tab is its own window and model; number across them.
+        usedNames.formUnion(MacDocumentWindowTabs.shared.openTabNames(excluding: self))
+        #endif
+        return EditorTabTitlePolicy.nextUntitledName(usedNames: usedNames)
     }
 
     // Creates and selects a new untitled tab.
@@ -1721,6 +1797,28 @@ class EditorViewModel {
 
     func renameTab(tab: TabData, newName: String) {
         renameTab(tabID: tab.id, newName: newName)
+    }
+
+    /// Only unsaved tabs can be renamed; a saved tab's name is its file name.
+    var canRenameSelectedTab: Bool {
+        guard let tab = selectedTab else { return false }
+        return tab.fileURL == nil && !tab.isRemoteDocument && !tab.isLoadingContent
+    }
+
+    func beginRenamingSelectedTab() {
+        guard canRenameSelectedTab, let tab = selectedTab else { return }
+        renameText = tab.displayName
+        showingRename = true
+    }
+
+    /// Renames the selected unsaved tab without saving it (#1232). An empty
+    /// name keeps the current one.
+    func commitRenamingSelectedTab() {
+        showingRename = false
+        let trimmed = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard canRenameSelectedTab, let tab = selectedTab, !trimmed.isEmpty,
+              trimmed != tab.displayName else { return }
+        renameTab(tabID: tab.id, newName: trimmed)
     }
 
     // Updates tab text and applies language detection/locking heuristics.

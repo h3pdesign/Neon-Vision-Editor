@@ -2325,3 +2325,28 @@
 "Theme Contrast: Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept." = "主题对比度: 难以阅读的主题颜色（如 Neon Glow 的蓝色字符串）现在符合 WCAG AA 对比度。你自己选择的颜色会保留。";
 "Markdown Prose: In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter." = "Markdown 文本: 在 Markdown 中，列表项只为项目符号着色，普通文本不再像前置元数据那样着色。";
 "Minimap Marker: On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display." = "迷你地图标记: 在 Mac 上，调整窗口大小或将其移到另一台显示器时，迷你地图的视图标记会跟随编辑器。";
+"Rename Tab" = "重命名标签页";
+"Rename Tab…" = "重命名标签页…";
+"The name is kept with the unsaved document. No file is created." = "名称会随未存储的文稿一起保留，不会创建文件。";
+
+/* v2.4.3 release highlights */
+"Tab Titles" = "标签页标题";
+"Rename Tabs" = "重命名标签页";
+"Continuous Selection" = "连续选择";
+"Saved Tab Names" = "保留标签页名称";
+"Untitled Numbers" = "Untitled 编号";
+"Command-Down" = "Command-下箭头";
+"What’s New in v2.4.3" = "v2.4.3 的新功能";
+"Release highlights for v2.4.3." = "v2.4.3 的主要亮点。";
+"Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart." = "未存储的标签页会将第一行文本显示为标题，方便区分用于 SQL、脚本和笔记的草稿标签页。";
+"Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad." = "无需存储文件即可重命名未存储的标签页：在 Mac 上使用“文件”>“重命名标签页…”，在 iPhone 和 iPad 上使用标签页菜单。";
+"On the Mac, a selection over several lines is highlighted as one continuous block, blank lines included." = "在 Mac 上，跨多行的选择会显示为一个连续的块，包括空行。";
+"Custom tab names are restored with their unsaved documents when the app reopens your session." = "App 重新打开会话时，自定义标签页名称会与其未存储的文稿一起恢复。";
+"New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1." = "新的未命名文稿会获得不同的编号，例如 Untitled 1 和 Untitled 2，而不会都叫 Untitled 1。";
+"On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228)." = "在 Mac 上，Command-下箭头每次都能到达长 Markdown 文稿的末尾 (#1228)。";
+"Tab Titles: Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart." = "标签页标题: 未存储的标签页会将第一行文本显示为标题，方便区分用于 SQL、脚本和笔记的草稿标签页。";
+"Rename Tabs: Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad." = "重命名标签页: 无需存储文件即可重命名未存储的标签页：在 Mac 上使用“文件”>“重命名标签页…”，在 iPhone 和 iPad 上使用标签页菜单。";
+"Continuous Selection: On the Mac, a selection over several lines is highlighted as one continuous block, blank lines included." = "连续选择: 在 Mac 上，跨多行的选择会显示为一个连续的块，包括空行。";
+"Saved Tab Names: Custom tab names are restored with their unsaved documents when the app reopens your session." = "保留标签页名称: App 重新打开会话时，自定义标签页名称会与其未存储的文稿一起恢复。";
+"Untitled Numbers: New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1." = "Untitled 编号: 新的未命名文稿会获得不同的编号，例如 Untitled 1 和 Untitled 2，而不会都叫 Untitled 1。";
+"Command-Down: On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228)." = "Command-下箭头: 在 Mac 上，Command-下箭头每次都能到达长 Markdown 文稿的末尾 (#1228)。";

@@ -6,13 +6,35 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
-### Fixed
+### Why Upgrade
 
-- On the Mac, Command-Down Arrow moves to the end of long Markdown documents every time. Before, it could leave the view at the top when paragraphs alternate with blank lines (#1228).
+- Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart.
+- Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad.
+- On the Mac, a selection over several lines is highlighted as one continuous block, blank lines included.
+
+### Highlights
+
+- Custom tab names are restored with their unsaved documents when the app reopens your session.
+- New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1.
+
+### Fixes
+
+- On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228).
+- On the Mac, blank lines and line ends inside a selection are highlighted too, so the selection no longer looks broken (#1230).
+- Unsaved tabs keep a name you give them while you edit their first line, and renaming never creates a file or opens a Save dialog (#1232).
+- File > Rename did nothing. It is now File > Rename Tab… and works for unsaved tabs.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
 
 ### Maintenance
 
-- Development version 2.4.3 (build 1210).
+- Development version 2.4.3 (build 1211).
 
 ## [v2.4.2] - 2026-12-13
 

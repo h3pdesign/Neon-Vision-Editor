@@ -2424,6 +2424,108 @@ final class VirtualEditorLayoutTests: XCTestCase {
         )
     }
 
+    func testRowSelectionCoversBlankLinesAndLineBreaks() {
+        // "alpha\n\nbeta": rows start at 0 (5), 6 (0), 7 (4); selection 0..<11.
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: true, selectionStart: 0, selectionEnd: 11),
+            VirtualEditorRowSelection(start: 0, end: 5, continuesPastRowEnd: true)
+        )
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 6, rowLength: 0, endsLogicalLine: true, selectionStart: 0, selectionEnd: 11),
+            VirtualEditorRowSelection(start: 6, end: 6, continuesPastRowEnd: true),
+            "A selected blank line must be highlighted (#1230)"
+        )
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 7, rowLength: 4, endsLogicalLine: true, selectionStart: 0, selectionEnd: 11),
+            VirtualEditorRowSelection(start: 7, end: 11, continuesPastRowEnd: false)
+        )
+        // A selection that starts at a line break still covers that break.
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: true, selectionStart: 5, selectionEnd: 7),
+            VirtualEditorRowSelection(start: 5, end: 5, continuesPastRowEnd: true)
+        )
+        // A wrapped row's end is the next row's start: no highlight there.
+        XCTAssertNil(VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: false, selectionStart: 5, selectionEnd: 7))
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: false, selectionStart: 2, selectionEnd: 7),
+            VirtualEditorRowSelection(start: 2, end: 5, continuesPastRowEnd: true)
+        )
+        // Selections inside a row, outside it, or empty stay unchanged.
+        XCTAssertEqual(
+            VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: true, selectionStart: 1, selectionEnd: 3),
+            VirtualEditorRowSelection(start: 1, end: 3, continuesPastRowEnd: false)
+        )
+        XCTAssertNil(VirtualEditorRowSelection.make(rowStart: 6, rowLength: 0, endsLogicalLine: true, selectionStart: 7, selectionEnd: 11))
+        XCTAssertNil(VirtualEditorRowSelection.make(rowStart: 6, rowLength: 0, endsLogicalLine: true, selectionStart: 0, selectionEnd: 6))
+        XCTAssertNil(VirtualEditorRowSelection.make(rowStart: 0, rowLength: 5, endsLogicalLine: true, selectionStart: 3, selectionEnd: 3))
+    }
+
+    func testSelectionHighlightIsContinuousAcrossBlankLines() throws {
+        let document = FileBackedTextDocument(content: "alpha\n\n\nbeta\nafter\n")
+        let documentID = UUID()
+        let scrollView = VirtualEditorScrollView(frame: NSRect(x: 0, y: 0, width: 600, height: 300))
+        let canvas = try XCTUnwrap(scrollView.documentView as? VirtualEditorCanvas)
+        scrollView.configure(
+            document: document,
+            documentID: documentID,
+            resourceID: "selection-blank-lines-1230",
+            displayName: "Selection.txt",
+            contentRevision: 0,
+            externalContentRevision: 0,
+            caret: 0,
+            language: "plain",
+            colorScheme: .light,
+            fontSize: 14,
+            fontName: "",
+            lineHeightMultiplier: 1,
+            isReadOnly: false,
+            translucentBackgroundEnabled: false,
+            showsLineNumbers: true,
+            highlightCurrentLine: false,
+            lineWrapEnabled: true,
+            showsInvisibleCharacters: false,
+            showsIndentationGuides: false,
+            showsScopeGuides: false,
+            highlightsScopeBackground: false,
+            highlightsMatchingBrackets: false,
+            autoIndentEnabled: true,
+            autoCloseBracketsEnabled: false,
+            isSplitPaneResizeInProgress: false,
+            onFontSizeChange: nil,
+            onTextMutation: { _ in false }
+        )
+        // Select "alpha" through "beta", across two blank lines.
+        NotificationCenter.default.post(name: .moveCursorToRange, object: nil, userInfo: [
+            EditorCommandUserInfo.documentID: documentID.uuidString,
+            EditorCommandUserInfo.rangeLocation: 0,
+            EditorCommandUserInfo.rangeLength: 12,
+            EditorCommandUserInfo.centerSelection: false
+        ])
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 0, length: 12))
+        let visible = scrollView.contentView.bounds
+        let bitmap = try XCTUnwrap(canvas.bitmapImageRepForCachingDisplay(in: visible))
+        canvas.cacheDisplay(in: visible, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / visible.width
+
+        let font = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+        let rowHeight = font.ascender - font.descender + font.leading + 4
+        // The canvas is flipped, so the cached image's rows count from the top.
+        func pixel(row: Int, x: CGFloat) throws -> NSColor {
+            let y = CGFloat(row) * rowHeight + font.ascender + 4 - rowHeight / 2 - visible.minY
+            return try XCTUnwrap(bitmap.colorAt(x: Int(x * scale), y: Int(y * scale))?.usingColorSpace(.deviceRGB))
+        }
+        func differs(_ lhs: NSColor, _ rhs: NSColor) -> Bool {
+            abs(lhs.redComponent - rhs.redComponent) + abs(lhs.greenComponent - rhs.greenComponent)
+                + abs(lhs.blueComponent - rhs.blueComponent) > 0.03
+        }
+        let farRight = visible.width - 40
+        let background = try pixel(row: 4, x: farRight)
+        XCTAssertTrue(differs(try pixel(row: 1, x: 120), background), "Blank line 2 must be highlighted")
+        XCTAssertTrue(differs(try pixel(row: 2, x: 120), background), "Blank line 3 must be highlighted")
+        XCTAssertTrue(differs(try pixel(row: 0, x: farRight), background), "A selected line break extends to the edge")
+        XCTAssertFalse(differs(try pixel(row: 3, x: farRight), background), "The last selected line ends at the selection")
+    }
+
     private func waitForBoldFont(in canvas: VirtualEditorCanvas, line: String, at index: Int) async -> Bool {
         for _ in 0..<100 {
             if fontIsBold(in: canvas.attributedLine(line, localLine: 0), at: index) { return true }

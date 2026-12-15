@@ -1590,7 +1590,8 @@ final class MacDocumentWindowTabsTests: XCTestCase {
 
     func testNativeWindowTitleTracksSelectedDocumentFilename() throws {
         let model = EditorViewModel()
-        XCTAssertEqual(MacDocumentTabPolicy.windowTitle(for: model), "Untitled 1")
+        XCTAssertEqual(MacDocumentTabPolicy.windowTitle(for: model), model.selectedTab?.name)
+        XCTAssertTrue(EditorTabTitlePolicy.isDefaultUntitledName(MacDocumentTabPolicy.windowTitle(for: model)))
 
         model.restoreTabsFromSnapshot([
             .init(name: "Notes.md", content: "notes", language: "markdown", fileURL: nil,

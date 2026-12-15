@@ -2381,3 +2381,24 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "无法将图片存储在文稿旁边。将其文件夹作为项目打开即可允许此操作。";
 "%lld words" = "%lld 个词";
 "%lld min read" = "阅读约 %lld 分钟";
+
+/* v2.5.0 release highlights */
+"Markdown Parser" = "Markdown 解析器";
+"Alerts and Footnotes" = "提示与脚注";
+"Preview Links" = "预览中的链接";
+"Task Checkboxes" = "勾选任务";
+"Image Paste" = "粘贴图片";
+"What’s New in v2.5.0" = "v2.5.0 新功能";
+"Release highlights for v2.5.0." = "v2.5.0 的主要更新。";
+"The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown 预览使用 Apple 的 swift-markdown 解析器，嵌套列表、引用和代码的显示与 GitHub 一致。";
+"The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Markdown 预览会显示脚注、Note 和 Warning 等 GitHub 提示以及 YAML 前置元数据。";
+"Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Markdown 预览中的链接可以使用：#标题链接会滚动到标题，本地 Markdown 文件会在标签页中打开。";
+"Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "在预览中点按任务的复选框，或在编辑器中按 Shift-Command-X，即可勾选任务。";
+"Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "将图片粘贴或拖入已存储的 Markdown 文稿，它会存储到 assets 文件夹并插入链接。";
+"Markdown > Format Table aligns a table's columns, and Tab and Shift-Tab move between its cells." = "“Markdown”>“格式化表格”会对齐表格的列，按 Tab 和 Shift-Tab 可在单元格间移动。";
+"Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown 解析器: Markdown 预览使用 Apple 的 swift-markdown 解析器，嵌套列表、引用和代码的显示与 GitHub 一致。";
+"Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "提示与脚注: Markdown 预览会显示脚注、Note 和 Warning 等 GitHub 提示以及 YAML 前置元数据。";
+"Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "预览中的链接: Markdown 预览中的链接可以使用：#标题链接会滚动到标题，本地 Markdown 文件会在标签页中打开。";
+"Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor." = "勾选任务: 在预览中点按任务的复选框，或在编辑器中按 Shift-Command-X，即可勾选任务。";
+"Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link." = "粘贴图片: 将图片粘贴或拖入已存储的 Markdown 文稿，它会存储到 assets 文件夹并插入链接。";
+"Format Table: Markdown > Format Table aligns a table's columns, and Tab and Shift-Tab move between its cells." = "格式化表格: “Markdown”>“格式化表格”会对齐表格的列，按 Tab 和 Shift-Tab 可在单元格间移动。";

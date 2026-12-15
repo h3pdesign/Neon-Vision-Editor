@@ -2381,3 +2381,4 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "書類の横に画像を保存できませんでした。許可するには、そのフォルダをプロジェクトとして開いてください。";
 "%lld words" = "%lld 語";
 "%lld min read" = "約%lld分で読めます";
+"Open in Tab" = "タブで開いています";

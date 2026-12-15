@@ -2381,3 +2381,4 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "Couldn't save the image next to the document. Open its folder as a project to allow this.";
 "%lld words" = "%lld words";
 "%lld min read" = "%lld min read";
+"Open in Tab" = "Open in Tab";

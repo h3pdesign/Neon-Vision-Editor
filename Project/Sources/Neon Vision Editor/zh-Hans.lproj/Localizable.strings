@@ -2381,3 +2381,4 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "无法将图片存储在文稿旁边。将其文件夹作为项目打开即可允许此操作。";
 "%lld words" = "%lld 个词";
 "%lld min read" = "阅读约 %lld 分钟";
+"Open in Tab" = "已在标签页中打开";

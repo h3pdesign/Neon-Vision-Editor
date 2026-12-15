@@ -2381,3 +2381,4 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "Billedet kunne ikke gemmes ved siden af dokumentet. Åbn mappen som et projekt for at tillade det.";
 "%lld words" = "%lld ord";
 "%lld min read" = "%lld min. læsning";
+"Open in Tab" = "Åben i fane";

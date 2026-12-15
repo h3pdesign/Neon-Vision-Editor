@@ -17,9 +17,11 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - Pasting a URL over selected text in Markdown creates a link.
 - Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.
 - Selecting text in a Markdown document shows its word count and reading time in the status bar.
+- Project Preview cards of files that are open in a tab are tinted and show an Open in Tab badge, for Markdown and PDF cards alike.
 
 ### Changed
 
+- Project Preview shows the project folder and its top-level folders in a larger, bold heading, with a divider and extra space before each one.
 - Quick Look for Markdown draws code blocks, nested and task lists, quotes, tables and front matter instead of flattening them into plain paragraphs.
 - The Markdown outline in the sidebar ignores `#` lines inside code blocks and front matter.
 
@@ -29,6 +31,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 - Development version 2.4.3 (build 1214), App Store follow-up build.
 - Development version 2.5.0 (build 1215): adds the swift-markdown 0.9.0 package.
+- Development version 2.5.0 (build 1216): Project Preview marks cards of open tabs.
 - The `-Werror NoUseUnstructuredThrowingTask` check moved from the CI command lines into the project's Debug settings, so it no longer reaches Swift package targets (it conflicts with their `-suppress-warnings`).
 
 ## [v2.4.3] - 2026-12-15

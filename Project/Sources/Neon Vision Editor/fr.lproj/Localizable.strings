@@ -2381,3 +2381,4 @@
 "Couldn't save the image next to the document. Open its folder as a project to allow this." = "Impossible d’enregistrer l’image à côté du document. Ouvrez son dossier comme projet pour l’autoriser.";
 "%lld words" = "%lld mots";
 "%lld min read" = "%lld min de lecture";
+"Open in Tab" = "Ouvert dans un onglet";

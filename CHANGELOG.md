@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.4.3] - 2026-12-15
+
 ### Why Upgrade
 
 - On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.

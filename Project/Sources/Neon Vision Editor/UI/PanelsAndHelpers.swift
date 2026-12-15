@@ -3687,8 +3687,8 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
-            "Tab Titles", "Rename Tabs", "Continuous Selection",
-            "Saved Tab Names", "Untitled Numbers", "Command-Down"
+            "Reopen Tabs", "Bookmarks", "Expand Selection",
+            "Column Guide", "Tab Titles", "Rename Tabs"
         ]
         if let separator = cleaned.firstRange(of: ": "),
            releaseCardTitles.contains(String(cleaned[..<separator.lowerBound])) {
@@ -4716,6 +4716,12 @@ extension Notification.Name {
     static let zoomEditorFontRequested = Notification.Name("zoomEditorFontRequested")
     static let inspectWhitespaceScalarsRequested = Notification.Name("inspectWhitespaceScalarsRequested")
     static let addNextMatchRequested = Notification.Name("addNextMatchRequested")
+    static let expandSelectionRequested = Notification.Name("expandSelectionRequested")
+    static let shrinkSelectionRequested = Notification.Name("shrinkSelectionRequested")
+    static let toggleBookmarkRequested = Notification.Name("toggleBookmarkRequested")
+    static let nextBookmarkRequested = Notification.Name("nextBookmarkRequested")
+    static let previousBookmarkRequested = Notification.Name("previousBookmarkRequested")
+    static let clearBookmarksRequested = Notification.Name("clearBookmarksRequested")
     static let whitespaceScalarInspectionResult = Notification.Name("whitespaceScalarInspectionResult")
     static let insertBracketHelperTokenRequested = Notification.Name("insertBracketHelperTokenRequested")
     static let keyboardAccessoryBarVisibilityChanged = Notification.Name("keyboardAccessoryBarVisibilityChanged")

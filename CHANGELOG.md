@@ -8,6 +8,10 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Why Upgrade
 
+- On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.
+- On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them.
+- On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows the selection from a word to quotes, brackets, the line and the whole document.
+- On the Mac, a column guide at 80, 100 or 120 characters shows where long lines begin (Settings > Editor).
 - Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart.
 - Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad.
 - On the Mac, a selection over several lines is highlighted as one continuous block, blank lines included.
@@ -16,6 +20,10 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 - Custom tab names are restored with their unsaved documents when the app reopens your session.
 - New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1.
+- Shrink Selection (Control-Shift-Command-Left Arrow) steps back through the selections that Expand Selection made.
+- Bookmarks move with their lines while you type, and Clear Bookmarks removes them all.
+- Project Previews group their cards by folder: files in the project folder come first, then each subfolder under its path relative to the project.
+- Project Preview cards can be placed left of the editor, as a new Cards position next to left and right of the Markdown preview.
 
 ### Fixes
 
@@ -23,6 +31,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - On the Mac, blank lines and line ends inside a selection are highlighted too, so the selection no longer looks broken (#1230).
 - Unsaved tabs keep a name you give them while you edit their first line, and renaming never creates a file or opens a Save dialog (#1232).
 - File > Rename did nothing. It is now File > Rename Tab… and works for unsaved tabs.
+- After a Project Preview card opens its file in a new tab, the card list scrolls back to that card.
 
 ### Breaking changes
 
@@ -34,7 +43,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Maintenance
 
-- Development version 2.4.3 (build 1211).
+- Development version 2.4.3 (build 1212).
 
 ## [v2.4.2] - 2026-12-13
 

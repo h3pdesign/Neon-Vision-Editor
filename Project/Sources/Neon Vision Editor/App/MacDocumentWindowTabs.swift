@@ -438,6 +438,9 @@ final class MacDocumentWindowTabs {
 
     func unregister(_ model: EditorViewModel) {
         guard !isTerminating else { return }
+        for tab in model.tabs where tab.remotePreviewPath == nil {
+            ClosedTabHistory.shared.record(tab.fileURL)
+        }
         closedModels.add(model)
         // Stops the closed document's preview refresh, secondary tasks and
         // shared-import observer, which would otherwise outlive the tab.

@@ -307,6 +307,8 @@ struct MacDocumentLayout: NSViewControllerRepresentable {
     var source: MacDocumentContentController.Configuration?
     var leadingSidebar: Region?
     var trailingSidebar: Region?
+    /// A panel between the leading sidebar and the editor.
+    var editorLeadingPanel: Region?
     var leadingPreview: Region?
     var preview: Region?
     var trailingPreview: Region?
@@ -333,7 +335,7 @@ struct MacDocumentLayout: NSViewControllerRepresentable {
             loadViewIfNeeded()
             center.widthChanged = configuration.availablePreviewWidthChanged
             let regions = [configuration.leadingSidebar, configuration.trailingSidebar, configuration.source == nil ? configuration.primary : nil,
-                configuration.leadingPreview, configuration.preview, configuration.trailingPreview].compactMap { $0 }
+                configuration.editorLeadingPanel, configuration.leadingPreview, configuration.preview, configuration.trailingPreview].compactMap { $0 }
             let identifiers = Set(regions.map(\.id))
             for id in Array(hosts.keys) where !identifiers.contains(id) {
                 if let host = hosts.removeValue(forKey: id) {
@@ -368,10 +370,11 @@ struct MacDocumentLayout: NSViewControllerRepresentable {
             } else {
                 primary = host(configuration.primary)
             }
+            let leftOfEditor = host(configuration.editorLeadingPanel)
             let before = host(configuration.leadingPreview)
             let preview = host(configuration.preview)
             let after = host(configuration.trailingPreview)
-            MacDocumentContentController.install([primary, before, preview, after].compactMap { $0 }, in: center)
+            MacDocumentContentController.install([leftOfEditor, primary, before, preview, after].compactMap { $0 }, in: center)
             let left = host(configuration.leadingSidebar)
             let right = host(configuration.trailingSidebar)
             MacDocumentContentController.install([left, center, right].compactMap { $0 }, in: row)

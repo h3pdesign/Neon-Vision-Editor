@@ -882,6 +882,7 @@ struct ContentView: View {
     @AppStorage("SettingsHighlightCurrentLine") var highlightCurrentLine: Bool = false
     @AppStorage("SettingsHighlightMatchingBrackets") var highlightMatchingBrackets: Bool = false
     @AppStorage("SettingsShowIndentationGuides") var showIndentationGuides: Bool = false
+    @AppStorage("SettingsColumnGuide") var editorColumnGuide: Int = 0
     @AppStorage("SettingsShowScopeGuides") var showScopeGuides: Bool = false
     @AppStorage("SettingsHighlightScopeBackground") var highlightScopeBackground: Bool = false
     @AppStorage("SettingsShowCodeMinimap") var showCodeMinimap: Bool = false
@@ -1153,6 +1154,7 @@ struct ContentView: View {
     @State var currentSelectionSnapshotText: String = ""
     @State var currentSelectionSnapshotRange: NSRange? = nil
     @State var currentSelectionSnapshotTabID: UUID? = nil
+    @State var selectionExpansionHistory = EditorSelectionExpansion.History()
     @State var codeSnapshotPayload: CodeSnapshotPayload?
     @State var showFindInFiles: Bool = false
     @State var findInFilesQuery: String = ""
@@ -3091,6 +3093,10 @@ struct ContentView: View {
             .onReceive(NotificationCenter.default.publisher(for: .addNextMatchRequested)) { notif in
                 guard matchesCurrentWindow(notif) else { return }
                 addNextMatchSelection()
+            }
+            .onReceive(Self.editorProductivityCommandPublisher) { notif in
+                guard matchesCurrentWindow(notif) else { return }
+                handleEditorProductivityCommand(notif.name)
             }
             .onReceive(NotificationCenter.default.publisher(for: .showFindInFilesRequested)) { notif in
                 guard matchesCurrentWindow(notif) else { return }
@@ -5548,6 +5554,8 @@ struct ContentView: View {
             autoCloseBracketsEnabled: autoCloseBracketsEnabled,
             indentStyle: indentStyle,
             indentWidth: effectiveIndentWidth,
+            columnGuide: editorColumnGuide,
+            bookmarkedLines: tab?.bookmarkedLines ?? [],
             isSplitPaneResizeInProgress: previewPaneResizeStartWidth != nil,
             preferredLayoutWidth: brainDumpLayoutEnabled ? 920 : nil,
             // New native tabs and newly opened documents accept typing and
@@ -5995,14 +6003,23 @@ struct ContentView: View {
             })
         } else {
             if isMarkdownProjectPreviewVisible {
+                let placement = markdownProjectPreviewPlacement
                 let cards = MacDocumentLayout.Region(id: "cards", content: {
                     macHostedContent(HStack(spacing: 0) {
-                        markdownProjectPreviewResizeHandle
-                        markdownProjectPreviewPanel.frame(width: clampedMarkdownProjectPreviewWidthIfAvailable)
+                        if placement == .editorLeading {
+                            markdownProjectPreviewPanel.frame(width: clampedMarkdownProjectPreviewWidthIfAvailable)
+                            markdownProjectPreviewResizeHandle
+                        } else {
+                            markdownProjectPreviewResizeHandle
+                            markdownProjectPreviewPanel.frame(width: clampedMarkdownProjectPreviewWidthIfAvailable)
+                        }
                     })
                 })
-                if markdownProjectPreviewPlacement == .leading { layout.leadingPreview = cards }
-                else { layout.trailingPreview = cards }
+                switch placement {
+                case .editorLeading: layout.editorLeadingPanel = cards
+                case .leading: layout.leadingPreview = cards
+                case .trailing: layout.trailingPreview = cards
+                }
             }
             if isPDFPreviewDocument && !isPDFNoteEditorActive {
                 layout.source = nil
@@ -6402,6 +6419,16 @@ struct ContentView: View {
         } else {
             editorAndPreview = AnyView(
                 HStack(spacing: 0) {
+                    if isMarkdownProjectPreviewVisible && markdownProjectPreviewPlacement == .editorLeading && usesRegularIOSLayout {
+                        markdownProjectPreviewPanel
+                            .frame(
+                                minWidth: 240,
+                                idealWidth: IOSAdaptiveLayoutPolicy.secondaryPaneIdealWidth(containerWidth: liveContainerWidth),
+                                maxWidth: 520
+                            )
+                        iOSPaneDivider
+                    }
+
                     primaryEditorColumn
 
                     if isMarkdownProjectPreviewVisible && markdownProjectPreviewPlacement == .leading && usesRegularIOSLayout {

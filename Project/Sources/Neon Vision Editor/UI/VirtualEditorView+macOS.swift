@@ -567,6 +567,8 @@ struct VirtualEditorView: NSViewRepresentable {
     let autoCloseBracketsEnabled: Bool
     let indentStyle: String
     let indentWidth: Int
+    var columnGuide: Int = 0
+    var bookmarkedLines: [Int] = []
     let isSplitPaneResizeInProgress: Bool
     let preferredLayoutWidth: CGFloat?
     let focusesEditorOnInitialWindowAttachment: Bool
@@ -628,11 +630,29 @@ struct VirtualEditorView: NSViewRepresentable {
             autoCloseBracketsEnabled: autoCloseBracketsEnabled,
             indentStyle: indentStyle,
             indentWidth: indentWidth,
+            columnGuide: columnGuide,
+            bookmarkedLines: bookmarkedLines,
             isSplitPaneResizeInProgress: isSplitPaneResizeInProgress,
             onFontSizeChange: onFontSizeChange,
             onTextMutation: onTextMutation,
             onFirstDraw: onFirstDraw
         )
+    }
+}
+
+/// A vertical line after a fixed number of characters (80, 100 or 120).
+enum VirtualEditorColumnGuide {
+    static let choices = [80, 100, 120]
+
+    /// 0 (off) or one of `choices`; any other stored value turns the guide off.
+    static func normalized(_ column: Int) -> Int {
+        choices.contains(column) ? column : 0
+    }
+
+    static func lineX(column: Int, characterWidth: CGFloat, textOriginX: CGFloat) -> CGFloat? {
+        let column = normalized(column)
+        guard column > 0, characterWidth > 0 else { return nil }
+        return textOriginX + CGFloat(column) * characterWidth
     }
 }
 
@@ -940,7 +960,8 @@ final class VirtualEditorScrollView: NSScrollView {
         lineWrapEnabled: Bool, showsInvisibleCharacters: Bool, showsIndentationGuides: Bool,
         showsScopeGuides: Bool, highlightsScopeBackground: Bool,
         highlightsMatchingBrackets: Bool, autoIndentEnabled: Bool, autoCloseBracketsEnabled: Bool,
-        indentStyle: String = "spaces", indentWidth: Int = 4,
+        indentStyle: String = "spaces", indentWidth: Int = 4, columnGuide: Int = 0,
+        bookmarkedLines: [Int] = [],
         isSplitPaneResizeInProgress: Bool,
         onFontSizeChange: ((CGFloat) -> Void)?, onTextMutation: ((EditorTextMutation) -> Bool)?,
         onFirstDraw: ((UUID, String) -> Void)? = nil
@@ -966,6 +987,8 @@ final class VirtualEditorScrollView: NSScrollView {
             autoCloseBracketsEnabled: autoCloseBracketsEnabled,
             indentStyle: indentStyle,
             indentWidth: indentWidth,
+            columnGuide: columnGuide,
+            bookmarkedLines: bookmarkedLines,
             onFontSizeChange: onFontSizeChange, onTextMutation: onTextMutation,
             onFirstDraw: onFirstDraw
         )
@@ -1298,6 +1321,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private var autoCloseBracketsEnabled = false
     private var indentStyle = "spaces"
     private var indentWidth = 4
+    private var columnGuide = 0
+    private var bookmarkedLines: Set<Int> = []
     private var isVimInsertMode = true
     private var inlineSuggestion: String?
     private var inlineSuggestionLocation: Int?
@@ -1873,11 +1898,17 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         lineWrapEnabled: Bool, showsInvisibleCharacters: Bool, showsIndentationGuides: Bool,
         showsScopeGuides: Bool, highlightsScopeBackground: Bool,
         highlightsMatchingBrackets: Bool, autoIndentEnabled: Bool, autoCloseBracketsEnabled: Bool,
-        indentStyle: String = "spaces", indentWidth: Int = 4,
+        indentStyle: String = "spaces", indentWidth: Int = 4, columnGuide: Int = 0,
+        bookmarkedLines: [Int] = [],
         onFontSizeChange: ((CGFloat) -> Void)?, onTextMutation: ((EditorTextMutation) -> Bool)?,
         onFirstDraw: ((UUID, String) -> Void)? = nil
     ) {
         self.onFirstDraw = onFirstDraw
+        let nextBookmarkedLines = Set(bookmarkedLines)
+        if nextBookmarkedLines != self.bookmarkedLines {
+            self.bookmarkedLines = nextBookmarkedLines
+            needsDisplay = true
+        }
         let previousResourceID = self.resourceID
         let previousDocumentID = self.documentID
         let isNewDocument = previousResourceID != resourceID || previousDocumentID != documentID
@@ -1895,7 +1926,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         // each part of the configuration key repeated UserDefaults reads and
         // theme-key generation on the main actor during every tab switch.
         let resolvedTheme = currentEditorTheme(colorScheme: colorScheme)
-        let structuralConfigurationKey = "\(resourceID)|\(language)|\(fontSize)|\(fontName)|\(lineHeightMultiplier)|\(colorScheme)|\(translucentBackgroundEnabled)|\(showsLineNumbers)|\(highlightCurrentLine)|\(lineWrapEnabled)|\(showsInvisibleCharacters)|\(showsIndentationGuides)|\(showsScopeGuides)|\(highlightsScopeBackground)|\(highlightsMatchingBrackets)|\(autoIndentEnabled)|\(autoCloseBracketsEnabled)|\(indentStyle)|\(indentWidth)"
+        let structuralConfigurationKey = "\(resourceID)|\(language)|\(fontSize)|\(fontName)|\(lineHeightMultiplier)|\(colorScheme)|\(translucentBackgroundEnabled)|\(showsLineNumbers)|\(highlightCurrentLine)|\(lineWrapEnabled)|\(showsInvisibleCharacters)|\(showsIndentationGuides)|\(showsScopeGuides)|\(highlightsScopeBackground)|\(highlightsMatchingBrackets)|\(autoIndentEnabled)|\(autoCloseBracketsEnabled)|\(indentStyle)|\(indentWidth)|\(columnGuide)"
         let themeConfigurationKey = "\(themeRefreshToken)|\(syntaxThemeKey(for: resolvedTheme))|\(editorBaseThemeKey(for: resolvedTheme))"
         let key = "\(structuralConfigurationKey)|\(themeConfigurationKey)"
         let contentChanged = configuredContentRevision != contentRevision || configuredExternalContentRevision != externalContentRevision
@@ -1973,6 +2004,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         self.autoCloseBracketsEnabled = autoCloseBracketsEnabled
         self.indentStyle = indentStyle
         self.indentWidth = max(1, indentWidth)
+        self.columnGuide = VirtualEditorColumnGuide.normalized(columnGuide)
         self.onFontSizeChange = onFontSizeChange
         self.onTextMutation = onTextMutation.map { apply in
             { [weak self] mutation in
@@ -2178,8 +2210,13 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         drawCurrentLineHighlight(rows: rows)
         drawFindMatchBackgrounds(rows: visibleRows)
         drawSelectionBackground(rows: visibleRows)
+        drawColumnGuide(in: dirtyRect, dark: dark)
         for row in visibleRows {
             context.saveGState()
+            if row.isFirstFragment, !bookmarkedLines.isEmpty,
+               bookmarkedLines.contains(documentLine(forCanvasLine: row.logicalLine)) {
+                drawBookmarkMarker(for: row)
+            }
             if showsLineNumbers, row.isFirstFragment {
                 let lineNumber = "\(documentLine(forCanvasLine: row.logicalLine) + 1)" as NSString
                 let numberWidth = lineNumber.size(withAttributes: [.font: editorFont]).width
@@ -2451,6 +2488,25 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             at: point,
             flippedCoordinates: isFlipped
         )
+    }
+
+    private func drawBookmarkMarker(for row: VisualRow) {
+        NSColor.controlAccentColor.setFill()
+        NSBezierPath(
+            roundedRect: NSRect(x: 4, y: row.baseline - lineHeight + 3, width: 4, height: max(4, lineHeight - 4)),
+            xRadius: 2, yRadius: 2
+        ).fill()
+    }
+
+    private func drawColumnGuide(in dirtyRect: NSRect, dark: Bool) {
+        let characterWidth = ("m" as NSString).size(withAttributes: [.font: editorFont]).width
+        guard let x = VirtualEditorColumnGuide.lineX(
+            column: columnGuide,
+            characterWidth: characterWidth,
+            textOriginX: gutterWidth + Geometry.gutterTextInset
+        ), x >= dirtyRect.minX - 1, x <= dirtyRect.maxX + 1 else { return }
+        (dark ? NSColor.secondaryLabelColor : NSColor.tertiaryLabelColor).withAlphaComponent(0.35).setFill()
+        NSRect(x: x.rounded(.down), y: dirtyRect.minY, width: 1, height: dirtyRect.height).fill()
     }
 
     private func drawWhitespaceAndIndentationDecorations(for row: VisualRow, dark: Bool) {

@@ -422,6 +422,8 @@ final class TabData: Identifiable {
     /// First line of an unsaved buffer. Only set when it changes, so typing
     /// elsewhere in the buffer does not invalidate the tab's title.
     private(set) var automaticTitle: String? = nil
+    /// Zero-based document lines with a bookmark, sorted. Kept for the open tab only.
+    private(set) var bookmarkedLines: [Int] = []
 
     /// The title the tab shows: an unsaved tab that still has its default
     /// "Untitled N" name shows its first line instead (#1232).
@@ -546,6 +548,10 @@ final class TabData: Identifiable {
         } catch {
             return false
         }
+        if !bookmarkedLines.isEmpty {
+            let lineCount = contentStorage.lineCount
+            bookmarkedLines.removeAll { $0 >= lineCount }
+        }
         contentStorage.markClean()
         contentRevision &+= 1
         refreshAutomaticTitle()
@@ -564,6 +570,8 @@ final class TabData: Identifiable {
         if safeLength == 0, replacement.isEmpty {
             return false
         }
+        let bookmarkEdit = bookmarkLineEdit(
+            replacing: NSRange(location: safeLocation, length: safeLength), with: replacement)
         do {
             try contentStorage.replace(
                 utf16Range: NSRange(location: safeLocation, length: safeLength),
@@ -572,6 +580,7 @@ final class TabData: Identifiable {
         } catch {
             return false
         }
+        if let bookmarkEdit { bookmarkedLines = EditorLineBookmarks.adjusted(bookmarkedLines, for: bookmarkEdit) }
         contentRevision &+= 1
         refreshAutomaticTitle()
         if markDirty && !isDirty {
@@ -582,15 +591,40 @@ final class TabData: Identifiable {
 
     @discardableResult
     func replaceContent(in viewport: EditorDocumentViewport, range: NSRange, with replacement: String) -> Bool {
+        let bookmarkEdit = bookmarkLineEdit(
+            replacing: NSRange(location: viewport.startUTF16Offset + range.location, length: range.length),
+            with: replacement)
         do {
             try contentStorage.replace(in: viewport, utf16Range: range, with: replacement)
         } catch {
             return false
         }
+        if let bookmarkEdit { bookmarkedLines = EditorLineBookmarks.adjusted(bookmarkedLines, for: bookmarkEdit) }
         contentRevision &+= 1
         refreshAutomaticTitle()
         isDirty = true
         return true
+    }
+
+    func toggleBookmark(line: Int) {
+        bookmarkedLines = EditorLineBookmarks.toggled(bookmarkedLines, line: line)
+    }
+
+    func clearBookmarks() {
+        if !bookmarkedLines.isEmpty { bookmarkedLines = [] }
+    }
+
+    /// The edit in lines of the current text, or nil when no bookmark needs to move.
+    private func bookmarkLineEdit(replacing range: NSRange, with replacement: String) -> EditorLineBookmarks.LineEdit? {
+        guard !bookmarkedLines.isEmpty,
+              let start = try? contentStorage.position(atUTF16Offset: range.location),
+              let end = try? contentStorage.position(atUTF16Offset: NSMaxRange(range)) else { return nil }
+        return EditorLineBookmarks.LineEdit(
+            startLine: start.line,
+            startColumn: start.column,
+            removedLineBreaks: end.line - start.line,
+            insertedLineBreaks: EditorLineBookmarks.lineBreakCount(in: replacement)
+        )
     }
 
     func markClean(withFingerprint fingerprint: UInt64?) {
@@ -1230,6 +1264,9 @@ class EditorViewModel {
             cancelPendingLanguageDetection(for: tabID)
             pendingExternalFileRefreshTasks.removeValue(forKey: tabID)?.cancel()
             clearExternalRefreshActivity(tabID: tabID)
+            if tabs[index].remotePreviewPath == nil {
+                ClosedTabHistory.shared.record(tabs[index].fileURL)
+            }
             tabs.remove(at: index)
             if tabs.isEmpty {
                 #if os(macOS)

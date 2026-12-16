@@ -1,6 +1,12 @@
 # Neon Vision Editor Documentation
 
-Start with the root [`README.md`](../README.md) for installation, features, and shortcuts, and with [`CHANGELOG.md`](../CHANGELOG.md) for release history. This folder holds the deeper references.
+Start with the root [`README.md`](../README.md) for downloads and release status, the [User Guide](USER_GUIDE.md) for features, platform availability, shortcuts, settings, and troubleshooting, and [`CHANGELOG.md`](../CHANGELOG.md) for release history. This folder holds the deeper references.
+
+## Using the app
+
+| Document | What it covers |
+|---|---|
+| [`USER_GUIDE.md`](USER_GUIDE.md) | Complete user guide: install and update, every feature, platform availability, keyboard shortcuts, settings, privacy, troubleshooting, FAQ, and known limitations. |
 
 ## Architecture and decisions
 

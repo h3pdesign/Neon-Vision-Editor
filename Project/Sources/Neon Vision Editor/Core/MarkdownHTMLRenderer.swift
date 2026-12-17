@@ -374,7 +374,11 @@ nonisolated struct MarkdownHTMLWriter {
     private var footnoteOrder: [String] = []
     private var footnoteReferenceCounts: [String: Int] = [:]
     private var headingSlugCounts: [String: Int] = [:]
+    private var footnoteAnchors: [String: String] = [:]
     private var linkDepth = 0
+    /// False for footnote text, which is parsed on its own: its line numbers
+    /// don't match the document, so its tasks can't be toggled from the preview.
+    private var emitsSourceLines = true
 
     init(dialect: Dialect, math: MarkdownMathProtection, lines: MarkdownSourceLines, footnoteDefinitions: [String: String]) {
         self.dialect = dialect
@@ -477,7 +481,9 @@ nonisolated struct MarkdownHTMLWriter {
             var prefix = ""
             if let checkbox = item.checkbox {
                 if dialect == .gfm {
-                    let line = item.range.flatMap { lines.originalLine(forParsedLine: $0.lowerBound.line) }
+                    let line = emitsSourceLines
+                        ? item.range.flatMap { lines.originalLine(forParsedLine: $0.lowerBound.line) }
+                        : nil
                     let lineAttribute = line.map { " data-source-line=\"\($0)\"" } ?? ""
                     attributes = " class=\"task-list-item\"\(lineAttribute)"
                     prefix = "<input type=\"checkbox\" disabled\(checkbox == .checked ? " checked" : "")/> "
@@ -701,7 +707,7 @@ nonisolated struct MarkdownHTMLWriter {
             let number = (footnoteOrder.firstIndex(of: id) ?? 0) + 1
             let count = (footnoteReferenceCounts[id] ?? 0) + 1
             footnoteReferenceCounts[id] = count
-            let anchor = Self.footnoteAnchor(id)
+            let anchor = footnoteAnchor(id)
             let referenceID = count == 1 ? "fnref-\(anchor)" : "fnref-\(anchor)-\(count)"
             output += nsHTML.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
             output += "<sup class=\"footnote-ref\"><a href=\"#fn-\(anchor)\" id=\"\(referenceID)\">\(number)</a></sup>"
@@ -720,7 +726,7 @@ nonisolated struct MarkdownHTMLWriter {
         while index < footnoteOrder.count {
             let id = footnoteOrder[index]
             index += 1
-            let anchor = Self.footnoteAnchor(id)
+            let anchor = footnoteAnchor(id)
             var nestedLines = MarkdownSourceLines(footnoteDefinitions[id] ?? "")
             let nestedMath = MarkdownMathProtection.protect(&nestedLines)
             var nested = MarkdownHTMLWriter(
@@ -732,9 +738,12 @@ nonisolated struct MarkdownHTMLWriter {
             nested.footnoteOrder = footnoteOrder
             nested.footnoteReferenceCounts = footnoteReferenceCounts
             nested.headingSlugCounts = headingSlugCounts
+            nested.footnoteAnchors = footnoteAnchors
+            nested.emitsSourceLines = false
             var content = nestedMath.restoring(in: nested.blocks(Document(parsing: nestedLines.text, options: [.disableSmartOpts]).children))
             footnoteOrder = nested.footnoteOrder
             footnoteReferenceCounts = nested.footnoteReferenceCounts
+            footnoteAnchors = nested.footnoteAnchors
             let backReference = "<a href=\"#fnref-\(anchor)\" class=\"footnote-backref\" aria-label=\"Back to reference \(index)\">↩</a>"
             if content.hasSuffix("</p>\n") {
                 content = String(content.dropLast(5)) + " \(backReference)</p>\n"
@@ -776,9 +785,21 @@ nonisolated struct MarkdownHTMLWriter {
         return count == 0 ? base : "\(base)-\(count)"
     }
 
-    private static func footnoteAnchor(_ id: String) -> String {
+    /// A unique anchor per footnote id, so ids that differ only in case or
+    /// punctuation (`[^Note]`, `[^note]`) don't share one target.
+    private mutating func footnoteAnchor(_ id: String) -> String {
+        if let anchor = footnoteAnchors[id] { return anchor }
         let slug = MarkdownHTMLRenderer.slug(for: id)
-        return slug.isEmpty ? "note" : slug
+        let base = slug.isEmpty ? "note" : slug
+        let used = Set(footnoteAnchors.values)
+        var anchor = base
+        var suffix = 2
+        while used.contains(anchor) {
+            anchor = "\(base)-\(suffix)"
+            suffix += 1
+        }
+        footnoteAnchors[id] = anchor
+        return anchor
     }
 
     static func isSafeLinkDestination(_ destination: String) -> Bool {

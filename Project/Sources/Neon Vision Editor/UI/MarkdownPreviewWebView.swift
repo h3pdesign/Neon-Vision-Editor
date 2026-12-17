@@ -18,6 +18,7 @@ struct MarkdownPreviewWebView: NSViewRepresentable {
     var baseURL: URL?
     var allowsContentJavaScript: Bool = false
     var documentID: UUID?
+    var documentURL: URL? = nil
     var synchronizedScrollFraction: CGFloat? = nil
 
     func makeCoordinator() -> Coordinator {
@@ -41,6 +42,7 @@ struct MarkdownPreviewWebView: NSViewRepresentable {
         context.coordinator.lastHTML = html
         context.coordinator.lastBaseURL = baseURL
         context.coordinator.documentID = documentID
+        context.coordinator.documentURL = documentURL
         context.coordinator.updateSynchronizedScroll(webView: webView, fraction: synchronizedScrollFraction)
         return webView
     }
@@ -52,6 +54,7 @@ struct MarkdownPreviewWebView: NSViewRepresentable {
         context.coordinator.canPatchContent = !allowsContentJavaScript && !policyChanged
         applyMacOverlayScrollerStyle(in: webView)
         context.coordinator.documentID = documentID
+        context.coordinator.documentURL = documentURL
         context.coordinator.updateSynchronizedScroll(webView: webView, fraction: synchronizedScrollFraction)
         guard documentChanged || policyChanged || context.coordinator.lastHTML != html || context.coordinator.lastBaseURL != baseURL else { return }
         context.coordinator.scheduleReloadPreservingScroll(webView: webView, html: html, baseURL: baseURL)
@@ -84,6 +87,7 @@ struct MarkdownPreviewWebView: NSViewRepresentable {
         }
 
         var documentID: UUID?
+        var documentURL: URL?
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             if handleMarkdownPreviewCodeCopyMessage(message) { return }
@@ -128,6 +132,7 @@ struct MarkdownPreviewWebView: NSViewRepresentable {
                         self.loadedHTML = html
                         self.lastAppliedSynchronizedScrollFraction = nil
                         self.updateSynchronizedScroll(webView: webView, fraction: self.pendingSynchronizedScrollFraction)
+                        MarkdownPreviewPendingFragment.apply(in: webView, documentURL: self.documentURL)
                     } else {
                         self.loadFullPreview(webView: webView, html: html, baseURL: baseURL, generation: generation)
                     }
@@ -193,6 +198,12 @@ struct MarkdownPreviewWebView: NSViewRepresentable {
             applyMacOverlayScrollerStyle(in: webView)
             lastAppliedSynchronizedScrollFraction = nil
             updateSynchronizedScroll(webView: webView, fraction: pendingSynchronizedScrollFraction)
+            // After the scroll position restore of a full reload.
+            let documentURL = self.documentURL
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak webView] in
+                guard let webView else { return }
+                MarkdownPreviewPendingFragment.apply(in: webView, documentURL: documentURL)
+            }
         }
 
         private static func isExternalHTTPURL(_ url: URL) -> Bool {
@@ -208,6 +219,7 @@ struct MarkdownPreviewWebView: UIViewRepresentable {
     var baseURL: URL?
     var allowsContentJavaScript: Bool = false
     var documentID: UUID?
+    var documentURL: URL? = nil
     var synchronizedScrollFraction: CGFloat? = nil
 
     func makeCoordinator() -> Coordinator {
@@ -225,6 +237,7 @@ struct MarkdownPreviewWebView: UIViewRepresentable {
         context.coordinator.lastHTML = html
         context.coordinator.lastBaseURL = baseURL
         context.coordinator.documentID = documentID
+        context.coordinator.documentURL = documentURL
         context.coordinator.updateSynchronizedScroll(webView: webView, fraction: synchronizedScrollFraction)
         return webView
     }
@@ -235,6 +248,7 @@ struct MarkdownPreviewWebView: UIViewRepresentable {
         webView.configuration.defaultWebpagePreferences.allowsContentJavaScript = allowsContentJavaScript
         context.coordinator.canPatchContent = !allowsContentJavaScript && !policyChanged
         context.coordinator.documentID = documentID
+        context.coordinator.documentURL = documentURL
         context.coordinator.updateSynchronizedScroll(webView: webView, fraction: synchronizedScrollFraction)
         guard documentChanged || policyChanged || context.coordinator.lastHTML != html || context.coordinator.lastBaseURL != baseURL else { return }
         context.coordinator.scheduleReloadPreservingScroll(webView: webView, html: html, baseURL: baseURL)
@@ -267,6 +281,7 @@ struct MarkdownPreviewWebView: UIViewRepresentable {
         }
 
         var documentID: UUID?
+        var documentURL: URL?
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             if handleMarkdownPreviewCodeCopyMessage(message) { return }
@@ -311,6 +326,7 @@ struct MarkdownPreviewWebView: UIViewRepresentable {
                         self.loadedHTML = html
                         self.lastAppliedSynchronizedScrollFraction = nil
                         self.updateSynchronizedScroll(webView: webView, fraction: self.pendingSynchronizedScrollFraction)
+                        MarkdownPreviewPendingFragment.apply(in: webView, documentURL: self.documentURL)
                     } else {
                         self.loadFullPreview(webView: webView, html: html, baseURL: baseURL, generation: generation)
                     }
@@ -346,6 +362,12 @@ struct MarkdownPreviewWebView: UIViewRepresentable {
             isLoaded = true
             lastAppliedSynchronizedScrollFraction = nil
             updateSynchronizedScroll(webView: webView, fraction: pendingSynchronizedScrollFraction)
+            // After the scroll position restore of a full reload.
+            let documentURL = self.documentURL
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak webView] in
+                guard let webView else { return }
+                MarkdownPreviewPendingFragment.apply(in: webView, documentURL: documentURL)
+            }
         }
 
         func webView(
@@ -406,6 +428,7 @@ private func makeConfiguredWebView(
     let configuration = WKWebViewConfiguration()
     configuration.websiteDataStore = .nonPersistent()
     configuration.defaultWebpagePreferences.allowsContentJavaScript = allowsContentJavaScript
+    configuration.setURLSchemeHandler(MarkdownPreviewAssetSchemeHandler.shared, forURLScheme: MarkdownPreviewAssets.scheme)
     if let scrollMessageHandler {
         configuration.userContentController.add(scrollMessageHandler, name: "nvePreviewScroll")
         configuration.userContentController.addUserScript(
@@ -518,10 +541,7 @@ let markdownPreviewCodeCopyMessageName = "nvePreviewCopyCode"
 @MainActor
 func handleMarkdownPreviewLocalLink(_ url: URL, in webView: WKWebView, documentID: UUID?) {
     if let fragment = markdownPreviewInPageFragment(of: url, documentURL: webView.url) {
-        guard let data = try? JSONSerialization.data(withJSONObject: [fragment]),
-              let encoded = String(data: data, encoding: .utf8) else { return }
-        let script = "(() => { const id = \(encoded)[0]; const target = document.getElementById(id) || document.getElementsByName(id)[0]; if (target) { target.scrollIntoView({ block: 'start' }); } return !!target; })();"
-        webView.evaluateJavaScript(script, completionHandler: nil)
+        scrollMarkdownPreview(webView, toFragment: fragment, completion: nil)
         return
     }
     guard url.isFileURL, !url.hasDirectoryPath else { return }
@@ -530,6 +550,49 @@ func handleMarkdownPreviewLocalLink(_ url: URL, in webView: WKWebView, documentI
         userInfo[EditorCommandUserInfo.documentID] = documentID.uuidString
     }
     NotificationCenter.default.post(name: .markdownPreviewOpenLocalDocument, object: nil, userInfo: userInfo)
+}
+
+/// Scrolls to the element whose id or name is `fragment`; reports whether it exists.
+@MainActor
+func scrollMarkdownPreview(
+    _ webView: WKWebView,
+    toFragment fragment: String,
+    completion: (@MainActor @Sendable (Bool) -> Void)?
+) {
+    guard let data = try? JSONSerialization.data(withJSONObject: [fragment]),
+          let encoded = String(data: data, encoding: .utf8) else {
+        completion?(false)
+        return
+    }
+    let script = "(() => { const id = \(encoded)[0]; const target = document.getElementById(id) || document.getElementsByName(id)[0]; if (target) { target.scrollIntoView({ block: 'start' }); } return !!target; })();"
+    webView.evaluateJavaScript(script) { value, _ in
+        completion?(value as? Bool == true)
+    }
+}
+
+/// A `#heading` from a link such as `other.md#setup`, shown once the linked
+/// document's preview has loaded. Kept briefly, since the document may still be loading.
+@MainActor
+enum MarkdownPreviewPendingFragment {
+    private static var entries: [String: (fragment: String, date: Date)] = [:]
+    private static let lifetime: TimeInterval = 15
+
+    static func set(_ fragment: String, for fileURL: URL) {
+        entries[fileURL.standardizedFileURL.path] = (fragment, Date())
+    }
+
+    static func apply(in webView: WKWebView, documentURL: URL?) {
+        guard let documentURL, !entries.isEmpty else { return }
+        let key = documentURL.standardizedFileURL.path
+        guard let entry = entries[key] else { return }
+        guard Date().timeIntervalSince(entry.date) < lifetime else {
+            entries[key] = nil
+            return
+        }
+        scrollMarkdownPreview(webView, toFragment: entry.fragment) { found in
+            if found { entries[key] = nil }
+        }
+    }
 }
 
 /// The decoded fragment when `url` points into the loaded preview document.

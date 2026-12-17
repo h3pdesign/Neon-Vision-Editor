@@ -285,6 +285,7 @@ extension ContentView {
                 // scripts supplied by document content are not enabled.
                 allowsContentJavaScript: false,
                 documentID: viewModel.selectedTab?.id,
+                documentURL: viewModel.selectedTab?.fileURL,
                 synchronizedScrollFraction: markdownPreviewSynchronousScroll ? markdownPreviewEditorScrollFraction : nil
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)

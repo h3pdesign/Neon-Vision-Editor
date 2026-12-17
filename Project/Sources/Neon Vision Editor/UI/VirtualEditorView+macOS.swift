@@ -12,7 +12,7 @@ struct VirtualEditorHexColorLiteral: Equatable {
 
 /// Where the AI ghost text goes: inline after the caret, or in a bubble on
 /// the next row when text follows the caret on the same row (#1116).
-enum VirtualEditorInlineSuggestionPlacement {
+nonisolated enum VirtualEditorInlineSuggestionPlacement {
     static func usesBubble(trailingText: String) -> Bool {
         !trailingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -34,6 +34,36 @@ enum VirtualEditorInlineSuggestionPlacement {
         let above = rowBaseline - lineHeight
         if above - ascent - 3 >= minY { return above }
         return rowBaseline
+    }
+
+    enum BubblePosition: Equatable {
+        /// After the text of the caret's own row, where nothing can be covered.
+        case lineEnd
+        /// The row below or above, only where that row's text ends before the bubble.
+        case below, above
+        /// No free place: the row below (or above), covering its text as before.
+        case fallback
+    }
+
+    /// Where the bubble covers no document text (#1126 review): after the
+    /// caret row's text when it fits the visible width, else a neighboring
+    /// row whose text ends left of the caret. Text-end positions are in
+    /// canvas x; nil means the neighbor row doesn't exist (nothing to cover).
+    static func bubblePosition(
+        caretX: CGFloat,
+        bubbleWidth: CGFloat,
+        rowTextEndX: CGFloat,
+        visibleMaxX: CGFloat,
+        belowTextEndX: CGFloat?,
+        aboveTextEndX: CGFloat?,
+        hasRoomBelow: Bool,
+        hasRoomAbove: Bool
+    ) -> BubblePosition {
+        let gap: CGFloat = 12
+        if rowTextEndX + gap + bubbleWidth <= visibleMaxX { return .lineEnd }
+        if hasRoomBelow, (belowTextEndX ?? 0) + gap <= caretX { return .below }
+        if hasRoomAbove, (aboveTextEndX ?? 0) + gap <= caretX { return .above }
+        return .fallback
     }
 }
 
@@ -2300,18 +2330,51 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
                     : NSColor.secondaryLabelColor.withAlphaComponent(0.6)
             ]
         ))
-        let originX = gutterWidth + Geometry.gutterTextInset + x
+        var originX = gutterWidth + Geometry.gutterTextInset + x
         var baseline = row.baseline
         if usesBubble {
-            baseline = VirtualEditorInlineSuggestionPlacement.bubbleBaseline(
-                rowBaseline: row.baseline,
-                lineHeight: lineHeight,
-                ascent: editorFont.ascender,
-                descent: -editorFont.descender,
-                minY: bounds.minY,
-                maxY: bounds.maxY
-            )
             let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+            let textInset = gutterWidth + Geometry.gutterTextInset
+            func textEndX(_ visualRow: VisualRow) -> CGFloat {
+                textInset + CGFloat(CTLineGetOffsetForStringIndex(
+                    visualRow.fragment.line,
+                    visualRow.coreTextStringIndex(forViewportOffset: Int.max / 2),
+                    nil
+                ))
+            }
+            let rowIndex = rows.firstIndex { $0.baseline == row.baseline && $0.localStart == row.localStart }
+            let below = rowIndex.flatMap { rows.indices.contains($0 + 1) ? rows[$0 + 1] : nil }
+            let above = rowIndex.flatMap { $0 > 0 ? rows[$0 - 1] : nil }
+            let ascent = editorFont.ascender
+            let descent = -editorFont.descender
+            let visibleMaxX = min(bounds.maxX, visibleRect.maxX) - 4
+            let position = VirtualEditorInlineSuggestionPlacement.bubblePosition(
+                caretX: originX,
+                bubbleWidth: width + 10,
+                rowTextEndX: textEndX(row),
+                visibleMaxX: visibleMaxX,
+                belowTextEndX: below.map(textEndX),
+                aboveTextEndX: above.map(textEndX),
+                hasRoomBelow: row.baseline + lineHeight + descent + 3 <= bounds.maxY,
+                hasRoomAbove: row.baseline - lineHeight - ascent - 3 >= bounds.minY
+            )
+            switch position {
+            case .lineEnd:
+                originX = textEndX(row) + 12
+            case .below:
+                baseline = row.baseline + lineHeight
+            case .above:
+                baseline = row.baseline - lineHeight
+            case .fallback:
+                baseline = VirtualEditorInlineSuggestionPlacement.bubbleBaseline(
+                    rowBaseline: row.baseline,
+                    lineHeight: lineHeight,
+                    ascent: ascent,
+                    descent: descent,
+                    minY: bounds.minY,
+                    maxY: bounds.maxY
+                )
+            }
             let bubble = NSRect(
                 x: originX - 5,
                 y: baseline - editorFont.ascender - 3,
@@ -3172,6 +3235,13 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         onFontSizeChange?(next)
     }
 
+    /// Only the window that owns this editor applies the command.
+    private func postMarkdownFormattingRequest(_ command: String) {
+        var userInfo: [String: Any] = [:]
+        if let window { userInfo[EditorCommandUserInfo.windowNumber] = window.windowNumber }
+        NotificationCenter.default.post(name: .markdownFormattingRequested, object: command, userInfo: userInfo)
+    }
+
     override func keyDown(with event: NSEvent) {
         if VirtualEditorKeyRouting.matches(
             event,
@@ -3185,13 +3255,13 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         if language == "markdown",
            modifiers == .command,
            let command = EditorCommandSemantics.markdownCommand(for: event.charactersIgnoringModifiers) {
-            NotificationCenter.default.post(name: .markdownFormattingRequested, object: command)
+            postMarkdownFormattingRequest(command)
             return
         }
         if language == "markdown",
            modifiers == [.command, .shift],
            let command = EditorCommandSemantics.markdownShiftCommand(for: event.charactersIgnoringModifiers) {
-            NotificationCenter.default.post(name: .markdownFormattingRequested, object: command)
+            postMarkdownFormattingRequest(command)
             return
         }
         // Arrow keys always carry the function and numeric-pad flags, and
@@ -3917,7 +3987,23 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             for: context.linePrefix,
             normalizedIndent: normalizedIndent
         )
-        replaceSelection(with: "\n" + (listPrefix ?? normalizedIndent))
+        let insertion = "\n" + (listPrefix ?? normalizedIndent)
+        // A new item in the middle of a numbered list renumbers the items below it.
+        if listPrefix != nil, isMarkdownSyntaxLanguage(language), foldModel.isEmpty,
+           let renumbered = MarkdownEditing.orderedListReturn(in: text, replacing: context.replacementRange, with: insertion) {
+            let viewportStart = viewport.startUTF16Offset
+            selection = NSRange(location: viewportStart + renumbered.range.location, length: renumbered.range.length)
+            absoluteCaret = NSMaxRange(selection)
+            guard replaceSelection(with: renumbered.text) else { return }
+            absoluteCaret = viewportStart + renumbered.selection.location
+            selection = NSRange(location: absoluteCaret, length: 0)
+            selectionAnchor = nil
+            ensureCaretVisible()
+            publishCaret()
+            needsDisplay = true
+            return
+        }
+        replaceSelection(with: insertion)
     }
 
     private func registerUndo(replacement: String, range: NSRange, inverseReplacement: String) {
@@ -4127,9 +4213,11 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         return nil
     }
 
-    /// PNG data for an image on the pasteboard, such as a copied screenshot.
+    /// Image data on the pasteboard, such as a copied screenshot. Photos keep
+    /// their JPEG data; only TIFF-only images are converted to PNG.
     private func markdownImageData(from pasteboard: NSPasteboard) -> Data? {
         if let png = pasteboard.data(forType: .png) { return png }
+        if let jpeg = pasteboard.data(forType: NSPasteboard.PasteboardType("public.jpeg")) { return jpeg }
         guard let tiff = pasteboard.data(forType: .tiff),
               let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
         return bitmap.representation(using: .png, properties: [:])

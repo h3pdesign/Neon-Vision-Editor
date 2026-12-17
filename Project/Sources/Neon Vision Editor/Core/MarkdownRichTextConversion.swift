@@ -99,6 +99,9 @@ nonisolated enum MarkdownRichTextConversion {
                 skip = (String(string[match]) as NSString).length
             }
         }
+        // Adjacent runs with the same formatting (fonts often split runs) are
+        // merged first, so each styled span gets one pair of markers.
+        var runs: [(text: String, bold: Bool, italic: Bool, monospace: Bool, link: String?)] = []
         paragraph.enumerateAttributes(in: full) { attributes, range, _ in
             var runRange = range
             if runRange.location < skip {
@@ -109,24 +112,29 @@ nonisolated enum MarkdownRichTextConversion {
             let raw = (paragraph.string as NSString).substring(with: runRange)
                 .replacingOccurrences(of: "\u{2028}", with: " ")
                 .replacingOccurrences(of: "\n", with: " ")
-            plain += raw
             let traits = fontTraits(attributes[.font])
-            var piece: String
-            if traits.monospace {
-                piece = raw.trimmingCharacters(in: .whitespaces).isEmpty ? raw : "`\(raw.replacingOccurrences(of: "`", with: "'"))`"
+            let link = attributes[.link].flatMap { ($0 as? URL)?.absoluteString ?? ($0 as? String) }
+            if let last = runs.last, last.bold == traits.bold, last.italic == traits.italic,
+               last.monospace == traits.monospace, last.link == link {
+                runs[runs.count - 1].text += raw
             } else {
-                piece = escaped(raw)
-                piece = wrap(piece, bold: traits.bold, italic: traits.italic)
+                runs.append((raw, traits.bold, traits.italic, traits.monospace, link))
             }
-            if let link = attributes[.link] {
-                let destination = (link as? URL)?.absoluteString ?? (link as? String) ?? ""
-                if !destination.isEmpty, !piece.trimmingCharacters(in: .whitespaces).isEmpty {
-                    piece = "[\(piece)](\(destination.replacingOccurrences(of: ")", with: "%29").replacingOccurrences(of: " ", with: "%20")))"
-                }
+        }
+        for run in runs {
+            plain += run.text
+            var piece: String
+            if run.monospace {
+                piece = run.text.trimmingCharacters(in: .whitespaces).isEmpty ? run.text : "`\(run.text.replacingOccurrences(of: "`", with: "'"))`"
+            } else {
+                piece = wrap(escaped(run.text), bold: run.bold, italic: run.italic)
+            }
+            if let destination = run.link, !destination.isEmpty, !piece.trimmingCharacters(in: .whitespaces).isEmpty {
+                piece = "[\(piece)](\(destination.replacingOccurrences(of: ")", with: "%29").replacingOccurrences(of: " ", with: "%20")))"
             }
             output += piece
         }
-        return (mergingAdjacentMarkers(output), plain)
+        return (output, plain)
     }
 
     /// Bold and italic around the text, keeping surrounding spaces outside the markers.
@@ -137,12 +145,6 @@ nonisolated enum MarkdownRichTextConversion {
         let core = text.trimmingCharacters(in: .whitespaces)
         let marker = (bold ? "**" : "") + (italic ? "*" : "")
         return leading + marker + core + String(marker.reversed()) + trailing
-    }
-
-    /// `**a****b**` from adjacent runs becomes `**ab**`.
-    private static func mergingAdjacentMarkers(_ text: String) -> String {
-        text.replacingOccurrences(of: "******", with: "")
-            .replacingOccurrences(of: "****", with: "")
     }
 
     private static func escaped(_ text: String) -> String {

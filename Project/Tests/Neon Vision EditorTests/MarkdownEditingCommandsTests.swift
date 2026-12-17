@@ -216,6 +216,23 @@ struct MarkdownEditingCommandsTests {
         #expect(markdown == "# Title\n\nPlain **strong** and `code` with [a link](https://example.com) and a \\* star.\n\n- One\n- Two")
     }
 
+    @Test func richTextRunsWithTheSameStyleShareOneEmphasis() {
+#if os(macOS)
+        let body = NSFont.systemFont(ofSize: 12)
+        let bold = NSFont.boldSystemFont(ofSize: 12)
+#else
+        let body = UIFont.systemFont(ofSize: 12)
+        let bold = UIFont.boldSystemFont(ofSize: 12)
+#endif
+        let text = NSMutableAttributedString()
+        text.append(NSAttributedString(string: "a ", attributes: [.font: body]))
+        // A kerning change splits the bold text into two attribute runs.
+        text.append(NSAttributedString(string: "str", attributes: [.font: bold, .kern: 0]))
+        text.append(NSAttributedString(string: "ong", attributes: [.font: bold, .kern: 1]))
+        text.append(NSAttributedString(string: " b", attributes: [.font: body]))
+        #expect(MarkdownRichTextConversion.markdown(from: text) == "a **strong** b")
+    }
+
     // MARK: Preview images
 
     @Test func previewAssetURLsServeOnlyRegisteredFiles() throws {

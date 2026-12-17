@@ -2389,7 +2389,9 @@
 "Task Checkboxes" = "タスクのチェック";
 "Image Paste" = "画像の貼り付け";
 "What’s New in v2.5.0" = "v2.5.0 の新機能";
+"What’s New in v2.5.1" = "v2.5.1 の新機能";
 "Release highlights for v2.5.0." = "v2.5.0 の主な新機能。";
+"Release highlights for v2.5.1." = "v2.5.1 の主な新機能。";
 "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown プレビューは Apple の swift-markdown パーサを使い、入れ子のリスト、引用、コードを GitHub と同じように表示します。";
 "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Markdown プレビューは脚注、Note や Warning などの GitHub アラート、YAML フロントマターを表示します。";
 "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Markdown プレビューのリンクが機能します。#見出しリンクはスクロールし、ローカルの Markdown ファイルはタブで開きます。";

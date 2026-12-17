@@ -2389,7 +2389,9 @@
 "Task Checkboxes" = "Afkryds opgaver";
 "Image Paste" = "Indsæt billeder";
 "What’s New in v2.5.0" = "Nyt i v2.5.0";
+"What’s New in v2.5.1" = "Nyt i v2.5.1";
 "Release highlights for v2.5.0." = "De vigtigste nyheder i v2.5.0.";
+"Release highlights for v2.5.1." = "De vigtigste nyheder i v2.5.1.";
 "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown-eksemplet bruger Apples swift-markdown-parser, så indlejrede lister, citater og kode vises som på GitHub.";
 "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Markdown-eksemplet viser fodnoter, GitHub-advarsler som Note og Warning samt YAML front matter.";
 "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Links i Markdown-eksemplet virker: #overskrift-links ruller, og links til lokale Markdown-filer åbnes i en fane.";

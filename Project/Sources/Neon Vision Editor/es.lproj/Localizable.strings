@@ -2389,7 +2389,9 @@
 "Task Checkboxes" = "Casillas de tareas";
 "Image Paste" = "Pegar imágenes";
 "What’s New in v2.5.0" = "Novedades de la v2.5.0";
+"What’s New in v2.5.1" = "Novedades de la v2.5.1";
 "Release highlights for v2.5.0." = "Lo más destacado de la v2.5.0.";
+"Release highlights for v2.5.1." = "Lo más destacado de la v2.5.1.";
 "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "La vista previa de Markdown usa el analizador swift-markdown de Apple: listas anidadas, citas y código se ven como en GitHub.";
 "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "La vista previa de Markdown muestra notas al pie, alertas de GitHub como Note y Warning, y front matter YAML.";
 "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Los enlaces de la vista previa funcionan: los enlaces #título se desplazan y los archivos Markdown locales se abren en una pestaña.";

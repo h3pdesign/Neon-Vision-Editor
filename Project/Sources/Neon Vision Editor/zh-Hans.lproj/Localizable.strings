@@ -2389,7 +2389,9 @@
 "Task Checkboxes" = "勾选任务";
 "Image Paste" = "粘贴图片";
 "What’s New in v2.5.0" = "v2.5.0 新功能";
+"What’s New in v2.5.1" = "v2.5.1 新功能";
 "Release highlights for v2.5.0." = "v2.5.0 的主要更新。";
+"Release highlights for v2.5.1." = "v2.5.1 的主要更新。";
 "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub." = "Markdown 预览使用 Apple 的 swift-markdown 解析器，嵌套列表、引用和代码的显示与 GitHub 一致。";
 "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter." = "Markdown 预览会显示脚注、Note 和 Warning 等 GitHub 提示以及 YAML 前置元数据。";
 "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab." = "Markdown 预览中的链接可以使用：#标题链接会滚动到标题，本地 Markdown 文件会在标签页中打开。";

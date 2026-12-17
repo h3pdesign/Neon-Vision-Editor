@@ -6,8 +6,13 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Fixed
+
+- On the Mac, the Markdown formatting toolbar keeps its full width after expanding instead of showing only Bold and Italic, and the collapsed bar sits at the editor's trailing edge again.
+
 ### Maintenance
 
+- Development version 2.5.1 (build 1221): the Mac's Markdown formatting toolbar resizes when it expands or collapses.
 - Development version 2.5.1 (build 1220): fixes a launch crash on iPad from 2.5.1 (build 1219), where the Markdown formatting bar's new menu made the main window's view type too deep for the device stack.
 
 ## [v2.5.1] - 2026-12-17

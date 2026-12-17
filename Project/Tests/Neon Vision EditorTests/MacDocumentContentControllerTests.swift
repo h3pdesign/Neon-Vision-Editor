@@ -172,6 +172,30 @@ final class MacDocumentContentControllerTests: XCTestCase {
         XCTAssertEqual(overlay.frame, NSRect(x: 500, y: 472, width: 300, height: 28))
     }
 
+    func testFormattingOverlaySizeChangeSchedulesContainerLayout() throws {
+        let controller = MacDocumentContentController()
+        var configuration = sourceConfiguration()
+        configuration.formattingOverlay = { AnyView(Color.clear.frame(width: 80, height: 28)) }
+        controller.update(configuration)
+        controller.view.frame = NSRect(x: 0, y: 0, width: 800, height: 500)
+        controller.view.layoutSubtreeIfNeeded()
+        let overlay = try XCTUnwrap(descendants(controller.view).first { $0 is NSHostingView<AnyView> })
+        let container = try XCTUnwrap(overlay.superview)
+        XCTAssertFalse(container.needsLayout)
+
+        // Reusing the host for the expanded bar must not keep the collapsed frame.
+        configuration.formattingOverlay = { AnyView(Color.clear.frame(width: 300, height: 28)) }
+        controller.update(configuration)
+        XCTAssertTrue(container.needsLayout)
+        controller.view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(overlay.frame, NSRect(x: 500, y: 472, width: 300, height: 28))
+
+        // A size change SwiftUI reports later must reach the frame-based container.
+        XCTAssertFalse(container.needsLayout)
+        overlay.invalidateIntrinsicContentSize()
+        XCTAssertTrue(container.needsLayout)
+    }
+
     func testWindowLayoutCreatesOnlyVisibleRegionsAndKeepsPrimaryHost() throws {
         let controller = MacDocumentLayout.Controller()
         var constructed = 0

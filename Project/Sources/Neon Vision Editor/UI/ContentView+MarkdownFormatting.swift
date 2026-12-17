@@ -266,35 +266,42 @@ extension ContentView {
 #endif
     }
 
+    /// Type-erased: the bar is part of the main window's view type, and SwiftUI
+    /// resolves that type recursively on the main thread. Its nested menus made the
+    /// type deep enough to overflow the 1 MB main-thread stack of an iPad at launch.
     @ViewBuilder
     var markdownFormattingToolbar: some View {
         if markdownFormattingToolbarCollapsed {
-            HStack {
-                Menu {
-                    markdownFormattingMenuItems(primaryOnly: false)
-                } label: {
-                    Image(systemName: "textformat")
-                        .frame(width: 24, height: 24)
-                }
-                .accessibilityLabel("Markdown Formatting")
-                .menuStyle(.borderlessButton)
-
-                Button {
-                    markdownFormattingToolbarCollapsed = false
-                } label: {
-                    Image(systemName: "chevron.down")
-                        .frame(width: 20, height: 24)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Expand Markdown Formatting Toolbar")
-            }
-            .padding(2)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .frame(minWidth: 72, minHeight: 32)
+            AnyView(markdownFormattingCollapsedToolbar)
         } else {
-            markdownFormattingCapsule
+            AnyView(markdownFormattingCapsule)
         }
+    }
+
+    private var markdownFormattingCollapsedToolbar: some View {
+        HStack {
+            Menu {
+                markdownFormattingMenuItems(primaryOnly: false)
+            } label: {
+                Image(systemName: "textformat")
+                    .frame(width: 24, height: 24)
+            }
+            .accessibilityLabel("Markdown Formatting")
+            .menuStyle(.borderlessButton)
+
+            Button {
+                markdownFormattingToolbarCollapsed = false
+            } label: {
+                Image(systemName: "chevron.down")
+                    .frame(width: 20, height: 24)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Expand Markdown Formatting Toolbar")
+        }
+        .padding(2)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .frame(minWidth: 72, minHeight: 32)
     }
 
     private var markdownFormattingCapsule: some View {

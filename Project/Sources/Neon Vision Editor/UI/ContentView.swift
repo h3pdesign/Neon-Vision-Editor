@@ -6316,7 +6316,9 @@ struct ContentView: View {
             highlightLine: effectiveHighlightCurrentLine, bracket: effectiveBracketHighlight,
             scope: effectiveScopeGuides, scopeBackground: effectiveScopeBackground)
 #else
-        let primaryEditorColumn = VStack(spacing: 0) {
+        // Type-erased so the main window's view type stays shallow. SwiftUI resolves it
+        // recursively, and an iPad's main thread has only 1 MB of stack at launch.
+        let primaryEditorColumn = AnyView(VStack(spacing: 0) {
                 if !useIOSUnifiedTopHost && !brainDumpLayoutEnabled {
                     tabBarView
                 }
@@ -6474,7 +6476,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-            }
+            })
 #endif
 
 #if os(macOS)

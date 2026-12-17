@@ -2875,8 +2875,8 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.5.0",
-            subtitle: "Release highlights for v2.5.0.",
+            title: "What’s New in v2.5.1",
+            subtitle: "Release highlights for v2.5.1.",
             bullets: [
                 "Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.",
                 "Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.",
@@ -4790,6 +4790,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.5.1", version: "2.5.1", date: "2026-12-17", highlights: [
+            "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.",
+            "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.",
+            "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab."
+        ]),
         Release(id: "2.5.0", version: "2.5.0", date: "2026-12-17", highlights: [
             "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.",
             "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.",

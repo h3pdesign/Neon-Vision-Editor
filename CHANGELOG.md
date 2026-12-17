@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.5.1] - 2026-12-17
+
 ### Why Upgrade
 
 - The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.

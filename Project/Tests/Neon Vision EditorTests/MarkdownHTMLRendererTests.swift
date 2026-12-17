@@ -123,4 +123,18 @@ struct MarkdownHTMLRendererTests {
         #expect(markdownPreviewInPageFragment(of: other, documentURL: document) == nil)
         #expect(markdownPreviewInPageFragment(of: blank, documentURL: nil) == "fn-1")
     }
+
+    @Test func footnoteIDsDifferingInCaseGetTheirOwnAnchors() {
+        let output = html("A[^Note] and b[^note].\n\n[^Note]: First.\n[^note]: Second.")
+        #expect(output.contains("href=\"#fn-note\""))
+        #expect(output.contains("href=\"#fn-note-2\""))
+        #expect(output.contains("<li id=\"fn-note\">"))
+        #expect(output.contains("<li id=\"fn-note-2\">"))
+    }
+
+    @Test func tasksInsideFootnotesHaveNoSourceLine() {
+        let output = html("- [ ] Top\n\nText[^1]\n\n[^1]: Note\n\n    - [ ] Inside")
+        #expect(output.contains("data-source-line=\"0\""))
+        #expect(output.components(separatedBy: "data-source-line").count == 2)
+    }
 }

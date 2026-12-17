@@ -19,9 +19,10 @@ nonisolated private struct MarkdownPreviewHTMLCache {
     }
 }
 
-private struct MarkdownPreviewLocalImageCache {
-    nonisolated private static let maximumImageByteCount = 3_000_000
-    nonisolated private static let maximumEntryCount = 12
+nonisolated private struct MarkdownPreviewLocalImageCache {
+    // Photos from a phone are often 3 to 8 MB. Entries are kept least recently
+    // used first, so documents with many images don't re-read them every render.
+    nonisolated private static let maximumImageByteCount = 10_000_000
 
     private struct Entry {
         let modificationDate: Date?
@@ -29,13 +30,13 @@ private struct MarkdownPreviewLocalImageCache {
         let dataURL: String
     }
 
-    private var entries: [String: Entry] = [:]
+    private var entries = BoundedLRUCache<String, Entry>(maximumCount: 64, maximumCost: 96 * 1024 * 1024)
 
     nonisolated mutating func dataURL(for url: URL) -> String? {
         let key = url.standardizedFileURL.path
         guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
               let fileSize = values.fileSize else { return nil }
-        if let entry = entries[key],
+        if let entry = entries.value(for: key),
            entry.modificationDate == values.contentModificationDate,
            entry.fileSize == fileSize {
             return entry.dataURL
@@ -44,13 +45,10 @@ private struct MarkdownPreviewLocalImageCache {
               let data = try? Data(contentsOf: url),
               data.count <= Self.maximumImageByteCount else { return nil }
         let dataURL = "data:\(mimeType);base64,\(data.base64EncodedString())"
-        if entries.count >= Self.maximumEntryCount, let oldestKey = entries.keys.first {
-            entries.removeValue(forKey: oldestKey)
-        }
-        entries[key] = Entry(
-            modificationDate: values.contentModificationDate,
-            fileSize: fileSize,
-            dataURL: dataURL
+        entries.store(
+            Entry(modificationDate: values.contentModificationDate, fileSize: fileSize, dataURL: dataURL),
+            for: key,
+            cost: dataURL.utf8.count
         )
         return dataURL
     }
@@ -63,6 +61,7 @@ private struct MarkdownPreviewLocalImageCache {
         case "gif": return "image/gif"
         case "webp": return "image/webp"
         case "avif": return "image/avif"
+        case "heic", "heif": return "image/heic"
         default: return nil
         }
     }
@@ -626,7 +625,7 @@ extension ContentView {
                 } else {
                     bodyHTML = ContentView.markdownPreviewBodyHTML(from: source ?? "", dialect: dialect, useRenderLimits: true)
                 }
-                return ContentView.embeddingLocalImages(
+                return ContentView.referencingLocalPreviewImages(
                     in: bodyHTML,
                     relativeTo: documentURL,
                     accessing: projectAccessURL
@@ -1906,6 +1905,29 @@ extension ContentView {
         relativeTo documentURL: URL?,
         accessing accessURL: URL?
     ) -> String {
+        rewritingLocalImageSources(in: html, relativeTo: documentURL, accessing: accessURL) { resolvedURL in
+            Self.markdownPreviewLocalImageCache.withLock { $0.dataURL(for: resolvedURL) }
+        }
+    }
+
+    /// Live preview variant: images load through `MarkdownPreviewAssets`, so the
+    /// HTML carries short URLs instead of base64 data. Exports keep data URLs.
+    nonisolated static func referencingLocalPreviewImages(
+        in html: String,
+        relativeTo documentURL: URL?,
+        accessing accessURL: URL?
+    ) -> String {
+        rewritingLocalImageSources(in: html, relativeTo: documentURL, accessing: accessURL) { resolvedURL in
+            MarkdownPreviewAssets.url(for: resolvedURL, accessing: accessURL)
+        }
+    }
+
+    nonisolated private static func rewritingLocalImageSources(
+        in html: String,
+        relativeTo documentURL: URL?,
+        accessing accessURL: URL?,
+        replacement: (URL) -> String?
+    ) -> String {
         guard let documentURL, documentURL.isFileURL else { return html }
         let scopedAccessURL = accessURL ?? documentURL
         let didAccess = scopedAccessURL.startAccessingSecurityScopedResource()
@@ -1919,7 +1941,7 @@ extension ContentView {
             .appendingPathComponent("", isDirectory: true)
             .standardizedFileURL
         let basePath = baseDirectory.path.hasSuffix("/") ? baseDirectory.path : baseDirectory.path + "/"
-        let pattern = #"(?i)(<(?:img|source)\b[^>]*\b(?:src|srcset)\s*=\s*[\"'])([^\"']+\.(?:svg|png|jpe?g|gif|webp|avif)(?:[?#][^\"']*)?)([\"'])"#
+        let pattern = #"(?i)(<(?:img|source)\b[^>]*\b(?:src|srcset)\s*=\s*[\"'])([^\"']+\.(?:svg|png|jpe?g|gif|webp|avif|heic|heif)(?:[?#][^\"']*)?)([\"'])"#
         guard let regex = cachedSyntaxRegex(pattern: pattern) else { return html }
         let matches = regex.matches(in: html, range: NSRange(html.startIndex..., in: html))
         guard !matches.isEmpty else { return html }
@@ -1937,15 +1959,15 @@ extension ContentView {
             components.fragment = nil
             guard let resolvedURL = components.url?.standardizedFileURL,
                   resolvedURL.path.hasPrefix(basePath),
-                  let dataURL = Self.markdownPreviewLocalImageCache.withLock({ $0.dataURL(for: resolvedURL) }),
+                  let replacementSource = replacement(resolvedURL),
                   let replacementRange = Range(match.range(at: 2), in: output) else { continue }
-            output.replaceSubrange(replacementRange, with: dataURL)
+            output.replaceSubrange(replacementRange, with: replacementSource)
         }
         return output
     }
 
     nonisolated static func markdownMayReferenceLocalImage(_ markdown: String) -> Bool {
-        let pattern = #"(?i)(?:src\s*=\s*[\"']|!\[[^\]]*\]\()(?!(?:https?:)?//|/)[^\"'\s)]+\.(?:svg|png|jpe?g|gif|webp|avif)(?:[?#][^\"'\s)]*)?"#
+        let pattern = #"(?i)(?:src\s*=\s*[\"']|!\[[^\]]*\]\()(?!(?:https?:)?//|/)[^\"'\s)]+\.(?:svg|png|jpe?g|gif|webp|avif|heic|heif)(?:[?#][^\"'\s)]*)?"#
         return markdownPreviewRegexMatches(markdown, pattern: pattern)
     }
 

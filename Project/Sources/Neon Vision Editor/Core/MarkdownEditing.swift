@@ -152,7 +152,7 @@ nonisolated enum MarkdownEditing {
         return cells.first { $0.location > location }
     }
 
-    private static func cellRanges(in text: NSString, line: NSRange) -> [NSRange] {
+    static func cellRanges(in text: NSString, line: NSRange) -> [NSRange] {
         var pipes: [Int] = []
         var escaped = false
         var inCode = false
@@ -294,7 +294,31 @@ nonisolated enum MarkdownEditing {
     /// Markdown image reference for a path relative to the document.
     static func imageMarkdown(relativePath: String, alt: String) -> String {
         let encoded = relativePath.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? relativePath
-        return "![\(alt)](\(encoded))"
+        let escapedAlt = alt
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "[", with: "\\[")
+            .replacingOccurrences(of: "]", with: "\\]")
+        return "![\(escapedAlt)](\(encoded))"
+    }
+
+    /// File extension for pasted image data, taken from its signature, so
+    /// photos keep their own format instead of being saved as PNG.
+    static func imageFileExtension(for data: Data) -> String {
+        let bytes = [UInt8](data.prefix(16))
+        func starts(_ signature: [UInt8], at offset: Int = 0) -> Bool {
+            bytes.count >= offset + signature.count && Array(bytes[offset..<(offset + signature.count)]) == signature
+        }
+        if starts([0x89, 0x50, 0x4E, 0x47]) { return "png" }
+        if starts([0xFF, 0xD8, 0xFF]) { return "jpg" }
+        if starts([0x47, 0x49, 0x46, 0x38]) { return "gif" }
+        if starts([0x52, 0x49, 0x46, 0x46]), starts([0x57, 0x45, 0x42, 0x50], at: 8) { return "webp" }
+        if starts([0x66, 0x74, 0x79, 0x70], at: 4) {
+            let brand = String(decoding: bytes.count >= 12 ? Array(bytes[8..<12]) : [], as: UTF8.self)
+            if brand.hasPrefix("avi") { return "avif" }
+            return "heic"
+        }
+        if starts([0x49, 0x49, 0x2A, 0x00]) || starts([0x4D, 0x4D, 0x00, 0x2A]) { return "tiff" }
+        return "png"
     }
 
     /// Writes image data into an `assets` folder next to the document and
@@ -325,6 +349,33 @@ nonisolated enum MarkdownEditing {
         return "assets/\(candidate.lastPathComponent)"
     }
 
+    /// Stores each image next to the document, with security-scoped access to
+    /// `scope` (the project or a granted folder). Stops at the first failure and
+    /// returns the references stored so far. Runs off the main thread.
+    static func storeImages(
+        _ images: [MarkdownImagePayload],
+        nextTo documentURL: URL,
+        accessing scope: URL?
+    ) -> (references: [String], failed: Bool) {
+        let didAccessScope = scope?.startAccessingSecurityScopedResource() ?? false
+        defer { if didAccessScope { scope?.stopAccessingSecurityScopedResource() } }
+        var references: [String] = []
+        for image in images {
+            do {
+                let path = try storeImage(
+                    image.data,
+                    fileExtension: image.fileExtension,
+                    preferredName: image.name,
+                    nextTo: documentURL
+                )
+                references.append(imageMarkdown(relativePath: path, alt: image.name ?? "image"))
+            } catch {
+                return (references, true)
+            }
+        }
+        return (references, false)
+    }
+
     private static func sanitizedFileName(_ name: String) -> String? {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_ ."))
         let cleaned = String(name.unicodeScalars.filter { allowed.contains($0) })
@@ -339,4 +390,11 @@ nonisolated enum MarkdownEditing {
         guard words > 0 else { return 0 }
         return max(1, Int((Double(words) / 200).rounded()))
     }
+}
+
+/// An image to store as a Markdown asset: its data, file extension and name.
+nonisolated struct MarkdownImagePayload: Sendable {
+    let data: Data
+    let fileExtension: String
+    let name: String?
 }

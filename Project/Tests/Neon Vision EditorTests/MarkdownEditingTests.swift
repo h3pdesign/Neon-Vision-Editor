@@ -97,4 +97,26 @@ struct MarkdownEditingTests {
         #expect(MarkdownEditing.readingMinutes(forWordCount: 20) == 1)
         #expect(MarkdownEditing.readingMinutes(forWordCount: 450) == 2)
     }
+
+    @Test func pastedImageDataKeepsItsFormat() {
+        #expect(MarkdownEditing.imageFileExtension(for: Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A])) == "png")
+        #expect(MarkdownEditing.imageFileExtension(for: Data([0xFF, 0xD8, 0xFF, 0xE0])) == "jpg")
+        #expect(MarkdownEditing.imageFileExtension(for: Data("GIF89a".utf8)) == "gif")
+        #expect(MarkdownEditing.imageFileExtension(for: Data("RIFF\u{0}\u{0}\u{0}\u{0}WEBPVP8 ".utf8)) == "webp")
+        #expect(MarkdownEditing.imageFileExtension(for: Data("\u{0}\u{0}\u{0}\u{18}ftypheic".utf8)) == "heic")
+        #expect(MarkdownEditing.imageFileExtension(for: Data()) == "png")
+    }
+
+    @Test func imageAltTextIsEscaped() {
+        #expect(MarkdownEditing.imageMarkdown(relativePath: "assets/chart.png", alt: "chart [v2]")
+            == "![chart \\[v2\\]](assets/chart.png)")
+    }
+
+    @Test func previewLinksOpenOnlyTextAndPreviewFiles() {
+        #expect(ContentView.markdownPreviewLinkOpensInEditor(URL(fileURLWithPath: "/tmp/notes.md")))
+        #expect(ContentView.markdownPreviewLinkOpensInEditor(URL(fileURLWithPath: "/tmp/data.json")))
+        #expect(ContentView.markdownPreviewLinkOpensInEditor(URL(fileURLWithPath: "/tmp/report.pdf")))
+        #expect(!ContentView.markdownPreviewLinkOpensInEditor(URL(fileURLWithPath: "/tmp/archive.zip")))
+        #expect(!ContentView.markdownPreviewLinkOpensInEditor(URL(fileURLWithPath: "/tmp/movie.mov")))
+    }
 }

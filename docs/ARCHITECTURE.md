@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-15 (v2.4.3 release-aligned architecture)
+Last updated: 2026-12-17 (v2.5.1 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -8,6 +8,15 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
+
+### v2.5.1 (2026-12-17)
+
+- Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.
+- Pasting a URL over selected text in Markdown creates a link.
+- Selecting text in a Markdown document shows its word count and reading time in the status bar.
+- Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs.
+- The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep their structure.
+- Ordered lists keep their start number in the Markdown preview and in exports.
 
 ### v2.4.3 (2026-12-15)
 
@@ -17,15 +26,6 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 - Bookmarks move with their lines while you type, and Clear Bookmarks removes them all.
 - On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228).
 - On the Mac, blank lines and line ends inside a selection are highlighted too, so the selection no longer looks broken (#1230).
-
-### v2.4.2 (2026-12-13)
-
-- Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept.
-- In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter.
-- On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display.
-- In Markdown, lines between ``` or ~~~ fences keep code colors on Mac, iPhone and iPad.
-- On iPhone, iPad and Apple Vision Pro, Choose and Reorder Icons is available in every toolbar preset. It switches to Custom, starting from the icons the current preset shows.
-- VoiceOver reads the Project Sidebar, Clear Editor, Insert Template, Welcome Tour and More Actions toolbar buttons by name on iPhone and iPad.
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

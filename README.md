@@ -1,9 +1,7 @@
 <p align="center"><a href="https://apps-h3p.com"><img alt="Docs on h3p apps" src="https://img.shields.io/badge/Docs-h3p%20apps-111827?style=for-the-badge"></a><a href="https://buymeacoffee.com/h3pdesign"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a-Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=111827"></a><a href="https://www.patreon.com/h3p"><img alt="Support on Patreon" src="https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white"></a><a href="https://www.paypal.com/paypalme/HilthartPedersen"><img alt="Support via PayPal" src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a></p>
 
-> Prepared release: **v2.5.1** — not published. See [candidate notes](CHANGELOG.md).
-
 <p align="center">
-  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.4.3-0A84FF"></a>
+  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.5.1-0A84FF"></a>
   <a href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965"><img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-0A84FF"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/actions/workflows/release-github-only.yml"><img alt="Primary Release" src="https://img.shields.io/github/actions/workflow/status/h3pdesign/Neon-Vision-Editor/release-github-only.yml?branch=main&label=Primary%20Release"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/SECURITY.md"><img alt="Security Policy" src="https://img.shields.io/badge/security-policy-22C55E"></a>
@@ -54,39 +52,28 @@
 </p>
 
 > Status: **active release**  
-> Latest release: **v2.4.3**
-> Next release target: **v2.4.4**
+> Latest release: **v2.5.1**
+> Next release target: **v2.5.2**
 > Platforms: **macOS 14.6+**, **iOS / iPadOS 18.6+**, **visionOS 26.5+**, with a Neon Pulse companion for **watchOS 11+**
 > Mac hardware: Apple Silicon only (Intel Macs are not supported since v1.8.3)
-> Direct GitHub release: **v2.4.3** / App Store and TestFlight availability varies by platform and review status
-> Last updated (README): **2026-12-15** for latest release **v2.4.3**
+> Direct GitHub release: **v2.5.1** / App Store and TestFlight availability varies by platform and review status
+> Last updated (README): **2026-12-17** for latest release **v2.5.1**
 
-## What's New in v2.4.2 and v2.4.3
+## What's New Since v2.4.3
 
 ### Why Upgrade
 
-- v2.4.3: On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.
-- v2.4.3: On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them.
-- v2.4.3: On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document.
+- v2.5.1: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
+- v2.5.1: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.
+- v2.5.1: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab.
 
-### v2.4.3 Highlights
+### v2.5.1 Highlights
 
-- Custom tab names are restored with their unsaved documents when the app reopens your session.
-- New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1.
-- Shrink Selection (Control-Shift-Command-Left Arrow) steps back through the selections that Expand Selection made.
-- Bookmarks move with their lines while you type, and Clear Bookmarks removes them all.
-- Project Previews group their cards by folder: files in the project folder come first, then each subfolder under its path relative to the project.
-
-### v2.4.2 Context
-
-- v2.4.2: Syntax colors stay readable in every theme, in light and dark appearance.
-- v2.4.2: Code inside Markdown fenced blocks is highlighted as code, not as headings and lists.
-- v2.4.2: Save errors, the menu bar status and counts appear in your language, and VoiceOver names the toolbar buttons.
-
-### v2.4.2 Highlights
-
-- Hard-to-read theme colors, such as Neon Glow's blue strings, now meet the WCAG AA contrast ratio. Colors you picked are kept.
-- In Markdown, list items color only their bullet, and plain prose is no longer colored like front matter.
+- Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.
+- Pasting a URL over selected text in Markdown creates a link.
+- Selecting text in a Markdown document shows its word count and reading time in the status bar.
+- Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs.
+- Headings in the Markdown preview get GitHub-style ids, so links to them match GitHub.
 
 ## Start Here
 
@@ -140,7 +127,7 @@
         <td><img alt="Stable" src="https://img.shields.io/badge/Stable-22C55E?style=flat-square"></td>
         <td>Direct notarized builds and fastest stable updates</td>
         <td><a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases">GitHub Releases</a></td>
-        <td>v2.4.3 release docs current; v2.4.3 direct download current</td>
+        <td>v2.5.1 release docs current; v2.5.1 direct download current</td>
       </tr>
       <tr>
         <td><img alt="Store" src="https://img.shields.io/badge/Store-0A84FF?style=flat-square"></td>
@@ -166,7 +153,7 @@ The direct GitHub release is currently ahead of the iOS/iPadOS App Store version
 
 | Channel | Platform | Best For | Download | Release Track | Notes |
 |---|---|---|---|---|---|
-| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.4.3** | Current direct download |
+| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.5.1** | Current direct download |
 | **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.4.2** | Current public App Store listing |
 | **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.4** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no `nve` helper or Sparkle updater |
 | **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.5** | Updates after its own App Review |
@@ -249,7 +236,7 @@ The [User Guide](docs/USER_GUIDE.md#features) describes every feature in detail.
 - **Languages and structured documents:** Swift 6-ready highlighting includes TeX/LaTeX and Typst/CeTZ-aware editing; CSV/TSV, property lists, Apple crash reports, and recognized logs can switch between structured and raw-text views, and plain text can be transformed into validated JSON through an explicit AI-assisted action.
 - **Project and preview workflows:** project-level Markdown/PDF cards reuse the project index for bounded excerpts and thumbnails, while Markdown, HTML, SVG, PDF, and PNG previews remain integrated with the editor.
 - **macOS integration:** the embedded Quick Look extension previews supported Markdown and source files in Finder, and detached Markdown previews can use the same glass treatment without changing editor content.
-- **Latest stable additions (v2.4.3):** Custom tab names are restored with their unsaved documents when the app reopens your session; New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1; Shrink Selection (Control-Shift-Command-Left Arrow) steps back through the selections that Expand Selection made; Bookmarks move with their lines while you type, and Clear Bookmarks removes them all; Project Previews group their cards by folder: files in the project folder come first, then each subfolder under its path relative to the project; Project Preview cards can be placed left of the editor, as a new Cards position next to left and right of the Markdown preview.
+- **Latest stable additions (v2.5.1):** Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad; Pasting a URL over selected text in Markdown creates a link; Selecting text in a Markdown document shows its word count and reading time in the status bar; Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs; Headings in the Markdown preview get GitHub-style ids, so links to them match GitHub; Project Preview cards appear left of the editor by default. A Cards position you picked before is kept, and Settings > Editor > Markdown Project Preview > Cards position still offers left of the editor, left of the Markdown preview and right of the Markdown preview.
 <!-- FEATURE_COVERAGE:END -->
 
 Full feature reference: [User Guide > Features](docs/USER_GUIDE.md#features).
@@ -443,7 +430,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 | Track | Current Focus | Status |
 |---|---|---|
-| Stable direct download | `v2.4.3` notarized GitHub release | Current |
+| Stable direct download | `v2.5.1` notarized GitHub release | Current |
 | App Store rollout | Platform releases are published independently after App Review | Check the relevant App Store listing |
 | Patch train | Reviewed fixes from the `Unreleased` section of `CHANGELOG.md`, crash triage, platform polish | Next patch release |
 | Larger workflow work | Native Mac window structure ([ADR-0001](docs/ADR-0001-Native-macOS-Document-Windows.md)), remote workflow hardening, end-to-end UI tests | Later, not scheduled |
@@ -457,19 +444,19 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 ## Roadmap (Near Term)
 
 <p align="center">
-  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.4.3-22C55E?style=for-the-badge">
-  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.4.4-F59E0B?style=for-the-badge">
+  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.5.1-22C55E?style=for-the-badge">
+  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.5.2-F59E0B?style=for-the-badge">
   <img alt="Later" src="https://img.shields.io/badge/LATER-Unscheduled-0A84FF?style=for-the-badge">
 </p>
 
-### Now (v2.4.3)
+### Now (v2.5.1)
 
-- ![v2.4.3](https://img.shields.io/badge/v2.4.3-22C55E?style=flat-square) On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.
-  Tracking: [Release v2.4.3](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.4.3)
+- ![v2.5.1](https://img.shields.io/badge/v2.5.1-22C55E?style=flat-square) The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
+  Tracking: [Release v2.5.1](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.1)
 
-### Next (v2.4.4)
+### Next (v2.5.2)
 
-- ![v2.4.4](https://img.shields.io/badge/v2.4.4-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
+- ![v2.5.2](https://img.shields.io/badge/v2.5.2-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
   Tracking: [Milestones](https://github.com/h3pdesign/Neon-Vision-Editor/milestones)
 
 ### Later
@@ -479,7 +466,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 ## Changelog
 
-Latest stable: **v2.4.3** (2026-12-15)
+Latest stable: **v2.5.1** (2026-12-17)
 
 ### Editor Evolution
 
@@ -487,8 +474,6 @@ Latest stable: **v2.4.3** (2026-12-15)
 ```mermaid
 timeline
     title Neon Vision Editor — recent release story
-    8 December 2026 : v2.3.5 · Release highlights
-                : See which project file is active as you switch between editor tabs.
     9 December 2026 : v2.4.0 · A more deliberate workflow
                 : Markdown project cards show titles and excerpts before loading thumbnails.
     11 December 2026 : v2.4.1 · A terminal beside your code
@@ -497,6 +482,8 @@ timeline
                 : Syntax colors stay readable in every theme, in light and dark appearance.
     15 December 2026 : v2.4.3 · Reopen tabs and bookmark lines
                 : On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.
+    17 December 2026 : v2.5.1 · Markdown that renders like GitHub
+                : The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
 ```
 <!-- RELEASE_TIMELINE:END -->
 
@@ -506,13 +493,13 @@ The recent release arc is about continuity: files that change outside the app, w
 
 | Release | The editor change | What it protects or enables |
 |---|---|---|
+| [`v2.5.1`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.1) | **Markdown that renders like GitHub** — The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub. | The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep… |
 | [`v2.4.3`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.4.3) | **Reopen tabs and bookmark lines** — On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first. | On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228). |
 | [`v2.4.2`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.4.2) | **Readable in every theme** — Syntax colors stay readable in every theme, in light and dark appearance. | On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display. |
-| [`v2.4.1`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.4.1) | **A terminal beside your code** — Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing. | On the Mac, Return in an empty terminal command field sends a blank line, so prompts waiting for Return can be answered. |
 
 - Full release history: [`CHANGELOG.md`](CHANGELOG.md)
-- Latest release: **v2.4.3**
-- Compare recent changes: [v2.4.2...v2.4.3](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.4.2...v2.4.3)
+- Latest release: **v2.5.1**
+- Compare recent changes: [v2.4.3...v2.5.1](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.4.3...v2.5.1)
 
 ## Privacy & Security
 
@@ -682,12 +669,12 @@ Keep it free, sustainable, and improving.
 
 ## Release Integrity
 
-- Tag: `v2.4.3`
+- Tag: `v2.5.1`
 - Tagged commit: release tag target
 - Verify local tag target:
 
 ```bash
-git rev-parse --verify v2.4.3
+git rev-parse --verify v2.5.1
 ```
 
 - Verify downloaded artifact checksum locally:

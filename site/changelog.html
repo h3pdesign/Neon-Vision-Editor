@@ -118,7 +118,45 @@
     <section class="timeline" aria-label="Neon Vision Editor changelog">
     <!-- CHANGELOG_ENTRIES:START -->
       <article class="release current">
-        <div class="release-header"><h2>v2.4.3</h2><span class="date">15 December 2026</span><span class="latest">Latest</span></div>
+        <div class="release-header"><h2>v2.5.1</h2><span class="date">17 December 2026</span><span class="latest">Latest</span></div>
+        <div class="items">
+          <div class="item"><span class="badge new">New</span><p>Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Pasting a URL over selected text in Markdown creates a link.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Selecting text in a Markdown document shows its word count and reading time in the status bar.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Headings in the Markdown preview get GitHub-style ids, so links to them match GitHub.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Project Preview cards appear left of the editor by default. A Cards position you picked before is kept, and Settings &gt; Editor &gt; Markdown Project Preview &gt; Cards position still offers left of the editor, left of the Markdown preview and right of the Markdown preview.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Project Preview cards of files that are open in a tab are tinted and show an Open in Tab badge, for Markdown and PDF cards alike.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Project Preview shows the project folder and its top-level folders in a larger, bold heading, with a divider and extra space before each one.</p></div>
+          <div class="item"><span class="badge new">New</span><p>On iPad with a hardware keyboard, Tab and Shift-Tab move between Markdown table cells too.</p></div>
+          <div class="item"><span class="badge new">New</span><p>On the Mac, when the sandbox blocks saving a pasted image next to its document, the app asks for access to that folder instead of only showing an error.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Markdown &gt; Table Rows and Columns inserts or deletes the row or column at the caret and re-aligns the table.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Markdown &gt; Paste as Table turns cells copied from a spreadsheet, or comma, semicolon or tab separated text, into a Markdown table.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Markdown &gt; Paste as Markdown converts rich text from a web page, Notes, Pages or Word into Markdown headings, emphasis, code, links and lists.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Return in a numbered list renumbers the items below, and Markdown &gt; Renumber List fixes the numbers of a list you edited.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Markdown &gt; Check Links lists links and images whose local file or #heading doesn&#x27;t exist, by line. Web links aren&#x27;t fetched.</p></div>
+          <div class="item"><span class="badge new">New</span><p>The Markdown formatting bar has a More Markdown Commands menu with the table, paste, list and link commands.</p></div>
+          <div class="item"><span class="badge new">New</span><p>On the Mac, the AI suggestion bubble goes after the text of its own line when there is room, or to a neighboring line whose text ends before it, so it covers less of your document.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep their structure.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Ordered lists keep their start number in the Markdown preview and in exports.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>The Markdown outline in the sidebar no longer lists `#` lines inside code blocks or front matter as headings.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Photos pasted on iPhone and iPad stay JPEG and upright, instead of turning into large PNG files that could be saved sideways.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On iPad with several windows, a pasted image goes only into the document you pasted into.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Local images up to 10 MB, and HEIC images, show in the Markdown preview, and documents with many images no longer reload them on every change.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Pasting or dropping large images no longer pauses the editor while they are saved.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Preview links to archives, videos and other non-text files no longer open them as a document; on the Mac they show the file in the Finder.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>A preview link such as `guide.md#setup` opens the document and scrolls its preview to that heading.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Footnotes whose names differ only in case, such as `[^Note]` and `[^note]`, each link to their own text.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Task checkboxes inside footnotes no longer toggle a task elsewhere in the document.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Image names with brackets no longer break the inserted image link.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>With several Mac windows, a Markdown formatting shortcut applies only to the window you typed in.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On iPhone and iPad, moving the caret next to a bracket no longer lays out and redraws the whole document to highlight its match, which kept long documents from scrolling smoothly.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>The live Markdown preview loads local images by reference instead of embedding them, so typing in a document with large images stays fast.</p></div>
+          <div class="item"><span class="badge breaking">Breaking</span><p>None.</p></div>
+        </div>
+      </article>
+      <article class="release">
+        <div class="release-header"><h2>v2.4.3</h2><span class="date">15 December 2026</span></div>
         <div class="items">
           <div class="item"><span class="badge new">New</span><p>Custom tab names are restored with their unsaved documents when the app reopens your session.</p></div>
           <div class="item"><span class="badge new">New</span><p>New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1.</p></div>

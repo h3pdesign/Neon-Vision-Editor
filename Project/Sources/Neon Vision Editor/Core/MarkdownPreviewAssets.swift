@@ -11,13 +11,19 @@ import WebKit
 nonisolated enum MarkdownPreviewAssets {
     static let scheme = "nve-preview-asset"
     private static let host = "local"
-    private static let maximumRegisteredCount = 512
+    private static let maximumRegisteredCount = 4096
 
     private struct Registration {
         let accessURL: URL?
+        var lastUse: UInt64
     }
 
-    private static let registry = NVELock([String: Registration]())
+    private struct Registry {
+        var entries: [String: Registration] = [:]
+        var clock: UInt64 = 0
+    }
+
+    private static let registry = NVELock(Registry())
 
     /// The scheme URL for a resolved local image. The version query changes with
     /// the file, so WebKit reloads an image that was edited on disk.
@@ -25,11 +31,15 @@ nonisolated enum MarkdownPreviewAssets {
         let path = fileURL.standardizedFileURL.path
         guard let values = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
               let fileSize = values.fileSize else { return nil }
-        registry.withLock { entries in
-            if entries[path] == nil, entries.count >= maximumRegisteredCount {
-                entries.removeAll()
+        registry.withLock { registry in
+            registry.clock += 1
+            // Every render re-registers the images it shows, so evicting the least
+            // recently rendered path keeps the URLs of open previews valid.
+            if registry.entries[path] == nil, registry.entries.count >= maximumRegisteredCount,
+               let oldest = registry.entries.min(by: { $0.value.lastUse < $1.value.lastUse })?.key {
+                registry.entries[oldest] = nil
             }
-            entries[path] = Registration(accessURL: accessURL)
+            registry.entries[path] = Registration(accessURL: accessURL, lastUse: registry.clock)
         }
         var components = URLComponents()
         components.scheme = scheme
@@ -46,7 +56,7 @@ nonisolated enum MarkdownPreviewAssets {
               url.host?.lowercased() == host,
               let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.path,
               !path.isEmpty else { return nil }
-        guard let registration = registry.withLock({ $0[path] }) else { return nil }
+        guard let registration = registry.withLock({ $0.entries[path] }) else { return nil }
         return (URL(fileURLWithPath: path), registration.accessURL)
     }
 

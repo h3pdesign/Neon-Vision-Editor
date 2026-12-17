@@ -568,6 +568,7 @@ extension ContentView {
 
     func insertMarkdownImageFiles(_ urls: [URL]) {
         guard !urls.isEmpty else { return }
+        let documentID = viewModel.selectedTab?.id
         Task {
             // Large images are read off the main thread so the editor stays responsive.
             let images = await Task.detached(priority: .userInitiated) { () -> [MarkdownImagePayload] in
@@ -582,6 +583,8 @@ extension ContentView {
                     )
                 }
             }.value
+            // The images belong to the document they were dropped on, not one selected meanwhile.
+            guard viewModel.selectedTab?.id == documentID else { return }
             insertMarkdownImages(images)
         }
     }

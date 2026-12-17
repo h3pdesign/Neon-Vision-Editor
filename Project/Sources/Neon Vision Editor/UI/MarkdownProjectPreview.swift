@@ -68,6 +68,14 @@ enum MarkdownProjectPreviewPlacement: String, CaseIterable, Identifiable {
     case leading
     case trailing
 
+    /// Used until the person picks a Cards position; a stored choice is kept.
+    static let defaultPlacement: Self = .editorLeading
+
+    /// The stored setting, or the default when none (or an unknown value) is stored.
+    static func resolved(_ rawValue: String) -> Self {
+        Self(rawValue: rawValue) ?? defaultPlacement
+    }
+
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -114,6 +122,15 @@ struct MarkdownProjectPreviewCardData: Identifiable, Sendable, Hashable {
 
     var typeLabel: String { fileKind == .pdf ? "PDF" : "MD" }
 
+    /// Standardized paths of the files open in editor tabs, for marking their cards.
+    static func openTabPaths(from fileURLs: [URL?]) -> Set<String> {
+        Set(fileURLs.compactMap { $0?.standardizedFileURL.path })
+    }
+
+    func isOpen(inTabPaths openTabPaths: Set<String>) -> Bool {
+        openTabPaths.contains(url.standardizedFileURL.path)
+    }
+
     func withoutArtwork() -> Self {
         Self(id: id, url: url, relativePath: relativePath, title: title, excerpt: excerpt,
              fileSize: fileSize, modificationDate: modificationDate, headingCount: headingCount,
@@ -128,6 +145,9 @@ struct MarkdownProjectPreviewFolderSection: Identifiable, Hashable, Sendable {
     let range: Range<Int>
 
     var isProjectRoot: Bool { id.isEmpty }
+
+    /// The project root and its direct subfolders; deeper folders are nested.
+    var isMainFolder: Bool { !id.contains("/") }
 
     /// The folder part of a card's relative path: "" for files in the project root.
     nonisolated static func folderPath(forRelativePath relativePath: String) -> String {
@@ -697,6 +717,8 @@ struct MarkdownProjectPreviewPanel: View {
     let projectRootName: String?
     let artworkRevision: Int
     let currentPreviewURL: URL?
+    /// Files open in editor tabs; their cards are tinted.
+    let openTabPaths: Set<String>
     let isIndexing: Bool
     let isIndexReady: Bool
     let indexedFileCount: Int
@@ -751,6 +773,7 @@ struct MarkdownProjectPreviewPanel: View {
         projectRootName: String? = nil,
         artworkRevision: Int = 0,
         currentPreviewURL: URL?,
+        openTabPaths: Set<String> = [],
         isIndexing: Bool,
         isIndexReady: Bool = true,
         indexedFileCount: Int,
@@ -771,6 +794,7 @@ struct MarkdownProjectPreviewPanel: View {
         self.projectRootName = projectRootName
         self.artworkRevision = artworkRevision
         self.currentPreviewURL = currentPreviewURL
+        self.openTabPaths = openTabPaths
         self.isIndexing = isIndexing
         self.isIndexReady = isIndexReady
         self.indexedFileCount = indexedFileCount
@@ -969,7 +993,7 @@ struct MarkdownProjectPreviewPanel: View {
                             ForEach(folderSections) { section in
                                 Section {
                                     ForEach(cards[cardRange(for: section)]) { card in
-                                        MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: false, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
+                                        MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: false, isCurrentPreview: isCurrentPreview(card), isOpenInTab: card.isOpen(inTabPaths: openTabPaths), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
                                             .id(card.id)
                                     }
                                 } header: {
@@ -982,7 +1006,7 @@ struct MarkdownProjectPreviewPanel: View {
                             ForEach(folderSections) { section in
                                 Section {
                                     ForEach(cards[cardRange(for: section)]) { card in
-                                        MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: true, isCurrentPreview: isCurrentPreview(card), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
+                                        MarkdownProjectPreviewCard(card: card, artworkRevision: artworkRevision, compact: true, isCurrentPreview: isCurrentPreview(card), isOpenInTab: card.isOpen(inTabPaths: openTabPaths), onOpen: onOpen, onLoadArtwork: onLoadArtwork, onReleaseArtwork: onReleaseArtwork, onReveal: onReveal, onRefresh: onRefresh)
                                             .id(card.id)
                                     }
                                 } header: {
@@ -1061,19 +1085,27 @@ struct MarkdownProjectPreviewPanel: View {
             ? (projectRootName ?? NSLocalizedString("Project Folder", comment: "Project preview root folder section"))
             : section.id
         let count = cardRange(for: section).count
-        return HStack(spacing: 6) {
-            Image(systemName: section.isProjectRoot ? "folder.fill" : "folder")
-                .foregroundStyle(.secondary)
-            Text(verbatim: title)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .truncationMode(.head)
-            Text(verbatim: "\(count)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
+        let isMainFolder = section.isMainFolder
+        let isFirstSection = section.range.lowerBound == 0
+        return VStack(alignment: .leading, spacing: 8) {
+            // Main folders are set apart from the previous main folder's cards.
+            if isMainFolder && !isFirstSection {
+                Divider()
+            }
+            HStack(spacing: 6) {
+                Image(systemName: section.isProjectRoot ? "folder.fill" : "folder")
+                    .foregroundStyle(.secondary)
+                Text(verbatim: title)
+                    .font(isMainFolder ? .title3.weight(.bold) : .subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .truncationMode(.head)
+                Text(verbatim: "\(count)")
+                    .font(isMainFolder ? .callout : .caption)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
         }
-        .padding(.top, section.range.lowerBound == 0 ? 0 : 6)
+        .padding(.top, isFirstSection ? 0 : (isMainFolder ? 14 : 6))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityValue(Text(String.localizedStringWithFormat(
@@ -1212,12 +1244,28 @@ private struct MarkdownProjectPreviewCard: View {
     let artworkRevision: Int
     let compact: Bool
     let isCurrentPreview: Bool
+    let isOpenInTab: Bool
     let onOpen: (URL) -> Void
     let onLoadArtwork: (URL) -> Void
     let onReleaseArtwork: (URL) -> Void
     let onReveal: (URL) -> Void
     let onRefresh: () -> Void
     @State private var isHovered = false
+
+    /// Open tabs get their own color; the previewed card keeps the accent color.
+    private static let openTabColor = Color.teal
+
+    private var backgroundColor: Color {
+        if isCurrentPreview { return Color.accentColor.opacity(0.16) }
+        if isOpenInTab { return Self.openTabColor.opacity(isHovered ? 0.18 : 0.12) }
+        return isHovered ? Color.accentColor.opacity(0.10) : Color.clear
+    }
+
+    private var borderColor: Color {
+        if isCurrentPreview { return Color.accentColor.opacity(0.72) }
+        if isOpenInTab { return Self.openTabColor.opacity(0.62) }
+        return isHovered ? Color.accentColor.opacity(0.48) : Color.secondary.opacity(0.14)
+    }
 
     private var previewIsAvailable: Bool {
         card.excerpt != "No preview text available."
@@ -1265,6 +1313,12 @@ private struct MarkdownProjectPreviewCard: View {
                     )
                     if isCurrentPreview {
                         MarkdownPreviewBadge(text: "Previewing", color: .accentColor, systemImage: "eye.fill")
+                    } else if isOpenInTab {
+                        MarkdownPreviewBadge(
+                            text: NSLocalizedString("Open in Tab", comment: "Project preview card badge for a file open in an editor tab"),
+                            color: Self.openTabColor,
+                            systemImage: "macwindow"
+                        )
                     }
                     if card.isLargeFile {
                         MarkdownPreviewBadge(text: "Large file", color: .orange, systemImage: "exclamationmark.triangle.fill")
@@ -1280,20 +1334,10 @@ private struct MarkdownProjectPreviewCard: View {
                 alignment: .topLeading
             )
             .padding(10)
-            .background(
-                (isCurrentPreview
-                    ? Color.accentColor.opacity(0.16)
-                    : (isHovered ? Color.accentColor.opacity(0.10) : Color.clear)),
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-            )
+            .background(backgroundColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(
-                        isCurrentPreview
-                            ? Color.accentColor.opacity(0.72)
-                            : (isHovered ? Color.accentColor.opacity(0.48) : Color.secondary.opacity(0.14)),
-                        lineWidth: isCurrentPreview || isHovered ? 1.4 : 1
-                    )
+                    .stroke(borderColor, lineWidth: isCurrentPreview || isOpenInTab || isHovered ? 1.4 : 1)
             }
         }
         .buttonStyle(.plain)
@@ -1308,7 +1352,7 @@ private struct MarkdownProjectPreviewCard: View {
             Button("Copy Path") { copyMarkdownPath(card.url) }
             Button("Refresh Preview") { onRefresh() }
         }
-        .accessibilityLabel("\(card.displayTitle), \(card.relativePath), \(card.sizeLabel), \(card.metricLabel), \(previewIsAvailable ? "preview ready" : "preview unavailable")\(isCurrentPreview ? ", currently previewing" : "")")
+        .accessibilityLabel("\(card.displayTitle), \(card.relativePath), \(card.sizeLabel), \(card.metricLabel), \(previewIsAvailable ? "preview ready" : "preview unavailable")\(isCurrentPreview ? ", currently previewing" : (isOpenInTab ? ", open in a tab" : ""))")
         .accessibilityHint("Opens this \(card.fileKind == .pdf ? "PDF" : "Markdown") file in the editor")
     }
 }

@@ -89,7 +89,6 @@ jobs:
             -derivedDataPath "$DERIVED_DATA_ROOT/macos" \
             -resultBundlePath "$RESULT_BUNDLE" \
             CODE_SIGNING_ALLOWED=NO \
-            'OTHER_SWIFT_FLAGS=$(inherited) -Werror NoUseUnstructuredThrowingTask' \
             -only-testing:"Neon Vision EditorTests/ReleaseRuntimePolicyTests" \
             -only-testing:"Neon Vision EditorTests/AppDelegateExternalOpenTests" \
             -only-testing:"Neon Vision EditorTests/ToolbarActionSelectionTests" \

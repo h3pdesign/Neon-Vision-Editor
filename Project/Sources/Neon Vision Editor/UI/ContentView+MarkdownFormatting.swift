@@ -1,10 +1,16 @@
 import SwiftUI
 import Foundation
+#if os(macOS)
+import AppKit
+#endif
 
 enum MarkdownFormattingAction: CaseIterable, Identifiable {
     case bold, italic, link, quote, inlineCode, codeBlock
     case heading, heading1, heading2, heading3, heading4, heading5
     case bulletList, numberedList, checklist, divider, image, table
+    case toggleTask, formatTable
+    case insertTableRow, deleteTableRow, insertTableColumn, deleteTableColumn
+    case pasteAsTable, pasteAsMarkdown, renumberList, checkLinks
 
     var id: Self { self }
 
@@ -28,6 +34,16 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
         case .divider: "Divider"
         case .image: "Image"
         case .table: "Table"
+        case .toggleTask: "Toggle Task"
+        case .formatTable: "Format Table"
+        case .insertTableRow: "Insert Table Row"
+        case .deleteTableRow: "Delete Table Row"
+        case .insertTableColumn: "Insert Table Column"
+        case .deleteTableColumn: "Delete Table Column"
+        case .pasteAsTable: "Paste as Table"
+        case .pasteAsMarkdown: "Paste as Markdown"
+        case .renumberList: "Renumber List"
+        case .checkLinks: "Check Links"
         }
     }
 
@@ -46,6 +62,16 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
         case .divider: "minus"
         case .image: "photo"
         case .table: "tablecells"
+        case .toggleTask: "checkmark.square"
+        case .formatTable: "tablecells.badge.ellipsis"
+        case .insertTableRow: "plus.rectangle"
+        case .deleteTableRow: "minus.rectangle"
+        case .insertTableColumn: "rectangle.split.3x1"
+        case .deleteTableColumn: "rectangle.split.2x1"
+        case .pasteAsTable: "tablecells.fill"
+        case .pasteAsMarkdown: "doc.richtext"
+        case .renumberList: "list.number"
+        case .checkLinks: "link.badge.plus"
         }
     }
 
@@ -54,6 +80,7 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
         case .bold: "Cmd-B"
         case .italic: "Cmd-I"
         case .link: "Cmd-K"
+        case .toggleTask: "Shift-Cmd-X"
         default: nil
         }
     }
@@ -63,6 +90,9 @@ enum MarkdownFormattingAction: CaseIterable, Identifiable {
         case "bold": self = .bold
         case "italic": self = .italic
         case "link": self = .link
+        case "toggleTask": self = .toggleTask
+        case "formatTable": self = .formatTable
+        case "renumberList": self = .renumberList
         default: return nil
         }
     }
@@ -311,6 +341,13 @@ extension ContentView {
             markdownFormattingButton(.divider)
             markdownFormattingButton(.image)
             markdownFormattingButton(.table)
+            Menu {
+                markdownFormattingMoreMenuItems
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .frame(width: 28, height: 28)
+            }
+            .accessibilityLabel("More Markdown Commands")
             Divider().frame(height: 18)
             Button {
                 markdownFormattingToolbarCollapsed = true
@@ -347,6 +384,30 @@ extension ContentView {
         markdownFormattingMenuButton(.divider)
         markdownFormattingMenuButton(.image)
         markdownFormattingMenuButton(.table)
+        Divider()
+        markdownFormattingMoreMenuItems
+    }
+
+    /// Commands that have no toolbar button of their own.
+    @ViewBuilder
+    private var markdownFormattingMoreMenuItems: some View {
+        markdownFormattingMenuButton(.toggleTask)
+        markdownFormattingMenuButton(.renumberList)
+        Divider()
+        markdownFormattingMenuButton(.formatTable)
+        Menu {
+            markdownFormattingMenuButton(.insertTableRow)
+            markdownFormattingMenuButton(.deleteTableRow)
+            markdownFormattingMenuButton(.insertTableColumn)
+            markdownFormattingMenuButton(.deleteTableColumn)
+        } label: {
+            Label("Table Rows and Columns", systemImage: "tablecells")
+        }
+        Divider()
+        markdownFormattingMenuButton(.pasteAsTable)
+        markdownFormattingMenuButton(.pasteAsMarkdown)
+        Divider()
+        markdownFormattingMenuButton(.checkLinks)
     }
 
     private var markdownHeadingMenu: some View {
@@ -427,12 +488,42 @@ extension ContentView {
     }
 
     func applyMarkdownFormatting(_ action: MarkdownFormattingAction) {
+        switch action {
+        case .checkLinks:
+            checkMarkdownLinks()
+            return
+        case .pasteAsTable, .pasteAsMarkdown:
+            guard let pasted = markdownFromPasteboard(asTable: action == .pasteAsTable) else {
+                markdownExportErrorTitle = action == .pasteAsTable ? "Paste as Table" : "Paste as Markdown"
+                markdownPDFExportErrorMessage = action == .pasteAsTable
+                    ? NSLocalizedString("The clipboard has no comma, semicolon or tab separated rows with the same number of columns.", comment: "")
+                    : NSLocalizedString("The clipboard has no rich text to convert.", comment: "")
+                return
+            }
+            applyMarkdownEdit { _, selection, apply in
+                let caret = selection.location + (pasted as NSString).length
+                apply((selection, pasted, NSRange(location: caret, length: 0)))
+            }
+            return
+        default:
+            break
+        }
+        applyMarkdownEdit { text, selection, apply in
+            applyMarkdownFormatting(action, text: text, selection: selection, apply: apply)
+        }
+    }
+
+    /// Runs a Markdown text transform on the active editor's text and selection
+    /// and applies its single replacement through the platform editor.
+    func applyMarkdownEdit(
+        _ transform: (String, NSRange, ((range: NSRange, text: String, selection: NSRange)) -> Void) -> Void
+    ) {
 #if os(macOS)
         guard let tab = viewModel.selectedTab,
               let selection = currentSelectionSnapshotRange,
               NSMaxRange(selection) <= tab.document.utf16Length,
               !requiresMaterializedEditorTransform() else { return }
-        applyMarkdownFormatting(action, text: tab.document.string(), selection: selection) { replacement in
+        transform(tab.document.string(), selection) { replacement in
             NotificationCenter.default.post(
                 name: .replaceEditorRangeRequested,
                 object: nil,
@@ -449,7 +540,7 @@ extension ContentView {
         }
 #elseif canImport(UIKit)
         guard let textView = activeEditorInputTextView() else { return }
-        applyMarkdownFormatting(action, text: textView.text ?? "", selection: textView.selectedRange) { replacement in
+        transform(textView.text ?? "", textView.selectedRange) { replacement in
             guard NSMaxRange(replacement.range) <= textView.textStorage.length else { return }
             textView.textStorage.replaceCharacters(in: replacement.range, with: replacement.text)
             textView.selectedRange = Self.clampedSelection(replacement.selection, textLength: textView.textStorage.length)
@@ -459,6 +550,115 @@ extension ContentView {
         }
 #endif
     }
+
+    func toggleMarkdownTaskFromPreview(line: Int) {
+#if os(macOS)
+        // Reading View replaces the editor, so no source editor may exist to take the edit.
+        if isMarkdownPreviewReadingViewVisible, let tab = viewModel.selectedTab {
+            guard let replacement = MarkdownEditing.toggleTask(in: tab.document.string(), line: line) else { return }
+            viewModel.applyTabContentEdit(tabID: tab.id, range: replacement.range, replacement: replacement.text)
+            return
+        }
+#endif
+        applyMarkdownEdit { text, _, apply in
+            guard let replacement = MarkdownEditing.toggleTask(in: text, line: line) else { return }
+            apply((replacement.range, replacement.text, replacement.selection))
+        }
+    }
+
+    func insertMarkdownImageFiles(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        let documentID = viewModel.selectedTab?.id
+        Task {
+            // Large images are read off the main thread so the editor stays responsive.
+            let images = await Task.detached(priority: .userInitiated) { () -> [MarkdownImagePayload] in
+                urls.compactMap { url in
+                    let didAccess = url.startAccessingSecurityScopedResource()
+                    defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+                    guard let data = try? Data(contentsOf: url) else { return nil }
+                    return MarkdownImagePayload(
+                        data: data,
+                        fileExtension: url.pathExtension,
+                        name: url.deletingPathExtension().lastPathComponent
+                    )
+                }
+            }.value
+            // The images belong to the document they were dropped on, not one selected meanwhile.
+            guard viewModel.selectedTab?.id == documentID else { return }
+            insertMarkdownImages(images)
+        }
+    }
+
+    /// Saves pasted or dropped images in an `assets` folder next to the saved
+    /// Markdown document and inserts image references at the selection.
+    func insertMarkdownImages(_ images: [MarkdownImagePayload]) {
+        guard !images.isEmpty else { return }
+        guard let documentURL = viewModel.selectedTab?.fileURL, documentURL.isFileURL else {
+            markdownExportErrorTitle = "Image Not Added"
+            markdownPDFExportErrorMessage = NSLocalizedString("Save the document before adding images.", comment: "")
+            return
+        }
+        // Sandboxed builds can write next to the document only inside an opened project folder.
+        let scope = projectRootFolderURL.flatMap { root in
+            documentURL.standardizedFileURL.path.hasPrefix(root.standardizedFileURL.path + "/") ? root : nil
+        }
+        let documentID = viewModel.selectedTab?.id
+        Task {
+            var result = await Self.storeMarkdownImages(images, nextTo: documentURL, accessing: scope)
+#if os(macOS)
+            if result.references.isEmpty, result.failed,
+               let grantedFolder = requestMarkdownImageFolderAccess(for: documentURL) {
+                result = await Self.storeMarkdownImages(images, nextTo: documentURL, accessing: grantedFolder)
+            }
+#endif
+            if result.failed {
+                markdownExportErrorTitle = "Image Not Added"
+                markdownPDFExportErrorMessage = NSLocalizedString(
+                    "Couldn't save the image next to the document. Open its folder as a project to allow this.",
+                    comment: ""
+                )
+            }
+            guard !result.references.isEmpty, viewModel.selectedTab?.id == documentID else { return }
+            let markdown = result.references.joined(separator: "\n")
+            applyMarkdownEdit { _, selection, apply in
+                let caret = selection.location + (markdown as NSString).length
+                apply((selection, markdown, NSRange(location: caret, length: 0)))
+            }
+        }
+    }
+
+    nonisolated private static func storeMarkdownImages(
+        _ images: [MarkdownImagePayload],
+        nextTo documentURL: URL,
+        accessing scope: URL?
+    ) async -> (references: [String], failed: Bool) {
+        await Task.detached(priority: .userInitiated) {
+            MarkdownEditing.storeImages(images, nextTo: documentURL, accessing: scope)
+        }.value
+    }
+
+#if os(macOS)
+    /// Asks for access to the document's folder when the sandbox blocked saving
+    /// an image there. The grant lasts until the app quits.
+    private func requestMarkdownImageFolderAccess(for documentURL: URL) -> URL? {
+        let folder = documentURL.deletingLastPathComponent().standardizedFileURL
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = false
+        panel.directoryURL = folder
+        panel.message = NSLocalizedString(
+            "Allow Neon Vision Editor to save images in the document's folder.",
+            comment: "Open panel message when a pasted image needs folder access"
+        )
+        panel.prompt = NSLocalizedString("Allow", comment: "Open panel button that grants folder access")
+        guard panel.runModal() == .OK, let grantedURL = panel.url else { return nil }
+        let grantedPath = grantedURL.standardizedFileURL.path
+        guard folder.path == grantedPath || folder.path.hasPrefix(grantedPath + "/") else { return nil }
+        return grantedURL
+    }
+#endif
 
     private func finalizeMarkdownFormattingMutation(_ text: String) {
         // Direct text-storage edits bypass SwiftUI's normal binding update. Keep the document
@@ -521,7 +721,117 @@ extension ContentView {
         case .divider: replace("---\n", caretOffset: 4)
         case .image: replace("![alt text](url)", caretOffset: 2)
         case .table: replace("| Column | Column |\n| --- | --- |\n| Value | Value |", caretOffset: 2)
+        case .toggleTask:
+            guard let replacement = MarkdownEditing.toggleTasks(in: text, selection: range) else { return }
+            apply((replacement.range, replacement.text, replacement.selection))
+        case .formatTable:
+            guard let replacement = MarkdownEditing.formatTable(in: text, selection: range) else { return }
+            apply((replacement.range, replacement.text, replacement.selection))
+        case .insertTableRow, .deleteTableRow, .insertTableColumn, .deleteTableColumn:
+            let edit: MarkdownEditing.TableEdit
+            switch action {
+            case .insertTableRow: edit = .insertRowBelow
+            case .deleteTableRow: edit = .deleteRow
+            case .insertTableColumn: edit = .insertColumnRight
+            default: edit = .deleteColumn
+            }
+            guard let replacement = MarkdownEditing.editTable(edit, in: text, selection: range) else { return }
+            apply((replacement.range, replacement.text, replacement.selection))
+        case .renumberList:
+            guard let replacement = MarkdownEditing.renumberOrderedList(in: text, at: range.location) else { return }
+            apply((replacement.range, replacement.text, replacement.selection))
+        case .pasteAsTable, .pasteAsMarkdown, .checkLinks:
+            break
         }
+    }
+
+    /// Clipboard contents as a Markdown table (delimited rows) or as Markdown
+    /// converted from rich text, with a blank line around a table.
+    private func markdownFromPasteboard(asTable: Bool) -> String? {
+#if os(macOS)
+        let pasteboard = NSPasteboard.general
+        if asTable {
+            guard let text = pasteboard.string(forType: .string) else { return nil }
+            return MarkdownEditing.markdownTable(fromDelimitedText: text).map { "\n\($0)\n" }
+        }
+        if let html = pasteboard.data(forType: .html), let markdown = MarkdownRichTextConversion.markdown(fromHTML: html) {
+            return markdown
+        }
+        if let rtf = pasteboard.data(forType: .rtf), let markdown = MarkdownRichTextConversion.markdown(fromRTF: rtf) {
+            return markdown
+        }
+        return nil
+#else
+        let pasteboard = UIPasteboard.general
+        if asTable {
+            guard let text = pasteboard.string else { return nil }
+            return MarkdownEditing.markdownTable(fromDelimitedText: text).map { "\n\($0)\n" }
+        }
+        if let html = pasteboard.data(forPasteboardType: "public.html"),
+           let markdown = MarkdownRichTextConversion.markdown(fromHTML: html) {
+            return markdown
+        }
+        if let rtf = pasteboard.data(forPasteboardType: "public.rtf"),
+           let markdown = MarkdownRichTextConversion.markdown(fromRTF: rtf) {
+            return markdown
+        }
+        return nil
+#endif
+    }
+
+    /// Lists links and images whose local file or #heading doesn't exist.
+    private func checkMarkdownLinks() {
+        let text = currentContent
+        let documentURL = viewModel.selectedTab?.fileURL
+        let accessURL = projectFolderSecurityURL
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> (problems: [MarkdownLinkCheck.Problem], canReadFolder: Bool) in
+                let didAccess = accessURL?.startAccessingSecurityScopedResource() ?? false
+                defer { if didAccess { accessURL?.stopAccessingSecurityScopedResource() } }
+                // In the sandbox a document opened on its own may not grant its
+                // folder: every sibling would look missing, so check anchors only.
+                let folder = documentURL?.deletingLastPathComponent().path
+                let canReadFolder = folder.map { (try? FileManager.default.contentsOfDirectory(atPath: $0)) != nil } ?? false
+                return (MarkdownLinkCheck.problems(in: text, documentURL: canReadFolder ? documentURL : nil), canReadFolder)
+            }.value
+            markdownExportErrorTitle = "Check Links"
+            markdownPDFExportErrorMessage = Self.markdownLinkCheckMessage(
+                result.problems,
+                hasDocumentURL: documentURL != nil,
+                canReadFolder: result.canReadFolder
+            )
+        }
+    }
+
+    nonisolated static func markdownLinkCheckMessage(
+        _ problems: [MarkdownLinkCheck.Problem],
+        hasDocumentURL: Bool,
+        canReadFolder: Bool = true
+    ) -> String {
+        let folderNote = hasDocumentURL && !canReadFolder
+            ? NSLocalizedString("Links to files weren't checked because the document's folder isn't open. Open the folder as a project to check them too.", comment: "Link check note")
+            : nil
+        guard !problems.isEmpty else {
+            if let folderNote {
+                return NSLocalizedString("All #heading links point to existing headings.", comment: "") + "\n" + folderNote
+            }
+            return hasDocumentURL
+                ? NSLocalizedString("All local links and images point to existing files and headings.", comment: "")
+                : NSLocalizedString("All #heading links point to existing headings. Save the document to check links to files too.", comment: "")
+        }
+        let lineFormat = NSLocalizedString("Line %d: %@", comment: "Link check result row")
+        let rows = problems.prefix(20).map { problem -> String in
+            let reason = problem.kind == .missingFile
+                ? NSLocalizedString("file not found", comment: "Link check reason")
+                : NSLocalizedString("heading not found", comment: "Link check reason")
+            return String(format: lineFormat, problem.line, "\(problem.destination) (\(reason))")
+        }
+        var message = rows.joined(separator: "\n")
+        if problems.count > 20 {
+            message += "\n" + String(format: NSLocalizedString("and %d more", comment: "Link check overflow"), problems.count - 20)
+        }
+        if let folderNote { message += "\n\n" + folderNote }
+        return message
     }
 
     private func wrap(

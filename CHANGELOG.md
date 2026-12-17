@@ -6,6 +6,71 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.5.1] - 2026-12-17
+
+### Why Upgrade
+
+- The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
+- The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.
+- Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab.
+- Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor.
+- Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link.
+- Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells.
+
+### Highlights
+
+- Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.
+- Pasting a URL over selected text in Markdown creates a link.
+- Selecting text in a Markdown document shows its word count and reading time in the status bar.
+- Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs.
+- Headings in the Markdown preview get GitHub-style ids, so links to them match GitHub.
+- Project Preview cards appear left of the editor by default. A Cards position you picked before is kept, and Settings > Editor > Markdown Project Preview > Cards position still offers left of the editor, left of the Markdown preview and right of the Markdown preview.
+- Project Preview cards of files that are open in a tab are tinted and show an Open in Tab badge, for Markdown and PDF cards alike.
+- Project Preview shows the project folder and its top-level folders in a larger, bold heading, with a divider and extra space before each one.
+- On iPad with a hardware keyboard, Tab and Shift-Tab move between Markdown table cells too.
+- On the Mac, when the sandbox blocks saving a pasted image next to its document, the app asks for access to that folder instead of only showing an error.
+- Markdown > Table Rows and Columns inserts or deletes the row or column at the caret and re-aligns the table.
+- Markdown > Paste as Table turns cells copied from a spreadsheet, or comma, semicolon or tab separated text, into a Markdown table.
+- Markdown > Paste as Markdown converts rich text from a web page, Notes, Pages or Word into Markdown headings, emphasis, code, links and lists.
+- Return in a numbered list renumbers the items below, and Markdown > Renumber List fixes the numbers of a list you edited.
+- Markdown > Check Links lists links and images whose local file or #heading doesn't exist, by line. Web links aren't fetched.
+- The Markdown formatting bar has a More Markdown Commands menu with the table, paste, list and link commands.
+- On the Mac, the AI suggestion bubble goes after the text of its own line when there is room, or to a neighboring line whose text ends before it, so it covers less of your document.
+
+### Fixes
+
+- The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep their structure.
+- Ordered lists keep their start number in the Markdown preview and in exports.
+- The Markdown outline in the sidebar no longer lists `#` lines inside code blocks or front matter as headings.
+- Photos pasted on iPhone and iPad stay JPEG and upright, instead of turning into large PNG files that could be saved sideways.
+- On iPad with several windows, a pasted image goes only into the document you pasted into.
+- Local images up to 10 MB, and HEIC images, show in the Markdown preview, and documents with many images no longer reload them on every change.
+- Pasting or dropping large images no longer pauses the editor while they are saved.
+- Preview links to archives, videos and other non-text files no longer open them as a document; on the Mac they show the file in the Finder.
+- A preview link such as `guide.md#setup` opens the document and scrolls its preview to that heading.
+- Footnotes whose names differ only in case, such as `[^Note]` and `[^note]`, each link to their own text.
+- Task checkboxes inside footnotes no longer toggle a task elsewhere in the document.
+- Image names with brackets no longer break the inserted image link.
+- With several Mac windows, a Markdown formatting shortcut applies only to the window you typed in.
+- On iPhone and iPad, moving the caret next to a bracket no longer lays out and redraws the whole document to highlight its match, which kept long documents from scrolling smoothly.
+- The live Markdown preview loads local images by reference instead of embedding them, so typing in a document with large images stays fast.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
+
+### Maintenance
+
+- Development version 2.5.0 (build 1215): adds the swift-markdown 0.9.0 package.
+- Development version 2.5.0 (build 1216): Project Preview marks cards of open tabs.
+- Development version 2.5.0 (build 1217): the Welcome Tour shows the 2.5.0 release page, for the early iOS App Store release.
+- Development version 2.5.1 (build 1218): 2.5.0 went to the App Store for iPhone and iPad only; GitHub, Mac and Apple Vision Pro get these changes as 2.5.1, with fixes from a review of the new Markdown features.
+- The `-Werror NoUseUnstructuredThrowingTask` check moved from the CI command lines into the project's Debug settings, so it no longer reaches Swift package targets (it conflicts with their `-suppress-warnings`).
+
 ## [v2.4.3] - 2026-12-15
 
 ### Why Upgrade

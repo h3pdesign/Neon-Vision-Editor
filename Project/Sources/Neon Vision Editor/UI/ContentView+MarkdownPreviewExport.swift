@@ -19,9 +19,10 @@ nonisolated private struct MarkdownPreviewHTMLCache {
     }
 }
 
-private struct MarkdownPreviewLocalImageCache {
-    nonisolated private static let maximumImageByteCount = 3_000_000
-    nonisolated private static let maximumEntryCount = 12
+nonisolated private struct MarkdownPreviewLocalImageCache {
+    // Photos from a phone are often 3 to 8 MB. Entries are kept least recently
+    // used first, so documents with many images don't re-read them every render.
+    nonisolated private static let maximumImageByteCount = 10_000_000
 
     private struct Entry {
         let modificationDate: Date?
@@ -29,13 +30,13 @@ private struct MarkdownPreviewLocalImageCache {
         let dataURL: String
     }
 
-    private var entries: [String: Entry] = [:]
+    private var entries = BoundedLRUCache<String, Entry>(maximumCount: 64, maximumCost: 96 * 1024 * 1024)
 
     nonisolated mutating func dataURL(for url: URL) -> String? {
         let key = url.standardizedFileURL.path
         guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
               let fileSize = values.fileSize else { return nil }
-        if let entry = entries[key],
+        if let entry = entries.value(for: key),
            entry.modificationDate == values.contentModificationDate,
            entry.fileSize == fileSize {
             return entry.dataURL
@@ -44,13 +45,10 @@ private struct MarkdownPreviewLocalImageCache {
               let data = try? Data(contentsOf: url),
               data.count <= Self.maximumImageByteCount else { return nil }
         let dataURL = "data:\(mimeType);base64,\(data.base64EncodedString())"
-        if entries.count >= Self.maximumEntryCount, let oldestKey = entries.keys.first {
-            entries.removeValue(forKey: oldestKey)
-        }
-        entries[key] = Entry(
-            modificationDate: values.contentModificationDate,
-            fileSize: fileSize,
-            dataURL: dataURL
+        entries.store(
+            Entry(modificationDate: values.contentModificationDate, fileSize: fileSize, dataURL: dataURL),
+            for: key,
+            cost: dataURL.utf8.count
         )
         return dataURL
     }
@@ -63,6 +61,7 @@ private struct MarkdownPreviewLocalImageCache {
         case "gif": return "image/gif"
         case "webp": return "image/webp"
         case "avif": return "image/avif"
+        case "heic", "heif": return "image/heic"
         default: return nil
         }
     }
@@ -404,8 +403,39 @@ extension ContentView {
                 )
 #endif
             } catch {
+                markdownExportErrorTitle = "PDF Export Failed"
                 markdownPDFExportErrorMessage = error.localizedDescription
             }
+        }
+    }
+
+    /// Saves the rendered preview as a standalone HTML file with local images embedded.
+    func exportMarkdownPreviewHTMLFile() {
+        Task { @MainActor in
+            let source = await markdownExportSourceText()
+            let html = markdownPreviewExportHTML(from: source, mode: .paginatedFit)
+            let filename = suggestedMarkdownPreviewBaseName() + ".html"
+#if os(macOS)
+            let panel = NSSavePanel()
+            panel.title = NSLocalizedString("Export Markdown Preview as HTML", comment: "Markdown HTML export title")
+            panel.nameFieldStringValue = filename
+            panel.canCreateDirectories = true
+            panel.allowedContentTypes = [.html]
+            guard panel.runModal() == .OK, let destinationURL = panel.url else { return }
+            do {
+                try Data(html.utf8).write(to: destinationURL, options: .atomic)
+                showMarkdownPreviewActionStatus(
+                    String(format: NSLocalizedString("Markdown Preview Exported HTML: %@", comment: ""), destinationURL.lastPathComponent)
+                )
+            } catch {
+                markdownExportErrorTitle = "HTML Export Failed"
+                markdownPDFExportErrorMessage = error.localizedDescription
+            }
+#else
+            markdownHTMLExportDocument = HTMLExportDocument(data: Data(html.utf8))
+            markdownHTMLExportFilename = filename
+            showMarkdownHTMLExporter = true
+#endif
         }
     }
 
@@ -518,7 +548,7 @@ extension ContentView {
         }
         let documentPath = viewModel.selectedTab?.fileURL?.standardizedFileURL.path ?? ""
         return [
-            "renderer-6",
+            "renderer-7",
             contentSignature,
             documentPath,
             markdownPreviewTemplate,
@@ -595,7 +625,7 @@ extension ContentView {
                 } else {
                     bodyHTML = ContentView.markdownPreviewBodyHTML(from: source ?? "", dialect: dialect, useRenderLimits: true)
                 }
-                return ContentView.embeddingLocalImages(
+                return ContentView.referencingLocalPreviewImages(
                     in: bodyHTML,
                     relativeTo: documentURL,
                     accessing: projectAccessURL
@@ -1144,210 +1174,7 @@ extension ContentView {
         _ markdown: String,
         dialect: MarkdownPreviewDialect = .gfm
     ) -> String {
-        let lines = markdown.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
-        var result: [String] = []
-        var paragraphLines: [String] = []
-        var codeFenceMarker: Character?
-        var codeFenceLength = 0
-        var codeFenceLanguage: String?
-        var codeFenceLines: [String] = []
-        var insideUnorderedList = false
-        var insideOrderedList = false
-        var insideBlockquote = false
-
-        func flushParagraph() {
-            guard !paragraphLines.isEmpty else { return }
-            let paragraph = paragraphLines.map { inlineMarkdownToHTML($0, dialect: dialect) }.joined(separator: "<br/>")
-            result.append("<p>\(paragraph)</p>")
-            paragraphLines.removeAll(keepingCapacity: true)
-        }
-
-        func closeLists() {
-            if insideUnorderedList {
-                result.append("</ul>")
-                insideUnorderedList = false
-            }
-            if insideOrderedList {
-                result.append("</ol>")
-                insideOrderedList = false
-            }
-        }
-
-        func closeBlockquote() {
-            if insideBlockquote {
-                flushParagraph()
-                closeLists()
-                result.append("</blockquote>")
-                insideBlockquote = false
-            }
-        }
-
-        func closeParagraphAndInlineContainers() {
-            flushParagraph()
-            closeLists()
-        }
-
-        func flushCodeFence() {
-            guard let marker = codeFenceMarker else { return }
-            let code = codeFenceLines.joined(separator: "\n")
-            result.append(fencedCodeHTML(code, language: codeFenceLanguage, marker: marker, dialect: dialect))
-            codeFenceMarker = nil
-            codeFenceLength = 0
-            codeFenceLanguage = nil
-            codeFenceLines.removeAll(keepingCapacity: true)
-        }
-
-        var lineIndex = 0
-        while lineIndex < lines.count {
-            let rawLine = lines[lineIndex]
-            let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
-
-            if let closing = markdownCodeFence(from: trimmed), codeFenceMarker != nil {
-                if closing.marker == codeFenceMarker && closing.length >= codeFenceLength {
-                    flushCodeFence()
-                    lineIndex += 1
-                    continue
-                }
-            }
-
-            if codeFenceMarker != nil {
-                codeFenceLines.append(rawLine)
-                lineIndex += 1
-                continue
-            }
-
-            if let opening = markdownCodeFence(from: trimmed) {
-                closeBlockquote()
-                closeParagraphAndInlineContainers()
-                codeFenceMarker = opening.marker
-                codeFenceLength = opening.length
-                codeFenceLanguage = opening.info.isEmpty ? nil : opening.info
-                codeFenceLines.removeAll(keepingCapacity: true)
-                lineIndex += 1
-                continue
-            }
-
-            if dialect == .gfm,
-               lineIndex + 1 < lines.count,
-               let table = markdownTableHTML(headerLine: rawLine, separatorLine: lines[lineIndex + 1]) {
-                closeBlockquote()
-                closeParagraphAndInlineContainers()
-                var tableRows: [String] = []
-                var bodyIndex = lineIndex + 2
-                while bodyIndex < lines.count {
-                    let candidate = lines[bodyIndex]
-                    let candidateTrimmed = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !candidateTrimmed.isEmpty, candidate.contains("|") else { break }
-                    tableRows.append(candidate)
-                    bodyIndex += 1
-                }
-                result.append(markdownTableHTML(table: table, bodyRows: tableRows))
-                lineIndex = bodyIndex
-                continue
-            }
-
-            if trimmed.isEmpty {
-                closeParagraphAndInlineContainers()
-                closeBlockquote()
-                lineIndex += 1
-                continue
-            }
-
-            if isMarkdownRawHTMLLine(trimmed) {
-                closeBlockquote()
-                closeParagraphAndInlineContainers()
-                result.append(safeMarkdownRawHTML(trimmed))
-                lineIndex += 1
-                continue
-            }
-
-            if let heading = markdownHeading(from: trimmed) {
-                closeBlockquote()
-                closeParagraphAndInlineContainers()
-                result.append("<h\(heading.level)>\(inlineMarkdownToHTML(heading.text, dialect: dialect))</h\(heading.level)>")
-                lineIndex += 1
-                continue
-            }
-
-            if isMarkdownHorizontalRule(trimmed) {
-                closeBlockquote()
-                closeParagraphAndInlineContainers()
-                result.append("<hr/>")
-                lineIndex += 1
-                continue
-            }
-
-            var workingLine = trimmed
-            let isBlockquoteLine = workingLine.hasPrefix(">")
-            if isBlockquoteLine {
-                if !insideBlockquote {
-                    closeParagraphAndInlineContainers()
-                    result.append("<blockquote>")
-                    insideBlockquote = true
-                }
-                workingLine = workingLine.dropFirst().trimmingCharacters(in: .whitespaces)
-            } else {
-                closeBlockquote()
-            }
-
-            if let math = MarkdownMathRenderer.displayBlock(in: lines, at: lineIndex, quoted: isBlockquoteLine) {
-                closeParagraphAndInlineContainers()
-                result.append("<div class=\"markdown-math-display\">\(MarkdownMathRenderer.render(math.source, display: true))</div>")
-                lineIndex = math.nextLine
-                continue
-            }
-
-            if let unordered = markdownUnorderedListItem(from: workingLine) {
-                flushParagraph()
-                if insideOrderedList {
-                    result.append("</ol>")
-                    insideOrderedList = false
-                }
-                if !insideUnorderedList {
-                    result.append("<ul>")
-                    insideUnorderedList = true
-                }
-                if let math = MarkdownMathRenderer.displayBlock(in: lines, at: lineIndex,
-                                                                quoted: isBlockquoteLine, firstLine: unordered) {
-                    result.append("<li><div class=\"markdown-math-display\">\(MarkdownMathRenderer.render(math.source, display: true))</div></li>")
-                    lineIndex = math.nextLine
-                } else {
-                    result.append(markdownListItemHTML(unordered, dialect: dialect))
-                    lineIndex += 1
-                }
-                continue
-            }
-
-            if let ordered = markdownOrderedListItem(from: workingLine) {
-                flushParagraph()
-                if insideUnorderedList {
-                    result.append("</ul>")
-                    insideUnorderedList = false
-                }
-                if !insideOrderedList {
-                    result.append("<ol>")
-                    insideOrderedList = true
-                }
-                if let math = MarkdownMathRenderer.displayBlock(in: lines, at: lineIndex,
-                                                                quoted: isBlockquoteLine, firstLine: ordered) {
-                    result.append("<li><div class=\"markdown-math-display\">\(MarkdownMathRenderer.render(math.source, display: true))</div></li>")
-                    lineIndex = math.nextLine
-                } else {
-                    result.append("<li>\(inlineMarkdownToHTML(ordered, dialect: dialect))</li>")
-                    lineIndex += 1
-                }
-                continue
-            }
-
-            closeLists()
-            paragraphLines.append(workingLine)
-            lineIndex += 1
-        }
-
-        closeBlockquote()
-        closeParagraphAndInlineContainers()
-        flushCodeFence()
-        return result.joined(separator: "\n")
+        MarkdownHTMLRenderer.render(markdown, dialect: dialect)
     }
 
     nonisolated static func markdownCodeFence(from line: String) -> (marker: Character, length: Int, info: String)? {
@@ -1984,12 +1811,7 @@ extension ContentView {
         html = replacingRegex(in: html, pattern: "!\\[([^\\]]*)\\]\\(([^\\)\\s]+)\\)") { match in
             let parts = captureGroups(in: match, pattern: "!\\[([^\\]]*)\\]\\(([^\\)\\s]+)\\)")
             guard parts.count == 2 else { return match }
-            if isRemoteHTTPURLString(parts[1]) {
-                let label = parts[0].isEmpty ? "Remote image" : "Remote image: \(parts[0])"
-                return "<a class=\"remote-image-placeholder\" href=\"\(parts[1])\">\(label)</a>"
-            }
-            let caption = parts[0].isEmpty ? "" : "<figcaption>\(parts[0])</figcaption>"
-            return "<figure class=\"markdown-image\"><img src=\"\(parts[1])\" alt=\"\(parts[0])\"/>\(caption)</figure>"
+            return markdownImageHTML(source: parts[1], alt: parts[0])
         }
 
         html = replacingRegex(in: html, pattern: "\\[([^\\]]+)\\]\\(([^\\)\\s]+)\\)") { match in
@@ -2019,6 +1841,17 @@ extension ContentView {
             )
         }
         return math.restoring(in: html)
+    }
+
+    /// Image markup for already escaped `source` and `alt` values. Remote images
+    /// stay clickable placeholders so the preview never loads network content.
+    nonisolated static func markdownImageHTML(source: String, alt: String) -> String {
+        if isRemoteHTTPURLString(source) {
+            let label = alt.isEmpty ? "Remote image" : "Remote image: \(alt)"
+            return "<a class=\"remote-image-placeholder\" href=\"\(source)\">\(label)</a>"
+        }
+        let caption = alt.isEmpty ? "" : "<figcaption>\(alt)</figcaption>"
+        return "<figure class=\"markdown-image\"><img src=\"\(source)\" alt=\"\(alt)\"/>\(caption)</figure>"
     }
 
     nonisolated static func replacingBareAutolinksOutsideTags(in html: String) -> String {
@@ -2072,6 +1905,29 @@ extension ContentView {
         relativeTo documentURL: URL?,
         accessing accessURL: URL?
     ) -> String {
+        rewritingLocalImageSources(in: html, relativeTo: documentURL, accessing: accessURL) { resolvedURL in
+            Self.markdownPreviewLocalImageCache.withLock { $0.dataURL(for: resolvedURL) }
+        }
+    }
+
+    /// Live preview variant: images load through `MarkdownPreviewAssets`, so the
+    /// HTML carries short URLs instead of base64 data. Exports keep data URLs.
+    nonisolated static func referencingLocalPreviewImages(
+        in html: String,
+        relativeTo documentURL: URL?,
+        accessing accessURL: URL?
+    ) -> String {
+        rewritingLocalImageSources(in: html, relativeTo: documentURL, accessing: accessURL) { resolvedURL in
+            MarkdownPreviewAssets.url(for: resolvedURL, accessing: accessURL)
+        }
+    }
+
+    nonisolated private static func rewritingLocalImageSources(
+        in html: String,
+        relativeTo documentURL: URL?,
+        accessing accessURL: URL?,
+        replacement: (URL) -> String?
+    ) -> String {
         guard let documentURL, documentURL.isFileURL else { return html }
         let scopedAccessURL = accessURL ?? documentURL
         let didAccess = scopedAccessURL.startAccessingSecurityScopedResource()
@@ -2085,7 +1941,7 @@ extension ContentView {
             .appendingPathComponent("", isDirectory: true)
             .standardizedFileURL
         let basePath = baseDirectory.path.hasSuffix("/") ? baseDirectory.path : baseDirectory.path + "/"
-        let pattern = #"(?i)(<(?:img|source)\b[^>]*\b(?:src|srcset)\s*=\s*[\"'])([^\"']+\.(?:svg|png|jpe?g|gif|webp|avif)(?:[?#][^\"']*)?)([\"'])"#
+        let pattern = #"(?i)(<(?:img|source)\b[^>]*\b(?:src|srcset)\s*=\s*[\"'])([^\"']+\.(?:svg|png|jpe?g|gif|webp|avif|heic|heif)(?:[?#][^\"']*)?)([\"'])"#
         guard let regex = cachedSyntaxRegex(pattern: pattern) else { return html }
         let matches = regex.matches(in: html, range: NSRange(html.startIndex..., in: html))
         guard !matches.isEmpty else { return html }
@@ -2103,15 +1959,15 @@ extension ContentView {
             components.fragment = nil
             guard let resolvedURL = components.url?.standardizedFileURL,
                   resolvedURL.path.hasPrefix(basePath),
-                  let dataURL = Self.markdownPreviewLocalImageCache.withLock({ $0.dataURL(for: resolvedURL) }),
+                  let replacementSource = replacement(resolvedURL),
                   let replacementRange = Range(match.range(at: 2), in: output) else { continue }
-            output.replaceSubrange(replacementRange, with: dataURL)
+            output.replaceSubrange(replacementRange, with: replacementSource)
         }
         return output
     }
 
     nonisolated static func markdownMayReferenceLocalImage(_ markdown: String) -> Bool {
-        let pattern = #"(?i)(?:src\s*=\s*[\"']|!\[[^\]]*\]\()(?!(?:https?:)?//|/)[^\"'\s)]+\.(?:svg|png|jpe?g|gif|webp|avif)(?:[?#][^\"'\s)]*)?"#
+        let pattern = #"(?i)(?:src\s*=\s*[\"']|!\[[^\]]*\]\()(?!(?:https?:)?//|/)[^\"'\s)]+\.(?:svg|png|jpe?g|gif|webp|avif|heic|heif)(?:[?#][^\"'\s)]*)?"#
         return markdownPreviewRegexMatches(markdown, pattern: pattern)
     }
 
@@ -2492,6 +2348,22 @@ extension ContentView {
         .markdown-image img { display: block; width: 100%; border-radius: calc(var(--md-content-radius) * 0.72); }
         .markdown-image figcaption { margin-top: 0.62em; color: var(--md-muted-color); font-size: 0.82em; text-align: center; }
         .content > p:first-of-type { margin-top: var(--md-block-spacing); }
+        .content > .markdown-alert, .content > .front-matter, .content > .footnotes { margin-block: var(--md-block-spacing); }
+        .markdown-alert { --md-alert-color: var(--md-accent-color); padding: 0.55em 1em; border-inline-start: 4px solid var(--md-alert-color); border-radius: 0 var(--md-content-radius) var(--md-content-radius) 0; background: color-mix(in srgb, var(--md-alert-color) 8%, var(--md-content-background)); }
+        .markdown-alert > p { margin-block: 0.4em; }
+        .markdown-alert-title { font-weight: 600; color: var(--md-alert-color); }
+        .markdown-alert-note { --md-alert-color: #2f81f7; }
+        .markdown-alert-tip { --md-alert-color: #2da44e; }
+        .markdown-alert-important { --md-alert-color: #8250df; }
+        .markdown-alert-warning { --md-alert-color: #bf8700; }
+        .markdown-alert-caution { --md-alert-color: #cf222e; }
+        .front-matter { padding: 0.45em 0.8em; border: 1px solid var(--md-code-border); border-radius: var(--md-content-radius); background: var(--md-code-background); font-size: 0.88em; }
+        .front-matter summary { color: var(--md-muted-color); cursor: pointer; }
+        .front-matter table { margin-top: 0.5em; }
+        .front-matter th { position: static; box-shadow: none; text-align: start; font-weight: 600; }
+        .footnotes { color: var(--md-muted-color); font-size: 0.88em; }
+        .footnote-ref a, .footnote-backref { text-decoration: none; }
+        .task-list-item[data-source-line] > input { pointer-events: none; }
         \(editorialCSS)
         \(headingCSS)
         hr { border-color: var(--md-hr-color); }

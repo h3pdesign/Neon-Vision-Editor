@@ -96,7 +96,7 @@ struct MarkdownMathRendererTests {
         > $$
         """#)
         #expect(html.components(separatedBy: "class=\"katex\"").count - 1 == 5)
-        #expect(html.contains("<h1>Estimate <span class=\"katex\""))
+        #expect(html.contains("<h1 id=\"estimate-x_i\">Estimate <span class=\"katex\""))
         #expect(html.contains("<blockquote>\n<div class=\"markdown-math-display\""))
         #expect(!html.contains("katex-error"))
     }

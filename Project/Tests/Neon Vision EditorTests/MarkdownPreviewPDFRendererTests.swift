@@ -632,7 +632,7 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
 
         let html = ContentView.simpleMarkdownToHTML(markdown, dialect: .gfm)
 
-        XCTAssertTrue(html.contains("<h1>Release Notes</h1>"))
+        XCTAssertTrue(html.contains("<h1 id=\"release-notes\">Release Notes</h1>"))
         XCTAssertFalse(html.contains("code-block-language-picker"))
         XCTAssertFalse(html.contains("data-code-language=\"swift\""))
     }
@@ -644,7 +644,7 @@ final class MarkdownPreviewPDFRendererTests: XCTestCase {
 
         XCTAssertGreaterThan(markdown.utf8.count, 557_861)
         XCTAssertTrue(html.contains("<a href=\"https://example.com\""))
-        XCTAssertTrue(html.contains("<h2>Final heading after 12000 lines</h2>"))
+        XCTAssertTrue(html.contains("<h2 id=\"final-heading-after-12000-lines\">Final heading after 12000 lines</h2>"))
         XCTAssertFalse(html.contains("truncated preview"))
     }
 

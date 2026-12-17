@@ -14,6 +14,14 @@ enum EditorCommandSemantics {
         style == "tabs" ? "\t" : String(repeating: " ", count: max(1, width))
     }
 
+    /// Markdown commands bound to Shift-Command.
+    static func markdownShiftCommand(for input: String?) -> String? {
+        switch input?.lowercased() {
+        case "x": "toggleTask"
+        default: nil
+        }
+    }
+
     static func markdownCommand(for input: String?) -> String? {
         switch input?.lowercased() {
         case "b": "bold"

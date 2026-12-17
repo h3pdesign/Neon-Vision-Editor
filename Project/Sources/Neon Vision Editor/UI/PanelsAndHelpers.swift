@@ -306,6 +306,24 @@ struct PlainTextDocument: FileDocument {
     }
 }
 
+struct HTMLExportDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.html] }
+
+    var data: Data
+
+    init(data: Data = Data()) {
+        self.data = data
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        self.data = configuration.file.regularFileContents ?? Data()
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}
+
 struct PDFExportDocument: FileDocument {
     static var readableContentTypes: [UTType] { [.pdf] }
 
@@ -2857,15 +2875,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.4.3",
-            subtitle: "Release highlights for v2.4.3.",
+            title: "What’s New in v2.5.1",
+            subtitle: "Release highlights for v2.5.1.",
             bullets: [
-                "Reopen Tabs: On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.",
-                "Bookmarks: On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them.",
-                "Expand Selection: On the Mac, Expand Selection (Control-Shift-Command-Right Arrow) grows a selection from word to brackets, line and document.",
-                "Column Guide: On the Mac, a column guide at 80, 100 or 120 characters shows where long lines begin (Settings > Editor).",
-                "Tab Titles: Unsaved tabs show their first line of text as the title, so scratch tabs for SQL, scripts and notes are easy to tell apart.",
-                "Rename Tabs: Rename an unsaved tab without saving a file, with File > Rename Tab… on the Mac or the tab's menu on iPhone and iPad."
+                "Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.",
+                "Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.",
+                "Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab.",
+                "Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor.",
+                "Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link.",
+                "Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -3687,8 +3705,8 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
-            "Reopen Tabs", "Bookmarks", "Expand Selection",
-            "Column Guide", "Tab Titles", "Rename Tabs"
+            "Markdown Parser", "Alerts and Footnotes", "Preview Links",
+            "Task Checkboxes", "Image Paste", "Format Table"
         ]
         if let separator = cleaned.firstRange(of: ": "),
            releaseCardTitles.contains(String(cleaned[..<separator.lowerBound])) {
@@ -4755,6 +4773,9 @@ extension Notification.Name {
     static let virtualEditorTextDidChange = Notification.Name("virtualEditorTextDidChange")
     static let showVirtualEditorInlineSuggestion = Notification.Name("showVirtualEditorInlineSuggestion")
     static let markdownPreviewViewportDidChange = Notification.Name("markdownPreviewViewportDidChange")
+    static let markdownPreviewOpenLocalDocument = Notification.Name("markdownPreviewOpenLocalDocument")
+    static let markdownPreviewToggleTaskRequested = Notification.Name("markdownPreviewToggleTaskRequested")
+    static let pastedMarkdownImageData = Notification.Name("pastedMarkdownImageData")
     static let scrollEditorViewportToFraction = Notification.Name("scrollEditorViewportToFraction")
 }
 
@@ -4769,6 +4790,16 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.5.1", version: "2.5.1", date: "2026-12-17", highlights: [
+            "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.",
+            "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.",
+            "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab."
+        ]),
+        Release(id: "2.5.0", version: "2.5.0", date: "2026-12-17", highlights: [
+            "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.",
+            "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.",
+            "Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab."
+        ]),
         Release(id: "2.4.3", version: "2.4.3", date: "2026-12-15", highlights: [
             "On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.",
             "On the Mac, Editor > Bookmarks marks lines with Command-F2, and F2 and Shift-F2 jump between them.",
@@ -5010,6 +5041,8 @@ extension NSRange {
 enum EditorCommandUserInfo {
     nonisolated static let windowNumber = "targetWindowNumber"
     nonisolated static let documentID = "documentID"
+    nonisolated static let fileURL = "fileURL"
+    nonisolated static let lineNumber = "lineNumber"
     nonisolated static let inspectionMessage = "inspectionMessage"
     nonisolated static let rangeLocation = "rangeLocation"
     nonisolated static let rangeLength = "rangeLength"

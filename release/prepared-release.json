@@ -1,11 +1,11 @@
 {
-  "tag": "v2.4.3",
-  "source": "b0064f7b51a441d610e9cc438b8bee3660b7a41e",
-  "date": "2026-12-15",
-  "build": 1213,
+  "tag": "v2.5.1",
+  "source": "32e87b7f8000a86908dd89cbdb09e6f51b40d3cf",
+  "date": "2026-12-17",
+  "build": 1219,
   "published_tag": "v2.4.3",
   "published_build": 1213,
-  "status": "published",
+  "status": "prepared",
   "cloud": {
     "product_id": "6BA578EC-8F26-47BC-81A9-94246EAF48E0",
     "max_number": 1132

@@ -250,6 +250,8 @@ class EditorInputTextView: UITextView {
         lastDirectTouchEndUptime = ProcessInfo.processInfo.systemUptime
     }
     var markdownFormattingEnabled: Bool = false
+    /// The tab this editor shows, so only its window handles a pasted image.
+    var editorDocumentID: UUID?
 
 #if os(iOS)
     func installPencilInputIfNeeded() {
@@ -562,7 +564,7 @@ class EditorInputTextView: UITextView {
     var matchingBracketHighlightRanges: [NSRange] = [] {
         didSet {
             if oldValue != matchingBracketHighlightRanges {
-                setNeedsDisplay()
+                updateMatchingBracketHighlightLayer()
             }
         }
     }
@@ -951,7 +953,8 @@ class EditorInputTextView: UITextView {
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         if action == #selector(paste(_:)) {
-            return isEditable && (UIPasteboard.general.hasStrings || UIPasteboard.general.hasURLs)
+            return isEditable && (UIPasteboard.general.hasStrings || UIPasteboard.general.hasURLs
+                || (markdownFormattingEnabled && UIPasteboard.general.hasImages))
         }
         return super.canPerformAction(action, withSender: sender)
     }
@@ -960,7 +963,8 @@ class EditorInputTextView: UITextView {
         guard KeyboardCommandView.supportsHardwareKeyboardCommands else {
             return super.keyCommands
         }
-        let baseCommands = hardwareKeyboardEditingCommands(merging: super.keyCommands) +
+        let baseCommands = markdownTableKeyCommands() +
+            hardwareKeyboardEditingCommands(merging: super.keyCommands) +
             KeyboardCommandView.configuredAppCommands(action: #selector(handleConfiguredAppShortcut(_:)))
         guard UserDefaults.standard.bool(forKey: vimInterceptionDefaultsKey),
               UserDefaults.standard.bool(forKey: vimModeDefaultsKey) else {
@@ -991,6 +995,42 @@ class EditorInputTextView: UITextView {
         commands.append(vimCommand(input: "d", action: #selector(vimDeleteLineStep), title: "Vim: Delete Line"))
         commands.append(vimCommand(input: "$", modifiers: [.shift], action: #selector(vimMoveToLineEnd), title: "Vim: Line End"))
         return commands
+    }
+
+    /// Tab and Shift-Tab move between Markdown table cells, only while the
+    /// caret is in a table, so Tab keeps indenting everywhere else.
+    private func markdownTableKeyCommands() -> [UIKeyCommand] {
+        guard markdownFormattingEnabled, isEditable, textStorage.length <= 2_000_000,
+              MarkdownEditing.tableLineRanges(in: textStorage.string as NSString, around: selectedRange.location) != nil else {
+            return []
+        }
+        let next = UIKeyCommand(input: "\t", modifierFlags: [], action: #selector(moveToNextMarkdownTableCell))
+        next.discoverabilityTitle = NSLocalizedString("Next Table Cell", comment: "Hardware keyboard command")
+        let previous = UIKeyCommand(input: "\t", modifierFlags: .shift, action: #selector(moveToPreviousMarkdownTableCell))
+        previous.discoverabilityTitle = NSLocalizedString("Previous Table Cell", comment: "Hardware keyboard command")
+        if #available(iOS 15.0, *) {
+            next.wantsPriorityOverSystemBehavior = true
+            previous.wantsPriorityOverSystemBehavior = true
+        }
+        return [next, previous]
+    }
+
+    @objc private func moveToNextMarkdownTableCell() {
+        moveToAdjacentMarkdownTableCell(backwards: false)
+    }
+
+    @objc private func moveToPreviousMarkdownTableCell() {
+        moveToAdjacentMarkdownTableCell(backwards: true)
+    }
+
+    private func moveToAdjacentMarkdownTableCell(backwards: Bool) {
+        guard let cell = MarkdownEditing.adjacentTableCell(
+            in: textStorage.string,
+            from: selectedRange.location,
+            backwards: backwards
+        ) else { return }
+        selectedRange = cell
+        scrollRangeToVisible(cell)
     }
 
     @objc func handleConfiguredAppShortcut(_ command: UIKeyCommand) {
@@ -1093,7 +1133,8 @@ class EditorInputTextView: UITextView {
         let markdownCommands = markdownFormattingEnabled ? [
             markdownFormattingCommand(input: "b", action: #selector(requestMarkdownBold), title: "Bold"),
             markdownFormattingCommand(input: "i", action: #selector(requestMarkdownItalic), title: "Italic"),
-            markdownFormattingCommand(input: "k", action: #selector(requestMarkdownLink), title: "Link")
+            markdownFormattingCommand(input: "k", action: #selector(requestMarkdownLink), title: "Link"),
+            markdownFormattingCommand(input: "x", modifiers: [.command, .shift], action: #selector(requestMarkdownToggleTask), title: "Toggle Task")
         ] : []
         commands.insert(
             contentsOf: [
@@ -1119,15 +1160,28 @@ class EditorInputTextView: UITextView {
     @objc private func foldAllFromHardwareKeyboard() { structureFolding.foldAll() }
     @objc private func unfoldAllFromHardwareKeyboard() { structureFolding.unfoldAll() }
 
-    private func markdownFormattingCommand(input: String, action: Selector, title: String) -> UIKeyCommand {
-        let command = UIKeyCommand(input: input, modifierFlags: .command, action: action)
+    private func markdownFormattingCommand(
+        input: String,
+        modifiers: UIKeyModifierFlags = .command,
+        action: Selector,
+        title: String
+    ) -> UIKeyCommand {
+        let command = UIKeyCommand(input: input, modifierFlags: modifiers, action: action)
         command.discoverabilityTitle = title
         return command
     }
 
-    @objc private func requestMarkdownBold() { NotificationCenter.default.post(name: .markdownFormattingRequested, object: "bold") }
-    @objc private func requestMarkdownItalic() { NotificationCenter.default.post(name: .markdownFormattingRequested, object: "italic") }
-    @objc private func requestMarkdownLink() { NotificationCenter.default.post(name: .markdownFormattingRequested, object: "link") }
+    /// Every window receives the request; only the one showing this editor's tab applies it.
+    private func postMarkdownFormattingRequest(_ command: String) {
+        var userInfo: [String: Any] = [:]
+        if let editorDocumentID { userInfo[EditorCommandUserInfo.documentID] = editorDocumentID.uuidString }
+        NotificationCenter.default.post(name: .markdownFormattingRequested, object: command, userInfo: userInfo)
+    }
+
+    @objc private func requestMarkdownBold() { postMarkdownFormattingRequest("bold") }
+    @objc private func requestMarkdownItalic() { postMarkdownFormattingRequest("italic") }
+    @objc private func requestMarkdownLink() { postMarkdownFormattingRequest("link") }
+    @objc private func requestMarkdownToggleTask() { postMarkdownFormattingRequest("toggleTask") }
 
     @objc private func selectAllFromHardwareKeyboard() {
         selectAll(nil)
@@ -1177,11 +1231,46 @@ class EditorInputTextView: UITextView {
         )
     }
 
+    /// The pasted image's own data, so photos stay JPEG and keep their size.
+    /// Only an image without file data is encoded here, upright and as JPEG
+    /// unless it has transparency.
+    private static func markdownImageData(from pasteboard: UIPasteboard) -> Data? {
+        for type in ["public.jpeg", "public.png", "com.compuserve.gif", "org.webmproject.webp"] {
+            if let data = pasteboard.data(forPasteboardType: type), !data.isEmpty { return data }
+        }
+        guard let image = pasteboard.image else { return nil }
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = image.scale
+        let upright = image.imageOrientation == .up
+            ? image
+            : UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+                image.draw(in: CGRect(origin: .zero, size: image.size))
+            }
+        let alpha = upright.cgImage?.alphaInfo ?? .none
+        let hasAlpha = ![.none, .noneSkipFirst, .noneSkipLast].contains(alpha)
+        return hasAlpha ? upright.pngData() : upright.jpegData(compressionQuality: 0.9)
+    }
+
     override func paste(_ sender: Any?) {
         // Force plain-text fallback so simulator/device paste remains reliable
         // even when the pasteboard advertises rich content first.
+        if markdownFormattingEnabled, !UIPasteboard.general.hasStrings,
+           let data = Self.markdownImageData(from: UIPasteboard.general) {
+            // A copied image in a Markdown document is saved as an asset.
+            var userInfo: [String: Any] = [EditorCommandUserInfo.sourceTextView: self]
+            if let editorDocumentID {
+                userInfo[EditorCommandUserInfo.documentID] = editorDocumentID.uuidString
+            }
+            NotificationCenter.default.post(name: .pastedMarkdownImageData, object: data, userInfo: userInfo)
+            return
+        }
         if let raw = UIPasteboard.general.string, !raw.isEmpty {
-            let sanitized = EditorTextSanitizer.sanitize(raw)
+            var sanitized = EditorTextSanitizer.sanitize(raw)
+            if markdownFormattingEnabled, selectedRange.length > 0, selectedRange.length <= 4_096,
+               let selected = (text as NSString?)?.substring(with: selectedRange),
+               let link = MarkdownEditing.smartLinkPaste(selectedText: selected, pastedText: sanitized) {
+                sanitized = link
+            }
             if let selection = selectedTextRange {
                 replace(selection, withText: sanitized)
             } else {
@@ -1198,6 +1287,9 @@ class EditorInputTextView: UITextView {
         editorContainer?.lineNumberView.setNeedsDisplay()
         if rendersInvisibleCharacters || rendersIndentationGuides {
             invisibleCharactersOverlayView?.requestRedraw()
+        }
+        if !matchingBracketHighlightRanges.isEmpty {
+            updateMatchingBracketHighlightLayer()
         }
     }
 
@@ -1623,32 +1715,54 @@ extension EditorInputTextView {
         }
     }
 
-    override func draw(_ rect: CGRect) {
-        super.draw(rect)
-        drawMatchingBracketHighlights()
+    /// Bracket match boxes live in one shape layer below the text, in content
+    /// coordinates, so they scroll with the text. This replaces a draw(_:)
+    /// override that laid out the whole document and redrew the full view on
+    /// every caret move and scroll step.
+    private static let matchingBracketHighlightLayerName = "NVEMatchingBracketHighlight"
+
+    private var matchingBracketHighlightLayer: CAShapeLayer? {
+        layer.sublayers?.first { $0.name == Self.matchingBracketHighlightLayerName } as? CAShapeLayer
     }
 
-    private func drawMatchingBracketHighlights() {
-        guard textStorage.length <= 250_000, !matchingBracketHighlightRanges.isEmpty else { return }
-        layoutManager.ensureLayout(for: textContainer)
+    private func updateMatchingBracketHighlightLayer() {
         let textLength = textStorage.length
-        let fillColor = UIColor.systemOrange.withAlphaComponent(0.24)
-        let strokeColor = UIColor.systemOrange.withAlphaComponent(0.78)
-        for range in matchingBracketHighlightRanges where range.location != NSNotFound && NSMaxRange(range) <= textLength {
+        let ranges = textLength <= 250_000
+            ? matchingBracketHighlightRanges.filter { $0.location != NSNotFound && NSMaxRange($0) <= textLength }
+            : []
+        guard !ranges.isEmpty else {
+            matchingBracketHighlightLayer?.path = nil
+            matchingBracketHighlightLayer?.isHidden = true
+            return
+        }
+        let shapeLayer: CAShapeLayer
+        if let existing = matchingBracketHighlightLayer {
+            shapeLayer = existing
+        } else {
+            shapeLayer = CAShapeLayer()
+            shapeLayer.actions = ["path": NSNull(), "hidden": NSNull(), "position": NSNull(), "bounds": NSNull()]
+            shapeLayer.zPosition = -1
+            shapeLayer.name = Self.matchingBracketHighlightLayerName
+            layer.insertSublayer(shapeLayer, at: 0)
+        }
+        let path = UIBezierPath()
+        for range in ranges {
+            layoutManager.ensureLayout(forCharacterRange: range)
             let glyphRange = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
             guard glyphRange.length > 0 else { continue }
             var rect = layoutManager.boundingRect(forGlyphRange: glyphRange, in: textContainer)
-            rect.origin.x += textContainerInset.left - contentOffset.x - 1
-            rect.origin.y += textContainerInset.top - contentOffset.y - 1
+            rect.origin.x += textContainerInset.left - 1
+            rect.origin.y += textContainerInset.top - 1
             rect.size.width += 2
             rect.size.height += 2
-            let path = UIBezierPath(roundedRect: rect, cornerRadius: 3)
-            fillColor.setFill()
-            path.fill()
-            strokeColor.setStroke()
-            path.lineWidth = 1 / max(1, traitCollection.displayScale)
-            path.stroke()
+            path.append(UIBezierPath(roundedRect: rect, cornerRadius: 3))
         }
+        shapeLayer.frame = CGRect(origin: .zero, size: CGSize(width: max(contentSize.width, bounds.width), height: max(contentSize.height, bounds.height)))
+        shapeLayer.path = path.cgPath
+        shapeLayer.fillColor = UIColor.systemOrange.withAlphaComponent(0.24).resolvedColor(with: traitCollection).cgColor
+        shapeLayer.strokeColor = UIColor.systemOrange.withAlphaComponent(0.78).resolvedColor(with: traitCollection).cgColor
+        shapeLayer.lineWidth = 1 / max(1, traitCollection.displayScale)
+        shapeLayer.isHidden = false
     }
 
     private func vimText() -> NSString {
@@ -2717,6 +2831,7 @@ struct CustomTextEditor: UIViewRepresentable {
         // JSON), starving the run loop and making the editor appear frozen.
         textView.layoutManager.allowsNonContiguousLayout = true
         textView.markdownFormattingEnabled = language.lowercased() == "markdown"
+        textView.editorDocumentID = documentID
         textView.structureFolding.setSyntax(isLargeFileMode ? nil : StructureFoldSyntax.forLanguage(language))
         let initialFont = resolvedUIFont()
         textView.font = initialFont
@@ -2951,6 +3066,7 @@ struct CustomTextEditor: UIViewRepresentable {
         let baseColor = UIColor(theme.text)
         textView.tintColor = UIColor(theme.cursor)
         textView.markdownFormattingEnabled = language.lowercased() == "markdown"
+        textView.editorDocumentID = documentID
         textView.structureFolding.setSyntax(isLargeFileMode ? nil : StructureFoldSyntax.forLanguage(language))
         textView.isOpaque = false
         textView.backgroundColor = .clear
@@ -4741,6 +4857,23 @@ struct CustomTextEditor: UIViewRepresentable {
                 let normalized = normalizedIndentation(String(indent))
                 let listPrefix = continuedMarkdownListPrefix(for: currentLine, normalizedIndent: normalized)
                 let replacement = "\n" + (listPrefix ?? normalized)
+                // A new item in the middle of a numbered list renumbers the items below it.
+                if listPrefix != nil, parent.language.lowercased() == "markdown",
+                   let renumbered = MarkdownEditing.orderedListReturn(
+                       in: ns,
+                       replacing: returnContext.replacementRange,
+                       with: replacement
+                   ) {
+                    setPendingTextMutation(range: renumbered.range, replacement: renumbered.text)
+                    performProgrammaticReplacement(
+                        in: textView,
+                        range: renumbered.range,
+                        replacement: renumbered.text,
+                        selectedRange: renumbered.selection,
+                        shouldPreserveViewport: false
+                    )
+                    return false
+                }
                 setPendingTextMutation(range: returnContext.replacementRange, replacement: replacement)
                 performProgrammaticReplacement(
                     in: textView,
@@ -4850,9 +4983,6 @@ struct CustomTextEditor: UIViewRepresentable {
             }
             if textView.highlightsCurrentLine || !textView.structureFolding.model.isEmpty {
                 textView.currentLineHighlightOverlayView?.setNeedsDisplay()
-            }
-            if !textView.matchingBracketHighlightRanges.isEmpty {
-                textView.setNeedsDisplay()
             }
             let textLength = (textView.text as NSString?)?.length ?? 0
             if shouldRefreshViewportSyntaxOnScroll(

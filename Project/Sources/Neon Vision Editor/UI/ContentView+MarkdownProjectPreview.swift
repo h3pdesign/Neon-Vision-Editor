@@ -24,7 +24,7 @@ extension ContentView {
     }
 
     var markdownProjectPreviewPlacement: MarkdownProjectPreviewPlacement {
-        MarkdownProjectPreviewPlacement(rawValue: markdownProjectPreviewPlacementRaw) ?? .trailing
+        MarkdownProjectPreviewPlacement.resolved(markdownProjectPreviewPlacementRaw)
     }
 
     var markdownProjectPreviewSortOrder: MarkdownProjectPreviewSortOrder {
@@ -187,6 +187,18 @@ extension ContentView {
 #endif
     }
 
+    /// Files open in editor tabs. On the Mac each native tab is a window with
+    /// its own model, so the whole tab group counts, as in Compare Open Tabs.
+    private var markdownProjectPreviewOpenTabPaths: Set<String> {
+#if os(macOS)
+        _ = nativeTabGroupRevision
+        let tabs = MacDocumentWindowTabs.shared.openDocuments(inGroupOf: viewModel)
+#else
+        let tabs = viewModel.tabs
+#endif
+        return MarkdownProjectPreviewCardData.openTabPaths(from: tabs.map(\.fileURL))
+    }
+
     @ViewBuilder
     var markdownProjectPreviewPanel: some View {
 #if os(macOS)
@@ -204,6 +216,7 @@ extension ContentView {
             projectRootName: projectRootFolderURL?.lastPathComponent,
             artworkRevision: markdownProjectPreviewModel.artworkRevision,
             currentPreviewURL: markdownProjectPreviewCurrentURL,
+            openTabPaths: markdownProjectPreviewOpenTabPaths,
             isIndexing: !markdownProjectPreviewSession.isIndexReady && isProjectFileIndexing,
             isIndexReady: markdownProjectPreviewSession.isIndexReady,
             indexedFileCount: markdownProjectPreviewSession.indexedFileCount,

@@ -1082,9 +1082,13 @@ struct ContentView: View {
     @State var iosExportContentType: UTType = .text
     @State var iosExportTabID: UUID? = nil
     @State var showMarkdownPDFExporter: Bool = false
+    @State var showMarkdownHTMLExporter: Bool = false
+    @State var markdownHTMLExportDocument: HTMLExportDocument = HTMLExportDocument()
+    @State var markdownHTMLExportFilename: String = "Markdown-Preview.html"
     @State var markdownPDFExportDocument: PDFExportDocument = PDFExportDocument()
     @State var markdownPDFExportFilename: String = "Markdown-Preview.pdf"
     @State var markdownPDFExportErrorMessage: String?
+    @State var markdownExportErrorTitle: String = "PDF Export Failed"
     @State var markdownPreviewActionStatusMessage: String = ""
     @State var markdownPreviewActionStatusToken: UUID = UUID()
     @State var showQuickSwitcher: Bool = false
@@ -1139,7 +1143,7 @@ struct ContentView: View {
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewEnabled) var markdownProjectPreviewEnabled: Bool = true
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewMode) var markdownProjectPreviewModeRaw: String = MarkdownProjectPreviewMode.grid.rawValue
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewContentFilter) var markdownProjectPreviewContentFilterRaw: String = MarkdownProjectPreviewContentFilter.markdown.rawValue
-    @AppStorage(SettingsPreferenceKey.markdownProjectPreviewPlacement) var markdownProjectPreviewPlacementRaw: String = MarkdownProjectPreviewPlacement.trailing.rawValue
+    @AppStorage(SettingsPreferenceKey.markdownProjectPreviewPlacement) var markdownProjectPreviewPlacementRaw: String = MarkdownProjectPreviewPlacement.defaultPlacement.rawValue
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewSortOrder) var markdownProjectPreviewSortOrderRaw: String = MarkdownProjectPreviewSortOrder.name.rawValue
     @State var projectRefreshStatusMessage: String = ""
     @State var projectRefreshStatusTask: Task<Void, Never>? = nil
@@ -2367,10 +2371,7 @@ struct ContentView: View {
                     .flatMap(UUID.init(uuidString:))
             }
             .onReceive(NotificationCenter.default.publisher(for: .markdownFormattingRequested)) { notif in
-                guard currentLanguage == "markdown",
-                      let command = notif.object as? String,
-                      let action = MarkdownFormattingAction(commandIdentifier: command) else { return }
-                applyMarkdownFormatting(action)
+                handleMarkdownFormattingRequestNotification(notif)
             }
             .onReceive(NotificationCenter.default.publisher(for: .editorRequestCodeSnapshotFromSelection)) { _ in
                 presentCodeSnapshotComposer()
@@ -2397,6 +2398,15 @@ struct ContentView: View {
 
         let viewWithDroppedFileLoadEvents = AnyView(
             viewWithClipboardEvents
+            .onReceive(NotificationCenter.default.publisher(for: .markdownPreviewToggleTaskRequested)) { notif in
+                handleMarkdownPreviewToggleTaskNotification(notif)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .markdownPreviewOpenLocalDocument)) { notif in
+                handleMarkdownPreviewOpenLocalDocumentNotification(notif)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .pastedMarkdownImageData)) { notif in
+                handlePastedMarkdownImageNotification(notif)
+            }
             .onReceive(NotificationCenter.default.publisher(for: .droppedFileLoadStarted)) { notif in
                 droppedFileLoadInProgress = true
                 droppedFileProgressDeterminate = (notif.userInfo?["isDeterminate"] as? Bool) ?? true
@@ -2528,6 +2538,13 @@ struct ContentView: View {
             urls = list
         }
         guard !urls.isEmpty else { return }
+        if currentLanguage == "markdown",
+           viewModel.selectedTab?.fileURL != nil,
+           urls.allSatisfy(MarkdownEditing.isImageFile) {
+            // Images pasted or dropped into a saved Markdown document become assets.
+            insertMarkdownImageFiles(urls)
+            return
+        }
         for url in urls {
             viewModel.openFile(url: url)
         }
@@ -2535,6 +2552,73 @@ struct ContentView: View {
             updateLargeFileModeForCurrentContext()
             scheduleHighlightRefresh()
         }
+    }
+
+    private func handleMarkdownFormattingRequestNotification(_ notif: Notification) {
+        // Every window receives the request; only the editor's own window applies it.
+        guard currentLanguage == "markdown", matchesCurrentWindow(notif) else { return }
+        if let target = notif.userInfo?[EditorCommandUserInfo.documentID] as? String {
+            guard target == viewModel.selectedTab?.id.uuidString else { return }
+        }
+        guard let command = notif.object as? String,
+              let action = MarkdownFormattingAction(commandIdentifier: command) else { return }
+        applyMarkdownFormatting(action)
+    }
+
+    private func handleMarkdownPreviewToggleTaskNotification(_ notif: Notification) {
+        guard let line = notif.userInfo?[EditorCommandUserInfo.lineNumber] as? Int,
+              let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
+              documentID == viewModel.selectedTab?.id else { return }
+        toggleMarkdownTaskFromPreview(line: line)
+    }
+
+    private func handleMarkdownPreviewOpenLocalDocumentNotification(_ notif: Notification) {
+        guard let url = notif.userInfo?[EditorCommandUserInfo.fileURL] as? URL,
+              let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
+              documentID == viewModel.selectedTab?.id else { return }
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: true)
+        let fragment = components?.fragment.map { $0.removingPercentEncoding ?? $0 }
+        components?.fragment = nil
+        components?.query = nil
+        let fileURL = components?.url ?? url
+        guard Self.markdownPreviewLinkOpensInEditor(fileURL) else {
+            // Archives, media and other binary files belong to their own apps.
+#if os(macOS)
+            NSWorkspace.shared.activateFileViewerSelecting([fileURL])
+#endif
+            return
+        }
+        if let fragment, !fragment.isEmpty {
+            // Scroll the linked document's preview to `#heading` once it has loaded.
+            MarkdownPreviewPendingFragment.set(fragment, for: fileURL)
+        }
+        _ = viewModel.openFile(url: fileURL)
+    }
+
+    nonisolated static func markdownPreviewLinkOpensInEditor(_ url: URL) -> Bool {
+        let ext = url.pathExtension.lowercased()
+        if ext.isEmpty || EditorLoadHelper.supportedTextExtensions.contains(ext)
+            || EditorLoadHelper.supportedTextFilenames.contains(url.lastPathComponent.lowercased())
+            || EditorViewModel.isPreviewOnlyFileURL(url) {
+            return true
+        }
+        guard let type = UTType(filenameExtension: ext) else { return false }
+        return type.conforms(to: .text) || type.conforms(to: .sourceCode)
+    }
+
+    private func handlePastedMarkdownImageNotification(_ notif: Notification) {
+#if os(macOS)
+        guard matchesClipboardWindow(notif) else { return }
+#else
+        // Every window receives the notification; only the pasting editor's tab handles it.
+        if let target = notif.userInfo?[EditorCommandUserInfo.documentID] as? String {
+            guard target == viewModel.selectedTab?.id.uuidString else { return }
+        }
+#endif
+        guard currentLanguage == "markdown", let data = notif.object as? Data else { return }
+        insertMarkdownImages([
+            MarkdownImagePayload(data: data, fileExtension: MarkdownEditing.imageFileExtension(for: data), name: nil)
+        ])
     }
 
     private func handleDroppedFileNotification(_ notif: Notification) {
@@ -3544,7 +3628,7 @@ struct ContentView: View {
                 Text(whitespaceInspectorMessage ?? "")
             }
             .alert(
-                "PDF Export Failed",
+                LocalizedStringKey(markdownExportErrorTitle),
                 isPresented: Binding(
                     get: { markdownPDFExportErrorMessage != nil },
                     set: { if !$0 { markdownPDFExportErrorMessage = nil } }

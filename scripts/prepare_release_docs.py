@@ -302,6 +302,12 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("apple's swift-markdown parser",), "Markdown Parser"),
+        (("renders footnotes, github alerts",), "Alerts and Footnotes"),
+        (("links in the markdown preview work",), "Preview Links"),
+        (("check a task by clicking its box",), "Task Checkboxes"),
+        (("paste or drop an image",), "Image Paste"),
+        (("format table aligns",), "Format Table"),
         (("reopen closed tab",), "Reopen Tabs"),
         (("editor > bookmarks marks lines",), "Bookmarks"),
         (("expand selection (control",), "Expand Selection"),
@@ -595,6 +601,8 @@ def release_timeline_title(section_body: str) -> str:
         section_body, "Highlights", limit=2
     )
     text = " ".join(title_items or summarize_section(section_body, limit=2)).lower()
+    if "swift-markdown parser" in text:
+        return "Markdown that renders like GitHub"
     if "reopen closed tab" in text:
         return "Reopen tabs and bookmark lines"
     if "unsaved tab" in text:
@@ -753,6 +761,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.5.1": ("Markdown wie auf GitHub", "Die Markdown-Vorschau zeigt verschachtelte Listen, Fußnoten, Hinweise und Front Matter wie auf GitHub, und Links in der Vorschau funktionieren.", ["Markdown", "Vorschau"]),
         "v2.4.3": ("Tabs wieder öffnen, Zeilen markieren", "Geschlossene Tabs kommen mit Umschalt-Befehl-T zurück, und Lesezeichen markieren wichtige Zeilen.", ["Tabs", "Editor"]),
         "v2.4.2": ("Lesbar in jedem Design", "Syntaxfarben bleiben in jedem Design und Erscheinungsbild lesbar. Code in Markdown-Codeblöcken wird als Code hervorgehoben.", ["Designs", "Markdown", "Bedienungshilfen"]),
         "v2.4.1": ("Ein Terminal neben dem Code", "Aus Terminal kopierter Text wird immer eingefügt, und der Editor nimmt weiter Eingaben an.", ["Terminal", "Ausführungskonsole"]),
@@ -817,6 +826,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.5.1": ("Markdown som på GitHub", "Markdown-eksemplet viser indlejrede lister, fodnoter, advarsler og front matter som på GitHub, og links i eksemplet virker.", ["Markdown", "Eksempel"]),
         "v2.4.3": ("Genåbn faner, bogmærk linjer", "Lukkede faner kommer tilbage med Skift-Kommando-T, og bogmærker markerer vigtige linjer.", ["Faner", "Editor"]),
         "v2.4.2": ("Læsbar i alle temaer", "Syntaksfarver forbliver læsbare i alle temaer og udseender. Kode i Markdown-kodeblokke fremhæves som kode.", ["Temaer", "Markdown", "Tilgængelighed"]),
         "v2.4.1": ("En terminal ved siden af koden", "Tekst kopieret fra Terminal bliver altid indsat, og editoren tager fortsat imod indtastning.", ["Terminal", "Kørselskonsol"]),
@@ -881,6 +891,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.5.1": ("Du Markdown comme sur GitHub", "L’aperçu Markdown affiche listes imbriquées, notes de bas de page, alertes et front matter comme sur GitHub, et ses liens fonctionnent.", ["Markdown", "Aperçu"]),
         "v2.4.3": ("Rouvrir des onglets, marquer des lignes", "Les onglets fermés reviennent avec Maj-Commande-T, et des signets marquent les lignes importantes.", ["Onglets", "Éditeur"]),
         "v2.4.2": ("Lisible dans tous les thèmes", "Les couleurs syntaxiques restent lisibles dans tous les thèmes et apparences. Le code des blocs Markdown est coloré comme du code.", ["Thèmes", "Markdown", "Accessibilité"]),
         "v2.4.1": ("Un terminal à côté du code", "Le texte copié depuis Terminal est toujours inséré, et l’éditeur continue d’accepter la saisie.", ["Terminal", "Console d’exécution"]),
@@ -945,6 +956,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.5.1": ("Markdown como en GitHub", "La vista previa de Markdown muestra listas anidadas, notas al pie, alertas y front matter como en GitHub, y sus enlaces funcionan.", ["Markdown", "Vista previa"]),
         "v2.4.3": ("Reabre pestañas y marca líneas", "Las pestañas cerradas vuelven con Mayúsculas-Comando-T, y los marcadores señalan las líneas importantes.", ["Pestañas", "Editor"]),
         "v2.4.2": ("Legible en todos los temas", "Los colores de sintaxis siguen siendo legibles en todos los temas y apariencias. El código de los bloques Markdown se resalta como código.", ["Temas", "Markdown", "Accesibilidad"]),
         "v2.4.1": ("Un terminal junto al código", "El texto copiado de Terminal siempre se inserta, y el editor sigue aceptando lo que escribes.", ["Terminal", "Consola de ejecución"]),
@@ -1009,6 +1021,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.5.1": ("GitHub と同じ表示の Markdown", "Markdown プレビューは入れ子のリスト、脚注、アラート、フロントマターを GitHub と同じように表示し、プレビュー内のリンクも機能します。", ["Markdown", "プレビュー"]),
         "v2.4.3": ("タブを再度開き、行をブックマーク", "閉じたタブは Shift＋Command＋T で戻り、ブックマークで大事な行に印を付けられます。", ["タブ", "エディタ"]),
         "v2.4.2": ("すべてのテーマで読みやすく", "シンタックスカラーはすべてのテーマと外観で読みやすくなります。Markdown のコードブロック内のコードはコードとして強調表示されます。", ["テーマ", "Markdown", "アクセシビリティ"]),
         "v2.4.1": ("コードの隣にターミナル", "ターミナルからコピーしたテキストは常に挿入され、エディタは引き続き入力を受け付けます。", ["ターミナル", "実行コンソール"]),
@@ -1073,6 +1086,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.5.1": ("与 GitHub 一致的 Markdown", "Markdown 预览会像 GitHub 一样显示嵌套列表、脚注、提示和前置元数据，预览中的链接也可以使用。", ["Markdown", "预览"]),
         "v2.4.3": ("重新打开标签页，为行添加书签", "用 Shift＋Command＋T 找回关闭的标签页，并用书签标记重要的行。", ["标签页", "编辑器"]),
         "v2.4.2": ("每个主题都清晰易读", "语法颜色在所有主题和外观中都清晰易读。Markdown 代码块中的代码会按代码高亮显示。", ["主题", "Markdown", "辅助功能"]),
         "v2.4.1": ("代码旁的终端", "从终端拷贝的文本总会被插入，编辑器也会继续接受输入。", ["终端", "运行控制台"]),

@@ -231,7 +231,10 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertEqual(workflow.count('-project "Neon Vision Editor.xcodeproj"'), 1)
         for suite in ("ReleaseRuntimePolicyTests", "AppDelegateExternalOpenTests", "VirtualEditorPerformanceTests"):
             self.assertIn(f'-only-testing:"Neon Vision EditorTests/{suite}"', workflow)
-        self.assertIn("'OTHER_SWIFT_FLAGS=$(inherited) -Werror NoUseUnstructuredThrowingTask'", workflow)
+        # The diagnostic is a project-level Debug setting, so it does not reach Swift packages.
+        self.assertNotIn("NoUseUnstructuredThrowingTask", workflow)
+        project = (ROOT / "Neon Vision Editor.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+        self.assertIn('OTHER_SWIFT_FLAGS = "$(inherited) -Werror NoUseUnstructuredThrowingTask";', project)
         self.assertNotIn("MACOSX_DEPLOYMENT_TARGET=15.5", workflow)
 
     def test_privacy_log_audit_checks_sources_and_rejects_search_errors(self):

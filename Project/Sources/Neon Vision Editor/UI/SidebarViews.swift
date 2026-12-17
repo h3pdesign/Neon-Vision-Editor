@@ -486,7 +486,15 @@ struct SidebarView: View {
                 }
                 return nil
             }
-        case "html", "css", "json", "markdown", "csv":
+        case "markdown":
+            // Lines inside fenced code and YAML front matter are not headings.
+            let skipped = markdownNonProseLineIndices(lines)
+            toc = lines.enumerated().compactMap { index, line in
+                guard !skipped.contains(index) else { return nil }
+                let previous = index > 0 && !skipped.contains(index - 1) ? lines[index - 1] : nil
+                return markupTOCItem(for: line, previousLine: previous, index: index, language: language)
+            }
+        case "html", "css", "json", "csv":
             toc = lines.enumerated().compactMap { index, line in
                 markupTOCItem(for: line, previousLine: index > 0 ? lines[index - 1] : nil, index: index, language: language)
             }
@@ -734,6 +742,35 @@ struct SidebarView: View {
             return makeTOCItem(id: "cs-\(index)", title: trimmed, line: index + 1, language: language)
         }
         return nil
+    }
+
+    nonisolated private static func markdownNonProseLineIndices(_ lines: [String]) -> Set<Int> {
+        var skipped = Set<Int>()
+        var start = 0
+        if lines.first?.trimmingCharacters(in: .whitespaces) == "---",
+           let closing = lines.indices.dropFirst().prefix(400).first(where: {
+               let line = lines[$0].trimmingCharacters(in: .whitespaces)
+               return line == "---" || line == "..."
+           }),
+           lines[1..<closing].contains(where: { $0.contains(":") }) {
+            skipped.formUnion(0...closing)
+            start = closing + 1
+        }
+        var fence: (marker: Character, length: Int)?
+        for index in start..<lines.count {
+            let content = MarkdownSourceLines.containerContent(of: lines[index])
+            if let open = fence {
+                skipped.insert(index)
+                if let close = MarkdownSourceLines.fence(in: content), close.marker == open.marker,
+                   close.length >= open.length, close.info.isEmpty {
+                    fence = nil
+                }
+            } else if let open = MarkdownSourceLines.fence(in: content) {
+                skipped.insert(index)
+                fence = (open.marker, open.length)
+            }
+        }
+        return skipped
     }
 
     nonisolated private static func markupTOCItem(for line: String, previousLine: String?, index: Int, language: String) -> TOCItem? {

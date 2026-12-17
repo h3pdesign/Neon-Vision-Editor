@@ -943,7 +943,7 @@ final class FileBackedTextDocumentTests: XCTestCase {
         let body = await Task.detached {
             ContentView.markdownPreviewBodyHTML(from: preview ?? "", useRenderLimits: true)
         }.value
-        XCTAssertTrue(body.contains("<h2>Last heading</h2>"))
+        XCTAssertTrue(body.contains("<h2 id=\"last-heading\">Last heading</h2>"))
         XCTAssertFalse(body.contains("truncated preview"))
         XCTAssertEqual(try document.text(inByteRange: NSRange(location: 0, length: 9)), "New edit\n")
         XCTAssertNil(try document.makeSaveSnapshot().previewText(maximumByteCount: 1_000_000))

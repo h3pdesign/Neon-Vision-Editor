@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.5.3] - 2026-12-18
+
 ### Why Upgrade
 
 - Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.

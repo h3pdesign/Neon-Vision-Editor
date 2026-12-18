@@ -213,7 +213,8 @@ extension ContentView {
         }
         return shouldShowMarkdownFormattingControls
 #else
-        return shouldShowMarkdownFormattingControls
+        // The window toolbar always offers the commands; the floating bar is opt-in.
+        return shouldShowMarkdownFormattingControls && showMarkdownFloatingFormattingBarMac
 #endif
     }
 
@@ -369,7 +370,7 @@ extension ContentView {
     }
 
     @ViewBuilder
-    private func markdownFormattingMenuItems(primaryOnly: Bool) -> some View {
+    func markdownFormattingMenuItems(primaryOnly: Bool) -> some View {
         if !primaryOnly {
             markdownFormattingMenuButton(.bold)
             markdownFormattingMenuButton(.italic)

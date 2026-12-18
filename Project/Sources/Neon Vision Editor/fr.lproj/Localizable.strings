@@ -2424,3 +2424,6 @@
 "More Markdown Commands" = "Autres commandes Markdown";
 "All #heading links point to existing headings." = "Tous les liens #titre pointent vers des titres existants.";
 "Links to files weren't checked because the document's folder isn't open. Open the folder as a project to check them too." = "Les liens vers des fichiers n’ont pas été vérifiés, car le dossier du document n’est pas ouvert. Ouvrez le dossier comme projet pour les vérifier aussi.";
+"Show Floating Formatting Bar" = "Afficher la barre de mise en forme flottante";
+"Show floating Markdown formatting bar" = "Afficher la barre flottante de mise en forme Markdown";
+"Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Affiche la barre de mise en forme au-dessus de l'éditeur. Le menu Mise en forme Markdown de la barre d'outils de la fenêtre reste toujours disponible. Désactivé par défaut.";

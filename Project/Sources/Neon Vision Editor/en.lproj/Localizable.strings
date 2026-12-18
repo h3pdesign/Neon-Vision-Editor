@@ -2424,3 +2424,6 @@
 "More Markdown Commands" = "More Markdown Commands";
 "All #heading links point to existing headings." = "All #heading links point to existing headings.";
 "Links to files weren't checked because the document's folder isn't open. Open the folder as a project to check them too." = "Links to files weren't checked because the document's folder isn't open. Open the folder as a project to check them too.";
+"Show Floating Formatting Bar" = "Show Floating Formatting Bar";
+"Show floating Markdown formatting bar" = "Show floating Markdown formatting bar";
+"Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default.";

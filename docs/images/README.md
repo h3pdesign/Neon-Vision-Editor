@@ -9,11 +9,12 @@ This index lists the assets in `docs/images` and where each one is used. The Git
 | `readme-wordmark.svg` | Neon Vision Editor wordmark (set in `space-grotesk-700.ttf`) | README header |
 | `readme-hero-accent.svg` | Accent line under the wordmark | README header |
 | `NeonVisionEditorIcon.png` | App icon | README header |
-| `readme-hero-macos-light.png` | macOS light editor with toolbar, tabs, status bar, code minimap, and project sidebar | README hero; CHANGELOG v1.2.0 |
-| `mac-light-editor-sidebar.png` | macOS light editor with symbol sidebar | README `Platform Gallery` > `macOS` |
-| `mac-light-editor-wide.png` | macOS wide light editor with toolbar actions | README `Platform Gallery` > `macOS` |
-| `mac-light-editor-compact.png` | macOS compact light editor | README `Platform Gallery` > `macOS` |
-| `mac-light-editor-minimap.png` | macOS light editor with code minimap | README `Platform Gallery` > `macOS` |
+| `readme-mac-markdown.jpg` | MacBook on the water-drop background: Markdown source and preview with alerts (2.5) | README hero and `Platform Gallery` > `macOS` |
+| `readme-mac-preview.jpg` | MacBook on the water-drop background: tables, math and task lists (2.5) | README `Platform Gallery` > `macOS` |
+| `readme-mac-cards.jpg` | MacBook on the water-drop background: project preview cards and outline (2.5) | README `Platform Gallery` > `macOS` |
+| `readme-mac-outline.jpg` | MacBook on the water-drop background: outline sidebar for every heading (2.5) | README `Platform Gallery` > `macOS` |
+| `readme-mac-code.jpg` | MacBook on the water-drop background: native tabs and syntax highlighting (2.5) | README `Platform Gallery` > `macOS` |
+| `readme-mac-script.jpg` | MacBook on the water-drop background: scripts and data files (2.5) | README `Platform Gallery` > `macOS` |
 | `readme-ipad-project-dark.png` | iPad editor beside the project file browser, dark | README `Platform Gallery` > `iPad` |
 | `readme-ipad-markdown-preview-dark.png` | iPad Markdown source and preview side by side, dark | README `Platform Gallery` > `iPad` |
 | `readme-iphone-editor-dark.png` | iPhone Swift editor with bottom toolbar, dark | README `Platform Gallery` > `iPhone` |
@@ -38,6 +39,7 @@ These files are kept for older CHANGELOG entries and as source material. The REA
 
 | File | Content | Referenced by |
 |---|---|---|
+| `readme-hero-macos-light.png` | macOS light editor with toolbar, tabs, status bar, code minimap, and project sidebar (pre-2.0) | CHANGELOG v1.2.0 |
 | `ipad-editor-light.png` | iPad editor, light | CHANGELOG v0.5.4 |
 | `iphone-themes-light-frame.png` | Framed iPhone theme editor, light | CHANGELOG v0.5.6 |
 | `ipad-editor-dark.png` | iPad editor, dark | Not referenced (website copy in `site/docs/images`) |
@@ -53,3 +55,4 @@ These files are kept for older CHANGELOG entries and as source material. The REA
 - App Store screenshots are managed in App Store Connect; local copies live in `docs/media/app-store`.
 - `docs/media` holds the responsive website images (`.avif`, `.webp`) and social card; the deployed website serves its copies from `site/docs/media`.
 - Keep this index updated when adding, renaming, or retiring an image.
+- The `readme-mac-*.jpg` screenshots are composed by `readme_mac_drops.py` (screenshot tools kept outside the repository) from 2.5 window captures, the MacBook bezel, and the standard water-drop background.

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Erste Schritte mit Neon Vision Editor: Projekt öffnen, Markdown schreiben und ansehen, wichtige Tastenkürzel und schnelle Lösungen.">
+  <link rel="canonical" href="https://h3pdesign.github.io/Neon-Vision-Editor/de/guide/">
+  <link rel="alternate" hreflang="en" href="https://h3pdesign.github.io/Neon-Vision-Editor/guide/">
+  <link rel="alternate" hreflang="de" href="https://h3pdesign.github.io/Neon-Vision-Editor/de/guide/">
+  <link rel="alternate" hreflang="x-default" href="https://h3pdesign.github.io/Neon-Vision-Editor/guide/">
+  <link rel="icon" type="image/png" sizes="180x180" href="../../docs/media/neon-icon-180.png">
+  <title>Benutzerhandbuch — Neon Vision Editor</title>
+  <script>
+    (() => {
+      document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #122038;
+      --muted: #68758a;
+      --line: rgba(34, 56, 93, 0.14);
+      --canvas: #f4f7fb;
+      --paper: rgba(255, 255, 255, 0.9);
+      --blue: #1769e0;
+      --soft-blue: #e6f0ff;
+      --new: #1769e0;
+      --improved: #b56a00;
+      --fixed: #4e8b19;
+      --breaking: #c53939;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #edf4ff;
+      --muted: #adbbcf;
+      --line: rgba(190, 211, 241, 0.18);
+      --canvas: #08111f;
+      --paper: rgba(13, 25, 43, 0.9);
+      --blue: #8ab8ff;
+      --soft-blue: rgba(49, 112, 205, 0.2);
+      --new: #8ab8ff;
+      --improved: #f0b45c;
+      --fixed: #9bd467;
+      --breaking: #ff8b8b;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background: radial-gradient(circle at 8% 0%, rgba(39, 138, 255, .14), transparent 25rem), var(--canvas);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+    .shell { width: min(900px, calc(100vw - 40px)); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 760; letter-spacing: -.03em; text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    nav { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: .9rem; font-weight: 650; }
+    nav a { text-decoration: none; }
+    nav a:hover, nav a[aria-current="page"] { color: var(--blue); }
+    .theme-toggle { border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; background: var(--paper); color: var(--muted); font: inherit; font-size: .82rem; cursor: pointer; }
+    main { padding: 54px 0 100px; }
+    .intro { max-width: 760px; margin-bottom: 54px; }
+    h1 { margin: 0 0 12px; font-size: clamp(2.6rem, 7vw, 4.8rem); line-height: .98; letter-spacing: -.065em; }
+    .intro p { max-width: 700px; margin: 0; color: var(--muted); font-size: clamp(1.05rem, 2.2vw, 1.25rem); }
+    h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.025em; }
+    footer { padding: 28px 0 42px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+    footer a { color: var(--blue); text-decoration: none; }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 28px, 900px); }
+      header { min-height: 68px; }
+      header nav a:not([aria-current="page"]), .theme-toggle { display: none; }
+      main { padding-top: 42px; }
+      .intro { margin-bottom: 42px; }
+    }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
+    .toc a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--muted); font-size: .86rem; font-weight: 650; text-decoration: none; }
+    .toc a:hover { color: var(--blue); }
+    section.chapter { margin-bottom: 48px; scroll-margin-top: 20px; }
+    h2 { margin: 0 0 14px; font-size: 1.45rem; letter-spacing: -.025em; }
+    .chapter p, .chapter li { font-size: .98rem; }
+    .chapter ol, .chapter ul { padding-left: 1.3em; }
+    .chapter li { margin-bottom: 8px; }
+    kbd { display: inline-block; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--paper); font: 600 .82rem ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+    code { font: .88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft-blue); padding: 1px 5px; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: .94rem; }
+    th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    th { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    .note { padding: 12px 16px; border-left: 3px solid var(--blue); background: var(--soft-blue); border-radius: 6px; }
+    .next { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .next a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); text-decoration: none; }
+    .next a strong { display: block; color: var(--blue); }
+    .next a span { color: var(--muted); font-size: .88rem; }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <a class="brand" href="../" aria-label="Neon Vision Editor"><img src="../../docs/media/neon-icon-180.png" width="32" height="32" alt=""><span>Neon Vision Editor</span></a>
+    <nav aria-label="Primary navigation">
+      <a href="../">Startseite</a>
+      <a href="./" aria-current="page">Benutzerhandbuch</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../guide/" hreflang="en" lang="en">English</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dunkler Modus</button>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Benutzerhandbuch</h1>
+      <p>Das Wichtigste zu Neon Vision Editor auf Mac, iPhone, iPad und Apple Vision Pro. Die vollständige Referenz mit allen Funktionen, Einstellungen und Plattformdetails ist das <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/docs/USER_GUIDE.md">komplette User Guide auf GitHub</a> (Englisch).</p>
+      <ul class="toc" aria-label="Contents">
+        <li><a href="#start">Erste Schritte</a></li>
+        <li><a href="#markdown">Markdown</a></li>
+        <li><a href="#projects">Projekte</a></li>
+        <li><a href="#shortcuts">Tastenkürzel</a></li>
+        <li><a href="#run">Code ausführen</a></li>
+        <li><a href="#troubleshooting">Fehlerbehebung</a></li>
+        <li><a href="#more">Weitere Hilfe</a></li>
+      </ul>
+    </section>
+    <section class="chapter" id="start" aria-labelledby="start-title">
+      <h2 id="start-title">Erste Schritte</h2>
+      <p>Die ersten fünf Minuten, mit den Mac-Tastenkürzeln. Auf iPhone, iPad und Vision Pro stehen dieselben Befehle in Symbolleiste und Menüs, und mit einer Hardware-Tastatur funktionieren auch die Kürzel.</p>
+      <ol>
+        <li><strong>Aussehen wählen.</strong> Die Willkommenstour startet beim ersten Öffnen und bietet eine Themenauswahl. Sie lässt sich über <strong>Hilfe &gt; Show Welcome Tour</strong> erneut öffnen; Thema, Schriften und den Stil der Markdown-Vorschau ändern Sie in den <strong>Einstellungen</strong> (<kbd>Cmd+,</kbd>).</li>
+        <li><strong>Arbeit öffnen.</strong> Eine Datei öffnen Sie mit <kbd>Cmd+O</kbd>, einen ganzen Ordner mit <kbd>Cmd+Shift+O</kbd>; dann erscheint die Projektseitenleiste. Ein- und ausblenden mit <kbd>Cmd+Option+P</kbd>.</li>
+        <li><strong>Schnell springen.</strong> <kbd>Cmd+P</kbd> ist Quick Open, <kbd>Cmd+Shift+J</kbd> springt zu einem Symbol, <kbd>Cmd+L</kbd> zu einer Zeile, und <kbd>Cmd+Shift+F</kbd> durchsucht alle Dateien im Ordner.</li>
+        <li><strong>Markdown schreiben.</strong> Die Formatierungsleiste liegt unter den Tabs, und <kbd>Cmd+Shift+P</kbd> zeigt auf dem Mac die Live-Vorschau.</li>
+        <li><strong>Etwas ausführen.</strong> Auf dem Mac führt die Run-Konsole das aktuelle Skript aus, und das Terminal in der Seitenleiste öffnet eine Shell im Projektordner, im App-Store-Build in der Sandbox.</li>
+        <li><strong>Den Rest entdecken.</strong> <kbd>Cmd+?</kbd> öffnet die Hilfe zur Symbolleiste mit allen Schaltflächen und Kürzeln.</li>
+      </ol>
+    </section>
+    <section class="chapter" id="markdown" aria-labelledby="markdown-title">
+      <h2 id="markdown-title">Markdown</h2>
+      <ul>
+        <li><strong>Formatierungsleiste.</strong> Fett, kursiv, Überschriften, Listen, Zitate, Code und Links mit einem Klick. <strong>More Markdown Commands</strong> enthält die Werkzeuge für Tabellen, Einfügen, Listen und Links; auf dem iPhone öffnen sie sich über <code>Aa</code>.</li>
+        <li><strong>Live-Vorschau.</strong> GitHub Flavored Markdown mit Tabellen, Aufgabenlisten, Fußnoten, Hinweisboxen wie Note und Warning, Front Matter, Formeln und einfachen Mermaid-Flussdiagrammen. Export als HTML oder PDF.</li>
+        <li><strong>Tabellen.</strong> Format Table richtet die Spalten aus, Zeilen und Spalten lassen sich an der Einfügemarke einfügen oder löschen, und Paste as Table macht aus Tabellenzellen oder CSV-Text eine Markdown-Tabelle.</li>
+        <li><strong>Bilder.</strong> Fügen Sie ein Bild in ein gespeichertes Dokument ein oder ziehen Sie es hinein; es wird in einen Assets-Ordner neben dem Dokument kopiert und verlinkt.</li>
+        <li><strong>Check Links.</strong> Findet kaputte Überschriften-Links und fehlende lokale Dateien im Dokument.</li>
+      </ul>
+      <p class="note">Alles, was die Vorschau darstellt, mit Beispielen: <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/docs/MARKDOWN_REFERENCE.md">Markdown-Syntaxreferenz</a> (Englisch).</p>
+    </section>
+    <section class="chapter" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projekte</h2>
+      <ul>
+        <li>Die Projektseitenleiste markiert die Datei, die Sie bearbeiten; <strong>Reveal Current File in Project</strong> scrollt zu ihr.</li>
+        <li>Filter zeigen alle Dateien, geänderte Dateien, Bilder, PNG, PDF oder Markdown. Große Ordner wie <code>.git</code> und <code>node_modules</code> werden übersprungen.</li>
+        <li><strong>Project Preview</strong> zeigt die Markdown- und PDF-Dateien des Ordners als Karten neben dem Editor.</li>
+        <li>Git-Status, Diffs und Commits finden Sie in der Seitenleiste, und Sie können zwei Dateien oder zwei Ordner vergleichen.</li>
+      </ul>
+    </section>
+    <section class="chapter" id="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Tastenkürzel</h2>
+      <table>
+        <thead><tr><th scope="col">Kürzel</th><th scope="col">Aktion</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Cmd+O</kbd></td><td>Datei öffnen</td></tr>
+          <tr><td><kbd>Cmd+Shift+O</kbd></td><td>Ordner öffnen</td></tr>
+          <tr><td><kbd>Cmd+P</kbd></td><td>Quick Open</td></tr>
+          <tr><td><kbd>Cmd+F</kbd> / <kbd>Cmd+Shift+F</kbd></td><td>Suchen / In Dateien suchen</td></tr>
+          <tr><td><kbd>Cmd+L</kbd></td><td>Gehe zu Zeile</td></tr>
+          <tr><td><kbd>Cmd+Shift+J</kbd></td><td>Gehe zu Symbol</td></tr>
+          <tr><td><kbd>Cmd+D</kbd></td><td>Nächsten Treffer hinzufügen</td></tr>
+          <tr><td><kbd>Cmd+Shift+T</kbd></td><td>Geschlossenen Tab wieder öffnen</td></tr>
+          <tr><td><kbd>Cmd+Option+P</kbd></td><td>Projektseitenleiste ein/aus</td></tr>
+          <tr><td><kbd>Cmd+Shift+P</kbd></td><td>Vorschau ein/aus (Mac)</td></tr>
+          <tr><td><kbd>Cmd+B</kbd> / <kbd>Cmd+I</kbd> / <kbd>Cmd+K</kbd></td><td>Fett / kursiv / Link in Markdown</td></tr>
+          <tr><td><kbd>Cmd+Shift+X</kbd></td><td>Markdown-Aufgabe abhaken</td></tr>
+          <tr><td><kbd>Cmd+,</kbd></td><td>Einstellungen</td></tr>
+        </tbody>
+      </table>
+      <p>Die meisten Kürzel lassen sich unter <strong>Einstellungen &gt; Shortcuts</strong> ändern. Die <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/docs/USER_GUIDE.md#keyboard-shortcuts">vollständige Tabelle je Plattform</a> steht im User Guide.</p>
+    </section>
+    <section class="chapter" id="run" aria-labelledby="run-title">
+      <h2 id="run-title">Code ausführen</h2>
+      <ul>
+        <li>Die <strong>Run-Konsole</strong> führt die aktuelle Datei aus (Python, JavaScript, Ruby, Swift, Shell und mehr), mit Live-Ausgabe und Stopp-Taste. Skripte starten im Ordner ihrer Datei.</li>
+        <li>Das <strong>Terminal in der Seitenleiste</strong> öffnet eine Shell im Projektordner und merkt sich den Verlauf.</li>
+        <li>Beides ist im GitHub- und im App-Store-Build für den Mac enthalten. Der App-Store-Build führt es in der App-Sandbox aus.</li>
+      </ul>
+    </section>
+    <section class="chapter" id="troubleshooting" aria-labelledby="troubleshooting-title">
+      <h2 id="troubleshooting-title">Fehlerbehebung</h2>
+      <ul>
+        <li><strong>Keine Vorschau?</strong> Nutzen Sie die Vorschau-Taste für Markdown-Dateien; PDF- und Bildvorschauen öffnen sich von selbst.</li>
+        <li><strong>Kürzel tut nichts auf iPhone oder iPad?</strong> Die meisten Kürzel brauchen eine Hardware-Tastatur.</li>
+        <li><strong>Run-Konsole findet keinen Interpreter?</strong> Installieren Sie ihn, zum Beispiel mit <code>brew install python node ruby</code>, oder die Xcode Command Line Tools für Swift, und starten Sie erneut.</li>
+        <li><strong>Eingefügtes Bild wird auf dem Mac nicht gespeichert?</strong> Speichern Sie das Dokument zuerst und erlauben Sie den Zugriff auf seinen Ordner, wenn die App fragt.</li>
+        <li><strong>Check Links überspringt lokale Dateien?</strong> Öffnen Sie den Ordner des Dokuments mit <kbd>Cmd+Shift+O</kbd>, damit die App ihn lesen darf, und prüfen Sie erneut.</li>
+        <li><strong>Kein Terminal auf dem Mac?</strong> Aktualisieren Sie auf 2.4.1 oder neuer und öffnen Sie den Terminal-Tab der Projektseitenleiste.</li>
+      </ul>
+    </section>
+    <section class="chapter" id="more" aria-labelledby="more-title">
+      <h2 id="more-title">Weitere Hilfe</h2>
+      <div class="next">
+        <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/docs/USER_GUIDE.md"><strong>Vollständiges User Guide</strong><span>Alle Funktionen, Einstellungen und Plattformdetails (Englisch)</span></a>
+        <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/docs/MARKDOWN_REFERENCE.md"><strong>Markdown-Referenz</strong><span>Was die Vorschau darstellt (Englisch)</span></a>
+        <a href="../../changelog.html"><strong>Changelog</strong><span>Was sich in jeder Version geändert hat</span></a>
+        <a href="https://github.com/h3pdesign/Neon-Vision-Editor/issues/new?template=bug_report.yml"><strong>Fehler melden</strong><span>Öffnet ein GitHub-Issue</span></a>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell">Neon Vision Editor · <a href="../">Zurück zur Hauptseite</a> · <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/docs/USER_GUIDE.md">User Guide auf GitHub</a></div></footer>
+  <script>
+    const toggle = document.querySelector('[data-theme-toggle]');
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = (dark) => {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      if (!toggle) return;
+      toggle.textContent = dark ? 'Heller Modus' : 'Dunkler Modus';
+      toggle.setAttribute('aria-pressed', String(dark));
+    };
+
+    applyTheme(systemTheme.matches);
+    systemTheme.addEventListener('change', ({ matches }) => applyTheme(matches));
+    toggle?.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      applyTheme(dark);
+    });
+  </script>
+</body>
+</html>

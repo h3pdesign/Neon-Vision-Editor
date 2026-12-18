@@ -1,0 +1,38 @@
+# Checks relative links and #anchors in README.md and the Markdown docs, and runs
+# the README script tests. Offline: external links are not fetched.
+
+name: Docs Links
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ "main", "develop" ]
+    paths:
+      - "**/*.md"
+      - "docs/images/**"
+      - "scripts/ci/check_doc_links.py"
+      - "scripts/ci/test_readme_last_updated.py"
+      - "scripts/ci/test_appstore_live_versions.py"
+      - "scripts/appstore_live_versions.py"
+      - "scripts/update_download_metrics.py"
+      - "scripts/sync_readme_appstore_versions.py"
+      - ".github/workflows/docs-links.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check Markdown links and anchors
+        run: python3 scripts/ci/check_doc_links.py
+      - name: README script tests
+        run: |
+          python3 -m pip install --quiet cryptography
+          python3 scripts/ci/test_readme_last_updated.py
+          python3 scripts/ci/test_appstore_live_versions.py

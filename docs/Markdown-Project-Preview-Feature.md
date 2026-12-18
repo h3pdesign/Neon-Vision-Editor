@@ -2,11 +2,11 @@
 
 Status: Implemented and maintained
 Target: Neon Vision Editor 1.4 preview workflow
-Default placement: Right of the Markdown preview
+Default placement: Left of the editor (since 2.4.3; a position chosen earlier is kept)
 
 ## Summary
 
-The implemented project-level Markdown/PDF preview panel discovers Markdown and PDF files in the currently open project folder and presents them as selectable preview cards. The panel supports a responsive grid and a single-column stack, can be placed on either side of the existing Markdown preview, and has an independently resizable width.
+The implemented project-level Markdown/PDF preview panel discovers Markdown and PDF files in the currently open project folder and presents them as selectable preview cards. The panel supports a responsive grid and a single-column stack, can be placed left of the editor or on either side of the existing Markdown preview, and has an independently resizable width. Cards are grouped by folder, and cards of files open in a tab are tinted with an Open in Tab badge.
 
 This is a navigation and overview surface, not a second editor or a second PDF renderer. Opening a card must focus the existing document tab and preserve the current tab/document ownership model. PDF cards use bounded first-page thumbnails and page-count metadata.
 
@@ -20,13 +20,19 @@ On macOS and regular-width iPad, the preferred arrangement is one coordinated sp
 Editor | Markdown preview | Markdown project cards
 ```
 
-The user can switch the cards to the leading side:
+The user can switch the cards to the leading side of the preview:
 
 ```text
 Editor | Markdown project cards | Markdown preview
 ```
 
-The default is trailing/right placement. The cards panel has its own persisted width and must not be implemented as a second copy of the existing project sidebar. When the available window width becomes too small, the panel should collapse or use the stack layout rather than forcing the editor or preview below its minimum readable width.
+or, the default since 2.4.3, to the left of the editor:
+
+```text
+Markdown project cards | Editor | Markdown preview
+```
+
+The setting is **Settings > Editor > Markdown Project Preview > Cards position**. The cards panel has its own persisted width and must not be implemented as a second copy of the existing project sidebar. When the available window width becomes too small, the panel should collapse or use the stack layout rather than forcing the editor or preview below its minimum readable width.
 
 On iPhone and compact iPad, present the same content as a sheet, popover, or navigation destination. Do not add a third permanently visible column to a compact layout.
 

@@ -2875,15 +2875,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.5.2",
-            subtitle: "Release highlights for v2.5.2.",
+            title: "What’s New in v2.5.3",
+            subtitle: "Release highlights for v2.5.3.",
             bullets: [
-                "Uppercase and Lowercase: On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.",
-                "Document End: On the Mac, the end of a document stays reachable after pasting text that wraps over several lines.",
-                "Dictation: On the Mac, dictation and input-method text appear at the insertion point, not a line higher behind the text above.",
-                "Scripts and /tmp: On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again.",
-                "Markdown Toolbar: On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents.",
-                "Floating Bar: On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings."
+                "Faster Launch: Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.",
+                "Responsive Editor: The editor stays responsive while project cards load, even in a project with over 1,500 Markdown files.",
+                "Fewer Redraws: The project card grid fills in without redrawing the editor window every few moments.",
+                "Background Sorting: Project cards are sorted and grouped into folder sections in the background, not on the main thread.",
+                "Spaced Updates: While a large project loads, card list updates come further apart the longer preparation takes, up to 2 seconds.",
+                "First Cards: The first project cards still appear right away, and the full list shows as soon as preparation finishes."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -3705,6 +3705,8 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
+            "Faster Launch", "Responsive Editor", "Fewer Redraws",
+            "Background Sorting", "Spaced Updates", "First Cards",
             "Uppercase and Lowercase", "Document End", "Dictation",
             "Scripts and /tmp", "Markdown Toolbar", "Floating Bar",
             "Markdown Parser", "Alerts and Footnotes", "Preview Links",
@@ -4792,6 +4794,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.5.3", version: "2.5.3", date: "2026-12-18", highlights: [
+            "Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.",
+            "The editor stays responsive while project cards load, even in a project with over 1,500 Markdown files.",
+            "The project card grid fills in without redrawing the editor window every few moments."
+        ]),
         Release(id: "2.5.2", version: "2.5.2", date: "2026-12-18", highlights: [
             "On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.",
             "On the Mac, the end of a document stays reachable after pasting text that wraps over several lines.",

@@ -6,6 +6,36 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.5.3] - 2026-12-18
+
+### Why Upgrade
+
+- Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.
+- The editor stays responsive while project cards load, even in a project with over 1,500 Markdown files.
+- The project card grid fills in without redrawing the editor window every few moments.
+
+### Highlights
+
+- Project cards are sorted and grouped into folder sections in the background, not on the main thread.
+- While a large project loads, card list updates come further apart the longer preparation takes, up to 2 seconds.
+- The first project cards still appear right away, and the full list shows as soon as preparation finishes.
+
+### Fixes
+
+- Preparing project card previews no longer re-sorts the whole card list on the main thread and re-renders the editor window every 150 ms.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
+
+### Maintenance
+
+- Development version 2.5.3 (build 1225): project card preparation sorts and groups cards in the background and spaces out list updates (up to every 2 seconds), so a project with over 1,500 Markdown files no longer stalls the window at launch.
+
 ## [v2.5.2] - 2026-12-18
 
 ### Why Upgrade

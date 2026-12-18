@@ -1327,6 +1327,65 @@
       }
       .support-card:hover { transform: none; }
     }
+
+    .showcase { margin-top: 108px; scroll-margin-top: 88px; }
+    .showcase-item {
+      display: grid;
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+      margin-top: 72px;
+    }
+    .showcase-item.reverse { grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr); }
+    .showcase-item.reverse .showcase-copy { order: 2; }
+    .showcase-item.is-new {
+      margin-top: 40px;
+      padding: clamp(20px, 4vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--paper-solid), var(--soft-blue));
+      box-shadow: var(--shadow);
+    }
+    .showcase-copy h3 { margin: 0 0 14px; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.06; letter-spacing: -0.045em; }
+    .showcase-copy p:last-child { margin-bottom: 0; color: var(--muted); font-size: 1.02rem; }
+    .new-badge {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .showcase-shots { display: flex; align-items: flex-end; min-width: 0; }
+    .showcase-shots figure { margin: 0; min-width: 0; }
+    .showcase-shots img, .framed-shot img { display: block; width: 100%; height: auto; }
+    .shot-main { flex: 1 1 auto; }
+    .shot-side { flex: 0 0 22%; margin-left: -9%; position: relative; }
+    .shot-side.shot-ipad { flex-basis: 32%; margin-left: -12%; }
+    .feature-summary { margin-top: 108px; scroll-margin-top: 88px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .summary-card {
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--paper-solid) 80%, transparent);
+    }
+    .summary-card h3 { margin: 0 0 10px; font-size: 1rem; letter-spacing: -0.02em; }
+    .summary-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+    .summary-card li + li { margin-top: 5px; }
+    .framed-gallery { grid-template-columns: minmax(0, 420px) minmax(0, 240px); align-items: end; }
+    .framed-shot { margin: 0; text-align: center; }
+    .framed-shot figcaption { margin-top: 10px; color: var(--muted); font-size: 0.9rem; }
+    .framed-shot figcaption strong { color: var(--ink); }
+    @media (max-width: 1040px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .showcase, .feature-summary { margin-top: 76px; }
+      .showcase-item, .showcase-item.reverse { grid-template-columns: 1fr; margin-top: 52px; }
+      .showcase-item.reverse .showcase-copy { order: initial; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .framed-gallery { grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr); }
+    }
   </style>
 </head>
 <body>
@@ -1339,8 +1398,9 @@
     <nav aria-label="Primary navigation">
       <a href="#get-neon">Neonを入手</a>
       <a href="../changelog.html">Changelog</a>
-      <a href="#workflows">Workflows</a>
-      <a href="#ai-assistant">AIアシスタント</a>
+      <a href="#features">機能</a>
+      <a href="../history.html">履歴</a>
+      <a href="../guide/">ユーザーガイド</a>
       <a href="#platforms">プラットフォーム</a>
       <a href="#help">ヘルプ</a>
       <a href="https://github.com/h3pdesign/Neon-Vision-Editor">GitHub</a>
@@ -1366,8 +1426,9 @@
   <nav class="mobile-section-nav" aria-label="Page sections">
     <a href="#get-neon">Neonを入手</a>
     <a href="../changelog.html">Changelog</a>
-    <a href="#workflows">Workflows</a>
-    <a href="#ai-assistant">AIアシスタント</a>
+    <a href="#features">機能</a>
+    <a href="../history.html">履歴</a>
+    <a href="../guide/">ユーザーガイド</a>
     <a href="#platforms">プラットフォーム</a>
     <a href="#help">ヘルプ</a>
     <a href="#support">サポート</a>
@@ -1435,9 +1496,9 @@
           <h3>App Store</h3>
           <p>対応するAppleプラットフォームでAppleが管理するインストール。審査中はStore版の公開が遅れる場合があります。</p>
           <div class="channel-meta">
-            <span data-app-store-バージョン>iOS / iPadOS · v2.5.0</span>
-            <span>macOS · v2.3.4</span>
-            <span>visionOS · v2.3.5</span>
+            <span data-app-store-バージョン>iOS / iPadOS · v2.5.1</span>
+            <span>macOS · v2.4.2</span>
+            <span>visionOS · v2.5.1</span>
             <span>Last verified · 26 November 2026</span>
             <span>Apple管理のアップデート</span>
           </div>
@@ -1490,7 +1551,7 @@
           <div class="channel-meta">
             <span>ベータチャンネル</span>
             <span>macOS · iPhone · iPad · visionOS</span>
-            <span>公開ベータ · 2.3.2 (1193)</span>
+            <span>公開ベータ · 2.5.1 (1219–1220)</span>
           </div>
           <a class="button" href="https://testflight.apple.com/join/YWB2fGAP">TestFlightに参加</a>
         </article>
@@ -1542,6 +1603,176 @@
       </div>
     </section>
 
+    <section class="showcase" id="features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">主な機能</p>
+          <h2 id="features-title">Neon のすべてを、あなたのデバイスで。</h2>
+          <p>Mac、iPad、iPhone で撮影した v2.5.1 の最新スクリーンショットです。最新の機能を先頭に掲載しています。</p>
+        </div>
+      </div>
+      <article class="showcase-item is-new">
+        <div class="showcase-copy">
+          <p class="story-tag"><span class="new-badge">v2.5 の新機能</span> Markdown プレビュー</p>
+          <h3>GitHub と同じように表示される Markdown。</h3>
+          <p>プレビューは Apple の swift-markdown パーサーを使用します。入れ子のリスト、引用、表、脚注、GitHub アラート、YAML フロントマターが GitHub と同じように表示されます。見出しへのリンクはスクロールし、ローカルの Markdown ファイルへのリンクはタブで開き、プレビューは HTML として書き出せます。</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-markdown-960.avif 960w, ../docs/media/nve-mac-markdown-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-markdown-960.webp 960w, ../docs/media/nve-mac-markdown-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-markdown-960.webp" width="960" height="606" loading="lazy" decoding="async" alt="Mac で GitHub アラートとチェックリストを含む Markdown 文書とそのプレビュー">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-iphone-markdown-360.avif 360w, ../docs/media/nve-iphone-markdown-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="../docs/media/nve-iphone-markdown-360.webp 360w, ../docs/media/nve-iphone-markdown-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="../docs/media/nve-iphone-markdown-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="iPhone の Markdown プレビュー">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">ライブプレビュー</p>
+          <h3>ソースと表示結果を並べて。</h3>
+          <p>編集中のファイルの隣で Markdown、HTML、SVG、PDF、PNG をプレビューできます。Mac と iPad ではソースの横に、iPhone では集中できる閲覧ビューとして開きます。Markdown は HTML またはページ分割された PDF として書き出せます。</p>
+        </div>
+        <div class="showcase-shots has-ipad">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-preview-960.avif 960w, ../docs/media/nve-mac-preview-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-preview-960.webp 960w, ../docs/media/nve-mac-preview-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-preview-960.webp" width="960" height="606" loading="lazy" decoding="async" alt="Mac の Markdown ソースと全体プレビュー">
+</picture></figure>
+          <figure class="shot-side shot-ipad"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-ipad-preview-520.avif 520w, ../docs/media/nve-ipad-preview-900.avif 900w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="../docs/media/nve-ipad-preview-520.webp 520w, ../docs/media/nve-ipad-preview-900.webp 900w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="../docs/media/nve-ipad-preview-520.webp" width="520" height="670" loading="lazy" decoding="async" alt="iPad の Markdown ソースとプレビュー">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item">
+        <div class="showcase-copy">
+          <p class="story-tag">プロジェクトプレビュー</p>
+          <h3>プロジェクト全体をひと目で。</h3>
+          <p>Markdown と PDF のカードに、フォルダ内の各文書のタイトル、抜粋、見出し数、サムネールが表示されます。開いているタブは強調表示され、カードを選ぶとそのファイルがエディタで開きます。</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-cards-960.avif 960w, ../docs/media/nve-mac-cards-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-cards-960.webp 960w, ../docs/media/nve-mac-cards-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-cards-960.webp" width="960" height="606" loading="lazy" decoding="async" alt="Mac のエディタ横に並ぶプロジェクトプレビューのカード">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-iphone-cards-360.avif 360w, ../docs/media/nve-iphone-cards-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="../docs/media/nve-iphone-cards-360.webp 360w, ../docs/media/nve-iphone-cards-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="../docs/media/nve-iphone-cards-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="iPhone のプロジェクトプレビューのカード">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">ナビゲーション</p>
+          <h3>長い文書でも迷わない。</h3>
+          <p>アウトラインにすべての見出しが並び、ブックマークで印を付けた行に戻れます。クイックオープン（Command-P）とファイル内検索は .gitignore を尊重しながらプロジェクト内のどのファイルにも届きます。</p>
+        </div>
+        <div class="showcase-shots">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-outline-960.avif 960w, ../docs/media/nve-mac-outline-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-outline-960.webp 960w, ../docs/media/nve-mac-outline-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-outline-960.webp" width="960" height="606" loading="lazy" decoding="async" alt="Mac で長い Markdown ファイルの横に表示された文書アウトライン">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item">
+        <div class="showcase-copy">
+          <p class="story-tag">コード編集</p>
+          <h3>コードと大きなファイルのための高速エディタ。</h3>
+          <p>どのテーマでも読みやすいシンタックスハイライト、単語リストとテキスト置換による補完、行コマンド、複数選択、正規表現による検索と置換。100 MB までのファイルは部分表示として安全に開けます。</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-code-960.avif 960w, ../docs/media/nve-mac-code-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-code-960.webp 960w, ../docs/media/nve-mac-code-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-code-960.webp" width="960" height="606" loading="lazy" decoding="async" alt="Mac でシンタックスハイライトされた Swift コード">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-iphone-code-360.avif 360w, ../docs/media/nve-iphone-code-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="../docs/media/nve-iphone-code-360.webp 360w, ../docs/media/nve-iphone-code-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="../docs/media/nve-iphone-code-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="iPhone でシンタックスハイライトされた Swift コード">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">ターミナルと実行コンソール</p>
+          <h3>コードの隣でスクリプトを実行し、シェルを使う。</h3>
+          <p>Command-R で現在のスクリプトを実行して出力をコンソールで確認したり、プロジェクトサイドバーのサンドボックス化されたターミナルを開いたりできます。Git の変更、履歴、差分も同じサイドバーにあります。</p>
+        </div>
+        <div class="showcase-shots">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-script-960.avif 960w, ../docs/media/nve-mac-script-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-script-960.webp 960w, ../docs/media/nve-mac-script-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-script-960.webp" width="960" height="606" loading="lazy" decoding="async" alt="Mac のエディタ下にスクリプト出力を表示する実行コンソール">
+</picture></figure>
+        </div>
+      </article>
+    </section>
+
+    <section class="feature-summary" id="feature-summary" aria-labelledby="feature-summary-title">
+      <div class="section-title">
+        <p class="eyebrow">機能の概要</p>
+        <h2 id="feature-summary-title">すべての機能をひと目で。</h2>
+        <p><a href="../guide/">ユーザーガイド</a>で各機能を詳しく説明しています。</p>
+      </div>
+      <div class="summary-grid">
+        <article class="summary-card">
+          <h3>編集</h3>
+          <ul>
+            <li>タブの再オープンと名前変更</li>
+            <li>100 MB までの大きなファイル</li>
+            <li>どのテーマでも読みやすいハイライト</li>
+            <li>単語リストとテキスト置換による補完</li>
+            <li>行コマンド：コメント、移動、並べ替え、結合</li>
+            <li>正規表現による検索と置換</li>
+            <li>ブックマークと複数選択</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>Markdown</h3>
+          <ul>
+            <li>GitHub 形式のプレビュー</li>
+            <li>表の整形と表として貼り付け</li>
+            <li>リッチテキストを Markdown として貼り付け</li>
+            <li>Markdown と PDF のプロジェクトカード</li>
+            <li>HTML またはページ分割 PDF で書き出し</li>
+            <li>Markdown ファイルの Quick Look</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>プロジェクトとツール</h3>
+          <ul>
+            <li>クイックオープン（Command-P）</li>
+            <li>サイドバー：ファイル、検索、Git、ターミナル</li>
+            <li>.gitignore を尊重するファイル内検索</li>
+            <li>Git の履歴、変更、差分</li>
+            <li>ファイルとフォルダの比較</li>
+            <li>スクリプト用の実行コンソール（Command-R）</li>
+            <li>明示的に保存するリモートセッション</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>プラットフォーム、AI、プライバシー</h3>
+          <ul>
+            <li>macOS、iOS、iPadOS、visionOS</li>
+            <li>Markdown、HTML、SVG、PDF、PNG のプレビュー</li>
+            <li>コンテキストを明示する AI チャット</li>
+            <li>30 のテーマとカスタムテーマ</li>
+            <li>共有ファイルが開いたタブを安全に更新</li>
+            <li>テレメトリーなし</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
     <section class="developer-note" aria-labelledby="developer-note-title">
       <div>
         <p class="eyebrow">h3p が開発</p>
@@ -1556,208 +1787,6 @@
         <p>個人的に最も気に入っている機能は、共有ファイルの同期です。</p>
         <p>iCloud Driveやネットワークフォルダに文書を置いたり、別のアプリで同じファイルを開くと、外部変更を見逃したり、目の前の作業を上書きしたりしがちです。</p>
         <p>Neonは開いている文書の外部更新を監視します。ファイルが別の場所で変更され、タブに未保存の編集がなければ、その場で更新し、カーソルや選択、スクロール位置、プレビュー元を保ちます。</p>
-      </div>
-    </section>
-
-    <section class="feature-band" id="large-document-editor" aria-labelledby="large-document-editor-title">
-      <div class="editor-core-hero"><div class="section-title"><p class="eyebrow">v1.4.0 の新機能</p><h2 id="large-document-editor-title">大きな文書も、すべてを一度に読み込まず軽快に操作できます。</h2><p>Neon の macOS エディタはディスク上のファイルを直接扱い、編集中の箇所の周囲だけに限定した仮想ビューポートを維持します。編集のたびに文書全体のバッファを再構築せず、通常の編集ワークフローを保ちます。</p><p class="markdown-feature-cta"><a class="button" href="#get-neon">v2.5.1 をダウンロード</a></p></div><figure class="media-card editor-core-shot"><img src="../docs/images/release-v1-4-1-editor-core.png" width="1499" height="1215" loading="lazy" decoding="async" alt="行番号、タブ、コンパクトなツールバーを備えた macOS 版 Neon Vision Editor v1.4.1"></figure></div>
-      <div class="story"><div class="story-copy"><p class="story-tag">ファイルベースのエディタアーキテクチャ</p><h2>文書全体を作り直さずに、編集、スクロール、選択、保存。</h2><p>仮想ビューポートはスクロール位置を追い、アクティブなウィンドウを置き換える際にもカーソルと選択を保ちます。構文処理と行レイアウトは表示範囲に限定されます。</p><p>エンコーディング、改行、外部変更の処理、アトミック保存は同じファイルワークフローに残ります。100 MB 以上のファイルは、安全に確認できる明確な読み取り専用の部分プレビューとして開きます。</p></div></div>
-      <div class="markdown-feature-points" aria-label="大きな文書の編集機能"><div class="markdown-feature-point"><strong>限定された表示範囲</strong><span>大きなファイルでも、操作中の編集ウィンドウだけを維持します。</span></div><div class="markdown-feature-point"><strong>見えている作業を優先</strong><span>行レイアウトと構文色分けは画面上の内容に集中します。</span></div><div class="markdown-feature-point"><strong>安全なファイル処理</strong><span>選択、エンコーディング、改行、外部変更、アトミック保存を保持します。</span></div><div class="markdown-feature-point"><strong>部分表示の保護</strong><span>100 MB 以上のファイルも過大なバッファを作らずに確認できます。</span></div></div>
-    </section>
-
-    <section class="intro" id="workflows" aria-labelledby="workflow-title">
-      <div>
-        <p class="eyebrow">毎日のエディタ</p>
-        <h2 id="workflow-title">目の前のファイルから始めましょう。</h2>
-        <p>メモはドキュメントになり、HTML編集には表示確認が必要で、共有ファイルは別のデバイスで変わります。Neonは作業をIDEプロジェクトにせず、こうした瞬間のために設計されています。</p>
-      </div>
-      <div class="workflow-grid">
-        <article class="workflow-card">
-          <span>01</span>
-          <h3>確認できるMarkdown</h3>
-          <p>元の文書を管理しながら、構造化されていないテキストをMarkdown提案に変換します。</p>
-        </article>
-        <article class="workflow-card">
-          <span>02</span>
-          <h3>完全なソースプレビュー</h3>
-          <p>アプリを切り替えず、Markdown、HTML、SVGのソースを表示結果の近くに保ちます。</p>
-        </article>
-        <article class="workflow-card">
-          <span>03</span>
-          <h3>安全な共有ファイル</h3>
-          <p>未保存の作業を置き換えず、iCloud Driveやネットワークフォルダ、別のアプリからクリーンな文書を更新します。</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="feature-band" aria-labelledby="conバージョン-title">
-      <div class="section-title">
-        <p class="eyebrow">荒いメモから役立つ構造へ</p>
-        <h2 id="conバージョン-title">Make Markdown a proposal, not a destructive rewrite.</h2>
-        <p>コピーしたメモや古い文書、下書きにある構造を、Neonはソースを変えず確認できるMarkdown草稿にできます。</p>
-      </div>
-
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">Plain text → Markdown</p>
-          <h2>判断は書き手に委ねます。</h2>
-          <p>対応するMacではApple Intelligenceまたは設定したプロバイダを使えます。結果は提案なので、見出しやリストを確認してから採用します。</p>
-          <p>キャンセル、明確な利用不可状態、安全なタイムアウトを備えています。</p>
-        </div>
-        <figure class="media-card tight">
-          <a class="screenshot-link" href="../docs/images/profile-neon-editor-light.png" aria-label="Open the full-size light-theme editor screenshot">
-            <picture>
-              <source type="image/avif" srcset="../docs/media/neon-editor-800.avif 800w, ../docs/media/neon-editor-1400.avif 1400w" sizes="(max-width: 760px) 320px, 430px">
-              <source type="image/webp" srcset="../docs/media/neon-editor-800.webp 800w, ../docs/media/neon-editor-1400.webp 1400w" sizes="(max-width: 760px) 320px, 430px">
-              <img
-                src="../docs/media/neon-editor-800.webp"
-                width="800"
-                height="649"
-                loading="lazy"
-                decoding="async"
-                alt="Neon Vision Editor editing a syntax-highlighted source file in the light theme">
-            </picture>
-          </a>
-        </figure>
-      </div>
-    </section>
-
-    <section class="ai-section" id="ai-assistant" aria-labelledby="ai-assistant-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">バージョン1.0.2の新機能</p>
-          <h2 id="ai-assistant-title">エディタに組み込まれた集中型AIアシスタント。</h2>
-          <p>Neonを離れずに、現在のファイルやプロジェクト構造、選択したコードについて質問できます。回答は保存された確認可能な会話に残り、Markdownと構文強調コードを読みやすく保ちます。</p>
-        </div>
-      </div>
-      <div class="ai-gallery" aria-label="AIアシスタント screenshots">
-        <figure class="media-card ai-shot">
-          <a class="screenshot-link" href="../docs/images/ai-assistant-iphone.png" aria-label="Open the full-size iPhone AIアシスタント screenshot">
-            <img src="../docs/images/ai-assistant-iphone.png" width="910" height="2467" loading="lazy" decoding="async" alt="Neon Vision Editor AIアシスタント on iPhone showing saved chats, Markdown responses, and code blocks">
-          </a>
-          <figcaption><strong>Ask, review, keep going.</strong><span>保存したチャットで以前の回答に戻ったり、新しい会話を始めたりできます。</span></figcaption>
-        </figure>
-        <figure class="media-card ai-shot">
-          <a class="screenshot-link" href="../docs/images/ai-assistant-macos.png" aria-label="Open the full-size macOS AIアシスタント screenshot">
-            <img src="../docs/images/ai-assistant-macos.png" width="1800" height="1127" loading="lazy" decoding="async" alt="Neon Vision Editor on macOS with editor, Markdown preview, project sidebar, and AIアシスタント visible together">
-          </a>
-          <figcaption><strong>Context without clutter.</strong><span>エディタ、プレビュー、プロジェクトツール、AIアシスタントを1つのネイティブ空間に表示できます。</span></figcaption>
-        </figure>
-      </div>
-      <div class="ai-points" aria-label="AIアシスタント capabilities">
-        <div class="ai-point"><strong>Markdown-first answers</strong><span>見出し、リスト、インラインコード、折り返しコードは構造と読みやすさを保ちます。</span></div>
-        <div class="ai-point"><strong>Explicit context</strong><span>選択範囲、現在のファイル、プロジェクト構造、またはコンテキストなしを選んで送信します。</span></div>
-        <div class="ai-point"><strong>Private by default</strong><span>AIリクエストは任意で、資格情報は既存の安全な保存機構に残ります。</span></div>
-      </div>
-    </section>
-
-    <section class="story" id="sync" aria-labelledby="sync-title">
-      <div class="media-card">
-        <a class="screenshot-link" href="../docs/images/profile-neon-workspace.png" aria-label="Open the full-size shared-file sync workspace screenshot">
-          <picture>
-            <source type="image/avif" srcset="../docs/media/neon-workspace-900.avif 900w, ../docs/media/neon-workspace-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <source type="image/webp" srcset="../docs/media/neon-workspace-900.webp 900w, ../docs/media/neon-workspace-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <img
-              src="../docs/media/neon-workspace-900.webp"
-              width="900"
-              height="578"
-              loading="lazy"
-              decoding="async"
-              alt="Neon Vision Editor on macOS with syntax highlighting, minimap, and project workspace">
-          </picture>
-        </a>
-      </div>
-      <div class="story-copy">
-        <p class="story-tag">Shared-file sync</p>
-        <h2 id="sync-title">外部変更は作業を上書きせず、安全に更新されるべきです。</h2>
-        <p>iCloud Driveやネットワークフォルダ、別のアプリにある文書は開いている間に変わることがあります。Neonは変更を監視し、ファイルを閉じて開き直さず、クリーンなタブをその場で更新します。</p>
-        <p>現在のカーソル、選択、ソース表示、プレビュー元を保ちます。未保存の編集がある場合、バッファを置き換えず、確認方法の選択はあなたに委ねます。</p>
-        <div class="sync-flow" aria-label="Shared-file sync behavior">
-          <div class="sync-step"><strong>1</strong><p><b>Clean tab:</b> refresh the updated file in place.</p></div>
-          <div class="sync-step"><strong>2</strong><p><b>Unsaved changes:</b> keep the local バージョン protected.</p></div>
-          <div class="sync-step"><strong>3</strong><p><b>Review deliberately:</b> choose Keep Local, Reload from Disk, or Compare.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="story reverse" aria-labelledby="preview-title">
-      <div class="story-copy">
-        <p class="story-tag">ソースと表示結果</p>
-        <h2 id="preview-title">Markdown、HTML、SVGを編集場所でプレビュー。</h2>
-        <p>NeonではMarkdownを後回しにしません。MacとiPadではソースの横に完全なプレビューを表示でき、iPhoneでは集中した読書ビューを開けます。</p>
-        <p>HTMLとSVGも同じ考え方です。ファイル作業を離れずにソースを編集し、出力を確認できます。</p>
-      </div>
-      <figure class="media-card">
-        <a class="screenshot-link" href="../docs/images/profile-neon-markdown-preview.png" aria-label="Open the full-size Markdown preview screenshot">
-          <picture>
-            <source type="image/avif" srcset="../docs/media/neon-preview-900.avif 900w, ../docs/media/neon-preview-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <source type="image/webp" srcset="../docs/media/neon-preview-900.webp 900w, ../docs/media/neon-preview-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <img
-              src="../docs/media/neon-preview-900.webp"
-              width="900"
-              height="578"
-              loading="lazy"
-              decoding="async"
-              alt="Neon Vision Editor showing Markdown source beside a full rendered preview and project workspace">
-          </picture>
-        </a>
-      </figure>
-    </section>
-
-    <section class="feature-band" id="release-1-2-1" aria-labelledby="release-1-2-1-title">
-      <div class="toolbar-presets-hero"><div class="section-title"><p class="eyebrow">v1.2.1 の新機能</p><h2 id="release-1-2-1-title">すべての Apple デバイスに、より明快なツールバーを。</h2><p>バージョン 1.2.1 では、macOS、iPadOS、iOS で一貫したコンパクトな操作を提供する、プラットフォームに最適化されたツールバープリセットを追加しました。設定から標準、集中、開発、レビュー、完全なワークフローを選択でき、iOS は透明なステータスバー構成を維持します。</p><p class="markdown-feature-cta"><a class="button" href="#get-neon">v2.5.1 をダウンロード</a></p></div><figure class="media-card"><a class="screenshot-link" href="../docs/images/release-v1-4-1-toolbar-presets.png" aria-label="v1.4.1 のツールバープリセット画面を開く"><img src="../docs/images/release-v1-4-1-toolbar-presets.png" width="2024" height="1874" loading="lazy" decoding="async" alt="Neon Vision Editor のツールバープリセット"></a></figure></div>
-      <div class="story"><div class="story-copy"><p class="story-tag">ツールバープリセットとレイアウトの安定性</p><h2>必要なツールを選びながら、文書を見失わない。</h2><p>macOS と iPadOS ではコンパクトなラベルでツールバーを読みやすくし、iPhone では限られた空間に合わせてアイコンを優先します。日常の編集、集中した執筆、開発、レビュー、完全なワークスペースを簡単に切り替えられます。</p><p>iOS の透明なステータスバーとナビゲーション面も、既存のエディタやプレビューのレイアウトを変えずに復元しました。</p></div></div>
-      <div class="markdown-feature-points" aria-label="v1.2.1 の機能"><div class="markdown-feature-point"><strong>プラットフォーム最適化ツールバー</strong><span>macOS、iPadOS、iOS でコンパクトかつ一貫した操作。</span></div><div class="markdown-feature-point"><strong>5つのワークスペースプリセット</strong><span>標準、集中、開発者、レビュー、完全。</span></div><div class="markdown-feature-point"><strong>分かりやすいカスタマイズ</strong><span>設定からツールバーとプロジェクト操作を構成できます。</span></div><div class="markdown-feature-point"><strong>安定した iOS サーフェス</strong><span>透明なステータスバーと既存のレイアウトを維持します。</span></div></div>
-    </section>
-
-    <section class="feature-band" id="release-1-2" aria-labelledby="release-1-2-title">
-      <div class="section-title">
-        <p class="eyebrow">v1.2.0 の新機能</p>
-        <h2 id="release-1-2-title">PDF とプロジェクトファイルを同じレビュー ワークフローに。</h2>
-        <p>v1.2.0 では、Neon の対象がソースファイルと Markdown だけでなくなりました。PDF と PNG をレスポンシブなプロジェクト概要に含め、PDF のハイライトと関連付けた Markdown ノートで、読んでいる文書のコンテキストを保てます。</p>
-        <p class="markdown-feature-cta"><a class="button" href="#get-neon">v2.5.1 をダウンロード</a></p>
-      </div>
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">PDF ノートとプロジェクトプレビュー</p>
-          <h2>読み、マークし、説明をソースのそばに残す。</h2>
-          <p>PDF の一節をハイライトし、Markdown ノートを添付して、後から同じレビューの続きに戻れます。プロジェクトカードで Markdown と PDF を確認しやすくし、重い画像は表示中のカードにだけ読み込みます。</p>
-          <p>iPhone と iPad では、タブをダブルタップして閉じても、未保存の変更に対する既存の確認は維持されます。</p>
-        </div>
-        <figure class="media-card"><a class="screenshot-link" href="../docs/images/release-v1-2-0-pdf-notes.png" aria-label="v1.2.0 の PDF プレビューとノートのスクリーンショットを開く"><img src="../docs/images/release-v1-2-0-pdf-notes.png" width="2279" height="1418" loading="lazy" decoding="async" alt="PDF プレビュー、ハイライト、ノート、Markdown ドキュメント、プロジェクトカードを表示する macOS 版 Neon Vision Editor"></a></figure>
-      </div>
-      <div class="markdown-feature-points" aria-label="v1.2.0 の機能">
-        <div class="markdown-feature-point"><strong>PDF ハイライト</strong><span>マークした箇所を文書と一緒に保持します。</span></div>
-        <div class="markdown-feature-point"><strong>関連付けた Markdown ノート</strong><span>ソース文書を失わずにコンテキストを記録できます。</span></div>
-        <div class="markdown-feature-point"><strong>PDF と PNG のカード</strong><span>混在するプロジェクトを一つの概要で確認できます。</span></div>
-        <div class="markdown-feature-point"><strong>必要なときだけ画像を読み込み</strong><span>大きなコレクションでもプレビュー中の応答性を保ちます。</span></div>
-      </div>
-    </section>
-
-    <section class="feature-band" id="markdown-cards" aria-labelledby="markdown-cards-title">
-      <div class="section-title">
-        <p class="eyebrow">v1.1 に収録</p>
-        <h2 id="markdown-cards-title">Markdownプロジェクトをひと目で確認。</h2>
-        <p>新しいMarkdownカードプレビューは、ドキュメントのフォルダを見やすい概要に変えます。開く前にタイトル、パス、抜粋、ファイルサイズ、見出し数、ステータスを確認できます。</p>
-        <p class="markdown-feature-cta"><a class="button" href="#get-neon">Neon Vision Editorをダウンロード</a></p>
-      </div>
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">Markdownカードプレビュー</p>
-          <h2>プレビューの隣にプロジェクト概要を表示。</h2>
-          <p>プロジェクトが1つの文書を超えても、カードパネルで周囲の文脈を保てます。グリッドまたはリストを選び、Markdownプレビューの横に配置し、カードを選択して既存のエディタタブを開きます。</p>
-          <p>カードは軽量で確認しやすく、制限された抜粋、見出し数、ローカル画像のサムネイル、明確なステータス表示で、別のエディタを開かずに目的のファイルを見つけられます。</p>
-        </div>
-        <div class="markdown-card-gallery" aria-label="Markdownカードプレビューのスクリーンショット">
-          <figure class="media-card"><a class="screenshot-link" href="../docs/images/markdown-project-preview-macos.png" aria-label="macOS版Markdownカードプレビューの全画面スクリーンショットを開く"><img src="../docs/images/markdown-project-preview-macos.png" width="4832" height="2800" loading="lazy" decoding="async" alt="Neon Vision EditorのmacOS画面で、エディタとレンダリングプレビューの横にMarkdownプロジェクトカードを表示"></a><figcaption><strong>デスクトップ概要</strong><span>エディタ、レンダリングプレビュー、Markdownプロジェクトカードを同じ作業空間に表示。</span></figcaption></figure>
-          <figure class="media-card"><a class="screenshot-link" href="../docs/images/markdown-project-preview-iphone.png" aria-label="iPhone版Markdownカードプレビューの全画面スクリーンショットを開く"><img class="mobile-card-shot" src="../docs/images/markdown-project-preview-iphone.png" width="710" height="2462" loading="lazy" decoding="async" alt="Neon Vision EditorのiPhone画面でMarkdownプロジェクトカードを縦に表示"></a><figcaption><strong>コンパクトなカードリスト</strong><span>小さな画面向けの、集中しやすくタッチ操作に適した概要。</span></figcaption></figure>
-        </div>
-      </div>
-      <div class="markdown-feature-points" aria-label="Markdownカードプレビューの機能">
-        <div class="markdown-feature-point"><strong>グリッドまたはリスト</strong><span>作業スペースに合うレイアウトを選択。</span></div>
-        <div class="markdown-feature-point"><strong>ライブステータス</strong><span>準備状態と文書の詳細をひと目で確認。</span></div>
-        <div class="markdown-feature-point"><strong>画像サムネイル</strong><span>開く前に視覚的な文書を見分けられます。</span></div>
-        <div class="markdown-feature-point"><strong>プレビュー選択</strong><span>カードに集中し、現在のワークフローを維持。</span></div>
       </div>
     </section>
 
@@ -1908,19 +1937,17 @@
           <h2 id="mobile-editor-title">どの画面でも集中できるエディタ。</h2>
           <p>iPadとiPhoneでも同じ文書ワークフローを保ちながら、各デバイスに合わせたタッチ操作とレイアウトを使えます。</p>
         </div></div>
-        <div class="platform-gallery" aria-label="Neon Vision Editor on iPad and iPhone">
-        <figure class="media-card platform-shot">
-          <a class="screenshot-link" href="../docs/images/ipad-editor-dark.png" aria-label="Open the full-size iPad editor screenshot">
-            <img src="../docs/images/ipad-editor-dark.png" width="3874" height="3874" loading="lazy" decoding="async" alt="Neon Vision Editor editing a syntax-highlighted Swift file on iPad in dark mode">
-          </a>
-          <figcaption><strong>iPad</strong><span>タッチ操作を文書の近くに保つ完全な編集ワークスペース。</span></figcaption>
-        </figure>
-        <figure class="media-card platform-shot iphone-shot">
-          <a class="screenshot-link" href="../docs/images/iphone-editor-dark.png" aria-label="Open the full-size dark-mode iPhone editor screenshot">
-            <img src="../docs/images/iphone-editor-dark.png" width="1862" height="3272" loading="lazy" decoding="async" alt="Neon Vision Editor editing a syntax-highlighted Swift file on iPhone in dark mode">
-          </a>
-          <figcaption><strong>iPhone</strong><span>タッチ操作を文書の近くに保つ集中編集ワークスペース。</span></figcaption>
-        </figure>
+        <div class="platform-gallery framed-gallery" aria-label="Neon Vision Editor on iPad and iPhone">
+        <figure class="framed-shot"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-ipad-markdown-520.avif 520w, ../docs/media/nve-ipad-markdown-900.avif 900w" sizes="(max-width: 760px) 70vw, 420px">
+  <source type="image/webp" srcset="../docs/media/nve-ipad-markdown-520.webp 520w, ../docs/media/nve-ipad-markdown-900.webp 900w" sizes="(max-width: 760px) 70vw, 420px">
+  <img src="../docs/media/nve-ipad-markdown-520.webp" width="520" height="670" loading="lazy" decoding="async" alt="iPad で Markdown ソースとプレビューを並べて表示">
+</picture><figcaption><strong>iPad</strong></figcaption></figure>
+        <figure class="framed-shot iphone-framed"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-iphone-code-360.avif 360w, ../docs/media/nve-iphone-code-640.avif 640w" sizes="(max-width: 760px) 50vw, 240px">
+  <source type="image/webp" srcset="../docs/media/nve-iphone-code-360.webp 360w, ../docs/media/nve-iphone-code-640.webp 640w" sizes="(max-width: 760px) 50vw, 240px">
+  <img src="../docs/media/nve-iphone-code-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="iPhone でシンタックスハイライトされたコード">
+</picture><figcaption><strong>iPhone</strong></figcaption></figure>
         </div>
       </section>
     </section>

@@ -272,6 +272,14 @@
       font-weight: 730;
       text-decoration: none;
     }
+    .button.coffee-button {
+      gap: 0.45em;
+      background: #ffdd00;
+      color: #111827;
+      box-shadow: 0 10px 20px rgba(227, 174, 0, 0.22);
+    }
+    .button.coffee-button:hover { background: #f5d000; color: #111827; }
+    .support-intro .coffee-button { margin-top: 22px; }
     .hero-release-link:hover { color: var(--blue-strong); }
     .language-switch {
       color: var(--muted);
@@ -1319,6 +1327,65 @@
       }
       .support-card:hover { transform: none; }
     }
+
+    .showcase { margin-top: 108px; scroll-margin-top: 88px; }
+    .showcase-item {
+      display: grid;
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+      margin-top: 72px;
+    }
+    .showcase-item.reverse { grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr); }
+    .showcase-item.reverse .showcase-copy { order: 2; }
+    .showcase-item.is-new {
+      margin-top: 40px;
+      padding: clamp(20px, 4vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--paper-solid), var(--soft-blue));
+      box-shadow: var(--shadow);
+    }
+    .showcase-copy h3 { margin: 0 0 14px; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.06; letter-spacing: -0.045em; }
+    .showcase-copy p:last-child { margin-bottom: 0; color: var(--muted); font-size: 1.02rem; }
+    .new-badge {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .showcase-shots { display: flex; align-items: flex-end; min-width: 0; }
+    .showcase-shots figure { margin: 0; min-width: 0; }
+    .showcase-shots img, .framed-shot img { display: block; width: 100%; height: auto; }
+    .shot-main { flex: 1 1 auto; }
+    .shot-side { flex: 0 0 22%; margin-left: -9%; position: relative; }
+    .shot-side.shot-ipad { flex-basis: 32%; margin-left: -12%; }
+    .feature-summary { margin-top: 108px; scroll-margin-top: 88px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .summary-card {
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--paper-solid) 80%, transparent);
+    }
+    .summary-card h3 { margin: 0 0 10px; font-size: 1rem; letter-spacing: -0.02em; }
+    .summary-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+    .summary-card li + li { margin-top: 5px; }
+    .framed-gallery { grid-template-columns: minmax(0, 420px) minmax(0, 240px); align-items: end; }
+    .framed-shot { margin: 0; text-align: center; }
+    .framed-shot figcaption { margin-top: 10px; color: var(--muted); font-size: 0.9rem; }
+    .framed-shot figcaption strong { color: var(--ink); }
+    @media (max-width: 1040px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .showcase, .feature-summary { margin-top: 76px; }
+      .showcase-item, .showcase-item.reverse { grid-template-columns: 1fr; margin-top: 52px; }
+      .showcase-item.reverse .showcase-copy { order: initial; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .framed-gallery { grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr); }
+    }
   </style>
 </head>
 <body>
@@ -1331,8 +1398,9 @@
     <nav aria-label="Primary navigation">
       <a href="#get-neon">获取 Neon</a>
       <a href="../changelog.html">Changelog</a>
-      <a href="#workflows">Workflows</a>
-      <a href="#ai-assistant">AI 助手</a>
+      <a href="#features">功能</a>
+      <a href="../history.html">历史</a>
+      <a href="../guide/">用户指南</a>
       <a href="#platforms">平台</a>
       <a href="#help">帮助</a>
       <a href="https://github.com/h3pdesign/Neon-Vision-Editor">GitHub</a>
@@ -1358,8 +1426,9 @@
   <nav class="mobile-section-nav" aria-label="Page sections">
     <a href="#get-neon">获取 Neon</a>
     <a href="../changelog.html">Changelog</a>
-    <a href="#workflows">Workflows</a>
-    <a href="#ai-assistant">AI 助手</a>
+    <a href="#features">功能</a>
+    <a href="../history.html">历史</a>
+    <a href="../guide/">用户指南</a>
     <a href="#platforms">平台</a>
     <a href="#help">帮助</a>
     <a href="#support">支持</a>
@@ -1374,6 +1443,7 @@
         <div class="hero-actions">
           <a class="button release-download-button" data-release-asset="Neon.Vision.Editor.app.dmg" href="https://github.com/h3pdesign/Neon-Vision-Editor/releases/download/v2.5.1/Neon.Vision.Editor.app.dmg">下载 Mac 版 <span class="sr-only">版本 </span><span data-latest-version>v2.5.1</span></a>
           <a class="button secondary" href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965">在 App Store 中查看</a>
+          <a class="button coffee-button" href="https://buymeacoffee.com/h3pdesign"><span aria-hidden="true">☕</span> Buy me a coffee</a>
           <a class="hero-release-link" href="#release-timeline">新功能 <span data-latest-version>v2.5.1</span><span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -1533,6 +1603,176 @@
       </div>
     </section>
 
+    <section class="showcase" id="features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">主要功能</p>
+          <h2 id="features-title">Neon 的全部能力，就在你使用的设备上。</h2>
+          <p>来自 v2.5.1 在 Mac、iPad 和 iPhone 上的最新截图。最新功能排在最前面。</p>
+        </div>
+      </div>
+      <article class="showcase-item is-new">
+        <div class="showcase-copy">
+          <p class="story-tag"><span class="new-badge">v2.5 新功能</span> Markdown 预览</p>
+          <h3>像 GitHub 一样渲染的 Markdown。</h3>
+          <p>预览使用 Apple 的 swift-markdown 解析器。嵌套列表、引用、表格、脚注、GitHub 提示框和 YAML 前置元数据都像在 GitHub 上一样显示。标题链接会滚动到对应位置，本地 Markdown 文件链接会在标签页中打开，预览还可以导出为 HTML。</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-markdown-960.avif 960w, ../docs/media/nve-mac-markdown-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-markdown-960.webp 960w, ../docs/media/nve-mac-markdown-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-markdown-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Mac 上带有 GitHub 提示框和清单的 Markdown 文档及其渲染预览">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-iphone-markdown-360.avif 360w, ../docs/media/nve-iphone-markdown-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="../docs/media/nve-iphone-markdown-360.webp 360w, ../docs/media/nve-iphone-markdown-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="../docs/media/nve-iphone-markdown-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="iPhone 上的 Markdown 预览">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">实时预览</p>
+          <h3>源代码与渲染结果并排显示。</h3>
+          <p>在正在编辑的文件旁预览 Markdown、HTML、SVG、PDF 和 PNG。在 Mac 和 iPad 上预览位于源代码旁边；在 iPhone 上则以专注的阅读视图打开。Markdown 可导出为 HTML 或分页 PDF。</p>
+        </div>
+        <div class="showcase-shots has-ipad">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-preview-960.avif 960w, ../docs/media/nve-mac-preview-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-preview-960.webp 960w, ../docs/media/nve-mac-preview-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-preview-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Mac 上的 Markdown 源代码和完整预览">
+</picture></figure>
+          <figure class="shot-side shot-ipad"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-ipad-preview-520.avif 520w, ../docs/media/nve-ipad-preview-900.avif 900w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="../docs/media/nve-ipad-preview-520.webp 520w, ../docs/media/nve-ipad-preview-900.webp 900w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="../docs/media/nve-ipad-preview-520.webp" width="520" height="670" loading="lazy" decoding="async" alt="iPad 上的 Markdown 源代码和预览">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item">
+        <div class="showcase-copy">
+          <p class="story-tag">项目预览</p>
+          <h3>一眼纵览整个项目。</h3>
+          <p>Markdown 和 PDF 卡片显示文件夹中每个文档的标题、摘要、标题数量和缩略图。已打开的标签页会高亮显示，选择卡片即可在编辑器中打开对应文件。</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-cards-960.avif 960w, ../docs/media/nve-mac-cards-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-cards-960.webp 960w, ../docs/media/nve-mac-cards-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-cards-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Mac 上编辑器旁的项目预览卡片">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-iphone-cards-360.avif 360w, ../docs/media/nve-iphone-cards-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="../docs/media/nve-iphone-cards-360.webp 360w, ../docs/media/nve-iphone-cards-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="../docs/media/nve-iphone-cards-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="iPhone 上的项目预览卡片">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">导航</p>
+          <h3>在长文档中轻松定位。</h3>
+          <p>大纲列出所有标题，书签带你回到标记的行，快速打开（Command-P）和文件内搜索可以访问项目中的任何文件，并遵循 .gitignore。</p>
+        </div>
+        <div class="showcase-shots">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-outline-960.avif 960w, ../docs/media/nve-mac-outline-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-outline-960.webp 960w, ../docs/media/nve-mac-outline-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-outline-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Mac 上长 Markdown 文件旁的文档大纲">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item">
+        <div class="showcase-copy">
+          <p class="story-tag">代码编辑</p>
+          <h3>适合代码和大文件的快速编辑器。</h3>
+          <p>在每个主题中都清晰可读的语法高亮、基于词表和文本替换的补全、行命令、多重选择，以及支持正则表达式的查找和替换。最大 100 MB 的文件可以安全地以部分视图打开。</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-code-960.avif 960w, ../docs/media/nve-mac-code-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-code-960.webp 960w, ../docs/media/nve-mac-code-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-code-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Mac 上带语法高亮的 Swift 代码">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-iphone-code-360.avif 360w, ../docs/media/nve-iphone-code-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="../docs/media/nve-iphone-code-360.webp 360w, ../docs/media/nve-iphone-code-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="../docs/media/nve-iphone-code-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="iPhone 上带语法高亮的 Swift 代码">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">终端与运行控制台</p>
+          <h3>在代码旁运行脚本并使用 Shell。</h3>
+          <p>使用 Command-R 运行当前脚本并在控制台中查看输出，或在项目侧边栏中打开沙盒终端。Git 更改、历史和差异也在同一个侧边栏中。</p>
+        </div>
+        <div class="showcase-shots">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-mac-script-960.avif 960w, ../docs/media/nve-mac-script-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="../docs/media/nve-mac-script-960.webp 960w, ../docs/media/nve-mac-script-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="../docs/media/nve-mac-script-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Mac 上编辑器下方显示脚本输出的运行控制台">
+</picture></figure>
+        </div>
+      </article>
+    </section>
+
+    <section class="feature-summary" id="feature-summary" aria-labelledby="feature-summary-title">
+      <div class="section-title">
+        <p class="eyebrow">功能概览</p>
+        <h2 id="feature-summary-title">所有功能一览。</h2>
+        <p><a href="../guide/">用户指南</a>详细介绍了每项功能。</p>
+      </div>
+      <div class="summary-grid">
+        <article class="summary-card">
+          <h3>编辑</h3>
+          <ul>
+            <li>重新打开和重命名标签页</li>
+            <li>最大 100 MB 的大文件</li>
+            <li>每个主题都清晰的语法高亮</li>
+            <li>词表和文本替换补全</li>
+            <li>行命令：注释、移动、排序、合并</li>
+            <li>正则表达式查找和替换</li>
+            <li>书签和多重选择</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>Markdown</h3>
+          <ul>
+            <li>GitHub 风格预览</li>
+            <li>格式化表格并以表格粘贴</li>
+            <li>将富文本粘贴为 Markdown</li>
+            <li>Markdown 和 PDF 项目卡片</li>
+            <li>导出为 HTML 或分页 PDF</li>
+            <li>Markdown 文件的快速查看</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>项目与工具</h3>
+          <ul>
+            <li>快速打开（Command-P）</li>
+            <li>项目侧边栏：文件、搜索、Git、终端</li>
+            <li>遵循 .gitignore 的文件内搜索</li>
+            <li>Git 历史、更改和差异</li>
+            <li>比较文件和文件夹</li>
+            <li>脚本运行控制台（Command-R）</li>
+            <li>需明确保存的远程会话</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>平台、AI 与隐私</h3>
+          <ul>
+            <li>macOS、iOS、iPadOS 和 visionOS</li>
+            <li>Markdown、HTML、SVG、PDF 和 PNG 预览</li>
+            <li>上下文明确的 AI 聊天</li>
+            <li>30 个主题及自定义主题</li>
+            <li>共享文件安全地刷新已打开的标签页</li>
+            <li>无遥测</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
     <section class="developer-note" aria-labelledby="developer-note-title">
       <div>
         <p class="eyebrow">由 h3p 开发</p>
@@ -1547,208 +1787,6 @@
         <p>不过，我个人最满意的功能是共享文件同步。</p>
         <p>如果文档位于 iCloud Drive、网络文件夹，或在其他应用中打开同一文件，编辑器可能错过外部更改，甚至覆盖眼前的工作。</p>
         <p>Neon 会监视打开文档的外部更新。文件在其他位置更改且当前标签页干净时，它会原地刷新，并保留光标、选择、滚动位置和当前预览源。</p>
-      </div>
-    </section>
-
-    <section class="feature-band" id="large-document-editor" aria-labelledby="large-document-editor-title">
-      <div class="editor-core-hero"><div class="section-title"><p class="eyebrow">v1.4.0 新功能</p><h2 id="large-document-editor-title">大型文档无需一次性加载全部内容，也能保持流畅响应。</h2><p>Neon 的 macOS 编辑器现在直接基于磁盘中的文件工作，并在正在编辑的位置周围保留一个有界的虚拟视口。这样无需在每次编辑时重建完整文档缓冲区，同时保留正常的编辑流程。</p><p class="markdown-feature-cta"><a class="button" href="#get-neon">下载 v2.5.1</a></p></div><figure class="media-card editor-core-shot"><img src="../docs/images/release-v1-4-1-editor-core.png" width="1499" height="1215" loading="lazy" decoding="async" alt="带行号、标签页和紧凑工具栏控件的 macOS 版 Neon Vision Editor v1.4.1"></figure></div>
-      <div class="story"><div class="story-copy"><p class="story-tag">基于文件的编辑器架构</p><h2>无需重建整篇文档，也能编辑、滚动、选择和保存。</h2><p>虚拟视口会跟随滚动位置，并在替换活动窗口时保留光标和选区。语法处理和行布局仅限于可见范围。</p><p>编码、换行符、外部更改处理和原子保存仍属于同一文件工作流。100 MB 及以上的文件会作为清晰标记的只读部分预览打开，便于安全检查。</p></div></div>
-      <div class="markdown-feature-points" aria-label="大型文档编辑功能"><div class="markdown-feature-point"><strong>有界视口</strong><span>浏览大型文件时，只有当前编辑窗口保持活动。</span></div><div class="markdown-feature-point"><strong>优先处理可见内容</strong><span>行布局和语法着色聚焦于屏幕上的内容。</span></div><div class="markdown-feature-point"><strong>安全文件工作流</strong><span>保留选区、编码、换行符、外部更改和原子保存。</span></div><div class="markdown-feature-point"><strong>部分预览保护</strong><span>100 MB 及以上的文件可安全检查，无需超大编辑器缓冲区。</span></div></div>
-    </section>
-
-    <section class="intro" id="workflows" aria-labelledby="workflow-title">
-      <div>
-        <p class="eyebrow">日常编辑器</p>
-        <h2 id="workflow-title">从眼前的文件开始。</h2>
-        <p>笔记会变成文档，快速 HTML 编辑需要渲染检查，共享文件会在其他设备上变化。Neon 为这些时刻而设计，不会把工作变成 IDE 项目。</p>
-      </div>
-      <div class="workflow-grid">
-        <article class="workflow-card">
-          <span>01</span>
-          <h3>可审阅的 Markdown</h3>
-          <p>在保留原文控制权的同时，将无结构文本转换为 Markdown 提案。</p>
-        </article>
-        <article class="workflow-card">
-          <span>02</span>
-          <h3>完整源代码预览</h3>
-          <p>无需切换应用，让 Markdown、HTML 和 SVG 源码靠近渲染结果。</p>
-        </article>
-        <article class="workflow-card">
-          <span>03</span>
-          <h3>安全的共享文件</h3>
-          <p>从 iCloud Drive、网络文件夹或其他应用刷新干净文档，不替换未保存的工作。</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="feature-band" aria-labelledby="con版本-title">
-      <div class="section-title">
-        <p class="eyebrow">从粗略笔记到有用结构</p>
-        <h2 id="con版本-title">Make Markdown a proposal, not a destructive rewrite.</h2>
-        <p>复制的笔记、旧文档或草稿通常已有所需结构。Neon 将其转换为可审阅的 Markdown 草稿，不会悄悄更改源码。</p>
-      </div>
-
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">Plain text → Markdown</p>
-          <h2>由作者保留决定权。</h2>
-          <p>在支持的 Mac 上可使用 Apple Intelligence 或已配置的服务商。结果始终是提案，你可先审阅标题、列表和格式再决定。</p>
-          <p>取消、清晰的不可用状态和安全超时都是工作流的一部分。</p>
-        </div>
-        <figure class="media-card tight">
-          <a class="screenshot-link" href="../docs/images/profile-neon-editor-light.png" aria-label="Open the full-size light-theme editor screenshot">
-            <picture>
-              <source type="image/avif" srcset="../docs/media/neon-editor-800.avif 800w, ../docs/media/neon-editor-1400.avif 1400w" sizes="(max-width: 760px) 320px, 430px">
-              <source type="image/webp" srcset="../docs/media/neon-editor-800.webp 800w, ../docs/media/neon-editor-1400.webp 1400w" sizes="(max-width: 760px) 320px, 430px">
-              <img
-                src="../docs/media/neon-editor-800.webp"
-                width="800"
-                height="649"
-                loading="lazy"
-                decoding="async"
-                alt="Neon Vision Editor editing a syntax-highlighted source file in the light theme">
-            </picture>
-          </a>
-        </figure>
-      </div>
-    </section>
-
-    <section class="ai-section" id="ai-assistant" aria-labelledby="ai-assistant-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">1.0.2 版本新增</p>
-          <h2 id="ai-assistant-title">内置于编辑器的专注型 AI 助手。</h2>
-          <p>无需离开 Neon，即可询问当前文件、项目结构或选中片段。回答保存在可审阅的对话中，Markdown 格式和语法高亮代码保持易读。</p>
-        </div>
-      </div>
-      <div class="ai-gallery" aria-label="AI 助手 screenshots">
-        <figure class="media-card ai-shot">
-          <a class="screenshot-link" href="../docs/images/ai-assistant-iphone.png" aria-label="Open the full-size iPhone AI 助手 screenshot">
-            <img src="../docs/images/ai-assistant-iphone.png" width="910" height="2467" loading="lazy" decoding="async" alt="Neon Vision Editor AI 助手 on iPhone showing saved chats, Markdown responses, and code blocks">
-          </a>
-          <figcaption><strong>Ask, review, keep going.</strong><span>保存的聊天方便返回早期回答或开始新对话。</span></figcaption>
-        </figure>
-        <figure class="media-card ai-shot">
-          <a class="screenshot-link" href="../docs/images/ai-assistant-macos.png" aria-label="Open the full-size macOS AI 助手 screenshot">
-            <img src="../docs/images/ai-assistant-macos.png" width="1800" height="1127" loading="lazy" decoding="async" alt="Neon Vision Editor on macOS with editor, Markdown preview, project sidebar, and AI 助手 visible together">
-          </a>
-          <figcaption><strong>Context without clutter.</strong><span>在一个原生工作区中同时查看编辑器、预览、项目工具和 AI 助手。</span></figcaption>
-        </figure>
-      </div>
-      <div class="ai-points" aria-label="AI 助手 capabilities">
-        <div class="ai-point"><strong>Markdown-first answers</strong><span>标题、列表、行内代码和换行代码块保持结构清晰、易读。</span></div>
-        <div class="ai-point"><strong>Explicit context</strong><span>发送前选择选区、当前文件、项目结构或无文档上下文。</span></div>
-        <div class="ai-point"><strong>Private by default</strong><span>AI 请求为可选功能，凭据保留在现有安全存储流程中。</span></div>
-      </div>
-    </section>
-
-    <section class="story" id="sync" aria-labelledby="sync-title">
-      <div class="media-card">
-        <a class="screenshot-link" href="../docs/images/profile-neon-workspace.png" aria-label="Open the full-size shared-file sync workspace screenshot">
-          <picture>
-            <source type="image/avif" srcset="../docs/media/neon-workspace-900.avif 900w, ../docs/media/neon-workspace-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <source type="image/webp" srcset="../docs/media/neon-workspace-900.webp 900w, ../docs/media/neon-workspace-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <img
-              src="../docs/media/neon-workspace-900.webp"
-              width="900"
-              height="578"
-              loading="lazy"
-              decoding="async"
-              alt="Neon Vision Editor on macOS with syntax highlighting, minimap, and project workspace">
-          </picture>
-        </a>
-      </div>
-      <div class="story-copy">
-        <p class="story-tag">Shared-file sync</p>
-        <h2 id="sync-title">外部更改应安全刷新，而不是覆盖工作。</h2>
-        <p>iCloud Drive、网络文件夹或其他应用中的文档可能在打开时发生变化。Neon 会监视这些变化并原地刷新干净标签页，无需关闭再重新打开文件。</p>
-        <p>它会保留光标、选择、源码视口和预览源。存在未保存编辑时，Neon 不会替换缓冲区，现有的审阅选择仍由你决定。</p>
-        <div class="sync-flow" aria-label="Shared-file sync behavior">
-          <div class="sync-step"><strong>1</strong><p><b>Clean tab:</b> refresh the updated file in place.</p></div>
-          <div class="sync-step"><strong>2</strong><p><b>Unsaved changes:</b> keep the local 版本 protected.</p></div>
-          <div class="sync-step"><strong>3</strong><p><b>Review deliberately:</b> choose Keep Local, Reload from Disk, or Compare.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="story reverse" aria-labelledby="preview-title">
-      <div class="story-copy">
-        <p class="story-tag">源码与渲染结果</p>
-        <h2 id="preview-title">在编辑位置预览 Markdown、HTML 和 SVG。</h2>
-        <p>Markdown 在 Neon 中不是事后功能。在 Mac 和 iPad 上，完整预览可置于源码旁；在 iPhone 上会打开专注阅读视图。</p>
-        <p>HTML 和 SVG 预览遵循同一理念：编辑源码并查看输出，无需离开文件工作流。</p>
-      </div>
-      <figure class="media-card">
-        <a class="screenshot-link" href="../docs/images/profile-neon-markdown-preview.png" aria-label="Open the full-size Markdown preview screenshot">
-          <picture>
-            <source type="image/avif" srcset="../docs/media/neon-preview-900.avif 900w, ../docs/media/neon-preview-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <source type="image/webp" srcset="../docs/media/neon-preview-900.webp 900w, ../docs/media/neon-preview-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <img
-              src="../docs/media/neon-preview-900.webp"
-              width="900"
-              height="578"
-              loading="lazy"
-              decoding="async"
-              alt="Neon Vision Editor showing Markdown source beside a full rendered preview and project workspace">
-          </picture>
-        </a>
-      </figure>
-    </section>
-
-    <section class="feature-band" id="release-1-2-1" aria-labelledby="release-1-2-1-title">
-      <div class="toolbar-presets-hero"><div class="section-title"><p class="eyebrow">v1.2.1 新功能</p><h2 id="release-1-2-1-title">为每台 Apple 设备提供更清晰的工具栏。</h2><p>1.2.1 版为 macOS、iPadOS 和 iOS 加入了针对平台优化的工具栏预设，提供紧凑的图标和一致的控制项。你可在“设置”中配置标准、专注、开发、审阅或完整工作流，同时 iOS 保留透明状态栏布局。</p><p class="markdown-feature-cta"><a class="button" href="#get-neon">下载 v2.5.1</a></p></div><figure class="media-card"><a class="screenshot-link" href="../docs/images/release-v1-4-1-toolbar-presets.png" aria-label="打开 v1.4.1 工具栏预设截图"><img src="../docs/images/release-v1-4-1-toolbar-presets.png" width="2024" height="1874" loading="lazy" decoding="async" alt="Neon Vision Editor 中的工具栏预设"></a></figure></div>
-      <div class="story"><div class="story-copy"><p class="story-tag">工具栏预设与布局稳定性</p><h2>选择需要的工具，同时保留当前文档。</h2><p>紧凑标签让 macOS 和 iPadOS 工具栏更易阅读；在空间有限的 iPhone 上，工具栏优先使用图标。预设让你可以在日常编辑、专注写作、开发、审阅和完整工作区之间快速切换。</p><p>此版本还恢复了 iOS 透明的状态栏和导航表面组合，同时不改变现有的编辑器和预览布局。</p></div></div>
-      <div class="markdown-feature-points" aria-label="v1.2.1 功能"><div class="markdown-feature-point"><strong>平台优化工具栏</strong><span>为 macOS、iPadOS 和 iOS 提供紧凑且一致的控件。</span></div><div class="markdown-feature-point"><strong>五种工作区预设</strong><span>标准、专注、开发者、审阅和完整。</span></div><div class="markdown-feature-point"><strong>更清晰的自定义</strong><span>在设置中配置工具栏和项目侧栏操作。</span></div><div class="markdown-feature-point"><strong>稳定的 iOS 表面</strong><span>保留透明状态栏组合和现有布局。</span></div></div>
-    </section>
-
-    <section class="feature-band" id="release-1-2" aria-labelledby="release-1-2-title">
-      <div class="section-title">
-        <p class="eyebrow">v1.2.0 新功能</p>
-        <h2 id="release-1-2-title">将 PDF 与项目文件纳入同一套审阅工作流。</h2>
-        <p>v1.2.0 将 Neon 的范围从源文件和 Markdown 扩展到更多项目内容。PDF 和 PNG 现在可以加入响应式项目概览，PDF 高亮与关联的 Markdown 笔记则让研究内容始终连接到正在阅读的文档。</p>
-        <p class="markdown-feature-cta"><a class="button" href="#get-neon">下载 v2.5.1</a></p>
-      </div>
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">PDF 笔记与项目预览</p>
-          <h2>阅读、标记，并把说明留在源文件旁边。</h2>
-          <p>在 PDF 中高亮一段内容，添加 Markdown 笔记，之后随时回到同一审阅上下文。项目卡片让 Markdown 和 PDF 文档更容易浏览，同时只为可见卡片加载高成本的缩略图。</p>
-          <p>在 iPhone 和 iPad 上，双击标签即可关闭，同时保留现有的未保存更改确认。</p>
-        </div>
-        <figure class="media-card"><a class="screenshot-link" href="../docs/images/release-v1-2-0-pdf-notes.png" aria-label="打开 v1.2.0 PDF 预览和笔记的完整截图"><img src="../docs/images/release-v1-2-0-pdf-notes.png" width="2279" height="1418" loading="lazy" decoding="async" alt="macOS 版 Neon Vision Editor 显示 PDF 预览、高亮、笔记、Markdown 文档和项目卡片"></a></figure>
-      </div>
-      <div class="markdown-feature-points" aria-label="v1.2.0 功能">
-        <div class="markdown-feature-point"><strong>PDF 高亮</strong><span>让标记的段落与文档一起保留。</span></div>
-        <div class="markdown-feature-point"><strong>关联 Markdown 笔记</strong><span>记录上下文，同时保留源文档。</span></div>
-        <div class="markdown-feature-point"><strong>PDF 与 PNG 卡片</strong><span>在一个响应式概览中浏览混合项目。</span></div>
-        <div class="markdown-feature-point"><strong>按需加载缩略图</strong><span>预览大型集合时保持流畅响应。</span></div>
-      </div>
-    </section>
-
-    <section class="feature-band" id="markdown-cards" aria-labelledby="markdown-cards-title">
-      <div class="section-title">
-        <p class="eyebrow">v1.1 已包含</p>
-        <h2 id="markdown-cards-title">一眼查看你的 Markdown 项目。</h2>
-        <p>全新的 Markdown 卡片预览会把文档文件夹整理成清晰的概览。打开文件前即可查看标题、路径、摘要、文件大小、标题数量和状态。</p>
-        <p class="markdown-feature-cta"><a class="button" href="#get-neon">下载 Neon Vision Editor</a></p>
-      </div>
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">Markdown 卡片预览</p>
-          <h2>在预览旁查看项目概览。</h2>
-          <p>项目不再只有一个文档时，卡片面板可以保留周围上下文。选择网格或列表，将它放在 Markdown 预览旁，然后选择卡片以打开现有编辑器标签页。</p>
-          <p>卡片保持轻量且便于检查：有限长度的摘要、标题数量、本地图片缩略图和清晰的文字状态，帮助你找到正确文件，无需打开第二个编辑器。</p>
-        </div>
-        <div class="markdown-card-gallery" aria-label="Markdown 卡片预览截图">
-          <figure class="media-card"><a class="screenshot-link" href="../docs/images/markdown-project-preview-macos.png" aria-label="打开 macOS Markdown 卡片预览完整截图"><img src="../docs/images/markdown-project-preview-macos.png" width="4832" height="2800" loading="lazy" decoding="async" alt="Neon Vision Editor macOS 界面，在编辑器和渲染预览旁显示 Markdown 项目卡片"></a><figcaption><strong>桌面概览</strong><span>在同一个原生工作区中查看编辑器、渲染预览和 Markdown 项目卡片。</span></figcaption></figure>
-          <figure class="media-card"><a class="screenshot-link" href="../docs/images/markdown-project-preview-iphone.png" aria-label="打开 iPhone Markdown 卡片预览完整截图"><img class="mobile-card-shot" src="../docs/images/markdown-project-preview-iphone.png" width="710" height="2462" loading="lazy" decoding="async" alt="Neon Vision Editor iPhone 界面，以堆叠列表显示 Markdown 项目卡片"></a><figcaption><strong>紧凑卡片列表</strong><span>适合小屏幕的专注、触控友好概览。</span></figcaption></figure>
-        </div>
-      </div>
-      <div class="markdown-feature-points" aria-label="Markdown 卡片预览功能">
-        <div class="markdown-feature-point"><strong>网格或列表</strong><span>选择适合工作区的布局。</span></div>
-        <div class="markdown-feature-point"><strong>实时状态</strong><span>一眼查看就绪状态和文档详情。</span></div>
-        <div class="markdown-feature-point"><strong>图片缩略图</strong><span>打开前即可识别可视化文档。</span></div>
-        <div class="markdown-feature-point"><strong>预览选择</strong><span>聚焦卡片并保持当前工作流。</span></div>
       </div>
     </section>
 
@@ -1899,19 +1937,17 @@
           <h2 id="mobile-editor-title">在每块屏幕上专注编辑。</h2>
           <p>在 iPad 和 iPhone 上保留相同的文档工作流，并使用适配设备的触控控件和专注布局。</p>
         </div></div>
-        <div class="platform-gallery" aria-label="Neon Vision Editor on iPad and iPhone">
-        <figure class="media-card platform-shot">
-          <a class="screenshot-link" href="../docs/images/ipad-editor-dark.png" aria-label="Open the full-size iPad editor screenshot">
-            <img src="../docs/images/ipad-editor-dark.png" width="3874" height="3874" loading="lazy" decoding="async" alt="Neon Vision Editor editing a syntax-highlighted Swift file on iPad in dark mode">
-          </a>
-          <figcaption><strong>iPad</strong><span>让触控控制靠近文档的完整编辑工作区。</span></figcaption>
-        </figure>
-        <figure class="media-card platform-shot iphone-shot">
-          <a class="screenshot-link" href="../docs/images/iphone-editor-dark.png" aria-label="Open the full-size dark-mode iPhone editor screenshot">
-            <img src="../docs/images/iphone-editor-dark.png" width="1862" height="3272" loading="lazy" decoding="async" alt="Neon Vision Editor editing a syntax-highlighted Swift file on iPhone in dark mode">
-          </a>
-          <figcaption><strong>iPhone</strong><span>让触控控制靠近文档的专注编辑工作区。</span></figcaption>
-        </figure>
+        <div class="platform-gallery framed-gallery" aria-label="Neon Vision Editor on iPad and iPhone">
+        <figure class="framed-shot"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-ipad-markdown-520.avif 520w, ../docs/media/nve-ipad-markdown-900.avif 900w" sizes="(max-width: 760px) 70vw, 420px">
+  <source type="image/webp" srcset="../docs/media/nve-ipad-markdown-520.webp 520w, ../docs/media/nve-ipad-markdown-900.webp 900w" sizes="(max-width: 760px) 70vw, 420px">
+  <img src="../docs/media/nve-ipad-markdown-520.webp" width="520" height="670" loading="lazy" decoding="async" alt="iPad 上并排显示的 Markdown 源代码和预览">
+</picture><figcaption><strong>iPad</strong></figcaption></figure>
+        <figure class="framed-shot iphone-framed"><picture>
+  <source type="image/avif" srcset="../docs/media/nve-iphone-code-360.avif 360w, ../docs/media/nve-iphone-code-640.avif 640w" sizes="(max-width: 760px) 50vw, 240px">
+  <source type="image/webp" srcset="../docs/media/nve-iphone-code-360.webp 360w, ../docs/media/nve-iphone-code-640.webp 640w" sizes="(max-width: 760px) 50vw, 240px">
+  <img src="../docs/media/nve-iphone-code-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="iPhone 上带语法高亮的代码">
+</picture><figcaption><strong>iPhone</strong></figcaption></figure>
         </div>
       </section>
     </section>
@@ -1969,6 +2005,7 @@
         <div class="support-intro">
           <p>Neon Vision Editor 由独立开发。赞助有助于持续测试、文档、可靠发布，以及 macOS、iPhone、iPad 和 Apple Vision Pro 的后续工作。</p>
           <p>选择适合你的支持方式。所有贡献都是可选的，没有编辑器功能会因赞助而锁定。</p>
+          <a class="button coffee-button" href="https://buymeacoffee.com/h3pdesign"><span aria-hidden="true">☕</span> Buy me a coffee</a>
         </div>
       </div>
 

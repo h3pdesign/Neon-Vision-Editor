@@ -272,6 +272,14 @@
       font-weight: 730;
       text-decoration: none;
     }
+    .button.coffee-button {
+      gap: 0.45em;
+      background: #ffdd00;
+      color: #111827;
+      box-shadow: 0 10px 20px rgba(227, 174, 0, 0.22);
+    }
+    .button.coffee-button:hover { background: #f5d000; color: #111827; }
+    .support-intro .coffee-button { margin-top: 22px; }
     .hero-release-link:hover { color: var(--blue-strong); }
     .language-switch {
       color: var(--muted);
@@ -1364,6 +1372,65 @@
       }
       .support-card:hover { transform: none; }
     }
+
+    .showcase { margin-top: 108px; scroll-margin-top: 88px; }
+    .showcase-item {
+      display: grid;
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+      margin-top: 72px;
+    }
+    .showcase-item.reverse { grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr); }
+    .showcase-item.reverse .showcase-copy { order: 2; }
+    .showcase-item.is-new {
+      margin-top: 40px;
+      padding: clamp(20px, 4vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--paper-solid), var(--soft-blue));
+      box-shadow: var(--shadow);
+    }
+    .showcase-copy h3 { margin: 0 0 14px; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.06; letter-spacing: -0.045em; }
+    .showcase-copy p:last-child { margin-bottom: 0; color: var(--muted); font-size: 1.02rem; }
+    .new-badge {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .showcase-shots { display: flex; align-items: flex-end; min-width: 0; }
+    .showcase-shots figure { margin: 0; min-width: 0; }
+    .showcase-shots img, .framed-shot img { display: block; width: 100%; height: auto; }
+    .shot-main { flex: 1 1 auto; }
+    .shot-side { flex: 0 0 22%; margin-left: -9%; position: relative; }
+    .shot-side.shot-ipad { flex-basis: 32%; margin-left: -12%; }
+    .feature-summary { margin-top: 108px; scroll-margin-top: 88px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .summary-card {
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--paper-solid) 80%, transparent);
+    }
+    .summary-card h3 { margin: 0 0 10px; font-size: 1rem; letter-spacing: -0.02em; }
+    .summary-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+    .summary-card li + li { margin-top: 5px; }
+    .framed-gallery { grid-template-columns: minmax(0, 420px) minmax(0, 240px); align-items: end; }
+    .framed-shot { margin: 0; text-align: center; }
+    .framed-shot figcaption { margin-top: 10px; color: var(--muted); font-size: 0.9rem; }
+    .framed-shot figcaption strong { color: var(--ink); }
+    @media (max-width: 1040px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .showcase, .feature-summary { margin-top: 76px; }
+      .showcase-item, .showcase-item.reverse { grid-template-columns: 1fr; margin-top: 52px; }
+      .showcase-item.reverse .showcase-copy { order: initial; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .framed-gallery { grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr); }
+    }
   </style>
 </head>
 <body>
@@ -1376,8 +1443,9 @@
     <nav aria-label="Primary navigation">
       <a href="#get-neon">Get Neon</a>
       <a href="changelog.html">Changelog</a>
-      <a href="#workflows">Workflows</a>
-      <a href="#ai-assistant">AI Assistant</a>
+      <a href="#features">Features</a>
+      <a href="history.html">History</a>
+      <a href="guide/">User Guide</a>
       <a href="#platforms">Platforms</a>
       <a href="#help">Help</a>
       <a href="https://github.com/h3pdesign/Neon-Vision-Editor">GitHub</a>
@@ -1403,8 +1471,9 @@
   <nav class="mobile-section-nav" aria-label="Page sections">
     <a href="#get-neon">Get Neon</a>
     <a href="changelog.html">Changelog</a>
-    <a href="#workflows">Workflows</a>
-    <a href="#ai-assistant">AI Assistant</a>
+    <a href="#features">Features</a>
+    <a href="history.html">History</a>
+    <a href="guide/">User Guide</a>
     <a href="#platforms">Platforms</a>
     <a href="#help">Help</a>
     <a href="#support">Support</a>
@@ -1419,6 +1488,7 @@
         <div class="hero-actions">
           <a class="button release-download-button" data-release-asset="Neon.Vision.Editor.app.dmg" href="https://github.com/h3pdesign/Neon-Vision-Editor/releases/download/v2.5.1/Neon.Vision.Editor.app.dmg">Download for Mac <span class="sr-only">version </span><span data-latest-version>v2.5.1</span></a>
           <a class="button secondary" href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965">View in App Store</a>
+          <a class="button coffee-button" href="https://buymeacoffee.com/h3pdesign"><span aria-hidden="true">☕</span> Buy me a coffee</a>
           <a class="hero-release-link" href="#release-timeline">What’s new in <span data-latest-version>v2.5.1</span><span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -1578,6 +1648,176 @@
       </div>
     </section>
 
+    <section class="showcase" id="features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Major features</p>
+          <h2 id="features-title">Everything Neon does, on the devices you use.</h2>
+          <p>Current screenshots from v2.5.1 on Mac, iPad and iPhone. The newest feature comes first.</p>
+        </div>
+      </div>
+      <article class="showcase-item is-new">
+        <div class="showcase-copy">
+          <p class="story-tag"><span class="new-badge">New in v2.5</span> Markdown preview</p>
+          <h3>Markdown that renders like GitHub.</h3>
+          <p>The preview uses Apple’s swift-markdown parser. Nested lists, quotes, tables, footnotes, GitHub alerts and YAML front matter render as they do on GitHub. Heading links scroll, links to local Markdown files open in a tab, and you can export the preview as HTML.</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="docs/media/nve-mac-markdown-960.avif 960w, docs/media/nve-mac-markdown-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="docs/media/nve-mac-markdown-960.webp 960w, docs/media/nve-mac-markdown-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="docs/media/nve-mac-markdown-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Markdown document with GitHub alerts and a checklist beside its rendered preview on Mac">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="docs/media/nve-iphone-markdown-360.avif 360w, docs/media/nve-iphone-markdown-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="docs/media/nve-iphone-markdown-360.webp 360w, docs/media/nve-iphone-markdown-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="docs/media/nve-iphone-markdown-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="Rendered Markdown preview on iPhone">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">Live preview</p>
+          <h3>Source and rendered result side by side.</h3>
+          <p>Preview Markdown, HTML, SVG, PDF and PNG next to the file you edit. On Mac and iPad the preview sits beside the source; on iPhone it opens as a focused reading view. Export Markdown as HTML or as a paginated PDF.</p>
+        </div>
+        <div class="showcase-shots has-ipad">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="docs/media/nve-mac-preview-960.avif 960w, docs/media/nve-mac-preview-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="docs/media/nve-mac-preview-960.webp 960w, docs/media/nve-mac-preview-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="docs/media/nve-mac-preview-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Markdown source and full rendered preview on Mac">
+</picture></figure>
+          <figure class="shot-side shot-ipad"><picture>
+  <source type="image/avif" srcset="docs/media/nve-ipad-preview-520.avif 520w, docs/media/nve-ipad-preview-900.avif 900w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="docs/media/nve-ipad-preview-520.webp 520w, docs/media/nve-ipad-preview-900.webp 900w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="docs/media/nve-ipad-preview-520.webp" width="520" height="670" loading="lazy" decoding="async" alt="Markdown source and preview on iPad">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item">
+        <div class="showcase-copy">
+          <p class="story-tag">Project Preview</p>
+          <h3>See a whole project at a glance.</h3>
+          <p>Markdown and PDF cards show titles, excerpts, heading counts and thumbnails for every document in the folder. Open tabs are highlighted, and selecting a card opens its file in the editor.</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="docs/media/nve-mac-cards-960.avif 960w, docs/media/nve-mac-cards-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="docs/media/nve-mac-cards-960.webp 960w, docs/media/nve-mac-cards-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="docs/media/nve-mac-cards-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Project Preview cards beside the editor on Mac">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="docs/media/nve-iphone-cards-360.avif 360w, docs/media/nve-iphone-cards-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="docs/media/nve-iphone-cards-360.webp 360w, docs/media/nve-iphone-cards-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="docs/media/nve-iphone-cards-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="Project Preview cards on iPhone">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">Navigation</p>
+          <h3>Find your place in long documents.</h3>
+          <p>The outline lists every heading, bookmarks bring you back to marked lines, and Quick Open (Command-P) and Find in Files reach any file in the project while respecting .gitignore.</p>
+        </div>
+        <div class="showcase-shots">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="docs/media/nve-mac-outline-960.avif 960w, docs/media/nve-mac-outline-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="docs/media/nve-mac-outline-960.webp 960w, docs/media/nve-mac-outline-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="docs/media/nve-mac-outline-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Document outline beside a long Markdown file on Mac">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item">
+        <div class="showcase-copy">
+          <p class="story-tag">Code editing</p>
+          <h3>A fast editor for code and large files.</h3>
+          <p>Syntax highlighting that stays readable in every theme, word and text-replacement completion, line commands, multiple selection, and regex find and replace. Files up to 100 MB open safely as a partial view.</p>
+        </div>
+        <div class="showcase-shots has-iphone">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="docs/media/nve-mac-code-960.avif 960w, docs/media/nve-mac-code-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="docs/media/nve-mac-code-960.webp 960w, docs/media/nve-mac-code-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="docs/media/nve-mac-code-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Syntax-highlighted Swift code on Mac">
+</picture></figure>
+          <figure class="shot-side shot-iphone"><picture>
+  <source type="image/avif" srcset="docs/media/nve-iphone-code-360.avif 360w, docs/media/nve-iphone-code-640.avif 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <source type="image/webp" srcset="docs/media/nve-iphone-code-360.webp 360w, docs/media/nve-iphone-code-640.webp 640w" sizes="(max-width: 760px) 30vw, 200px">
+  <img src="docs/media/nve-iphone-code-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="Syntax-highlighted Swift code on iPhone">
+</picture></figure>
+        </div>
+      </article>
+      <article class="showcase-item reverse">
+        <div class="showcase-copy">
+          <p class="story-tag">Terminal and run console</p>
+          <h3>Run scripts and use a shell beside your code.</h3>
+          <p>Run the current script with Command-R and read its output in the console, or open the sandboxed terminal in the project sidebar. Git changes, history and diffs live in the same sidebar.</p>
+        </div>
+        <div class="showcase-shots">
+          <figure class="shot-main"><picture>
+  <source type="image/avif" srcset="docs/media/nve-mac-script-960.avif 960w, docs/media/nve-mac-script-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <source type="image/webp" srcset="docs/media/nve-mac-script-960.webp 960w, docs/media/nve-mac-script-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 60vw">
+  <img src="docs/media/nve-mac-script-960.webp" width="960" height="591" loading="lazy" decoding="async" alt="Run console showing script output below the editor on Mac">
+</picture></figure>
+        </div>
+      </article>
+    </section>
+
+    <section class="feature-summary" id="feature-summary" aria-labelledby="feature-summary-title">
+      <div class="section-title">
+        <p class="eyebrow">Feature summary</p>
+        <h2 id="feature-summary-title">All features at a glance.</h2>
+        <p>The <a href="guide/">User Guide</a> describes every feature in detail.</p>
+      </div>
+      <div class="summary-grid">
+        <article class="summary-card">
+          <h3>Editing</h3>
+          <ul>
+            <li>Tabs with reopen and rename</li>
+            <li>Large files up to 100 MB</li>
+            <li>Syntax highlighting in every theme</li>
+            <li>Word list and text-replacement completion</li>
+            <li>Line commands: comment, move, sort, join</li>
+            <li>Regex find and replace</li>
+            <li>Bookmarks and multiple selection</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>Markdown</h3>
+          <ul>
+            <li>GitHub-flavored preview</li>
+            <li>Format tables and paste as table</li>
+            <li>Paste rich text as Markdown</li>
+            <li>Project Preview cards for Markdown and PDF</li>
+            <li>Export as HTML or paginated PDF</li>
+            <li>Quick Look for Markdown files</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>Projects and tools</h3>
+          <ul>
+            <li>Quick Open (Command-P)</li>
+            <li>Project sidebar: files, search, Git, terminal</li>
+            <li>Find in Files that respects .gitignore</li>
+            <li>Git history, changes and diffs</li>
+            <li>Compare files and folders</li>
+            <li>Run console for scripts (Command-R)</li>
+            <li>Remote sessions with explicit save</li>
+          </ul>
+        </article>
+        <article class="summary-card">
+          <h3>Platforms, AI and privacy</h3>
+          <ul>
+            <li>macOS, iOS, iPadOS and visionOS</li>
+            <li>Markdown, HTML, SVG, PDF and PNG preview</li>
+            <li>AI chat with explicit context</li>
+            <li>30 themes plus custom themes</li>
+            <li>Shared files refresh open tabs safely</li>
+            <li>No telemetry</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
     <section class="developer-note" aria-labelledby="developer-note-title">
       <div>
         <p class="eyebrow">Developed by h3p</p>
@@ -1592,268 +1832,6 @@
         <p>The feature I am personally happiest with, though, is shared-file sync.</p>
         <p>If you keep documents in iCloud Drive, a network folder, or open the same file in another app, it is easy for an editor to either miss external changes entirely or, worse, overwrite the work currently in front of you.</p>
         <p>Neon now watches open documents for external updates. If a file changes elsewhere and the open tab is clean, it refreshes in place without making you close and reopen the tab. The editor preserves the useful context around that refresh: cursor position, selection, scroll position, and the current preview source.</p>
-      </div>
-    </section>
-
-    <section class="feature-band" id="large-document-editor" aria-labelledby="large-document-editor-title">
-      <div class="editor-core-hero">
-        <div class="section-title">
-          <p class="eyebrow">New in v1.4.0</p>
-          <h2 id="large-document-editor-title">Large documents stay responsive without loading everything at once.</h2>
-          <p>Neon’s macOS editor now works from the file on disk and keeps a bounded virtual viewport around the part you are editing. That avoids rebuilding a complete document buffer for each edit while preserving the normal editing workflow.</p>
-          <p class="markdown-feature-cta"><a class="button" href="#get-neon">Download v2.5.1</a></p>
-        </div>
-        <figure class="media-card editor-core-shot">
-          <img src="docs/images/release-v1-4-1-editor-core.png" width="1499" height="1215" loading="lazy" decoding="async" alt="Neon Vision Editor v1.4.1 macOS editor with line numbers, tabs, and compact toolbar controls">
-        </figure>
-      </div>
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">File-backed editor architecture</p>
-          <h2>Edit, scroll, select, and save without a full-document rebuild.</h2>
-          <p>The virtual viewport follows the scroll position and preserves the caret and selection when it replaces the active window. Syntax work and line layout stay limited to the visible range, keeping the editor focused on the work in front of you.</p>
-          <p>Encoding, line endings, external-change handling, and atomic saves remain part of the same file workflow. Files at 100 MB or more open as a clearly labelled, read-only partial preview for safe inspection.</p>
-        </div>
-      </div>
-      <div class="markdown-feature-points" aria-label="Large document editing capabilities">
-        <div class="markdown-feature-point"><strong>Bounded viewport</strong><span>Only the active editing window stays live as you move through a large file.</span></div>
-        <div class="markdown-feature-point"><strong>Visible work first</strong><span>Line layout and syntax coloring concentrate on the content currently on screen.</span></div>
-        <div class="markdown-feature-point"><strong>Safe file workflow</strong><span>Selections, encoding, line endings, external changes, and atomic saves are preserved.</span></div>
-        <div class="markdown-feature-point"><strong>Partial-open guardrail</strong><span>Files at 100 MB or more remain inspectable without risking an oversized editor buffer.</span></div>
-      </div>
-    </section>
-
-    <section class="intro" id="workflows" aria-labelledby="workflow-title">
-      <div>
-        <p class="eyebrow">The everyday editor</p>
-        <h2 id="workflow-title">Start with the file in front of you.</h2>
-        <p>Notes become documentation. A quick HTML edit needs a rendered check. A shared text file changes on another device. Neon is designed for these in-between moments, without turning the work into an IDE project.</p>
-      </div>
-      <div class="workflow-grid">
-        <article class="workflow-card">
-          <span>01</span>
-          <h3>Reviewable Markdown</h3>
-          <p>Turn unstructured text into a Markdown proposal while keeping the original under your control.</p>
-        </article>
-        <article class="workflow-card">
-          <span>02</span>
-          <h3>Full source previews</h3>
-          <p>Keep Markdown, HTML, and SVG source close to the rendered result instead of switching apps.</p>
-        </article>
-        <article class="workflow-card">
-          <span>03</span>
-          <h3>Safe shared files</h3>
-          <p>Refresh clean documents from iCloud Drive, network folders, or another app without replacing unsaved work.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="feature-band" id="release-1-2-1" aria-labelledby="release-1-2-1-title">
-      <div class="toolbar-presets-hero">
-        <div class="section-title">
-          <p class="eyebrow">New in v1.2.1</p>
-          <h2 id="release-1-2-1-title">A clearer toolbar for every Apple device.</h2>
-          <p>Version 1.2.1 adds platform-optimized toolbar presets with compact symbols and consistent controls across macOS, iPadOS, and iOS. Configure standard, focused, developer, review, or complete workflows from Settings, while iOS keeps its transparent status-bar composition.</p>
-          <p class="markdown-feature-cta"><a class="button" href="#get-neon">Download v2.5.1</a></p>
-        </div>
-        <figure class="media-card">
-          <a class="screenshot-link" href="docs/images/release-v1-4-1-toolbar-presets.png" aria-label="Open the v1.4.1 toolbar presets screenshot">
-            <img src="docs/images/release-v1-4-1-toolbar-presets.png" width="2024" height="1874" loading="lazy" decoding="async" alt="Neon Vision Editor toolbar preset settings">
-          </a>
-        </figure>
-      </div>
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">Toolbar presets and layout stability</p>
-          <h2>Choose the tools you need without losing the document.</h2>
-          <p>Compact labels keep macOS and iPadOS toolbars readable, while iPhone stays icon-first where space is limited. Presets make it easier to switch between everyday editing, focused writing, development, review, and the complete workspace.</p>
-          <p>The release also restores the transparent iOS status-bar and navigation-surface composition without changing the existing editor or preview layout.</p>
-        </div>
-      </div>
-      <div class="markdown-feature-points" aria-label="Version 1.2.1 capabilities">
-        <div class="markdown-feature-point"><strong>Platform-optimized toolbars</strong><span>Compact, consistent controls for macOS, iPadOS, and iOS.</span></div>
-        <div class="markdown-feature-point"><strong>Five workspace presets</strong><span>Switch between standard, focused, developer, review, and complete.</span></div>
-        <div class="markdown-feature-point"><strong>Clearer customization</strong><span>Configure toolbar and project-sidebar actions from Settings.</span></div>
-        <div class="markdown-feature-point"><strong>Stable iOS surfaces</strong><span>Keep the transparent status-bar composition and existing layout.</span></div>
-      </div>
-    </section>
-
-    <section class="feature-band" id="release-1-2" aria-labelledby="release-1-2-title">
-      <div class="section-title">
-        <p class="eyebrow">New in v1.2.0</p>
-        <h2 id="release-1-2-title">Bring PDFs and project files into the same review workflow.</h2>
-        <p>Version 1.2.0 expands Neon beyond source files and Markdown. PDFs and PNGs can now become part of a responsive project overview, while PDF highlights and attached Markdown notes keep research connected to the document you are reading.</p>
-        <p class="markdown-feature-cta"><a class="button" href="#get-neon">Download v2.5.1</a></p>
-      </div>
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">PDF notes and project previews</p>
-          <h2>Read, mark up, and keep the explanation beside the source.</h2>
-          <p>Highlight a passage in a PDF, attach a Markdown note, and return to the same review context later. Project cards make Markdown and PDF documents easier to scan, while expensive artwork loads only for the cards that are visible.</p>
-          <p>On iPhone and iPad, double-tap a tab to close it without interrupting the existing unsaved-change protection. The result is a more deliberate workspace for research, documentation, and mixed-format projects.</p>
-        </div>
-        <figure class="media-card">
-          <a class="screenshot-link" href="docs/images/release-v1-2-0-pdf-notes.png" aria-label="Open the full-size v1.2.0 PDF preview and notes screenshot">
-            <img src="docs/images/release-v1-2-0-pdf-notes.png" width="2279" height="1418" loading="lazy" decoding="async" alt="Neon Vision Editor showing a PDF preview with highlighting and notes beside a Markdown document and project cards">
-          </a>
-        </figure>
-      </div>
-      <div class="markdown-feature-points" aria-label="Version 1.2.0 capabilities">
-        <div class="markdown-feature-point"><strong>PDF highlights</strong><span>Keep marked passages available with the document.</span></div>
-        <div class="markdown-feature-point"><strong>Attached Markdown notes</strong><span>Record context without losing the source document.</span></div>
-        <div class="markdown-feature-point"><strong>PDF and PNG cards</strong><span>Scan mixed-format projects from one responsive overview.</span></div>
-        <div class="markdown-feature-point"><strong>Lazy artwork loading</strong><span>Keep large collections responsive while previews appear.</span></div>
-      </div>
-    </section>
-
-    <section class="feature-band" aria-labelledby="conversion-title">
-      <div class="section-title">
-        <p class="eyebrow">From rough notes to useful structure</p>
-        <h2 id="conversion-title">Make Markdown a proposal, not a destructive rewrite.</h2>
-        <p>Copied notes, an old text document, or a rough outline often already contain the structure you need. Neon can turn that into a Markdown draft for review rather than silently changing the source.</p>
-      </div>
-
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">Plain text → Markdown</p>
-          <h2>Keep the judgment with the writer.</h2>
-          <p>On supported Macs, Markdown conversion can use Apple Intelligence. A separately configured provider can also be used when that is your preferred workflow. Either way, the result remains a proposal: you review the headings, lists, spacing, and emphasis before deciding what belongs in the document.</p>
-          <p>Cancellation, a clear unavailable state, and a safety timeout are part of the workflow. An editor should never leave you wondering whether a background action is still working.</p>
-        </div>
-        <figure class="media-card tight">
-          <a class="screenshot-link" href="docs/images/profile-neon-editor-light.png" aria-label="Open the full-size light-theme editor screenshot">
-            <picture>
-              <source type="image/avif" srcset="docs/media/neon-editor-800.avif 800w, docs/media/neon-editor-1400.avif 1400w" sizes="(max-width: 760px) 320px, 430px">
-              <source type="image/webp" srcset="docs/media/neon-editor-800.webp 800w, docs/media/neon-editor-1400.webp 1400w" sizes="(max-width: 760px) 320px, 430px">
-              <img
-                src="docs/media/neon-editor-800.webp"
-                width="800"
-                height="649"
-                loading="lazy"
-                decoding="async"
-                alt="Neon Vision Editor editing a syntax-highlighted source file in the light theme">
-            </picture>
-          </a>
-        </figure>
-      </div>
-    </section>
-
-    <section class="ai-section" id="ai-assistant" aria-labelledby="ai-assistant-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">New in version 1.0.2</p>
-          <h2 id="ai-assistant-title">A focused AI assistant, built into the editor.</h2>
-          <p>Ask about the current file, project structure, or a selected snippet without leaving Neon. Responses stay in a saved, reviewable conversation, with Markdown formatting and syntax-highlighted code kept readable.</p>
-        </div>
-      </div>
-      <div class="ai-gallery" aria-label="AI Assistant screenshots">
-        <figure class="media-card ai-shot">
-          <a class="screenshot-link" href="docs/images/ai-assistant-iphone.png" aria-label="Open the full-size iPhone AI Assistant screenshot">
-            <img src="docs/images/ai-assistant-iphone.png" width="910" height="2467" loading="lazy" decoding="async" alt="Neon Vision Editor AI Assistant on iPhone showing saved chats, Markdown responses, and code blocks">
-          </a>
-          <figcaption><strong>Ask, review, keep going.</strong><span>Saved chats make it easy to return to an earlier answer or start a clean conversation.</span></figcaption>
-        </figure>
-        <figure class="media-card ai-shot">
-          <a class="screenshot-link" href="docs/images/ai-assistant-macos.png" aria-label="Open the full-size macOS AI Assistant screenshot">
-            <img src="docs/images/ai-assistant-macos.png" width="1800" height="1127" loading="lazy" decoding="async" alt="Neon Vision Editor on macOS with editor, Markdown preview, project sidebar, and AI Assistant visible together">
-          </a>
-          <figcaption><strong>Context without clutter.</strong><span>Keep the editor, preview, project tools, and AI Assistant visible together in one native workspace.</span></figcaption>
-        </figure>
-      </div>
-      <div class="ai-points" aria-label="AI Assistant capabilities">
-        <div class="ai-point"><strong>Markdown-first answers</strong><span>Headings, lists, inline code, and wrapped code blocks remain structured and readable.</span></div>
-        <div class="ai-point"><strong>Explicit context</strong><span>Choose a selection, current file, project structure, or no document context before sending.</span></div>
-        <div class="ai-point"><strong>Private by default</strong><span>AI requests are opt-in and credentials stay in the existing secure storage flow.</span></div>
-      </div>
-    </section>
-
-    <section class="story" id="sync" aria-labelledby="sync-title">
-      <div class="media-card">
-        <a class="screenshot-link" href="docs/images/profile-neon-workspace.png" aria-label="Open the full-size shared-file sync workspace screenshot">
-          <picture>
-            <source type="image/avif" srcset="docs/media/neon-workspace-900.avif 900w, docs/media/neon-workspace-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <source type="image/webp" srcset="docs/media/neon-workspace-900.webp 900w, docs/media/neon-workspace-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <img
-              src="docs/media/neon-workspace-900.webp"
-              width="900"
-              height="578"
-              loading="lazy"
-              decoding="async"
-              alt="Neon Vision Editor on macOS with syntax highlighting, minimap, and project workspace">
-          </picture>
-        </a>
-      </div>
-      <div class="story-copy">
-        <p class="story-tag">Shared-file sync</p>
-        <h2 id="sync-title">External changes should refresh safely, not overwrite work.</h2>
-        <p>Documents kept in iCloud Drive, network folders, or another app can change while they are open. Neon watches for those changes and refreshes clean tabs in place—without forcing you to close and reopen the file.</p>
-        <p>It preserves the context that matters: the current cursor, selection, source viewport, and preview source. If you have unsaved edits, Neon does not replace the buffer. The existing review choices remain yours.</p>
-        <div class="sync-flow" aria-label="Shared-file sync behavior">
-          <div class="sync-step"><strong>1</strong><p><b>Clean tab:</b> refresh the updated file in place.</p></div>
-          <div class="sync-step"><strong>2</strong><p><b>Unsaved changes:</b> keep the local version protected.</p></div>
-          <div class="sync-step"><strong>3</strong><p><b>Review deliberately:</b> choose Keep Local, Reload from Disk, or Compare.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="story reverse" aria-labelledby="preview-title">
-      <div class="story-copy">
-        <p class="story-tag">Source and rendered result</p>
-        <h2 id="preview-title">Preview Markdown, HTML, and SVG where you write.</h2>
-        <p>Markdown is not an afterthought in Neon. On Mac and iPad, a full preview can sit beside the source document; on iPhone, it opens as a focused reading view. The formatting controls remain with the editor, below document tabs, without covering the preview or a project sidebar.</p>
-        <p>HTML and SVG preview follow the same idea: edit the source, then see the output without leaving the file workflow. It is less about publishing polish and more about getting a reliable visual answer while you work.</p>
-      </div>
-      <figure class="media-card">
-        <a class="screenshot-link" href="docs/images/profile-neon-markdown-preview.png" aria-label="Open the full-size Markdown preview screenshot">
-          <picture>
-            <source type="image/avif" srcset="docs/media/neon-preview-900.avif 900w, docs/media/neon-preview-1600.avif 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <source type="image/webp" srcset="docs/media/neon-preview-900.webp 900w, docs/media/neon-preview-1600.webp 1600w" sizes="(max-width: 760px) calc(100vw - 24px), 55vw">
-            <img
-              src="docs/media/neon-preview-900.webp"
-              width="900"
-              height="578"
-              loading="lazy"
-              decoding="async"
-              alt="Neon Vision Editor showing Markdown source beside a full rendered preview and project workspace">
-          </picture>
-        </a>
-      </figure>
-    </section>
-
-    <section class="feature-band" id="markdown-cards" aria-labelledby="markdown-cards-title">
-      <div class="section-title">
-        <p class="eyebrow">Included in v1.1</p>
-        <h2 id="markdown-cards-title">See your Markdown project at a glance.</h2>
-        <p>Markdown card previews turn a folder of documents into a calm, useful overview. Scan titles, paths, excerpts, file sizes, heading counts, images, file status, sorting, and the active-document indicator before opening the document you need.</p>
-        <p class="markdown-feature-cta"><a class="button" href="#get-neon">Download Neon Vision Editor</a></p>
-      </div>
-      <div class="story">
-        <div class="story-copy">
-          <p class="story-tag">Markdown card preview</p>
-          <h2>A project overview beside your preview.</h2>
-          <p>When a project grows beyond one document, the card panel keeps the surrounding context visible. Choose a responsive grid or a focused stack, place it beside the Markdown preview, and select a card to focus the existing editor tab.</p>
-          <p>Cards stay lightweight and reviewable: bounded excerpts, heading counts, local image thumbnails, and clear status labels help you find the right file without opening a second editor or changing the source.</p>
-        </div>
-        <div class="markdown-card-gallery" aria-label="Markdown card preview screenshots">
-          <figure class="media-card">
-            <a class="screenshot-link" href="docs/images/markdown-project-preview-macos.png" aria-label="Open the full-size macOS Markdown card preview screenshot">
-              <img src="docs/images/markdown-project-preview-macos.png" width="4832" height="2800" loading="lazy" decoding="async" alt="Neon Vision Editor on macOS showing Markdown project cards beside the editor and rendered preview">
-            </a>
-            <figcaption><strong>Desktop overview</strong><span>Keep the editor, rendered preview, and Markdown project cards visible together.</span></figcaption>
-          </figure>
-          <figure class="media-card">
-            <a class="screenshot-link" href="docs/images/markdown-project-preview-iphone.png" aria-label="Open the full-size iPhone Markdown card preview screenshot">
-              <img class="mobile-card-shot" src="docs/images/markdown-project-preview-iphone.png" width="710" height="2462" loading="lazy" decoding="async" alt="Neon Vision Editor on iPhone showing a stacked list of Markdown project cards">
-            </a>
-            <figcaption><strong>Compact card stack</strong><span>A focused, touch-friendly overview for smaller screens.</span></figcaption>
-          </figure>
-        </div>
-      </div>
-      <div class="markdown-feature-points" aria-label="Markdown card preview capabilities">
-        <div class="markdown-feature-point"><strong>Grid or stack</strong><span>Choose the layout that fits your workspace.</span></div>
-        <div class="markdown-feature-point"><strong>Live status</strong><span>See readiness and document details at a glance.</span></div>
-        <div class="markdown-feature-point"><strong>Image thumbnails</strong><span>Recognize visual documents before opening them.</span></div>
-        <div class="markdown-feature-point"><strong>Preview selection</strong><span>Focus a card and keep the current workflow.</span></div>
       </div>
     </section>
 
@@ -2006,19 +1984,17 @@
             <p>Keep the same document workflow on iPad and iPhone, with touch controls and focused layouts adapted to each device.</p>
           </div>
         </div>
-        <div class="platform-gallery" aria-label="Neon Vision Editor on iPad and iPhone">
-        <figure class="media-card platform-shot">
-          <a class="screenshot-link" href="docs/images/ipad-editor-dark.png" aria-label="Open the full-size iPad editor screenshot">
-            <img src="docs/images/ipad-editor-dark.png" width="2048" height="2732" loading="lazy" decoding="async" alt="Neon Vision Editor on iPad with Markdown source and preview side by side in dark mode">
-          </a>
-          <figcaption><strong>iPad</strong><span>A full editor workspace that keeps touch controls close to the document.</span></figcaption>
-        </figure>
-        <figure class="media-card platform-shot iphone-shot">
-          <a class="screenshot-link" href="docs/images/iphone-editor-dark.png" aria-label="Open the full-size dark-mode iPhone editor screenshot">
-            <img src="docs/images/iphone-editor-dark.png" width="1284" height="2778" loading="lazy" decoding="async" alt="Neon Vision Editor on iPhone with syntax-highlighted Swift code and the document minimap in dark mode">
-          </a>
-          <figcaption><strong>iPhone</strong><span>A focused editor workspace that keeps touch controls close to the document.</span></figcaption>
-        </figure>
+        <div class="platform-gallery framed-gallery" aria-label="Neon Vision Editor on iPad and iPhone">
+        <figure class="framed-shot"><picture>
+  <source type="image/avif" srcset="docs/media/nve-ipad-markdown-520.avif 520w, docs/media/nve-ipad-markdown-900.avif 900w" sizes="(max-width: 760px) 70vw, 420px">
+  <source type="image/webp" srcset="docs/media/nve-ipad-markdown-520.webp 520w, docs/media/nve-ipad-markdown-900.webp 900w" sizes="(max-width: 760px) 70vw, 420px">
+  <img src="docs/media/nve-ipad-markdown-520.webp" width="520" height="670" loading="lazy" decoding="async" alt="Markdown source and preview side by side on iPad">
+</picture><figcaption><strong>iPad</strong></figcaption></figure>
+        <figure class="framed-shot iphone-framed"><picture>
+  <source type="image/avif" srcset="docs/media/nve-iphone-code-360.avif 360w, docs/media/nve-iphone-code-640.avif 640w" sizes="(max-width: 760px) 50vw, 240px">
+  <source type="image/webp" srcset="docs/media/nve-iphone-code-360.webp 360w, docs/media/nve-iphone-code-640.webp 640w" sizes="(max-width: 760px) 50vw, 240px">
+  <img src="docs/media/nve-iphone-code-360.webp" width="360" height="725" loading="lazy" decoding="async" alt="Syntax-highlighted code on iPhone">
+</picture><figcaption><strong>iPhone</strong></figcaption></figure>
         </div>
       </section>
     </section>
@@ -2076,6 +2052,7 @@
         <div class="support-intro">
           <p>Neon Vision Editor is built independently. Sponsorship helps sustain testing, documentation, reliable releases, and continued work across macOS, iPhone, iPad, and Apple Vision Pro.</p>
           <p>Choose the support option that suits you. Every contribution is optional, and no editor feature is locked behind sponsorship.</p>
+          <a class="button coffee-button" href="https://buymeacoffee.com/h3pdesign"><span aria-hidden="true">☕</span> Buy me a coffee</a>
         </div>
       </div>
 

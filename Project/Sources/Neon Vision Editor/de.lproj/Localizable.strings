@@ -957,6 +957,8 @@
 "Delete Line" = "Zeile löschen";
 "Move Line Up" = "Zeile nach oben verschieben";
 "Transform" = "Umwandeln";
+"Convert to Uppercase" = "In Großbuchstaben umwandeln";
+"Convert to Lowercase" = "In Kleinbuchstaben umwandeln";
 "Convert to Title Case" = "In Titelschreibweise umwandeln";
 "Convert to camelCase" = "In camelCase umwandeln";
 "Convert to snake_case" = "In snake_case umwandeln";

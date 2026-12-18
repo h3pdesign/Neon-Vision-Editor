@@ -957,6 +957,8 @@
 "Delete Line" = "Delete Line";
 "Move Line Up" = "Move Line Up";
 "Transform" = "Transform";
+"Convert to Uppercase" = "Convert to Uppercase";
+"Convert to Lowercase" = "Convert to Lowercase";
 "Convert to Title Case" = "Convert to Title Case";
 "Convert to camelCase" = "Convert to camelCase";
 "Convert to snake_case" = "Convert to snake_case";

@@ -1670,6 +1670,38 @@ final class VirtualEditorLayoutTests: XCTestCase {
         )
     }
 
+    func testSmallPerLineGrowthStillAppliesWhenItAddsRows() {
+        // 505 lines, four of them now wrap once: 0.008 rows per line (#1269).
+        XCTAssertTrue(VirtualEditorVisualRowIndex.shouldApplyMeasurement(
+            previous: 1, observed: 509.0 / 505.0, logicalLineCount: 505, measurementIsComplete: false
+        ))
+        XCTAssertFalse(VirtualEditorVisualRowIndex.shouldApplyMeasurement(
+            previous: 1.2, observed: 1.19, logicalLineCount: 10, measurementIsComplete: false
+        ))
+        XCTAssertTrue(VirtualEditorVisualRowIndex.shouldApplyMeasurement(
+            previous: 1.02, observed: 1, logicalLineCount: 505, measurementIsComplete: true
+        ))
+    }
+
+    func testLaidOutDocumentEndGrowsScrollExtentToEveryRow() throws {
+        let index = VirtualEditorVisualRowIndex(logicalLineCount: 505, estimatedRowsPerLogicalLine: 1)
+        XCTAssertNil(index.estimateCovering(rowsFromLine: 0, rowCount: 505))
+        let estimate = try XCTUnwrap(index.estimateCovering(rowsFromLine: 0, rowCount: 509))
+        let grown = VirtualEditorVisualRowIndex(logicalLineCount: 505, estimatedRowsPerLogicalLine: estimate)
+        XCTAssertGreaterThanOrEqual(grown.estimatedRowCount, 509)
+        XCTAssertLessThanOrEqual(grown.estimatedRowCount, 510)
+    }
+
+    func testDocumentEndGrowthIsStableWhenTheWindowStartsMidDocument() throws {
+        // A window from line 9_000 of 10_000 lays out 1_040 rows to the end.
+        // The grown extent must hold them in one step, even though the
+        // window's own row origin moves down with the new estimate.
+        let index = VirtualEditorVisualRowIndex(logicalLineCount: 10_000, estimatedRowsPerLogicalLine: 1)
+        let estimate = try XCTUnwrap(index.estimateCovering(rowsFromLine: 9_000, rowCount: 1_040))
+        let grown = VirtualEditorVisualRowIndex(logicalLineCount: 10_000, estimatedRowsPerLogicalLine: estimate)
+        XCTAssertNil(grown.estimateCovering(rowsFromLine: 9_000, rowCount: 1_040))
+    }
+
     func testCompleteWrappedRowMeasurementResizesExactlyAfterSidebarTransition() {
         XCTAssertEqual(
             VirtualEditorVisualRowIndex.scrollExtentEstimate(

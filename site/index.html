@@ -1371,8 +1371,12 @@
       .theme-toggle { padding: 0 10px; font-size: 0.8rem; }
     }
 
-    @media (max-width: 430px) {
+    /* Hide the brand name until the mobile header row fits (widest locale: de, 550px). */
+    @media (max-width: 560px) {
       .brand span { display: none; }
+    }
+
+    @media (max-width: 430px) {
       .help-grid { grid-template-columns: 1fr; }
     }
 

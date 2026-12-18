@@ -9,7 +9,8 @@ This index lists the assets in `docs/images` and where each one is used. The Git
 | `readme-wordmark.svg` | Neon Vision Editor wordmark (set in `space-grotesk-700.ttf`) | README header |
 | `readme-hero-accent.svg` | Accent line under the wordmark | README header |
 | `NeonVisionEditorIcon.png` | App icon | README header |
-| `readme-mac-markdown.jpg` | MacBook on the water-drop background: Markdown source and preview with alerts (2.5) | README hero and `Platform Gallery` > `macOS` |
+| `readme-mac-markdown-transparent.png` | MacBook on a transparent background: Markdown source and preview with alerts (2.5) | README hero |
+| `readme-mac-markdown.jpg` | MacBook on the water-drop background: Markdown source and preview with alerts (2.5) | `Platform Gallery` > `macOS` |
 | `readme-mac-preview.jpg` | MacBook on the water-drop background: tables, math and task lists (2.5) | README `Platform Gallery` > `macOS` |
 | `readme-mac-cards.jpg` | MacBook on the water-drop background: project preview cards and outline (2.5) | README `Platform Gallery` > `macOS` |
 | `readme-mac-outline.jpg` | MacBook on the water-drop background: outline sidebar for every heading (2.5) | README `Platform Gallery` > `macOS` |

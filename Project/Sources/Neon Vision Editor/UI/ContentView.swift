@@ -6228,8 +6228,9 @@ struct ContentView: View {
         configuration.hostContent = { macHostedContent($0) }
         let structured = (isDelimitedFileLanguage || isPlistDocument || isAppleCrashReportDocument || isLogDocument)
             && !brainDumpLayoutEnabled
+        // The floating bar is opt-in on the Mac; the window toolbar menu is always there.
         let formatting = MarkdownFormattingChromePolicy.shouldRenderInEditorStack(
-            shouldShow: shouldShowMarkdownFormattingControls,
+            shouldShow: shouldShowMarkdownFormattingControls && showMarkdownFloatingFormattingBarMac,
             overlaysEditor: shouldOverlayMarkdownFormattingControls,
             reservesChromeRow: shouldPlaceMarkdownFormattingBelowTabs)
         if isConvertingTextToMarkdown || isStructuringTextAsJSON || showBracketHelperBarMac || formatting || structured {

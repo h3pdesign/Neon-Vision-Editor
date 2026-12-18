@@ -115,17 +115,21 @@
 
     * { box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; background: var(--canvas); }
 
     body {
       margin: 0;
       color: var(--ink);
       background:
-        radial-gradient(circle at 8% 2%, rgba(39, 138, 255, 0.18), transparent 24rem),
-        radial-gradient(circle at 92% 18%, rgba(242, 81, 159, 0.11), transparent 26rem),
+        radial-gradient(max(24rem, 46vw) 34rem at 8% 2%, rgba(39, 138, 255, 0.18), transparent),
+        radial-gradient(max(26rem, 44vw) 38rem at 92% 18%, rgba(242, 81, 159, 0.11), transparent),
         var(--canvas);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       line-height: 1.55;
+      /* Full-bleed backdrop: covers the whole window, never tiles into a stripe. */
+      min-height: 100vh;
+      background-repeat: no-repeat;
+      overflow-x: clip;
     }
 
     a { color: inherit; }
@@ -163,7 +167,7 @@
     }
 
     .shell {
-      width: min(1400px, calc(100vw - 40px));
+      width: min(1200px, calc(100% - 40px));
       margin: 0 auto;
     }
 
@@ -191,9 +195,8 @@
 
     .masthead nav { display: flex; align-items: center; gap: 17px; white-space: nowrap; }
 
-    /* Two-row desktop header when the nav does not fit next to the brand
-       (breakpoint is per locale: long translations always use two rows). */
-    @media (min-width: 761px) and (max-width: 1419px) {
+    /* Desktop header: brand + controls on top, section links centred below. */
+    @media (min-width: 761px) {
       .masthead { flex-wrap: wrap; justify-content: center; column-gap: 14px; row-gap: 0; padding-top: 14px; }
       .masthead::after { content: ""; order: 2; flex-basis: 100%; height: 1px; background: var(--line); }
       .masthead .brand { margin-right: auto; }

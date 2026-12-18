@@ -922,6 +922,9 @@ struct ContentView: View {
     @AppStorage(SettingsPreferenceKey.themeUnderlineLinks) private var settingsThemeUnderlineLinks: Bool = false
     @AppStorage(SettingsPreferenceKey.themeBoldMarkdownHeadings) private var settingsThemeBoldMarkdownHeadings: Bool = false
     @AppStorage("SettingsMarkdownFormattingToolbarCollapsed") var markdownFormattingToolbarCollapsed: Bool = true
+#if os(macOS)
+    @AppStorage(SettingsPreferenceKey.markdownFloatingFormattingBarMac) var showMarkdownFloatingFormattingBarMac: Bool = false
+#endif
     @AppStorage(SettingsPreferenceKey.themeHexOverrides) private var settingsThemeHexOverridesData: Data = Data()
     @State var lastProviderUsed: String = "Apple"
     @State private var highlightRefreshToken: Int = 0

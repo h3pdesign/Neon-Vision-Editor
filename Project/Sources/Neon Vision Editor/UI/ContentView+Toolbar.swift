@@ -2904,6 +2904,15 @@ extension ContentView {
     @ViewBuilder
     private func macToolbarControl(_ id: String) -> some View {
         switch id {
+        case "markdownFormatting":
+            Menu {
+                macMarkdownFormattingToolbarMenuItems
+            } label: {
+                Label("Markdown Formatting", systemImage: "textformat")
+                    .foregroundStyle(macToolbarSymbolColor)
+            }
+            .help("Markdown Formatting")
+            .accessibilityLabel("Markdown Formatting")
         case "editorCommands":
             Menu {
                 editorToolbarMenuItems
@@ -3212,7 +3221,8 @@ extension ContentView {
         }
         let groups: [MacDocumentToolbar.Group] = isToolbarCollapsed
             ? [.init(id: "primary", items: ["collapse"])]
-            : [.init(id: "primary", items: ["collapse", "settings", "help", "editorCommands"] + primary.filter(visible)),
+            : [.init(id: "primary", items: ["collapse", "settings", "help", "editorCommands"]
+                + (shouldShowMarkdownFormattingControls ? ["markdownFormatting"] : []) + primary.filter(visible)),
                .init(id: "secondary", items: secondary.filter(visible))]
         return MacDocumentToolbar(owner: viewModel, groups: groups, isVisible: !focusModeEnabled, label: { id in
             let key: String
@@ -3221,6 +3231,7 @@ extension ContentView {
             case "settings": key = "Settings"
             case "help": key = "Toolbar Help"
             case "editorCommands": key = "Editor"
+            case "markdownFormatting": key = "Markdown Formatting"
             case "newWindow": key = "New Window"
             case "toolbarPreset": key = "Toolbar Preset"
             case "providerBadge": key = "Code completion provider"
@@ -3242,6 +3253,8 @@ extension ContentView {
     private func nativeToolbarOverflowContent(_ id: String) -> some View {
         if id == "editorCommands" {
             editorToolbarMenuItems
+        } else if id == "markdownFormatting" {
+            macMarkdownFormattingToolbarMenuItems
         } else if id == "languageIndicator" {
             Group {
                 Button("Language…", systemImage: "magnifyingglass") { presentLanguageSearchSheet() }
@@ -3256,6 +3269,13 @@ extension ContentView {
         } else {
             macToolbarControl(id)
         }
+    }
+
+    @ViewBuilder
+    private var macMarkdownFormattingToolbarMenuItems: some View {
+        markdownFormattingMenuItems(primaryOnly: false)
+        Divider()
+        Toggle("Show Floating Formatting Bar", isOn: $showMarkdownFloatingFormattingBarMac)
     }
 
     private var editorToolbarMenuItems: some View {

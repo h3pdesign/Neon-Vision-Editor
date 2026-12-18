@@ -89,6 +89,9 @@ python3 scripts/appstore_live_versions.py --apply  # update README and site/ wit
 ```
 
 Run it again after each App Review approval; a version in review stays out.
+With the `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` repository secrets
+set, the Sync README App Store Versions workflow does this daily and on each
+release, and opens its usual signed sync PR.
 
 ## Offline rehearsal
 

@@ -957,6 +957,8 @@
 "Delete Line" = "Slet linje";
 "Move Line Up" = "Flyt linje op";
 "Transform" = "Transformér";
+"Convert to Uppercase" = "Konvertér til store bogstaver";
+"Convert to Lowercase" = "Konvertér til små bogstaver";
 "Convert to Title Case" = "Konvertér til Store Forbogstaver";
 "Convert to camelCase" = "Konvertér til camelCase";
 "Convert to snake_case" = "Konvertér til snake_case";

@@ -420,6 +420,43 @@ struct VirtualEditorVisualRowIndex {
         min(estimatedRowCount - 1, max(0, Int(floor(CGFloat(max(0, line)) * estimatedRowsPerLogicalLine))))
     }
 
+    /// Whether a new measurement should replace the current estimate. Small
+    /// per-line differences still add whole rows in a long document: a 0.01
+    /// increase over 500 lines is five wrapped rows the scroll extent would
+    /// never reach (#1269). Growth by at least one row always applies;
+    /// shrinking keeps the tolerance so samples do not make the scrollbar jump,
+    /// unless the measurement covered every line.
+    static func shouldApplyMeasurement(
+        previous: CGFloat,
+        observed: CGFloat,
+        logicalLineCount: Int,
+        measurementIsComplete: Bool
+    ) -> Bool {
+        guard observed.isFinite else { return false }
+        if abs(observed - previous) > 0.05 { return true }
+        let lines = CGFloat(max(1, logicalLineCount))
+        let previousRows = ceil(lines * max(1, previous))
+        let observedRows = ceil(lines * max(1, observed))
+        if observedRows > previousRows { return true }
+        return measurementIsComplete && observedRows != previousRows
+    }
+
+    /// The estimate whose scroll extent holds every row from the loaded
+    /// window's first line to the document end, or nil when the current
+    /// extent already does. Used when the laid-out rows reach the document's
+    /// last line, so the end is always reachable (#1269).
+    ///
+    /// The window's own row origin moves with the estimate, so the result is
+    /// solved for both: with e = rows / (lines - origin),
+    /// floor(origin * e) + rows <= lines * e. One step is enough; growing by
+    /// the bare row count would creep toward this value over many redraws.
+    func estimateCovering(rowsFromLine windowLineOrigin: Int, rowCount: Int) -> CGFloat? {
+        let lines = max(1, logicalLineCount)
+        let origin = min(max(0, windowLineOrigin), lines - 1)
+        guard rowOrigin(forLogicalLine: origin) + rowCount > estimatedRowCount else { return nil }
+        return max(estimatedRowsPerLogicalLine, 1, CGFloat(rowCount) / CGFloat(lines - origin))
+    }
+
     static func smoothedEstimate(previous: CGFloat, observed: CGFloat) -> CGFloat {
         min(4, max(1, previous * 0.75 + observed * 0.25))
     }
@@ -1525,7 +1562,12 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             measuredRowsPerLogicalLine()
         }
         let observed = measurement.rowsPerLogicalLine
-        if !hasValidVisualMetrics || abs(observed - estimatedRowsPerLogicalLine) > 0.05 {
+        if !hasValidVisualMetrics || VirtualEditorVisualRowIndex.shouldApplyMeasurement(
+            previous: estimatedRowsPerLogicalLine,
+            observed: observed,
+            logicalLineCount: document?.lineCount ?? 1,
+            measurementIsComplete: measurement.isComplete
+        ) {
             estimatedRowsPerLogicalLine = VirtualEditorVisualRowIndex.scrollExtentEstimate(
                 previous: estimatedRowsPerLogicalLine,
                 observed: observed,
@@ -2544,11 +2586,20 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             .underlineColor: NSColor(resolvedEditorTheme.cursor)
         ]
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: markedText, attributes: attributes))
+        // caretPoint is the row's top edge, but Core Text draws from the
+        // baseline: drawing there put dictation and IME text a line too high,
+        // under the line above (#1268). Draw on the caret row's baseline over
+        // an editor-colored backing, so the text after the insertion point
+        // does not show through the composed text.
         let point = caretPoint(localLocation: start)
+        let baseline = point.y + lineHeight - 2
+        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        NSColor(resolvedEditorTheme.background).setFill()
+        NSRect(x: point.x, y: point.y, width: ceil(width) + 2, height: lineHeight).fill()
         VirtualEditorCoreTextDrawing.draw(
             line,
             in: context,
-            at: point,
+            at: CGPoint(x: point.x, y: baseline),
             flippedCoordinates: isFlipped
         )
     }
@@ -2705,7 +2756,30 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             key: snapshotKey, coveredMaxY: coveredMaxY,
             nextLineIndex: lineIndex, nextBaseline: baseline, rows: rows
         )
+        if lineIndex == viewportLines.count {
+            growScrollExtentToLaidOutDocumentEnd(rowCount: rows.count)
+        }
         return rows
+    }
+
+    /// The rows are laid out up to the window's last line. When that is the
+    /// document's last line, the real row count is known; if the estimated
+    /// scroll extent is shorter, the final rows would sit below the reachable
+    /// scroll position (#1269). Grow the extent after the current draw.
+    private func growScrollExtentToLaidOutDocumentEnd(rowCount: Int) {
+        guard let viewport, let document,
+              viewport.lineRange.upperBound >= document.lineCount - 1,
+              let estimate = visualRowIndex.estimateCovering(rowsFromLine: viewportLineOrigin, rowCount: rowCount) else { return }
+        let resource = resourceID
+        let revision = configuredContentRevision
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.resourceID == resource, self.configuredContentRevision == revision,
+                  estimate > self.estimatedRowsPerLogicalLine else { return }
+            self.estimatedRowsPerLogicalLine = estimate
+            self.visualRowsSnapshot = nil
+            self.setFrameSize(NSSize(width: self.contentWidth, height: self.logicalHeight))
+            self.needsDisplay = true
+        }
     }
 
     func attributedLine(_ line: String, localLine: Int) -> NSAttributedString {

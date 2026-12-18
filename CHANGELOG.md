@@ -6,6 +6,10 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Added
+
+- Editor > Transform has Convert to Uppercase and Convert to Lowercase. They change the selection, or the caret line without a selection (#1267).
+
 ### Changed
 
 - On the Mac, Markdown formatting moves into the window toolbar: a Markdown Formatting menu appears there for Markdown documents. The floating formatting bar over the editor is off by default; turn it back on from the toolbar menu or in Settings (Markdown Preview).
@@ -13,10 +17,13 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 ### Fixed
 
 - On the Mac, MeierScript scripts and the run console in the GitHub build can write to `/tmp` again. Scripts run inside the app's sandbox, which blocked `/tmp`; the GitHub build now allows it. The App Store build is unchanged: scripts there write to the script's folder or another folder opened in the editor.
+- On the Mac, the end of a document stays reachable after pasting text that wraps over several lines. The scroll area now grows to every wrapped row instead of stopping a few lines short (#1269).
+- On the Mac, dictation and input-method text appear on the line at the insertion point instead of a line higher behind the text above (#1268).
 - On the Mac, the floating Markdown formatting bar keeps its full width after expanding instead of showing only Bold and Italic, and the collapsed bar sits at the editor's trailing edge again.
 
 ### Maintenance
 
+- Development version 2.5.2 (build 1223): Mac scroll extent reaches the last wrapped row after pastes (#1269), dictation text drawn on the caret line (#1268), Uppercase and Lowercase in the Transform menu (#1267).
 - Development version 2.5.1 (build 1222): the GitHub build's sandbox allows reading and writing `/private/tmp`, so MeierScript and run-console scripts can use `/tmp`.
 - Development version 2.5.1 (build 1221): Markdown Formatting menu in the Mac window toolbar, floating bar opt-in, and it resizes when it expands or collapses.
 - Development version 2.5.1 (build 1220): fixes a launch crash on iPad from 2.5.1 (build 1219), where the Markdown formatting bar's new menu made the main window's view type too deep for the device stack.

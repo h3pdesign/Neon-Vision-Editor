@@ -957,6 +957,8 @@
 "Delete Line" = "行を削除";
 "Move Line Up" = "行を上に移動";
 "Transform" = "変換";
+"Convert to Uppercase" = "大文字に変換";
+"Convert to Lowercase" = "小文字に変換";
 "Convert to Title Case" = "タイトルケースに変換";
 "Convert to camelCase" = "camelCase に変換";
 "Convert to snake_case" = "snake_case に変換";

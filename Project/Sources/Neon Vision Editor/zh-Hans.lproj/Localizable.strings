@@ -957,6 +957,8 @@
 "Delete Line" = "删除行";
 "Move Line Up" = "向上移动行";
 "Transform" = "转换";
+"Convert to Uppercase" = "转换为大写";
+"Convert to Lowercase" = "转换为小写";
 "Convert to Title Case" = "转换为标题大小写";
 "Convert to camelCase" = "转换为 camelCase";
 "Convert to snake_case" = "转换为 snake_case";

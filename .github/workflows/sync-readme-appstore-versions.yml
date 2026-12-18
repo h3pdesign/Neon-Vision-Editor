@@ -3,6 +3,9 @@ name: Sync README App Store Versions
 on:
   release:
     types: [published]
+  schedule:
+    # Daily, so README and site pick up versions approved by App Review.
+    - cron: "17 6 * * *"
   workflow_dispatch:
     inputs:
       tag:
@@ -45,7 +48,8 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -euo pipefail
-          tag="${RELEASE_TAG:-manual}"
+          tag="${RELEASE_TAG:-${GITHUB_EVENT_NAME/schedule/scheduled}}"
+          [ "$tag" = "workflow_dispatch" ] && tag="manual"
           tag="${tag#v}"
           branch="automation/appstore-version-${tag}"
           git fetch origin main
@@ -64,8 +68,33 @@ jobs:
           STORE_VERSION: ${{ inputs.store_version }}
           MAC_STORE_VERSION: ${{ inputs.mac_store_version }}
           VISION_STORE_VERSION: ${{ inputs.vision_store_version }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
         run: |
           set -euo pipefail
+
+          # Without manual overrides, read every platform's live version from
+          # App Store Connect when the read-only API key secrets are configured.
+          if [ -z "${STORE_VERSION:-}${MAC_STORE_VERSION:-}${VISION_STORE_VERSION:-}" ] &&
+             [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ] && [ -n "${ASC_PRIVATE_KEY:-}" ]; then
+            python3 -m pip install --quiet 'cryptography==50.0.1'
+            export ASC_PRIVATE_KEY_PATH="$RUNNER_TEMP/asc_api_key.p8"
+            ( umask 077; printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_PRIVATE_KEY_PATH" )
+            unset ASC_PRIVATE_KEY
+            live_args=(--apply)
+            if [ -n "${RELEASE_TAG:-}" ]; then
+              live_args+=(--tag "$RELEASE_TAG")
+            fi
+            status=0
+            python3 scripts/appstore_live_versions.py "${live_args[@]}" || status=$?
+            rm -f "$ASC_PRIVATE_KEY_PATH"
+            exit "$status"
+          fi
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
+            echo "ASC_KEY_ID, ASC_ISSUER_ID and ASC_PRIVATE_KEY secrets are not set; skipping the scheduled sync."
+            exit 0
+          fi
 
           args=()
           if [ -n "${RELEASE_TAG:-}" ]; then

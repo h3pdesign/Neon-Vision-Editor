@@ -118,7 +118,21 @@
     <section class="timeline" aria-label="Neon Vision Editor changelog">
     <!-- CHANGELOG_ENTRIES:START -->
       <article class="release current">
-        <div class="release-header"><h2>v2.5.1</h2><span class="date">17 December 2026</span><span class="latest">Latest</span></div>
+        <div class="release-header"><h2>v2.5.2</h2><span class="date">18 December 2026</span><span class="latest">Latest</span></div>
+        <div class="items">
+          <div class="item"><span class="badge new">New</span><p>On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again.</p></div>
+          <div class="item"><span class="badge new">New</span><p>On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents.</p></div>
+          <div class="item"><span class="badge new">New</span><p>On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings.</p></div>
+          <div class="item"><span class="badge new">New</span><p>In the App Store build, scripts still write only to the script&#x27;s folder or another folder opened in the editor; its sandbox doesn&#x27;t allow `/tmp`.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, the scroll area grows to every wrapped row instead of stopping a few lines short of the document end (#1269).</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, composed dictation and input-method text are drawn on the caret line over the editor background, so the text after the insertion point no longer shows through (#1268).</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On the Mac, the floating Markdown formatting bar keeps its full width after expanding instead of showing only Bold and Italic, and the collapsed bar sits at the editor&#x27;s trailing edge again.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>On iPad, the app no longer crashes at launch, as the first 2.5.1 build (1219) did.</p></div>
+          <div class="item"><span class="badge breaking">Breaking</span><p>None.</p></div>
+        </div>
+      </article>
+      <article class="release">
+        <div class="release-header"><h2>v2.5.1</h2><span class="date">17 December 2026</span></div>
         <div class="items">
           <div class="item"><span class="badge new">New</span><p>Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.</p></div>
           <div class="item"><span class="badge new">New</span><p>Pasting a URL over selected text in Markdown creates a link.</p></div>

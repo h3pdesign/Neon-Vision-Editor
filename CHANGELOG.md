@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.5.2] - 2026-12-18
+
 ### Why Upgrade
 
 - On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.

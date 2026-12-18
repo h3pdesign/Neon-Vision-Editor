@@ -2875,15 +2875,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.5.1",
-            subtitle: "Release highlights for v2.5.1.",
+            title: "What’s New in v2.5.2",
+            subtitle: "Release highlights for v2.5.2.",
             bullets: [
-                "Markdown Parser: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.",
-                "Alerts and Footnotes: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.",
-                "Preview Links: Links in the Markdown preview work: #heading links scroll, and links to local Markdown files open in a tab.",
-                "Task Checkboxes: Check a task by clicking its box in the Markdown preview, or with Shift-Command-X in the editor.",
-                "Image Paste: Paste or drop an image into a saved Markdown document to store it in an assets folder and insert its link.",
-                "Format Table: Markdown > Format Table aligns a table's columns, and on the Mac, Tab and Shift-Tab move between its cells."
+                "Uppercase and Lowercase: On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.",
+                "Document End: On the Mac, the end of a document stays reachable after pasting text that wraps over several lines.",
+                "Dictation: On the Mac, dictation and input-method text appear at the insertion point, not a line higher behind the text above.",
+                "Scripts and /tmp: On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again.",
+                "Markdown Toolbar: On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents.",
+                "Floating Bar: On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4792,6 +4792,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.5.2", version: "2.5.2", date: "2026-12-18", highlights: [
+            "On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.",
+            "On the Mac, the end of a document stays reachable after pasting text that wraps over several lines.",
+            "On the Mac, dictation and input-method text appear at the insertion point, not a line higher behind the text above."
+        ]),
         Release(id: "2.5.1", version: "2.5.1", date: "2026-12-17", highlights: [
             "The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.",
             "The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.",

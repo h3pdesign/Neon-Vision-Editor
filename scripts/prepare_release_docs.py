@@ -596,6 +596,17 @@ def shorten_text(text: str, limit: int) -> str:
     return clipped.rstrip(".,;:") + "…"
 
 
+def shorten_to_sentence(text: str, limit: int) -> str:
+    """Like shorten_text, but ends at the last full sentence that fits, without "…"."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s)", text[: limit + 1])]
+    if ends and ends[-1] >= limit // 3:
+        return text[: ends[-1]]
+    return shorten_text(text, limit)
+
+
 def release_timeline_title(section_body: str) -> str:
     title_items = extract_heading_bullets(section_body, "Why Upgrade", limit=2) + extract_heading_bullets(
         section_body, "Highlights", limit=2
@@ -622,19 +633,19 @@ def release_timeline_title(section_body: str) -> str:
     return "Release highlights"
 
 
-def release_timeline_description(section_body: str, limit: int = 235) -> str:
+def release_timeline_description(section_body: str, limit: int = 235, shorten=shorten_text) -> str:
     for heading in ("Why Upgrade", "Highlights", "Fixes", "Added", "Improved"):
         items = extract_heading_bullets(section_body, heading, limit=1)
         if items:
-            return shorten_text(items[0], limit)
+            return shorten(items[0], limit)
     return "See CHANGELOG.md for details."
 
 
-def release_timeline_impact(section_body: str, limit: int = 170) -> str:
+def release_timeline_impact(section_body: str, limit: int = 170, shorten=shorten_text) -> str:
     for heading in ("Fixes", "Fixed", "Highlights", "Why Upgrade", "Added", "Improved"):
         items = extract_heading_bullets(section_body, heading, limit=1)
         if items:
-            return shorten_text(items[0], limit)
+            return shorten(items[0], limit)
     return "See CHANGELOG.md for details."
 
 
@@ -1369,8 +1380,8 @@ def rebuild_readme_changelog_table(readme: str, changelog: str, current_tag: str
     for tag in top_tags:
         _, section = extract_changelog_section_meta(changelog, tag)
         title = release_timeline_title(section)
-        description = release_timeline_description(section, limit=150)
-        impact = release_timeline_impact(section, limit=150)
+        description = release_timeline_description(section, limit=220, shorten=shorten_to_sentence)
+        impact = release_timeline_impact(section, limit=220, shorten=shorten_to_sentence)
         rows.append(
             f"| [`{tag}`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/{tag}) | "
             f"**{title}** — {description} | {impact} |"

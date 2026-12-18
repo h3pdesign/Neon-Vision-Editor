@@ -4,7 +4,7 @@ Thanks for taking the time to contribute.
 
 ## Scope & goals
 
-Neon Vision Editor is intentionally a lightweight native macOS editor.
+Neon Vision Editor is intentionally a lightweight native editor for macOS, iPhone, iPad, and Apple Vision Pro.
 Please keep PRs focused and aligned with the project goals:
 - fast file opening
 - readable UI
@@ -13,12 +13,13 @@ Please keep PRs focused and aligned with the project goals:
 
 Non-goals (for now):
 - plugin system
-- full IDE features (LSP/refactors/project indexing)
+- full IDE features (LSP, refactoring, debugging)
 
 ## Reporting bugs
 
 Please open a GitHub issue and include:
-- macOS version
+- platform and OS version (macOS, iOS, iPadOS, or visionOS)
+- build (GitHub download, App Store, or TestFlight)
 - Xcode version (if building from source)
 - Neon Vision Editor version/tag
 - steps to reproduce
@@ -44,7 +45,9 @@ Describe:
 
 ## Development notes
 
-- The project is built with Swift and AppKit.
+- The project is built with Swift 6 and SwiftUI, with AppKit on macOS and UIKit on iOS, iPadOS, and visionOS.
+- Branch from `develop` and open pull requests into `develop`; see the README's Contributing section for branch rules.
+- Check the cross-platform build with `scripts/ci/build_platform_matrix.sh` before opening a PR.
 - Ensure the app builds and runs locally before opening a PR.
 - Avoid committing Xcode user state or DerivedData artifacts (see `.gitignore`).
 

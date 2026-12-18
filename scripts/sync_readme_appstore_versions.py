@@ -16,7 +16,11 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
-WEBSITES = [ROOT / "site" / "index.html", *sorted((ROOT / "site").glob("*/index.html"))]
+# Home page per locale; site/guide/ holds the user guide, not download rows.
+WEBSITES = [
+    ROOT / "site" / "index.html",
+    *sorted(path for path in (ROOT / "site").glob("*/index.html") if path.parent.name != "guide"),
+]
 APP_STORE_ID = "6758950965"
 APP_STORE_COUNTRY = "de"
 

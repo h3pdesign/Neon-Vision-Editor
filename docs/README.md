@@ -7,6 +7,7 @@ Start with the root [`README.md`](../README.md) for downloads and release status
 | Document | What it covers |
 |---|---|
 | [`USER_GUIDE.md`](USER_GUIDE.md) | Complete user guide: install and update, every feature, platform availability, keyboard shortcuts, settings, privacy, troubleshooting, FAQ, and known limitations. |
+| [`MARKDOWN_REFERENCE.md`](MARKDOWN_REFERENCE.md) | Markdown syntax the preview renders: dialects, alerts, footnotes, front matter, math, Mermaid, images, and raw HTML rules. |
 
 ## Architecture and decisions
 
@@ -44,6 +45,7 @@ Start with the root [`README.md`](../README.md) for downloads and release status
 | [`FILE_PROVIDER_VERIFICATION.md`](FILE_PROVIDER_VERIFICATION.md) | Device acceptance test for File Provider locations such as Nextcloud. |
 | [`Editor-Opening-Responsiveness.md`](Editor-Opening-Responsiveness.md) | Opening-responsiveness test contract and the investigation behind the v1.8.6 single-line fix. |
 | [`Performance-Profiles.md`](Performance-Profiles.md) | Dated profiling log, recording protocol, and guardrails. |
+| [`archive/Performance-Profiles-2026-10.md`](archive/Performance-Profiles-2026-10.md) | Archived profiling entries for development builds 1104–1119 (October 2026). |
 | [`performance-baselines.json`](performance-baselines.json) | Versioned fixture sizes and budgets, read by `scripts/ci/check_performance_budget.py` and the performance tests. |
 | [`native-controller-1116-profile.json`](native-controller-1116-profile.json) | Raw aggregates for the build 1116 profile in `Performance-Profiles.md`. |
 

@@ -87,6 +87,19 @@ class ReadmeLastUpdatedTests(unittest.TestCase):
                 self.assertIn("visionOS · v9.9.8</span>", synced)
                 self.assertEqual(module.sync_website_app_store_version(synced, "v9.9.9", **versions), synced)
 
+    def test_metrics_update_keeps_a_blank_line_before_the_next_heading(self):
+        module = load("update_download_metrics")
+        readme = (SCRIPTS.parent / "README.md").read_text(encoding="utf-8")
+        updated = module.update_readme(readme, "v9.9.9", 1, 2, "2026-12-18", 3, "2026-12-18", "2026-12-18")
+        lines = updated.splitlines()
+        index = next(i for i, line in enumerate(lines) if line.startswith('  <img alt="View snapshot (UTC)"'))
+        self.assertEqual(lines[index + 1], "</p>")
+        self.assertEqual(lines[index + 2], "")
+        self.assertNotEqual(lines[index + 3], "")
+        # A second run is a no-op.
+        again = module.update_readme(updated, "v9.9.9", 1, 2, "2026-12-18", 3, "2026-12-18", "2026-12-18")
+        self.assertEqual(again, updated)
+
     def test_store_versions_must_be_plain_tags(self):
         module = load("sync_readme_appstore_versions")
         self.assertEqual(module.normalize_tag(" 2.4.0 "), "v2.4.0")

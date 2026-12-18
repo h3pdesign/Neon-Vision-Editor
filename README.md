@@ -46,8 +46,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/readme-hero-macos-light.png">
-    <img src="docs/images/readme-hero-macos-light.png" alt="Neon Vision Editor macOS light editor with code minimap" width="96%">
+  <a href="docs/images/readme-mac-markdown.jpg">
+    <img src="docs/images/readme-mac-markdown.jpg" alt="Neon Vision Editor on a MacBook: Markdown source beside the GitHub-style preview with Tip and Warning alerts" width="96%">
   </a>
 </p>
 
@@ -57,7 +57,7 @@
 > Platforms: **macOS 14.6+**, **iOS / iPadOS 18.6+**, **visionOS 26.5+**, with a Neon Pulse companion for **watchOS 11+**
 > Mac hardware: Apple Silicon only (Intel Macs are not supported since v1.8.3)
 > Direct GitHub release: **v2.5.1** / App Store and TestFlight availability varies by platform and review status
-> Last updated (README): **2026-12-17** for latest release **v2.5.1**
+> Last updated (README): **2026-12-18** for latest release **v2.5.1**
 
 ## What's New Since v2.4.3
 
@@ -77,7 +77,7 @@
 
 ## Start Here
 
-- Jump: [Download](#download) | [Install](#install) | [Features](#features) | [User Guide](docs/USER_GUIDE.md) | [Contributing](#contributing)
+- Jump: [Download](#download) | [Install](#install) | [Features](#features) | [User Guide](docs/USER_GUIDE.md) | [Markdown Reference](docs/MARKDOWN_REFERENCE.md) | [Contributing](#contributing)
 - Quick install: [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases), [App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965), [TestFlight](https://testflight.apple.com/join/YWB2fGAP)
 - Need help quickly: [Troubleshooting](docs/USER_GUIDE.md#troubleshooting) | [FAQ](#faq) | [Known Issues](#known-issues)
 
@@ -149,17 +149,17 @@
 
 Prebuilt binaries are available on [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases).
 
-The direct GitHub release is currently ahead of the iOS/iPadOS App Store version. The App Store version may temporarily lag while updates are in Apple review.
+The iOS/iPadOS App Store listing is currently aligned with the direct GitHub release.
 
 | Channel | Platform | Best For | Download | Release Track | Notes |
 |---|---|---|---|---|---|
 | **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.5.1** | Current direct download |
-| **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.0** | Current public App Store listing |
-| **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.4** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no `nve` helper or Sparkle updater |
-| **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.3.5** | Updates after its own App Review |
-| **Beta** | iOS / iPadOS / macOS / visionOS | Testing upcoming changes before stable | [TestFlight Invite](https://testflight.apple.com/join/YWB2fGAP) | **v2.3.2 (1193)** | Latest active build verified in the public group on 2026-12-09 |
+| **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.1** | Current public App Store listing |
+| **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.4.2** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no `nve` helper or Sparkle updater |
+| **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.1** | Updates after its own App Review |
+| **Beta** | iOS / iPadOS / macOS / visionOS | Testing upcoming changes before stable | [TestFlight Invite](https://testflight.apple.com/join/YWB2fGAP) | **v2.5.1 (1219–1220)** | iOS build 1220, macOS and visionOS build 1219, verified in the public group on 2026-12-18 |
 
-App Store versions were verified on 2026-12-09. Builds awaiting App Review or TestFlight beta review are separate from builds available to install.
+App Store versions were verified on 2026-12-18; macOS 2.5.1 was in App Review then. Builds awaiting App Review or TestFlight beta review are separate from builds available to install.
 
 ## Install
 
@@ -182,51 +182,114 @@ Both can install into `$HOME/Applications` without an admin password, and the di
 Neon Vision Editor keeps the surface minimal and focuses on fast writing/coding workflows.
 The [User Guide](docs/USER_GUIDE.md#features) describes every feature in detail.
 
+### Major Features
+
 <p align="center">
-  <strong>Editing Core</strong>
+  <strong>Editing</strong>
 </p>
 <p align="center">
   <img alt="Fast Editing" src="https://img.shields.io/badge/Fast%20Editing-Tabbed%20%2B%20Large%20Files-22C55E?style=for-the-badge">
-  <img alt="Invisible Characters" src="https://img.shields.io/badge/Invisible%20Chars-iPhone%20%2B%20iPad%20Aligned-14B8A6?style=for-the-badge">
-  <img alt="Tabs" src="https://img.shields.io/badge/Tabs-Double--Click%20Close-4F46E5?style=for-the-badge">
-  <img alt="Syntax Highlighting" src="https://img.shields.io/badge/Syntax-Swift%206%20Ready-0A84FF?style=for-the-badge">
-  <img alt="TeX Support" src="https://img.shields.io/badge/TeX%2FLaTeX-Syntax%20Highlighting-14B8A6?style=for-the-badge">
+  <img alt="Large Files" src="https://img.shields.io/badge/Large%20Files-100%20MB%20Safe%20Partial%20Open-F59E0B?style=for-the-badge">
+  <img alt="Syntax Highlighting" src="https://img.shields.io/badge/Syntax-Readable%20In%20Every%20Theme-0A84FF?style=for-the-badge">
+  <img alt="Completion" src="https://img.shields.io/badge/Completion-Word%20List%20%2B%20Text%20Replacements-7C3AED?style=for-the-badge">
+  <img alt="Line Commands" src="https://img.shields.io/badge/Line%20Commands-Comment%2C%20Move%2C%20Sort%2C%20Join-2563EB?style=for-the-badge">
   <img alt="Regex Find Replace" src="https://img.shields.io/badge/Find%20%26%20Replace-Regex%20Ready-F59E0B?style=for-the-badge">
-  <img alt="Code Minimap" src="https://img.shields.io/badge/Code%20Minimap-Off%20By%20Default-9333EA?style=for-the-badge">
-  <img alt="Vim Mode" src="https://img.shields.io/badge/Vim%20Mode-Hardware%20Keyboard-059669?style=for-the-badge">
 </p>
 <p align="center">
-  <strong>Navigation & Preview</strong>
+  <strong>Markdown</strong>
+</p>
+<p align="center">
+  <img alt="GitHub Flavored Preview" src="https://img.shields.io/badge/Preview-GitHub%20Flavored%20Markdown-DB2777?style=for-the-badge">
+  <img alt="Tables" src="https://img.shields.io/badge/Tables-Format%20%2B%20Paste%20as%20Table-7C3AED?style=for-the-badge">
+  <img alt="Paste as Markdown" src="https://img.shields.io/badge/Paste%20as%20Markdown-Rich%20Text-0891B2?style=for-the-badge">
+  <img alt="Project Preview" src="https://img.shields.io/badge/Project%20Preview-Markdown%20%2B%20PDF%20Cards-0F766E?style=for-the-badge">
+  <img alt="Export" src="https://img.shields.io/badge/Export-HTML%20%2B%20Paginated%20PDF-111827?style=for-the-badge">
+</p>
+<p align="center">
+  <strong>Projects & Tools</strong>
 </p>
 <p align="center">
   <img alt="Quick Open" src="https://img.shields.io/badge/Quick%20Open-Cmd%2BP-7C3AED?style=for-the-badge">
   <img alt="Project Sidebar" src="https://img.shields.io/badge/Project%20Sidebar-Files%20%2F%20Search%20%2F%20Git%20%2F%20Terminal-0891B2?style=for-the-badge">
-  <img alt="Terminal Sidebar" src="https://img.shields.io/badge/Terminal-Sidebar%20Session-6366F1?style=for-the-badge">
-  <img alt="CLI" src="https://img.shields.io/badge/CLI-nve%20Helper-111827?style=for-the-badge">
-  <img alt="Indexed Search" src="https://img.shields.io/badge/Find%20in%20Files-No%20Default%20Replace%20Selection-2563EB?style=for-the-badge">
-  <img alt="Diff View" src="https://img.shields.io/badge/Diff%20View-Stable%20Sidebar%20Width-16A34A?style=for-the-badge">
-  <img alt="Preview" src="https://img.shields.io/badge/Preview-Markdown%20%2F%20HTML%20%2F%20SVG%20%2F%20PDF%20%2F%20PNG-DB2777?style=for-the-badge">
-  <img alt="Markdown PDF Export" src="https://img.shields.io/badge/Markdown%20PDF-Paginated%20%2B%20One--Page-7C3AED?style=for-the-badge">
+  <img alt="Indexed Search" src="https://img.shields.io/badge/Find%20in%20Files-Respects%20.gitignore-2563EB?style=for-the-badge">
+  <img alt="Git Review" src="https://img.shields.io/badge/Git-History%20%2B%20Changes%20%2B%20Diffs-EA580C?style=for-the-badge">
+  <img alt="Diff View" src="https://img.shields.io/badge/Compare-Files%20%2B%20Folders-16A34A?style=for-the-badge">
+  <img alt="Terminal Sidebar" src="https://img.shields.io/badge/Terminal-Sandboxed%20Sidebar%20Shell-6366F1?style=for-the-badge">
+  <img alt="Run Console" src="https://img.shields.io/badge/Run%20Console-Cmd%2BR%20Scripts-0F766E?style=for-the-badge">
   <img alt="Remote Sessions" src="https://img.shields.io/badge/Remote-Browse%20%2B%20Explicit%20Save-0F766E?style=for-the-badge">
 </p>
 <p align="center">
-  <strong>Platform, Output & Customization</strong>
+  <strong>Platforms, AI & Privacy</strong>
 </p>
 <p align="center">
   <img alt="Cross Platform" src="https://img.shields.io/badge/Cross--Platform-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-2563EB?style=for-the-badge">
-  <img alt="Text Export" src="https://img.shields.io/badge/Text%20Export-Markdown%20%2B%20Swift%20Types-0A84FF?style=for-the-badge">
-  <img alt="Code Snapshot" src="https://img.shields.io/badge/Code%20Snapshot-Share%20Images-F97316?style=for-the-badge">
+  <img alt="Preview" src="https://img.shields.io/badge/Preview-Markdown%20%2F%20HTML%20%2F%20SVG%20%2F%20PDF%20%2F%20PNG-DB2777?style=for-the-badge">
+  <img alt="AI Chat" src="https://img.shields.io/badge/AI%20Chat-Explicit%20Context-7C3AED?style=for-the-badge">
   <img alt="Themes" src="https://img.shields.io/badge/Themes-30%20Palettes%20%2B%20Custom-DB2777?style=for-the-badge">
   <img alt="Shared File Sync" src="https://img.shields.io/badge/Shared%20Files-Open%20Tab%20Sync-14B8A6?style=for-the-badge">
-  <img alt="iCloud Settings Sync" src="https://img.shields.io/badge/iCloud-Appearance%20%2B%20Themes-0EA5E9?style=for-the-badge">
-</p>
-<p align="center">
-  <strong>Safety & Privacy</strong>
-</p>
-<p align="center">
-  <img alt="Safety" src="https://img.shields.io/badge/Safety-Unsupported%20File%20Guards-EA580C?style=for-the-badge">
-  <img alt="Safe Mode" src="https://img.shields.io/badge/Safe%20Mode-Startup%20Recovery-E11D48?style=for-the-badge">
   <img alt="Privacy" src="https://img.shields.io/badge/Privacy-No%20Telemetry-111827?style=for-the-badge">
+</p>
+
+### More Features
+
+<p align="center">
+  <sub><strong>Editing</strong></sub><br>
+  <img alt="Tabs" src="https://img.shields.io/badge/Tabs-Reopen%20%2B%20Rename-4F46E5?style=flat-square">
+  <img alt="Bookmarks" src="https://img.shields.io/badge/Bookmarks-F2%20Navigation-6366F1?style=flat-square">
+  <img alt="Expand Selection" src="https://img.shields.io/badge/Expand%20Selection-Word%20to%20Document-6366F1?style=flat-square">
+  <img alt="Multiple Selection" src="https://img.shields.io/badge/Add%20Next%20Match-Cmd%2BD-9333EA?style=flat-square">
+  <img alt="Folding" src="https://img.shields.io/badge/Folding-JSON%20%2B%20XML-16A34A?style=flat-square">
+  <img alt="Transform" src="https://img.shields.io/badge/Transform-Case%2C%20Base64%2C%20URL-0891B2?style=flat-square">
+  <img alt="Emmet" src="https://img.shields.io/badge/Emmet%202-Markup%20%2B%20CSS-E11D48?style=flat-square">
+  <img alt="TeX Support" src="https://img.shields.io/badge/TeX%2FLaTeX%20%2B%20Typst-Syntax%20Highlighting-14B8A6?style=flat-square">
+  <img alt="HEX Color Picker" src="https://img.shields.io/badge/HEX%20Colors-Gutter%20Picker-DB2777?style=flat-square">
+  <img alt="Code Minimap" src="https://img.shields.io/badge/Code%20Minimap-Off%20By%20Default-9333EA?style=flat-square">
+  <img alt="Invisible Characters" src="https://img.shields.io/badge/Invisible%20Chars-iPhone%20%2B%20iPad%20Aligned-14B8A6?style=flat-square">
+  <img alt="Vim Mode" src="https://img.shields.io/badge/Vim%20Mode-Hardware%20Keyboard-059669?style=flat-square">
+</p>
+<p align="center">
+  <sub><strong>Markdown</strong></sub><br>
+  <img alt="Alerts and Footnotes" src="https://img.shields.io/badge/Alerts%20%2B%20Footnotes-Front%20Matter-BE185D?style=flat-square">
+  <img alt="Images" src="https://img.shields.io/badge/Images-Paste%20%2B%20Drop%20to%20Assets-F97316?style=flat-square">
+  <img alt="Check Links" src="https://img.shields.io/badge/Check%20Links-Files%20%2B%20Headings-16A34A?style=flat-square">
+  <img alt="Math" src="https://img.shields.io/badge/Math-Offline%20KaTeX-0A84FF?style=flat-square">
+  <img alt="Preview Templates" src="https://img.shields.io/badge/Preview%20Templates-21%20%2B%20Editor%20Background-9333EA?style=flat-square">
+</p>
+<p align="center">
+  <sub><strong>Navigation & Tools</strong></sub><br>
+  <img alt="Side by Side" src="https://img.shields.io/badge/Side%20by%20Side-Two%20Editable%20Panes-4F46E5?style=flat-square">
+  <img alt="Focus Mode" src="https://img.shields.io/badge/Focus%20Mode-Distraction%20Free-111827?style=flat-square">
+  <img alt="CLI" src="https://img.shields.io/badge/CLI-nve%20Helper-111827?style=flat-square">
+</p>
+<p align="center">
+  <sub><strong>Documents</strong></sub><br>
+  <img alt="PDF Notes" src="https://img.shields.io/badge/PDF-Highlights%20%2B%20Notes-F97316?style=flat-square">
+  <img alt="Structured Views" src="https://img.shields.io/badge/Structured%20Views-CSV%20%2F%20Plist%20%2F%20JSON%20%2F%20YAML%20%2F%20Logs-0891B2?style=flat-square">
+  <img alt="Code Snapshot" src="https://img.shields.io/badge/Code%20Snapshot-Share%20Images-F97316?style=flat-square">
+  <img alt="Text Export" src="https://img.shields.io/badge/Text%20Export-Markdown%20%2B%20Swift%20Types-0A84FF?style=flat-square">
+</p>
+<p align="center">
+  <sub><strong>AI</strong></sub><br>
+  <img alt="Apple Intelligence" src="https://img.shields.io/badge/Apple%20Intelligence-On%20Device%20Default-111827?style=flat-square">
+  <img alt="AI Providers" src="https://img.shields.io/badge/Providers-OpenAI%20%2F%20Anthropic%20%2F%20Gemini%20%2F%20Grok%20%2F%20More-2563EB?style=flat-square">
+</p>
+<p align="center">
+  <sub><strong>Apple Platforms</strong></sub><br>
+  <img alt="Apple Pencil" src="https://img.shields.io/badge/Apple%20Pencil-Hover%20%2B%20Select-0EA5E9?style=flat-square">
+  <img alt="Quick Look" src="https://img.shields.io/badge/Quick%20Look-Finder%20Previews-0A84FF?style=flat-square">
+  <img alt="Share Extension" src="https://img.shields.io/badge/Share%20Extension-iPhone%20%2F%20iPad%20%2F%20Mac-14B8A6?style=flat-square">
+  <img alt="App Clip" src="https://img.shields.io/badge/App%20Clip-Quick%20Notes-F59E0B?style=flat-square">
+  <img alt="Neon Pulse" src="https://img.shields.io/badge/Neon%20Pulse-Apple%20Watch%20%2B%20Widgets-E11D48?style=flat-square">
+  <img alt="Nearby Transfer" src="https://img.shields.io/badge/Nearby%20Transfer-Encrypted%20Copy-0F766E?style=flat-square">
+</p>
+<p align="center">
+  <sub><strong>Customization, Sync & Safety</strong></sub><br>
+  <img alt="iCloud Settings Sync" src="https://img.shields.io/badge/iCloud-Appearance%20%2B%20Themes-0EA5E9?style=flat-square">
+  <img alt="Localization" src="https://img.shields.io/badge/Languages-7%20Localizations-22C55E?style=flat-square">
+  <img alt="Accessibility" src="https://img.shields.io/badge/Accessibility-VoiceOver%20Labels-2563EB?style=flat-square">
+  <img alt="Safety" src="https://img.shields.io/badge/Safety-Unsupported%20File%20Guards-EA580C?style=flat-square">
+  <img alt="Safe Mode" src="https://img.shields.io/badge/Safe%20Mode-Startup%20Recovery-E11D48?style=flat-square">
+  <img alt="Keychain" src="https://img.shields.io/badge/Credentials-Keychain%20Only-334155?style=flat-square">
 </p>
 
 <!-- FEATURE_COVERAGE:START -->
@@ -255,30 +318,44 @@ Full feature reference: [User Guide > Features](docs/USER_GUIDE.md#features).
 <table align="center">
   <tr>
     <td align="center">
-      <a href="docs/images/mac-light-editor-sidebar.png">
-        <img src="docs/images/mac-light-editor-sidebar.png" alt="Neon Vision Editor macOS light editor with symbol sidebar" width="520">
+      <a href="docs/images/readme-mac-markdown.jpg">
+        <img src="docs/images/readme-mac-markdown.jpg" alt="Markdown source beside the GitHub-style preview with alerts and footnotes" width="520">
       </a><br>
-      <sub>Light editor workspace with symbol navigation</sub>
+      <sub>Markdown with alerts, footnotes and front matter</sub>
     </td>
     <td align="center">
-      <a href="docs/images/mac-light-editor-wide.png">
-        <img src="docs/images/mac-light-editor-wide.png" alt="Neon Vision Editor macOS wide light editor workspace" width="520">
+      <a href="docs/images/readme-mac-preview.jpg">
+        <img src="docs/images/readme-mac-preview.jpg" alt="Markdown table, math and task list in the live preview" width="520">
       </a><br>
-      <sub>Wide light editor workspace with toolbar actions</sub>
+      <sub>Tables, math and task lists</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <a href="docs/images/mac-light-editor-compact.png">
-        <img src="docs/images/mac-light-editor-compact.png" alt="Neon Vision Editor macOS compact light editor workspace" width="520">
+      <a href="docs/images/readme-mac-cards.jpg">
+        <img src="docs/images/readme-mac-cards.jpg" alt="Project Preview cards beside the outline, editor and preview" width="520">
       </a><br>
-      <sub>Compact light editor workspace with focused code view</sub>
+      <sub>Project Preview cards and outline</sub>
     </td>
     <td align="center">
-      <a href="docs/images/mac-light-editor-minimap.png">
-        <img src="docs/images/mac-light-editor-minimap.png" alt="Neon Vision Editor macOS light editor with code minimap" width="520">
+      <a href="docs/images/readme-mac-outline.jpg">
+        <img src="docs/images/readme-mac-outline.jpg" alt="Heading outline sidebar next to the editor and preview" width="520">
       </a><br>
-      <sub>Light editor workspace with code minimap</sub>
+      <sub>Outline sidebar for every heading</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/images/readme-mac-code.jpg">
+        <img src="docs/images/readme-mac-code.jpg" alt="Swift code editor with native macOS tabs" width="520">
+      </a><br>
+      <sub>Native tabs and syntax highlighting</sub>
+    </td>
+    <td align="center">
+      <a href="docs/images/readme-mac-script.jpg">
+        <img src="docs/images/readme-mac-script.jpg" alt="Python script in the editor" width="520">
+      </a><br>
+      <sub>Scripts and data files</sub>
     </td>
   </tr>
 </table>
@@ -341,13 +418,22 @@ Full feature reference: [User Guide > Features](docs/USER_GUIDE.md#features).
 
 Neon Vision Editor shares its editor core across macOS, iPhone, iPad, and Apple Vision Pro, and adapts its controls to the available space and input.
 
-| | macOS | iPhone | iPad | Apple Vision Pro |
-|---|---|---|---|---|
-| Editor, syntax highlighting, Markdown preview, themes | Yes | Yes | Yes | Yes |
-| Project sidebar and Find in Files | Files, Search, Git, Terminal | Compact | Yes | Yes |
-| Run console and sandboxed Terminal | Yes | -- | -- | -- |
-| Remote Sessions | SSH host and broker | Attach client | Attach client | Attach client |
-| Keyboard shortcuts | Yes | Hardware keyboard | Hardware keyboard | Hardware keyboard |
+**Key:** ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) full workflow · ![Compact](https://img.shields.io/badge/Compact-7C3AED?style=flat-square) touch-first layout · ![Adaptive](https://img.shields.io/badge/Adaptive-0A84FF?style=flat-square) adapts to the spatial window · ![Mac only](https://img.shields.io/badge/Mac_only-6B7280?style=flat-square) desktop only · — not available
+
+| Feature | ![macOS](https://img.shields.io/badge/macOS-111827?style=for-the-badge) | ![iPhone](https://img.shields.io/badge/iPhone-0A84FF?style=for-the-badge) | ![iPad](https://img.shields.io/badge/iPad-7C3AED?style=for-the-badge) | ![Vision Pro](https://img.shields.io/badge/Vision_Pro-DB2777?style=for-the-badge) |
+|---|:---:|:---:|:---:|:---:|
+| Editor, syntax highlighting, themes | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) |
+| Markdown preview and formatting bar | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Compact](https://img.shields.io/badge/Compact-7C3AED?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Adaptive](https://img.shields.io/badge/Adaptive-0A84FF?style=flat-square) |
+| Markdown tables, paste, lists, Check Links | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) |
+| Markdown HTML export | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | — |
+| Project sidebar and Find in Files | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Compact](https://img.shields.io/badge/Compact-7C3AED?style=flat-square) | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Adaptive](https://img.shields.io/badge/Adaptive-0A84FF?style=flat-square) |
+| Git review | ![Mac only](https://img.shields.io/badge/Mac_only-6B7280?style=flat-square) | — | — | — |
+| Run console and sandboxed Terminal | ![Mac only](https://img.shields.io/badge/Mac_only-6B7280?style=flat-square) | — | — | — |
+| Bookmarks, Reopen Closed Tab, Expand Selection | ![Mac only](https://img.shields.io/badge/Mac_only-6B7280?style=flat-square) | — | — | — |
+| Remote Sessions | ![SSH host](https://img.shields.io/badge/SSH_host-0F766E?style=flat-square) | ![Attach client](https://img.shields.io/badge/Attach_client-0A84FF?style=flat-square) | ![Attach client](https://img.shields.io/badge/Attach_client-0A84FF?style=flat-square) | ![Attach client](https://img.shields.io/badge/Attach_client-0A84FF?style=flat-square) |
+| Keyboard shortcuts | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | ![Hardware keyboard](https://img.shields.io/badge/Hardware_keyboard-F59E0B?style=flat-square) | ![Hardware keyboard](https://img.shields.io/badge/Hardware_keyboard-F59E0B?style=flat-square) | ![Hardware keyboard](https://img.shields.io/badge/Hardware_keyboard-F59E0B?style=flat-square) |
+| Apple Pencil | — | — | ![Yes](https://img.shields.io/badge/Yes-22C55E?style=flat-square) | — |
+| Companions | ![Quick Look](https://img.shields.io/badge/Quick_Look-0A84FF?style=flat-square) | ![App Clip · Watch](https://img.shields.io/badge/App_Clip_%C2%B7_Watch-E11D48?style=flat-square) | ![Share Extension](https://img.shields.io/badge/Share_Extension-14B8A6?style=flat-square) | — |
 
 On the Mac, the direct GitHub build adds the `nve` helper, the Python settings and project template, and Sparkle updates. The Mac App Store build updates through the App Store. The complete per-feature table is in [Platform availability](docs/USER_GUIDE.md#platform-availability).
 
@@ -359,6 +445,9 @@ On the Mac, the direct GitHub build adds the `nve` helper, the Python settings a
 | `Cmd+Shift+F` | Find in Files |
 | `Cmd+L`, `Cmd+Shift+J` | Go to Line, Go to Symbol |
 | `Cmd+/` | Toggle Comment |
+| `Shift+Cmd+X` | Toggle Markdown task |
+| `Shift+Cmd+T` | Reopen Closed Tab (macOS) |
+| `Cmd+F2`, `F2` | Toggle bookmark, next bookmark (macOS) |
 | `Cmd+Shift+P` | Toggle Document Preview (macOS) |
 | `Option+Cmd+\` | Side by Side Editor (macOS) |
 | `Cmd+R` | Run Script (macOS) |
@@ -389,7 +478,8 @@ iPhone, iPad, and Apple Vision Pro need a hardware keyboard. Most shortcuts can 
 
 | Document | Purpose |
 |---|---|
-| [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Complete user guide: features, platform availability, shortcuts, settings, troubleshooting |
+| [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Complete user guide: getting started, features, platform availability, shortcuts, settings, troubleshooting |
+| [`docs/MARKDOWN_REFERENCE.md`](docs/MARKDOWN_REFERENCE.md) | Markdown syntax the preview renders: alerts, footnotes, math, Mermaid, images, raw HTML |
 | [`CHANGELOG.md`](CHANGELOG.md) | Full release history and milestone issue coverage |
 | [`release/RELEASE-WORKFLOW.md`](release/RELEASE-WORKFLOW.md) | Isolated release preparation, changelog/README generation, offline dry runs, and publication checks |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Current cross-platform architecture, ownership boundaries, performance rules, and verification model |
@@ -416,11 +506,15 @@ iPhone, iPad, and Apple Vision Pro need a hardware keyboard. Most shortcuts can 
 
 ## Architecture At A Glance
 
-The current stable editor separates scene presentation, document ownership, native rendering, and optional services. Arrows show ownership or data exchange, not thread guarantees.
+The diagram follows v2.5.1 from top to bottom: platform shells and scene presentation, per-window document ownership, native editing and the Markdown engine, optional services, and the shipped products. Arrows show ownership or data exchange, not thread guarantees.
 
 ![Neon Vision Editor architecture at a glance](docs/images/architecture-at-a-glance.svg)
 
-The editor separates scene presentation (`ContentView`), per-window state (`EditorViewModel`), bounded document storage (`EditorDocument`, `FileBackedTextDocument`), and native rendering: an AppKit/Core Text canvas on macOS and `UITextView` on iOS, iPadOS, and visionOS. Optional services such as AI chat, Remote Sessions, and the terminal stay outside the editing path. Distribution differences are gated by `ReleaseRuntimePolicy`.
+- **Documents:** `ContentView` owns scene presentation; each window has an `@MainActor` `EditorViewModel`. `TabCommandQueue` serializes tab mutations, and `EditorDocument` / `FileBackedTextDocument` keep large files as bounded disk ranges plus edits.
+- **Editing:** an AppKit/Core Text canvas (`VirtualEditorView`) on macOS and `UITextView` on iOS, iPadOS, and visionOS share syntax, Emmet, and completion helpers.
+- **Markdown:** Apple's swift-markdown parses the preview (`MarkdownHTMLRenderer`) with bundled KaTeX and local images served by reference; `MarkdownEditingCommands` and `MarkdownLinkCheck` power tables, paste, lists, and Check Links.
+- **Services:** file observation, the project index (search, Quick Open, Project Preview cards), Git, the sandboxed terminal and run console (macOS), AI chat, Remote Sessions, and Nearby transfer stay outside the editing path.
+- **Products:** `ReleaseRuntimePolicy` and `APP_STORE_BUILD` separate the App Store builds from the direct macOS build (Sparkle, `nve`, Python settings); Quick Look, Share Extension, App Clip, and Neon Pulse are separate targets.
 
 Full architecture reference: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The reference tracks the current Swift 6 cross-platform structure, platform guards, editor rendering paths, performance rules, distribution boundaries, and release verification workflow.
 
@@ -487,13 +581,13 @@ timeline
 ```
 <!-- RELEASE_TIMELINE:END -->
 
-The recent release arc is about continuity: files that change outside the app, workflows that stay reviewable, windows that return where you left them, and document transitions that preserve your editing context. The full record remains in [`CHANGELOG.md`](CHANGELOG.md).
+The recent release arc turns Neon Vision Editor into a complete Markdown workspace: a GitHub-compatible preview, table, list, link and image tools, and HTML export in 2.5.1, after a sandboxed terminal in both Mac builds (2.4.1), readable syntax colors in every theme (2.4.2), and reopenable tabs and line bookmarks (2.4.3). The full record remains in [`CHANGELOG.md`](CHANGELOG.md).
 
 ### Recent Releases (At a glance)
 
 | Release | The editor change | What it protects or enables |
 |---|---|---|
-| [`v2.5.1`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.1) | **Markdown that renders like GitHub** — The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub. | The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep… |
+| [`v2.5.1`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.1) | **Markdown that renders like GitHub** — The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub. | The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep their structure. |
 | [`v2.4.3`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.4.3) | **Reopen tabs and bookmark lines** — On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first. | On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228). |
 | [`v2.4.2`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.4.2) | **Readable in every theme** — Syntax colors stay readable in every theme, in light and dark appearance. | On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display. |
 
@@ -647,10 +741,10 @@ Keep it free, sustainable, and improving.
   <img alt="Clone snapshot (UTC)" src="https://img.shields.io/static/v1?label=Clone+snapshot+%28UTC%29&message=2026-12-17&color=334155&style=flat-square">
   <img alt="View snapshot (UTC)" src="https://img.shields.io/static/v1?label=View+snapshot+%28UTC%29&message=2026-12-17&color=334155&style=flat-square">
 </p>
+
 ## Release Integrity
 
 - Tag: `v2.5.1`
-- Tagged commit: release tag target
 - Verify local tag target:
 
 ```bash

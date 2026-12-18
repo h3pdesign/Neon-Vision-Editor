@@ -4,6 +4,7 @@ This guide is the complete reference for using Neon Vision Editor on macOS, iPho
 
 ## Contents
 
+- [Getting started](#getting-started)
 - [Install and update](#install-and-update)
 - [Features](#features) (including [Markdown](#markdown))
 - [Platform availability](#platform-availability)
@@ -13,6 +14,18 @@ This guide is the complete reference for using Neon Vision Editor on macOS, iPho
 - [Troubleshooting](#troubleshooting)
 - [FAQ](#faq)
 - [Known limitations](#known-limitations)
+- [Markdown syntax reference](MARKDOWN_REFERENCE.md) (separate page)
+
+## Getting started
+
+The first five minutes, on the Mac. iPhone, iPad, and Vision Pro have the same commands in the toolbar and menus; with a hardware keyboard the shortcuts below work there too.
+
+1. **Pick a look.** The Welcome Tour opens on first launch and lets you choose a theme. You can open it again any time from **Help > Show Welcome Tour**, and change the theme, fonts, and Markdown preview style in **Settings** (`Cmd+,`).
+2. **Open your work.** Open a single file with `Cmd+O`, or a whole folder with `Cmd+Shift+O` to get the project sidebar. Recent project folders are remembered for next time. Toggle the sidebar with `Cmd+Option+P`.
+3. **Jump around.** `Cmd+P` is Quick Open for any file in the project, `Cmd+Shift+J` jumps to a symbol, `Cmd+L` goes to a line, and `Cmd+Shift+F` searches all files in the folder.
+4. **Write Markdown.** In a Markdown file the formatting bar sits below the tabs; `Cmd+B`, `Cmd+I`, and `Cmd+K` make text bold, italic, or a link, and `Cmd+Shift+P` shows the live preview. The [Markdown syntax reference](MARKDOWN_REFERENCE.md) lists everything the preview renders.
+5. **Run something.** On the Mac, the run console runs the current script and the sidebar terminal opens a shell in the project folder (both sandboxed in the App Store build).
+6. **Learn the rest.** `Cmd+?` opens the toolbar help with every button and shortcut; the [Keyboard shortcuts](#keyboard-shortcuts) table and the [Features](#features) chapter below go into detail.
 
 ## Install and update
 
@@ -98,18 +111,25 @@ Neon Vision Editor keeps the surface minimal and focuses on fast writing and cod
 - Scrolling the iPhone editor dismisses the software keyboard; iPad keeps the keyboard available while scrolling for its pointer and hardware-keyboard workflows.
 - Trackpad pinch on macOS and touch pinch on iPhone, iPad, and Apple Vision Pro adjust editor font size while retaining the normal font controls.
 - Optional Vim workflow support and starter templates for common languages.
+- **Tabs:** unsaved tabs show their first line of text as the title, new documents are numbered Untitled 1, Untitled 2, and so on, and **File > Rename Tab…** (Mac) or the tab's menu (iPhone and iPad) names an unsaved tab without saving a file. Custom names come back with the session. On the Mac, **File > Reopen Closed Tab** (`Shift+Cmd+T`) brings back closed files, most recent first.
+- **Bookmarks (macOS):** **Editor > Bookmarks** toggles a bookmark with `Cmd+F2`; `F2` and `Shift+F2` jump between bookmarks. Bookmarks move with their lines, and Clear Bookmarks removes them all.
+- **Expand and Shrink Selection (macOS):** `Control+Shift+Cmd+Right Arrow` grows a selection from word to brackets, line, and document; `Control+Shift+Cmd+Left Arrow` steps back.
+- **Column guide (macOS):** a guide at 80, 100, or 120 characters shows where long lines begin (**Settings > Editor**).
+- **Transform menu:** convert text to Title Case, camelCase, snake_case, or kebab-case, encode or decode Base64 and URLs, and Reverse Lines, Remove Duplicate Lines, or Remove Blank Lines in the selection or, with nothing selected, the whole document.
+- Syntax colors in every built-in theme meet the WCAG AA contrast ratio in light and dark appearance; colors you picked yourself are kept.
+- When a local save fails, the app offers a retry and recovery options and keeps the original document open.
 - Line commands work on the current line or every selected line: Toggle Comment (`Cmd+/`) uses the document language's comment syntax, plus Duplicate Line, Delete Line, Move Line Up/Down, Join Lines, Sort Lines, case conversion, and Trim Trailing Whitespace (which keeps indentation and line endings).
 - JSON (including JSONC, JSON5, GeoJSON, and notebooks) and XML-family files (XML, plist, SVG, XSD, XSLT) can fold their structure: use the gutter triangle on the Mac or the chevron on iPhone and iPad, or Fold, Unfold, Fold All, and Unfold All. VoiceOver exposes the fold actions in the Actions rotor on iPhone and iPad.
 - Completion offers keywords, document words, and macOS Text Replacements in a word list (arrow keys pick, Tab or Right Arrow accepts, Escape closes). **Accept Suggestions with Return** is an opt-in setting. MeierScript (`.meierscript`) has highlighting and, on the Mac, function completion with parameters.
 
 ### Navigation & Workflow
 
-- Quick Open (`Cmd+P`), project sidebar navigation, and recursive project tree rendering.
+- Quick Open (`Cmd+P`), project sidebar navigation, and recursive project tree rendering. The Files sidebar marks the active file as you switch tabs, and **Reveal Current File in Project** scrolls to it, even inside deeply nested or filtered folders.
 - Focus Mode hides secondary panes, preview, minimap, and macOS toolbar chrome without changing the open document. Its enabled state belongs to the current scene.
 - The macOS Project Sidebar uses a single Files/Search/Git/Terminal glass rail with clearer active and inactive states, visible Git change counts, compact file-status rows, and a 450 pt default width. The Terminal tab is in both the direct and the Mac App Store build.
 - The Terminal tab keeps output while switching tabs, offers project/home working-directory choices, and provides clear/restart controls. Since 2.4.1 both Mac builds include it; the Mac App Store build omits the Python project template, the Python interpreter setting, and the `nve` helper. In both builds the shell runs inside the App Sandbox: it reaches only folders you opened, and its home folder is the app container.
-- The terminal provides a persistent PTY shell with a bounded primary screen and scrollback: ANSI colors and styles, progress-line rewrites, cursor movement, and erase commands render in place, and output is parsed off the main actor. Full-screen (alternate-screen) programs such as `vim` or `top` are not supported.
-- **Run console (macOS):** `Cmd+R` runs the current MeierScript, Python, JavaScript (Node.js), Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell, or Swift document as it is in the editor, with an interpreter installed on the Mac (for example from Homebrew or the Xcode Command Line Tools; MeierScript uses the `meierscript` tool inside an installed SidUI Editor or SidUI Viewer); nothing is bundled or downloaded. `Shift+Cmd+R` and Auto-Check check syntax where the language offers a check, and clicking an error jumps to its line. Output and Errors appear in resizable panes, and the console shows the folder the script starts in (the file's folder, or the app's folder for an unsaved document). Python uses the interpreter set in **Settings > Python** (direct build) or a `.venv` next to the file. In the Mac App Store build, scripts run inside the App Sandbox. **Help > Run Scripts Help…** explains the details.
+- The terminal recalls earlier commands with Up and Down Arrow, and sending a command after the shell exited starts a new shell. It provides a persistent PTY shell with a bounded primary screen and scrollback: ANSI colors and styles, progress-line rewrites, cursor movement, and erase commands render in place, and output is parsed off the main actor. Full-screen (alternate-screen) programs such as `vim` or `top` are not supported.
+- **Run console (macOS):** `Cmd+R` runs the current MeierScript, Python, JavaScript (Node.js), Ruby, Perl, PHP, Lua, R, Bash, Zsh, Fish, PowerShell, or Swift document as it is in the editor, with an interpreter installed on the Mac (for example from Homebrew or the Xcode Command Line Tools; MeierScript uses the `meierscript` tool inside an installed SidUI Editor or SidUI Viewer); nothing is bundled or downloaded. Output appears while the script runs, and Stop also ends processes the script started. `Shift+Cmd+R` and Auto-Check check syntax where the language offers a check, and clicking an error jumps to its line. Output and Errors appear in resizable panes, and the console shows the folder the script starts in (the file's folder, or the app's folder for an unsaved document). Python uses the interpreter set in **Settings > Python** (direct build) or a `.venv` next to the file. In the Mac App Store build, scripts run inside the App Sandbox. **Help > Run Scripts Help…** explains the details.
 - Side by Side (`Option+Cmd+\`) shows two open tabs of one window next to each other, both editable. See [`Side-by-Side-Editor.md`](Side-by-Side-Editor.md).
 - The Markdown table of contents sidebar can sit on either side of the Mac editor, has its own text size, and jumps to headings on all platforms.
 - Nearby transfer sends a copy of the current text document to another nearby device after an explicit pairing code and receiver consent (encrypted, up to 4 MB). It creates an independent copy; it does not sync documents.
@@ -128,7 +148,8 @@ Neon Vision Editor keeps the surface minimal and focuses on fast writing and cod
 
 ### Compare & Save
 
-- Native side-by-side diff view for Compare with Disk and Compare Open Tabs workflows, with change navigation.
+- Native side-by-side diff view for Compare with Disk and Compare Open Tabs workflows, with change navigation. Compare and the Git panel can ignore whitespace-only changes.
+- Compare two folders on any platform and open a changed file's diff in the editor.
 - Cross-platform `Save As…` and Close All Tabs with confirmation.
 - Remote saves are explicit and conflict-aware; if the remote revision changes, the app offers a compare-before-reload path instead of overwriting silently.
 
@@ -142,18 +163,21 @@ Neon Vision Editor keeps the surface minimal and focuses on fast writing and cod
 
 ### Markdown
 
-These Markdown features arrive with version 2.5.0.
+The [Markdown syntax reference](MARKDOWN_REFERENCE.md) lists everything the preview renders. The Markdown commands are in the formatting bar below the tabs. Its **More Markdown Commands** menu holds the table, paste, list, and link commands; on iPhone the same set opens from the compact `Aa` control.
 
-- The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes, indented code, and list items with several paragraphs render like on GitHub. Ordered lists keep their start number in the preview and in exports.
-- The preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter. Headings get GitHub-style ids, so `#heading` links scroll to them, and links to local Markdown files open in a tab.
-- Check a task by clicking its box in the preview, or with `Shift+Cmd+X` in the editor.
-- Paste or drop an image into a saved Markdown document to store it in an assets folder next to the document and insert its link. Pasting a URL over selected text creates a link.
-- **Markdown > Format Table** aligns a table's columns. On the Mac, Tab and Shift-Tab move between its cells.
-- Selecting text in a Markdown document shows its word count and reading time in the status bar.
-- Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad.
-- The sidebar outline ignores `#` lines inside code blocks and front matter.
-- Finder Quick Look shows code blocks, nested and task lists, quotes, tables, and front matter.
-- Project Preview cards appear left of the editor by default; **Settings > Editor > Markdown Project Preview > Cards position** offers left of the editor, left of the Markdown preview, and right of the Markdown preview. Cards of files that are open in a tab are tinted and show an Open in Tab badge.
+- **Preview:** the Markdown preview uses Apple's swift-markdown parser and renders GitHub Flavored Markdown, so nested lists, quotes, indented code, and list items with several paragraphs look like on GitHub. Ordered lists keep their start number in the preview and in exports. Footnotes, GitHub alerts such as Note and Warning, and YAML front matter render too.
+- **Links:** headings get GitHub-style ids, so `#heading` links scroll the preview. Links to local Markdown files open in a tab, and `guide.md#setup` also scrolls to that heading. Links to archives, videos, and other non-text files show the file in the Finder on the Mac instead of opening it as a document.
+- **Tasks:** check a task by clicking its box in the preview, or with `Shift+Cmd+X` in the editor.
+- **Images:** paste or drop an image into a saved Markdown document to store it in an assets folder next to the document and insert its link. Photos from iPhone and iPad stay JPEG and upright. If the Mac sandbox blocks the folder, the app asks for access to it. Local images up to 10 MB, including HEIC, show in the preview.
+- **Tables:** **Format Table** aligns a table's columns. **Table Rows and Columns** inserts or deletes the row or column at the caret. **Paste as Table** turns cells copied from a spreadsheet, or comma, semicolon, or tab separated text, into a Markdown table. On the Mac, and on iPad with a hardware keyboard, Tab and Shift-Tab move between cells.
+- **Paste as Markdown** converts rich text from a web page, Notes, Pages, or Word into Markdown headings, emphasis, code, links, and lists. Pasting a URL over selected text creates a link.
+- **Lists:** Return in a numbered list renumbers the items below, and **Renumber List** fixes the numbers of a list you edited.
+- **Check Links** lists links and images whose local file or `#heading` doesn't exist, by line. Web links aren't fetched.
+- **Status bar:** selecting text shows its word count and reading time.
+- **Export:** export the preview as an HTML file on the Mac, iPhone, and iPad, or as a paginated or one-page PDF.
+- **Outline:** the sidebar outline ignores `#` lines inside code blocks and front matter.
+- **Quick Look:** Finder previews show code blocks, nested and task lists, quotes, tables, and front matter.
+- **Project Preview:** cards for the project's Markdown and PDF files appear left of the editor by default; **Settings > Editor > Markdown Project Preview > Cards position** also offers left or right of the Markdown preview. Cards are grouped by folder, the project folder and its top-level folders get bold headings, and cards of files open in a tab are tinted with an Open in Tab badge. See [`Markdown-Project-Preview-Feature.md`](Markdown-Project-Preview-Feature.md).
 
 ### Preview, Platform, and Safety
 
@@ -161,7 +185,7 @@ These Markdown features arrive with version 2.5.0.
 - Markdown preview body text follows the editor's resolved base font size and zoom. Ordered lists continue with the next number, and an explicit language selection stays a tab-level override.
 - One opt-in toolbar control opens and closes Markdown, HTML, and SVG previews. PDF and PNG documents open native previews automatically from toolbar, macOS context-menu/Launch Services, paste/drop, and restored tabs; macOS plus regular-width iPad and visionOS use inline panes while iPhone uses a preview sheet.
 - PDF text highlighting stores lightweight page geometry and selected text separately from the source PDF. Notes use the existing editor on the left and may reuse the existing Markdown preview beside the PDF; note preview is off by default and empty notes create no file or Save As dialog.
-- Markdown previews provide 21 templates, including GitHub, and support GitHub Flavored Markdown on macOS, iPhone, and iPad. Apple Vision Pro uses dedicated System Glass, Paper, Slate, and Ink reader surfaces.
+- Markdown previews provide 21 templates, including GitHub, plus Editor Background (the default), which uses the editor's background and colors, and support GitHub Flavored Markdown on macOS, iPhone, and iPad. Apple Vision Pro uses dedicated System Glass, Paper, Slate, and Ink reader surfaces.
 - Markdown math uses bundled KaTeX: `$...$` or `\(...\)` inline, and `$$...$$` or `\[...\]` for display equations (including multiline blocks). Preview, copied HTML, and PDF export work offline without enabling document JavaScript. Code spans and fenced code blocks remain literal; unsupported TeX appears as an error in place.
 - `.svg` files support XML editing, bracket help, and rendered SVG Preview on all platforms.
 - Markdown and Swift source exports declare their content types correctly on iOS and iPadOS.
@@ -210,6 +234,9 @@ Neon Vision Editor shares its editor core across macOS, iPhone, iPad, and Apple 
 | Saved AI chats | Sidebar | Compact presentation | Sidebar | Adaptive presentation | Explicit context; optional providers; credentials in Keychain. |
 | JSON/XML structure folding | Gutter triangle, Editor menu | Chevron, text menu | Chevron, text menu, keyboard | Shares the iPad editor; not separately verified | Fold All / Unfold All use `Option+Shift+Cmd+Left/Right` with a hardware keyboard. |
 | Line commands | Editor menu | Command palette, hardware keyboard | Command palette, hardware keyboard | Command palette, hardware keyboard | Toggle Comment, Duplicate Line, Delete Line, and Move Line have default shortcuts. |
+| Markdown tables, paste, lists, Check Links | Formatting bar | `Aa` control | Formatting bar | Formatting bar | Tab and Shift-Tab move between table cells on the Mac and on iPad with a hardware keyboard. |
+| Markdown HTML export | Yes | Yes | Yes | Not documented | Exports the rendered preview as an HTML file. |
+| Bookmarks, Reopen Closed Tab, Expand Selection, column guide | Editor and File menus | -- | -- | -- | Mac-only editor tools since 2.4.3. |
 | Side by Side editor | View menu, toolbar | Toolbar | Toolbar | Not documented | Two editable panes from tabs of one window. |
 | Run console | Yes (direct and App Store builds) | -- | -- | -- | Runs installed interpreters in the App Sandbox. |
 | Terminal | Yes (direct and App Store builds) | -- | -- | -- | Runs inside the App Sandbox since 2.4.1. |
@@ -252,6 +279,7 @@ Most shortcuts use `Cmd` (`⌘`). iPhone, iPad, and Apple Vision Pro require an 
 | `Cmd+X`, `Cmd+C`, `Cmd+V`, `Cmd+A` | Cut, Copy, Paste, Select All | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) |
 | `Cmd+Z`, `Cmd+Shift+Z` | Undo, Redo | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) |
 | `Cmd+B`, `Cmd+I`, `Cmd+K` | Bold, Italic, Link in Markdown | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square) | -- | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | -- |
+| `Shift+Cmd+X` | Toggle Markdown Task | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) |
 | `Cmd+/` | Toggle Comment | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) |
 | `Option+Shift+Cmd+Down` | Duplicate Line | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) |
 | `Shift+Cmd+K` | Delete Line | ![Full](https://img.shields.io/badge/Full-22C55E?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) | ![Keyboard](https://img.shields.io/badge/Keyboard-F59E0B?style=flat-square) |
@@ -293,6 +321,10 @@ Most shortcuts use `Cmd` (`⌘`). iPhone, iPad, and Apple Vision Pro require an 
 | `Option+Cmd+A` | Open AI Chat | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
 | `Cmd+Shift+W` | Close Window | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
 | `Cmd+R` | Run Script | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
+| `Shift+Cmd+T` | Reopen Closed Tab | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
+| `Cmd+F2` | Toggle Bookmark | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
+| `F2`, `Shift+F2` | Next Bookmark, Previous Bookmark | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
+| `Control+Shift+Cmd+Right`, `Control+Shift+Cmd+Left` | Expand Selection, Shrink Selection | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
 | `Cmd+Shift+R` | Check Script Syntax | ![macOS only](https://img.shields.io/badge/macOS_only-6B7280?style=flat-square) |
 
 Vim navigation is also available on iPad with a hardware keyboard after enabling Vim mode; arrow keys and the standard Vim movement keys work in Normal mode.
@@ -334,6 +366,8 @@ On iPhone and iPad, Settings has **General**, **Editor**, **Tools** (toolbar, te
 7. Terminal missing on the Mac: update to 2.4.1 or later. Both Mac builds include the sidebar terminal from 2.4.1 (the run console from 2.3.1); open it from the Terminal tab of the project sidebar.
 8. Run console says no interpreter was found: install the language's interpreter (for example `brew install python node ruby`) or the Xcode Command Line Tools for Swift, then run again. For Python, set the interpreter in **Settings > Python** (direct build) or add a `.venv` next to the file.
 9. Relative paths in a script fail: the run console starts scripts in the folder of their file. Save an untitled document first; unsaved documents start in the app's own folder.
+10. A pasted image is not saved next to a Markdown document on the Mac: allow access to the document's folder when the app asks. Save an untitled document first; images go into an assets folder next to the saved file.
+11. Check Links reports no file problems: when the sandbox can't list the document's folder, the check skips local files and shows a note. Open that folder with **Open Folder** (`Cmd+Shift+O`) to give the app access, then check again.
 
 ## FAQ
 

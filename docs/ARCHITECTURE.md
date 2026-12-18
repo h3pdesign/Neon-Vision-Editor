@@ -382,7 +382,7 @@ PDF export measures the rendered document, keeps capture anchored at the top, an
 - `scripts/nve` is the direct macOS command-line helper that forwards file-open requests through Launch Services.
 - `Core/RemoteSessionStore.swift` owns saved remote targets, broker state, remote browsing, open/save, and revision conflicts.
 
-Git, terminal, and run-console process execution remain macOS-only; the terminal is also excluded from App Store builds. The command-line helper is not an embedded executable in App Store builds, does not read file contents itself, and must not request Full Disk Access, Accessibility, administrator permission, or weakened App Sandbox settings.
+Git, terminal, and run-console process execution remain macOS-only. Since 2.4.1 the terminal and the run console are in both Mac builds and run inside the App Sandbox; the Python project template, Python interpreter setting, and Agent Mode verification commands stay direct-build-only (`APP_STORE_BUILD`). The command-line helper is not an embedded executable in App Store builds, does not read file contents itself, and must not request Full Disk Access, Accessibility, administrator permission, or weakened App Sandbox settings.
 
 Remote access is opt-in. macOS owns SSH and broker-host execution; iPhone, iPad, and visionOS are attach clients. Remote-session work must not log document contents, prompts, tokens, or sensitive paths beyond user-visible diagnostics.
 

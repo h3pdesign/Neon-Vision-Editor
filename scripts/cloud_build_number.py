@@ -33,7 +33,9 @@ def local_setting(name: str) -> str:
 
 class TeamKeyToken:
     """Generate a two-minute, GET-scoped JWT in memory for each request."""
-    def __init__(self, key_id: str, issuer_id: str, key_path: str):
+    CLOUD_PATHS = r"/v1/(?:ciProducts/[A-Za-z0-9-]+/buildRuns|ciBuildRuns/[A-Za-z0-9-]+/actions)"
+
+    def __init__(self, key_id: str, issuer_id: str, key_path: str, allowed_paths: str = CLOUD_PATHS):
         if not re.fullmatch(r"[A-Z0-9]{10}", key_id or "") or not re.fullmatch(
                 r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}", issuer_id or ""):
             raise ValueError("Set ASC_KEY_ID and ASC_ISSUER_ID for a team API key.")
@@ -67,14 +69,14 @@ class TeamKeyToken:
         if not isinstance(key, ec.EllipticCurvePrivateKey) or not isinstance(key.curve, ec.SECP256R1):
             raise ValueError("Expected an App Store Connect P-256 .p8 key.")
         self._key, self._key_id, self._issuer_id = key, key_id, issuer_id
+        self._allowed_paths = allowed_paths
 
     def __call__(self, url: str) -> str:
         from cryptography.hazmat.primitives import hashes
         from cryptography.hazmat.primitives.asymmetric import ec, utils
         parsed = urllib.parse.urlsplit(url)
         if (parsed.scheme != "https" or parsed.netloc != "api.appstoreconnect.apple.com"
-                or parsed.fragment or not re.fullmatch(
-                    r"/v1/(?:ciProducts/[A-Za-z0-9-]+/buildRuns|ciBuildRuns/[A-Za-z0-9-]+/actions)", parsed.path)):
+                or parsed.fragment or not re.fullmatch(self._allowed_paths, parsed.path)):
             raise ValueError("Refusing to sign an unexpected Cloud request.")
         now = int(time.time())
         header = {"alg": "ES256", "kid": self._key_id, "typ": "JWT"}

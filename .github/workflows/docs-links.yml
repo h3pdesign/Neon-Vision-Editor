@@ -36,8 +36,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # The PR branch itself (not the merge ref), so fixes can be pushed to it.
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          # Same-repository PRs check out the PR branch itself so fixes can be pushed
+          # to it; fork PRs and manual runs use the default ref (the PR merge ref).
+          ref: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && github.event.pull_request.head.ref || '' }}
           token: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && secrets.METRIC_TOKEN || github.token }}
 
       - uses: actions/setup-python@v6

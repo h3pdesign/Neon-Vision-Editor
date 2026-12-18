@@ -6,6 +6,43 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.5.2] - 2026-12-18
+
+### Why Upgrade
+
+- On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.
+- On the Mac, the end of a document stays reachable after pasting text that wraps over several lines.
+- On the Mac, dictation and input-method text appear at the insertion point, not a line higher behind the text above.
+
+### Highlights
+
+- On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again.
+- On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents.
+- On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings.
+- In the App Store build, scripts still write only to the script's folder or another folder opened in the editor; its sandbox doesn't allow `/tmp`.
+
+### Fixes
+
+- On the Mac, the scroll area grows to every wrapped row instead of stopping a few lines short of the document end (#1269).
+- On the Mac, composed dictation and input-method text are drawn on the caret line over the editor background, so the text after the insertion point no longer shows through (#1268).
+- On the Mac, the floating Markdown formatting bar keeps its full width after expanding instead of showing only Bold and Italic, and the collapsed bar sits at the editor's trailing edge again.
+- On iPad, the app no longer crashes at launch, as the first 2.5.1 build (1219) did.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
+
+### Maintenance
+
+- Development version 2.5.2 (build 1223): Mac scroll extent reaches the last wrapped row after pastes (#1269), dictation text drawn on the caret line (#1268), Uppercase and Lowercase in the Transform menu (#1267).
+- Development version 2.5.1 (build 1222): the GitHub build's sandbox allows reading and writing `/private/tmp`, so MeierScript and run-console scripts can use `/tmp`.
+- Development version 2.5.1 (build 1221): Markdown Formatting menu in the Mac window toolbar, floating bar opt-in, and it resizes when it expands or collapses.
+- Development version 2.5.1 (build 1220): fixes a launch crash on iPad from 2.5.1 (build 1219), where the Markdown formatting bar's new menu made the main window's view type too deep for the device stack.
+
 ## [v2.5.1] - 2026-12-17
 
 ### Why Upgrade

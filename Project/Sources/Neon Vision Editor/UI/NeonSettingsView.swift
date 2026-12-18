@@ -321,6 +321,9 @@ struct NeonSettingsView: View {
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewContentFilter) private var markdownProjectPreviewContentFilterRaw: String = MarkdownProjectPreviewContentFilter.markdown.rawValue
     @AppStorage(SettingsPreferenceKey.markdownProjectPreviewPlacement) private var markdownProjectPreviewPlacementRaw: String = MarkdownProjectPreviewPlacement.defaultPlacement.rawValue
     @AppStorage(SettingsPreferenceKey.markdownPreviewSynchronousScroll) private var markdownPreviewSynchronousScroll: Bool = false
+#if os(macOS)
+    @AppStorage(SettingsPreferenceKey.markdownFloatingFormattingBarMac) private var showMarkdownFloatingFormattingBarMac: Bool = false
+#endif
 
     // MARK: - Theme Persistence Helpers
 
@@ -4458,6 +4461,9 @@ struct NeonSettingsView: View {
                 .accessibilityHint("Keeps the preview aligned with the opened Markdown file. Off by default.")
 
 #if os(macOS)
+            Toggle("Show floating Markdown formatting bar", isOn: $showMarkdownFloatingFormattingBarMac)
+                .accessibilityHint("Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default.")
+
             Toggle("Use Quick Look glass in separate preview window", isOn: $detachedMarkdownPreviewUsesQuickLookTransparency)
                 .accessibilityHint("Uses an ultra-thin transparent glass background in detached Markdown preview windows. Off by default.")
 #endif

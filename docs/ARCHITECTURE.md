@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-17 (v2.5.1 release-aligned architecture)
+Last updated: 2026-12-18 (v2.5.2 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -8,6 +8,15 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
+
+### v2.5.2 (2026-12-18)
+
+- On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again.
+- On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents.
+- On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings.
+- In the App Store build, scripts still write only to the script's folder or another folder opened in the editor; its sandbox doesn't allow `/tmp`.
+- On the Mac, the scroll area grows to every wrapped row instead of stopping a few lines short of the document end (#1269).
+- On the Mac, composed dictation and input-method text are drawn on the caret line over the editor background, so the text after the insertion point no longer shows through (#1268).
 
 ### v2.5.1 (2026-12-17)
 
@@ -17,15 +26,6 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 - Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs.
 - The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep their structure.
 - Ordered lists keep their start number in the Markdown preview and in exports.
-
-### v2.4.3 (2026-12-15)
-
-- Custom tab names are restored with their unsaved documents when the app reopens your session.
-- New untitled documents get distinct numbers, such as Untitled 1 and Untitled 2, instead of all being called Untitled 1.
-- Shrink Selection (Control-Shift-Command-Left Arrow) steps back through the selections that Expand Selection made.
-- Bookmarks move with their lines while you type, and Clear Bookmarks removes them all.
-- On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228).
-- On the Mac, blank lines and line ends inside a selection are highlighted too, so the selection no longer looks broken (#1230).
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

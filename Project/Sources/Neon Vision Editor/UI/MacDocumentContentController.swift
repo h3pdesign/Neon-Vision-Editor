@@ -108,7 +108,7 @@ final class MacDocumentContentController: NSViewController {
             host.rootView = hostContent(factory())
             return host
         }
-        let host = NSHostingView(rootView: hostContent(factory()))
+        let host = AccessoryHostingView(rootView: hostContent(factory()))
         host.sceneBridgingOptions = []
         host.sizingOptions = fillsHeight ? [] : [.intrinsicContentSize]
         if !fillsHeight {
@@ -190,11 +190,13 @@ final class MacDocumentContentController: NSViewController {
         }
         required init?(coder: NSCoder) { nil }
         func installOverlay(_ view: NSView?) {
+            // The overlay is placed by frame, so a reused host that changed
+            // size (collapsed <-> expanded bar) needs a fresh layout pass too.
+            needsLayout = true
             guard overlay !== view else { return }
             overlay?.removeFromSuperview()
             overlay = view
             if let view { addSubview(view) }
-            needsLayout = true
         }
         override func layout() {
             super.layout()
@@ -207,6 +209,17 @@ final class MacDocumentContentController: NSViewController {
                 overlay.frame = NSRect(x: bounds.maxX - width, y: bounds.maxY - size.height,
                     width: width, height: size.height)
             }
+        }
+    }
+
+    /// Overlays are placed by frame from their fitting size, which Auto Layout
+    /// never revisits. SwiftUI reports a content size change (for example the
+    /// Markdown bar expanding after its state updates) by invalidating the
+    /// intrinsic size, so forward that to the container's layout.
+    final class AccessoryHostingView: NSHostingView<AnyView> {
+        override func invalidateIntrinsicContentSize() {
+            super.invalidateIntrinsicContentSize()
+            superview?.needsLayout = true
         }
     }
 

@@ -922,6 +922,9 @@ struct ContentView: View {
     @AppStorage(SettingsPreferenceKey.themeUnderlineLinks) private var settingsThemeUnderlineLinks: Bool = false
     @AppStorage(SettingsPreferenceKey.themeBoldMarkdownHeadings) private var settingsThemeBoldMarkdownHeadings: Bool = false
     @AppStorage("SettingsMarkdownFormattingToolbarCollapsed") var markdownFormattingToolbarCollapsed: Bool = true
+#if os(macOS)
+    @AppStorage(SettingsPreferenceKey.markdownFloatingFormattingBarMac) var showMarkdownFloatingFormattingBarMac: Bool = false
+#endif
     @AppStorage(SettingsPreferenceKey.themeHexOverrides) private var settingsThemeHexOverridesData: Data = Data()
     @State var lastProviderUsed: String = "Apple"
     @State private var highlightRefreshToken: Int = 0
@@ -6225,8 +6228,9 @@ struct ContentView: View {
         configuration.hostContent = { macHostedContent($0) }
         let structured = (isDelimitedFileLanguage || isPlistDocument || isAppleCrashReportDocument || isLogDocument)
             && !brainDumpLayoutEnabled
+        // The floating bar is opt-in on the Mac; the window toolbar menu is always there.
         let formatting = MarkdownFormattingChromePolicy.shouldRenderInEditorStack(
-            shouldShow: shouldShowMarkdownFormattingControls,
+            shouldShow: shouldShowMarkdownFormattingControls && showMarkdownFloatingFormattingBarMac,
             overlaysEditor: shouldOverlayMarkdownFormattingControls,
             reservesChromeRow: shouldPlaceMarkdownFormattingBelowTabs)
         if isConvertingTextToMarkdown || isStructuringTextAsJSON || showBracketHelperBarMac || formatting || structured {
@@ -6316,7 +6320,9 @@ struct ContentView: View {
             highlightLine: effectiveHighlightCurrentLine, bracket: effectiveBracketHighlight,
             scope: effectiveScopeGuides, scopeBackground: effectiveScopeBackground)
 #else
-        let primaryEditorColumn = VStack(spacing: 0) {
+        // Type-erased so the main window's view type stays shallow. SwiftUI resolves it
+        // recursively, and an iPad's main thread has only 1 MB of stack at launch.
+        let primaryEditorColumn = AnyView(VStack(spacing: 0) {
                 if !useIOSUnifiedTopHost && !brainDumpLayoutEnabled {
                     tabBarView
                 }
@@ -6474,7 +6480,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-            }
+            })
 #endif
 
 #if os(macOS)

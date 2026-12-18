@@ -952,6 +952,12 @@ struct MacEditorMenuItems: View {
         .disabled(!hasSavableSelectedTab)
 
         Menu("Transform") {
+            Button("Convert to Uppercase") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.uppercase.rawValue)
+            }
+            Button("Convert to Lowercase") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.lowercase.rawValue)
+            }
             Button("Convert to Title Case") {
                 send(.transformSelectedLinesRequested, object: EditorLineTransform.titleCase.rawValue)
             }

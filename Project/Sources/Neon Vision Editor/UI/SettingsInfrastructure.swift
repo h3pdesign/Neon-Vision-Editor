@@ -71,6 +71,9 @@ enum SettingsPreferenceKey {
     static let markdownProjectPreviewSortOrder = "MarkdownProjectPreviewSortOrderV1"
     static let markdownPreviewSynchronousScroll = "MarkdownPreviewSynchronousScrollV1"
     static let markdownPreviewDefaultMode = "MarkdownPreviewDefaultOpenModeV1"
+    /// Mac only: the floating Markdown formatting bar over the editor. Off by
+    /// default; the window toolbar's Markdown Formatting menu is always there.
+    static let markdownFloatingFormattingBarMac = "MarkdownFloatingFormattingBarMacV1"
 }
 
 #if os(macOS)

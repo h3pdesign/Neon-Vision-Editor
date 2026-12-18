@@ -6,6 +6,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Fixed
+
+- Project cards no longer slow the app down while they prepare previews for a large project, for example at launch. Cards are sorted off the main thread, and the growing list is shown less often the longer preparation takes.
+
+### Maintenance
+
+- Development version 2.5.3 (build 1225): project card preparation sorts and groups cards in the background and spaces out list updates (up to every 2 seconds), so a project with over 1,500 Markdown files no longer stalls the window at launch.
+
 ## [v2.5.2] - 2026-12-18
 
 ### Why Upgrade

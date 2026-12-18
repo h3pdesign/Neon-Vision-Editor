@@ -100,7 +100,7 @@ struct MarkdownProjectPreviewCardData: Identifiable, Sendable, Hashable {
     let isLargeFile: Bool
     let fileKind: MarkdownProjectPreviewFileKind
 
-    var displayTitle: String { title?.isEmpty == false ? title! : url.deletingPathExtension().lastPathComponent }
+    nonisolated var displayTitle: String { title?.isEmpty == false ? title! : url.deletingPathExtension().lastPathComponent }
     var sizeLabel: String {
         guard let fileSize else { return NSLocalizedString("Size unavailable", comment: "Project card file size") }
         return ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
@@ -278,8 +278,12 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         // card metadata. Artwork is loaded lazily by visible PDF cards.
         let cachedCards = previewEntries.compactMap { metadataCache[$0] }
         let entriesToLoad = previewEntries.filter { metadataCache[$0] == nil }
+        let sortOrder = self.sortOrder
         refreshTask = Task.detached(priority: .utility) { [weak self] in
             var lastPublication = ContinuousClock.now
+            // Every publication re-renders the editor window and the card
+            // grid, so space them further apart as the list grows.
+            var publicationInterval: Duration = .milliseconds(150)
             var loadedCards = cachedCards
             loadedCards.reserveCapacity(previewEntries.count)
             var updatedMetadata: [(ProjectFileIndex.Entry, MarkdownProjectPreviewCardData)] = []
@@ -320,20 +324,32 @@ final class MarkdownProjectPreviewModel: ObservableObject {
                     // Send the first batch immediately, then give the grid time
                     // to lay out the cards before replacing the list again.
                     if loadedCards.count < previewEntries.count,
-                       !hasPublished || lastPublication.duration(to: .now) >= .milliseconds(150) {
+                       !hasPublished || lastPublication.duration(to: .now) >= publicationInterval {
+                        if hasPublished {
+                            publicationInterval = min(publicationInterval * 2, .seconds(2))
+                        }
                         hasPublished = true
-                        lastPublication = .now
+                        // Sort and group here, off the main thread.
+                        let sorted = MarkdownProjectPreviewModel.sortedCards(loadedCards, by: sortOrder)
+                        let sections = MarkdownProjectPreviewFolderSection.sections(for: sorted)
                         await self?.publish(
-                            cards: loadedCards,
+                            sortedCards: sorted,
+                            sections: sections,
+                            sortOrder: sortOrder,
                             totalCount: previewEntries.count,
                             generation: generation
                         )
+                        lastPublication = .now
                     }
                 }
             }
             guard !Task.isCancelled else { return }
+            let sorted = MarkdownProjectPreviewModel.sortedCards(loadedCards, by: sortOrder)
+            let sections = MarkdownProjectPreviewFolderSection.sections(for: sorted)
             await self?.finish(
-                cards: loadedCards,
+                sortedCards: sorted,
+                sections: sections,
+                sortOrder: sortOrder,
                 updatedMetadata: updatedMetadata,
                 generation: generation
             )
@@ -454,27 +470,44 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     }
 
     private func publish(
-        cards: [MarkdownProjectPreviewCardData],
+        sortedCards: [MarkdownProjectPreviewCardData],
+        sections: [MarkdownProjectPreviewFolderSection],
+        sortOrder: MarkdownProjectPreviewSortOrder,
         totalCount: Int,
         generation: Int
     ) {
         guard generation == refreshGeneration else { return }
-        mergeLoadedCards(cards)
-        loadingStatus = "Preparing \(cards.count) of \(totalCount) previews…"
+        mergeLoadedCards(sortedCards, sections: sections, sortOrder: sortOrder)
+        loadingStatus = "Preparing \(sortedCards.count) of \(totalCount) previews…"
     }
 
-    private func mergeLoadedCards(_ loaded: [MarkdownProjectPreviewCardData]) {
+    /// `loaded` arrives sorted for `sortOrder` with its sections. Keeping
+    /// existing artwork does not change the order, so the sections still fit.
+    private func mergeLoadedCards(
+        _ loaded: [MarkdownProjectPreviewCardData],
+        sections: [MarkdownProjectPreviewFolderSection],
+        sortOrder: MarkdownProjectPreviewSortOrder
+    ) {
         let withArtwork = Dictionary(uniqueKeysWithValues: cards.lazy
             .filter { $0.imageData != nil || $0.pageCount != nil }.map { ($0.id, $0) })
-        setSortedCards(loaded.map { card in
+        let merged = loaded.map { card in
             guard let existing = withArtwork[card.id], existing.modificationDate == card.modificationDate,
                   existing.fileSize == card.fileSize else { return card }
             return existing
-        })
+        }
+        guard sortOrder == self.sortOrder else {
+            // The order changed while loading: sort again for the new order.
+            setSortedCards(merged)
+            return
+        }
+        folderSections = sections
+        cards = merged
     }
 
     private func finish(
-        cards: [MarkdownProjectPreviewCardData],
+        sortedCards: [MarkdownProjectPreviewCardData],
+        sections: [MarkdownProjectPreviewFolderSection],
+        sortOrder: MarkdownProjectPreviewSortOrder,
         updatedMetadata: [(ProjectFileIndex.Entry, MarkdownProjectPreviewCardData)],
         generation: Int
     ) {
@@ -482,7 +515,7 @@ final class MarkdownProjectPreviewModel: ObservableObject {
         for (entry, card) in updatedMetadata {
             metadataCache[entry] = card
         }
-        mergeLoadedCards(cards)
+        mergeLoadedCards(sortedCards, sections: sections, sortOrder: sortOrder)
         isLoading = false
         loadingStatus = ""
         refreshTask = nil
@@ -520,6 +553,13 @@ final class MarkdownProjectPreviewModel: ObservableObject {
     /// Groups by folder (project root first), then applies the chosen order
     /// inside each folder. Folder paths are computed once per card.
     func sortedCards(_ cards: [MarkdownProjectPreviewCardData]) -> [MarkdownProjectPreviewCardData] {
+        Self.sortedCards(cards, by: sortOrder)
+    }
+
+    nonisolated static func sortedCards(
+        _ cards: [MarkdownProjectPreviewCardData],
+        by sortOrder: MarkdownProjectPreviewSortOrder
+    ) -> [MarkdownProjectPreviewCardData] {
         let keyed = cards.map { (folder: MarkdownProjectPreviewFolderSection.folderPath(forRelativePath: $0.relativePath), card: $0) }
         return keyed.sorted { lhsEntry, rhsEntry in
             if lhsEntry.folder != rhsEntry.folder {

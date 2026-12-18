@@ -183,11 +183,25 @@
       font-weight: 760;
       letter-spacing: -0.03em;
       text-decoration: none;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .brand img { width: 32px; height: 32px; border-radius: 8px; }
 
     .masthead nav { display: flex; align-items: center; gap: 17px; white-space: nowrap; }
+
+    /* Two-row desktop header when the nav does not fit next to the brand
+       (breakpoint is per locale: long translations always use two rows). */
+    @media (min-width: 761px) and (max-width: 1179px) {
+      .masthead { flex-wrap: wrap; justify-content: center; column-gap: 14px; row-gap: 0; padding-top: 14px; }
+      .masthead::after { content: ""; order: 2; flex-basis: 100%; height: 1px; background: var(--line); }
+      .masthead .brand { margin-right: auto; }
+      .masthead nav { display: contents; }
+      .masthead nav > *:not(a) { order: 1; }
+      .masthead nav .button { order: 1; }
+      .masthead nav > a:not(.button) { order: 3; padding: 12px 4px 14px; }
+    }
 
     .masthead nav a {
       color: var(--muted);

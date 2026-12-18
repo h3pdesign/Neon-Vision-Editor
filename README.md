@@ -46,8 +46,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/readme-mac-markdown.jpg">
-    <img src="docs/images/readme-mac-markdown.jpg" alt="Neon Vision Editor on a MacBook: Markdown source beside the GitHub-style preview with Tip and Warning alerts" width="96%">
+  <a href="docs/images/readme-mac-markdown-transparent.png">
+    <img src="docs/images/readme-mac-markdown-transparent.png" alt="Neon Vision Editor on a MacBook: Markdown source beside the GitHub-style preview with Tip and Warning alerts" width="96%">
   </a>
 </p>
 

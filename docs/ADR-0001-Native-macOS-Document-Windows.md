@@ -30,7 +30,7 @@ The custom window coordination is about 1,560 lines
 
 Disposable apps built once (2.0.0 with `NVE_RELEASE_BASELINE`, native control,
 native candidate) and run interleaved, three runs per mode, under one recorded
-display state. Median (p95). Source: `docs/Performance-Profiles.md`, build 1119.
+display state. Median (p95). Source: `docs/archive/Performance-Profiles-2026-10.md`, build 1119.
 
 | Workload | 2.0.0 edit / preview | Build 1119 edit / preview |
 | --- | ---: | ---: |
@@ -234,7 +234,7 @@ Metrics of primary interest per stage:
 
 ## References
 
-- `docs/Performance-Profiles.md` — build 1118/1119 sections and the 2.0.0 paired gate.
+- `docs/archive/Performance-Profiles-2026-10.md` — build 1118/1119 sections; `docs/Performance-Profiles.md` — the 2.0.0 paired gate.
 - `docs/ARCHITECTURE.md` — application entry, macOS window and session restoration.
 - CotEditor (`coteditor/CotEditor`, `main`): `CotEditor/Sources/Document/Document.swift`,
   `DocumentController.swift`, `DirectoryDocument.swift`,

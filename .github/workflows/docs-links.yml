@@ -1,0 +1,100 @@
+# Checks relative links and #anchors in README.md and the Markdown docs, and runs
+# the README script tests. Offline: external links are not fetched.
+# On pull requests from this repository, links with an unambiguous repair (a moved
+# file or a renamed heading) are fixed and committed back to the PR branch as a
+# signed commit; links that can't be repaired fail the check.
+
+name: Docs Links
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ "main", "develop" ]
+    paths:
+      - "**/*.md"
+      - "docs/images/**"
+      - "scripts/ci/check_doc_links.py"
+      - "scripts/ci/test_readme_last_updated.py"
+      - "scripts/ci/test_appstore_live_versions.py"
+      - "scripts/appstore_live_versions.py"
+      - "scripts/update_download_metrics.py"
+      - "scripts/sync_readme_appstore_versions.py"
+      - ".github/workflows/docs-links.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-links-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    env:
+      SAME_REPO_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Same-repository PRs check out the PR branch itself so fixes can be pushed
+          # to it; fork PRs and manual runs use the default ref (the PR merge ref).
+          ref: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && github.event.pull_request.head.ref || '' }}
+          token: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && secrets.METRIC_TOKEN || github.token }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Repair broken Markdown links
+        id: repair
+        if: env.SAME_REPO_PR == 'true'
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_doc_links.py --fix || true
+          if git diff --quiet -- '*.md'; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --stat -- '*.md'
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit repaired links
+        if: steps.repair.outputs.changed == 'true'
+        env:
+          METRICS_SIGNING_SSH_KEY: ${{ secrets.METRICS_SIGNING_SSH_KEY }}
+          METRICS_SIGNING_NAME: ${{ secrets.METRICS_SIGNING_NAME }}
+          METRICS_SIGNING_EMAIL: ${{ secrets.METRICS_SIGNING_EMAIL }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          if [ -z "${METRICS_SIGNING_SSH_KEY:-}" ]; then
+            echo "Missing secret: METRICS_SIGNING_SSH_KEY. Refusing to push unsigned link fixes."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/docs_links_signing_key"
+          if printf '%s' "$METRICS_SIGNING_SSH_KEY" | grep -q "BEGIN .*PRIVATE KEY"; then
+            printf '%s\n' "$METRICS_SIGNING_SSH_KEY" > "$key"
+          else
+            printf '%s' "$METRICS_SIGNING_SSH_KEY" | base64 -d > "$key"
+          fi
+          perl -pi -e 's/\r$//' "$key"
+          chmod 600 "$key"
+          ssh-keygen -y -f "$key" > "$key.pub"
+          git config user.name "${METRICS_SIGNING_NAME:-h3p}"
+          git config user.email "${METRICS_SIGNING_EMAIL:-apps@hpedersen.de}"
+          git config gpg.format ssh
+          git config user.signingkey "$key.pub"
+          git add -- '*.md'
+          git commit -S -m "docs: repair broken links"
+          git push origin "HEAD:${HEAD_REF}"
+          rm -f "$key" "$key.pub"
+          echo "Pushed link fixes; the check runs again on the new commit."
+
+      - name: Check Markdown links and anchors
+        run: python3 scripts/ci/check_doc_links.py
+
+      - name: README script tests
+        run: |
+          python3 -m pip install --quiet 'cryptography==50.0.1'
+          python3 scripts/ci/test_readme_last_updated.py
+          python3 scripts/ci/test_appstore_live_versions.py

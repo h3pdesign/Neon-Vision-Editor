@@ -77,6 +77,22 @@ notes are generated from the changelog. Do not independently hand-edit their
 managed release sections. App Store versions reflect the public listing, not
 the GitHub release version or a pending review submission.
 
+The public lookup that `scripts/sync_readme_appstore_versions.py` uses only
+reports the iOS version. To fill the macOS and visionOS rows too, run the
+read-only App Store Connect helper on the Mac with the team API key
+(`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY_PATH`, or the local
+`nve.asc.*` Git settings):
+
+```bash
+python3 scripts/appstore_live_versions.py          # print live versions and the sync command
+python3 scripts/appstore_live_versions.py --apply  # update README and site/ with them
+```
+
+Run it again after each App Review approval; a version in review stays out.
+With the `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` repository secrets
+set, the Sync README App Store Versions workflow does this daily and on each
+release, and opens its usual signed sync PR.
+
 ## Offline rehearsal
 
 ```bash

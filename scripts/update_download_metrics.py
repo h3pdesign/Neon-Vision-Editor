@@ -703,6 +703,15 @@ def update_readme(
         f"> Last updated (README): **{readme_last_updated_date(content, latest_tag, today)}** for latest release **{latest_tag}**",
         content,
     )
+    # The cleanup above also removes the blank line after the old snapshot
+    # badges, so the next heading would follow "</p>" directly and GitHub
+    # would show it as literal "## ..." text. Keep exactly one blank line.
+    content = re.sub(
+        r'(<img alt="View snapshot \(UTC\)"[^\n]*\n</p>)\n*(?=\S)',
+        r"\1\n\n",
+        content,
+        count=1,
+    )
     content = re.sub(
         r"\n</p>\n+## Project Documentation",
         "\n</p>\n\n## Project Documentation",

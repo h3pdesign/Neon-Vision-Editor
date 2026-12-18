@@ -1,7 +1,7 @@
 <p align="center"><a href="https://apps-h3p.com"><img alt="Docs on h3p apps" src="https://img.shields.io/badge/Docs-h3p%20apps-111827?style=for-the-badge"></a><a href="https://buymeacoffee.com/h3pdesign"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a-Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=111827"></a><a href="https://www.patreon.com/h3p"><img alt="Support on Patreon" src="https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white"></a><a href="https://www.paypal.com/paypalme/HilthartPedersen"><img alt="Support via PayPal" src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a></p>
 
 <p align="center">
-  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.5.1-0A84FF"></a>
+  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.5.2-0A84FF"></a>
   <a href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965"><img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-0A84FF"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/actions/workflows/release-github-only.yml"><img alt="Primary Release" src="https://img.shields.io/github/actions/workflow/status/h3pdesign/Neon-Vision-Editor/release-github-only.yml?branch=main&label=Primary%20Release"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/SECURITY.md"><img alt="Security Policy" src="https://img.shields.io/badge/security-policy-22C55E"></a>
@@ -52,16 +52,29 @@
 </p>
 
 > Status: **active release**  
-> Latest release: **v2.5.1**
-> Next release target: **v2.5.2**
+> Latest release: **v2.5.2**
+> Next release target: **v2.5.3**
 > Platforms: **macOS 14.6+**, **iOS / iPadOS 18.6+**, **visionOS 26.5+**, with a Neon Pulse companion for **watchOS 11+**
 > Mac hardware: Apple Silicon only (Intel Macs are not supported since v1.8.3)
-> Direct GitHub release: **v2.5.1** / App Store and TestFlight availability varies by platform and review status
-> Last updated (README): **2026-12-18** for latest release **v2.5.1**
+> Direct GitHub release: **v2.5.2** / App Store and TestFlight availability varies by platform and review status
+> Last updated (README): **2026-12-18** for latest release **v2.5.2**
 
-## What's New Since v2.4.3
+## What's New in v2.5.1 and v2.5.2
 
 ### Why Upgrade
+
+- v2.5.2: On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.
+- v2.5.2: On the Mac, the end of a document stays reachable after pasting text that wraps over several lines.
+- v2.5.2: On the Mac, dictation and input-method text appear at the insertion point, not a line higher behind the text above.
+
+### v2.5.2 Highlights
+
+- On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again.
+- On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents.
+- On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings.
+- In the App Store build, scripts still write only to the script's folder or another folder opened in the editor; its sandbox doesn't allow `/tmp`.
+
+### v2.5.1 Context
 
 - v2.5.1: The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
 - v2.5.1: The Markdown preview renders footnotes, GitHub alerts such as Note and Warning, and YAML front matter.
@@ -73,7 +86,6 @@
 - Pasting a URL over selected text in Markdown creates a link.
 - Selecting text in a Markdown document shows its word count and reading time in the status bar.
 - Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs.
-- Headings in the Markdown preview get GitHub-style ids, so links to them match GitHub.
 
 ## Start Here
 
@@ -127,7 +139,7 @@
         <td><img alt="Stable" src="https://img.shields.io/badge/Stable-22C55E?style=flat-square"></td>
         <td>Direct notarized builds and fastest stable updates</td>
         <td><a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases">GitHub Releases</a></td>
-        <td>v2.5.1 release docs current; v2.5.1 direct download current</td>
+        <td>v2.5.2 release docs current; v2.5.2 direct download current</td>
       </tr>
       <tr>
         <td><img alt="Store" src="https://img.shields.io/badge/Store-0A84FF?style=flat-square"></td>
@@ -153,7 +165,7 @@ The iOS/iPadOS App Store listing is currently aligned with the direct GitHub rel
 
 | Channel | Platform | Best For | Download | Release Track | Notes |
 |---|---|---|---|---|---|
-| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.5.1** | Current direct download |
+| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.5.2** | Current direct download |
 | **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.1** | Current public App Store listing |
 | **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.4.2** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no `nve` helper or Sparkle updater |
 | **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.1** | Updates after its own App Review |
@@ -299,7 +311,7 @@ The [User Guide](docs/USER_GUIDE.md#features) describes every feature in detail.
 - **Languages and structured documents:** Swift 6-ready highlighting includes TeX/LaTeX and Typst/CeTZ-aware editing; CSV/TSV, property lists, Apple crash reports, and recognized logs can switch between structured and raw-text views, and plain text can be transformed into validated JSON through an explicit AI-assisted action.
 - **Project and preview workflows:** project-level Markdown/PDF cards reuse the project index for bounded excerpts and thumbnails, while Markdown, HTML, SVG, PDF, and PNG previews remain integrated with the editor.
 - **macOS integration:** the embedded Quick Look extension previews supported Markdown and source files in Finder, and detached Markdown previews can use the same glass treatment without changing editor content.
-- **Latest stable additions (v2.5.1):** Export the Markdown preview as an HTML file, on the Mac and on iPhone and iPad; Pasting a URL over selected text in Markdown creates a link; Selecting text in a Markdown document shows its word count and reading time in the status bar; Quick Look for Markdown shows code blocks, nested and task lists, quotes, tables and front matter instead of plain paragraphs; Headings in the Markdown preview get GitHub-style ids, so links to them match GitHub; Project Preview cards appear left of the editor by default. A Cards position you picked before is kept, and Settings > Editor > Markdown Project Preview > Cards position still offers left of the editor, left of the Markdown preview and right of the Markdown preview.
+- **Latest stable additions (v2.5.2):** On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again; On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents; On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings; In the App Store build, scripts still write only to the script's folder or another folder opened in the editor; its sandbox doesn't allow `/tmp`.
 <!-- FEATURE_COVERAGE:END -->
 
 Full feature reference: [User Guide > Features](docs/USER_GUIDE.md#features).
@@ -524,7 +536,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 | Track | Current Focus | Status |
 |---|---|---|
-| Stable direct download | `v2.5.1` notarized GitHub release | Current |
+| Stable direct download | `v2.5.2` notarized GitHub release | Current |
 | App Store rollout | Platform releases are published independently after App Review | Check the relevant App Store listing |
 | Patch train | Reviewed fixes from the `Unreleased` section of `CHANGELOG.md`, crash triage, platform polish | Next patch release |
 | Larger workflow work | Native Mac window structure ([ADR-0001](docs/ADR-0001-Native-macOS-Document-Windows.md)), remote workflow hardening, end-to-end UI tests | Later, not scheduled |
@@ -538,19 +550,19 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 ## Roadmap (Near Term)
 
 <p align="center">
-  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.5.1-22C55E?style=for-the-badge">
-  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.5.2-F59E0B?style=for-the-badge">
+  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.5.2-22C55E?style=for-the-badge">
+  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.5.3-F59E0B?style=for-the-badge">
   <img alt="Later" src="https://img.shields.io/badge/LATER-Unscheduled-0A84FF?style=for-the-badge">
 </p>
 
-### Now (v2.5.1)
+### Now (v2.5.2)
 
-- ![v2.5.1](https://img.shields.io/badge/v2.5.1-22C55E?style=flat-square) The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
-  Tracking: [Release v2.5.1](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.1)
+- ![v2.5.2](https://img.shields.io/badge/v2.5.2-22C55E?style=flat-square) On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.
+  Tracking: [Release v2.5.2](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.2)
 
-### Next (v2.5.2)
+### Next (v2.5.3)
 
-- ![v2.5.2](https://img.shields.io/badge/v2.5.2-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
+- ![v2.5.3](https://img.shields.io/badge/v2.5.3-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
   Tracking: [Milestones](https://github.com/h3pdesign/Neon-Vision-Editor/milestones)
 
 ### Later
@@ -560,7 +572,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 ## Changelog
 
-Latest stable: **v2.5.1** (2026-12-17)
+Latest stable: **v2.5.2** (2026-12-18)
 
 ### Editor Evolution
 
@@ -568,8 +580,6 @@ Latest stable: **v2.5.1** (2026-12-17)
 ```mermaid
 timeline
     title Neon Vision Editor — recent release story
-    9 December 2026 : v2.4.0 · A more deliberate workflow
-                : Markdown project cards show titles and excerpts before loading thumbnails.
     11 December 2026 : v2.4.1 · A terminal beside your code
                 : Pasting text copied from Terminal always inserts it, and the editor keeps accepting typing.
     13 December 2026 : v2.4.2 · Readable in every theme
@@ -578,6 +588,8 @@ timeline
                 : On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.
     17 December 2026 : v2.5.1 · Markdown that renders like GitHub
                 : The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
+    18 December 2026 : v2.5.2 · Uppercase, lowercase and a reachable end
+                : On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.
 ```
 <!-- RELEASE_TIMELINE:END -->
 
@@ -587,13 +599,13 @@ The recent release arc turns Neon Vision Editor into a complete Markdown workspa
 
 | Release | The editor change | What it protects or enables |
 |---|---|---|
+| [`v2.5.2`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.2) | **Uppercase, lowercase and a reachable end** — On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line. | On the Mac, the scroll area grows to every wrapped row instead of stopping a few lines short of the document end (#1269). |
 | [`v2.5.1`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.1) | **Markdown that renders like GitHub** — The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub. | The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep their structure. |
 | [`v2.4.3`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.4.3) | **Reopen tabs and bookmark lines** — On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first. | On the Mac, Command-Down Arrow reaches the end of long Markdown documents every time (#1228). |
-| [`v2.4.2`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.4.2) | **Readable in every theme** — Syntax colors stay readable in every theme, in light and dark appearance. | On the Mac, the minimap's viewport marker follows the editor when you resize the window or move it to another display. |
 
 - Full release history: [`CHANGELOG.md`](CHANGELOG.md)
-- Latest release: **v2.5.1**
-- Compare recent changes: [v2.4.3...v2.5.1](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.4.3...v2.5.1)
+- Latest release: **v2.5.2**
+- Compare recent changes: [v2.5.1...v2.5.2](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.5.1...v2.5.2)
 
 ## Privacy & Security
 
@@ -719,7 +731,7 @@ Keep it free, sustainable, and improving.
 ## Download Metrics
 
 <p align="center">
-  <img alt="All Downloads" src="https://img.shields.io/static/v1?label=All+Downloads&message=19876&color=0A84FF&style=for-the-badge">
+  <img alt="All Downloads" src="https://img.shields.io/static/v1?label=All+Downloads&message=20111&color=0A84FF&style=for-the-badge">
 </p>
 
 <p align="center"><strong>Release Download + Traffic Trend</strong></p>
@@ -734,21 +746,21 @@ Keep it free, sustainable, and improving.
 
 <p align="center"><em>Styled line chart shows per-release totals with 14-day traffic counters for clones and views.</em></p>
 <p align="center">
-  <img alt="Unique cloners (14d)" src="https://img.shields.io/static/v1?label=Unique+cloners+%2814d%29&message=711&color=7C3AED&style=for-the-badge">
-  <img alt="Unique visitors (14d)" src="https://img.shields.io/static/v1?label=Unique+visitors+%2814d%29&message=923&color=0EA5E9&style=for-the-badge">
+  <img alt="Unique cloners (14d)" src="https://img.shields.io/static/v1?label=Unique+cloners+%2814d%29&message=737&color=7C3AED&style=for-the-badge">
+  <img alt="Unique visitors (14d)" src="https://img.shields.io/static/v1?label=Unique+visitors+%2814d%29&message=178&color=0EA5E9&style=for-the-badge">
 </p>
 <p align="center">
-  <img alt="Clone snapshot (UTC)" src="https://img.shields.io/static/v1?label=Clone+snapshot+%28UTC%29&message=2026-12-17&color=334155&style=flat-square">
-  <img alt="View snapshot (UTC)" src="https://img.shields.io/static/v1?label=View+snapshot+%28UTC%29&message=2026-12-17&color=334155&style=flat-square">
+  <img alt="Clone snapshot (UTC)" src="https://img.shields.io/static/v1?label=Clone+snapshot+%28UTC%29&message=2026-12-18&color=334155&style=flat-square">
+  <img alt="View snapshot (UTC)" src="https://img.shields.io/static/v1?label=View+snapshot+%28UTC%29&message=2026-12-18&color=334155&style=flat-square">
 </p>
 
 ## Release Integrity
 
-- Tag: `v2.5.1`
+- Tag: `v2.5.2`
 - Verify local tag target:
 
 ```bash
-git rev-parse --verify v2.5.1
+git rev-parse --verify v2.5.2
 ```
 
 - Verify downloaded artifact checksum locally:

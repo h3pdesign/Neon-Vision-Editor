@@ -6,20 +6,33 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
-### Added
+### Why Upgrade
 
-- Editor > Transform has Convert to Uppercase and Convert to Lowercase. They change the selection, or the caret line without a selection (#1267).
+- On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.
+- On the Mac, the end of a document stays reachable after pasting text that wraps over several lines.
+- On the Mac, dictation and input-method text appear at the insertion point, not a line higher behind the text above.
 
-### Changed
+### Highlights
 
-- On the Mac, Markdown formatting moves into the window toolbar: a Markdown Formatting menu appears there for Markdown documents. The floating formatting bar over the editor is off by default; turn it back on from the toolbar menu or in Settings (Markdown Preview).
+- On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again.
+- On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents.
+- On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings.
+- In the App Store build, scripts still write only to the script's folder or another folder opened in the editor; its sandbox doesn't allow `/tmp`.
 
-### Fixed
+### Fixes
 
-- On the Mac, MeierScript scripts and the run console in the GitHub build can write to `/tmp` again. Scripts run inside the app's sandbox, which blocked `/tmp`; the GitHub build now allows it. The App Store build is unchanged: scripts there write to the script's folder or another folder opened in the editor.
-- On the Mac, the end of a document stays reachable after pasting text that wraps over several lines. The scroll area now grows to every wrapped row instead of stopping a few lines short (#1269).
-- On the Mac, dictation and input-method text appear on the line at the insertion point instead of a line higher behind the text above (#1268).
+- On the Mac, the scroll area grows to every wrapped row instead of stopping a few lines short of the document end (#1269).
+- On the Mac, composed dictation and input-method text are drawn on the caret line over the editor background, so the text after the insertion point no longer shows through (#1268).
 - On the Mac, the floating Markdown formatting bar keeps its full width after expanding instead of showing only Bold and Italic, and the collapsed bar sits at the editor's trailing edge again.
+- On iPad, the app no longer crashes at launch, as the first 2.5.1 build (1219) did.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
 
 ### Maintenance
 

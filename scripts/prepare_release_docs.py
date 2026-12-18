@@ -302,6 +302,12 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("project cards no longer slow the app down",), "Faster Launch"),
+        (("editor stays responsive while project cards load",), "Responsive Editor"),
+        (("card grid fills in without redrawing",), "Fewer Redraws"),
+        (("sorted and grouped into folder sections in the background",), "Background Sorting"),
+        (("card list updates come further apart",), "Spaced Updates"),
+        (("first project cards still appear right away",), "First Cards"),
         (("convert to uppercase and convert to lowercase",), "Uppercase and Lowercase"),
         (("end of a document stays reachable",), "Document End"),
         (("dictation and input-method text",), "Dictation"),
@@ -618,6 +624,8 @@ def release_timeline_title(section_body: str) -> str:
         section_body, "Highlights", limit=2
     )
     text = " ".join(title_items or summarize_section(section_body, limit=2)).lower()
+    if "project cards no longer slow" in text:
+        return "Project cards without the slowdown"
     if "convert to uppercase" in text:
         return "Uppercase, lowercase and a reachable end"
     if "swift-markdown parser" in text:
@@ -780,6 +788,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.5.3": ("Projektkarten ohne Bremse", "Projektkarten bremsen die App nicht mehr, während sie Vorschauen für ein großes Projekt vorbereiten, etwa beim Start. Der Editor bleibt dabei reaktionsschnell.", ["Projekte", "Leistung"]),
         "v2.5.2": ("Groß, klein und ein erreichbares Ende", "Transformieren wandelt in Groß- oder Kleinbuchstaben um. Auf dem Mac bleibt das Dokumentende nach umbrechendem Einfügen erreichbar, und Diktat erscheint an der Einfügemarke.", ["Editor", "Mac"]),
         "v2.5.1": ("Markdown wie auf GitHub", "Die Markdown-Vorschau zeigt verschachtelte Listen, Fußnoten, Hinweise und Front Matter wie auf GitHub, und Links in der Vorschau funktionieren.", ["Markdown", "Vorschau"]),
         "v2.4.3": ("Tabs wieder öffnen, Zeilen markieren", "Geschlossene Tabs kommen mit Umschalt-Befehl-T zurück, und Lesezeichen markieren wichtige Zeilen.", ["Tabs", "Editor"]),
@@ -846,6 +855,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.5.3": ("Projektkort uden opbremsning", "Projektkort gør ikke længere appen langsom, mens de forbereder eksempler til et stort projekt, for eksempel ved start. Editoren reagerer hurtigt imens.", ["Projekter", "Ydeevne"]),
         "v2.5.2": ("Store, små bogstaver og en synlig slutning", "Transformér konverterer til store eller små bogstaver. På Mac kan dokumentets slutning nås efter indsat tekst, der ombrydes, og diktat vises ved indsætningspunktet.", ["Editor", "Mac"]),
         "v2.5.1": ("Markdown som på GitHub", "Markdown-eksemplet viser indlejrede lister, fodnoter, advarsler og front matter som på GitHub, og links i eksemplet virker.", ["Markdown", "Eksempel"]),
         "v2.4.3": ("Genåbn faner, bogmærk linjer", "Lukkede faner kommer tilbage med Skift-Kommando-T, og bogmærker markerer vigtige linjer.", ["Faner", "Editor"]),
@@ -912,6 +922,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.5.3": ("Des cartes de projet sans ralentissement", "Les cartes de projet ne ralentissent plus l’app pendant la préparation des aperçus d’un grand projet, par exemple au lancement. L’éditeur reste réactif.", ["Projets", "Performances"]),
         "v2.5.2": ("Majuscules, minuscules et une fin accessible", "Transformer convertit en majuscules ou en minuscules. Sur Mac, la fin du document reste accessible après un collage qui se replie, et la dictée s’affiche au point d’insertion.", ["Éditeur", "Mac"]),
         "v2.5.1": ("Du Markdown comme sur GitHub", "L’aperçu Markdown affiche listes imbriquées, notes de bas de page, alertes et front matter comme sur GitHub, et ses liens fonctionnent.", ["Markdown", "Aperçu"]),
         "v2.4.3": ("Rouvrir des onglets, marquer des lignes", "Les onglets fermés reviennent avec Maj-Commande-T, et des signets marquent les lignes importantes.", ["Onglets", "Éditeur"]),
@@ -978,6 +989,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.5.3": ("Tarjetas de proyecto sin frenos", "Las tarjetas de proyecto ya no ralentizan la app mientras preparan las vistas previas de un proyecto grande, por ejemplo al abrirla. El editor sigue respondiendo.", ["Proyectos", "Rendimiento"]),
         "v2.5.2": ("Mayúsculas, minúsculas y un final alcanzable", "Transformar convierte a mayúsculas o minúsculas. En Mac, el final del documento sigue accesible tras pegar texto que se ajusta, y el dictado aparece en el punto de inserción.", ["Editor", "Mac"]),
         "v2.5.1": ("Markdown como en GitHub", "La vista previa de Markdown muestra listas anidadas, notas al pie, alertas y front matter como en GitHub, y sus enlaces funcionan.", ["Markdown", "Vista previa"]),
         "v2.4.3": ("Reabre pestañas y marca líneas", "Las pestañas cerradas vuelven con Mayúsculas-Comando-T, y los marcadores señalan las líneas importantes.", ["Pestañas", "Editor"]),
@@ -1044,6 +1056,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.5.3": ("もたつかないプロジェクトカード", "大きなプロジェクトのプレビューを準備している間も、起動時などにプロジェクトカードがアプリを遅くしなくなりました。その間もエディタは快適に反応します。", ["プロジェクト", "パフォーマンス"]),
         "v2.5.2": ("大文字・小文字と届く文書末尾", "変換メニューで大文字・小文字に変換できます。Mac では折り返すテキストを貼り付けても文書の末尾までスクロールでき、音声入力は挿入位置に表示されます。", ["エディタ", "Mac"]),
         "v2.5.1": ("GitHub と同じ表示の Markdown", "Markdown プレビューは入れ子のリスト、脚注、アラート、フロントマターを GitHub と同じように表示し、プレビュー内のリンクも機能します。", ["Markdown", "プレビュー"]),
         "v2.4.3": ("タブを再度開き、行をブックマーク", "閉じたタブは Shift＋Command＋T で戻り、ブックマークで大事な行に印を付けられます。", ["タブ", "エディタ"]),
@@ -1110,6 +1123,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.5.3": ("不再拖慢的项目卡片", "项目卡片在为大型项目准备预览时（例如启动时）不再拖慢应用，编辑器在此期间保持流畅响应。", ["项目", "性能"]),
         "v2.5.2": ("大写、小写与可到达的文档末尾", "转换菜单可转换为大写或小写。在 Mac 上，粘贴会换行的文本后仍可滚动到文档末尾，听写文字显示在插入点。", ["编辑器", "Mac"]),
         "v2.5.1": ("与 GitHub 一致的 Markdown", "Markdown 预览会像 GitHub 一样显示嵌套列表、脚注、提示和前置元数据，预览中的链接也可以使用。", ["Markdown", "预览"]),
         "v2.4.3": ("重新打开标签页，为行添加书签", "用 Shift＋Command＋T 找回关闭的标签页，并用书签标记重要的行。", ["标签页", "编辑器"]),

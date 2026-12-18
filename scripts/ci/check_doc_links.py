@@ -38,14 +38,18 @@ def github_slug(text: str) -> str:
     return "".join(ch for ch in text if ch.isalnum() or ch in "-_ ").replace(" ", "-")
 
 
-def strip_code(lines: list[str]) -> list[str]:
+def strip_code(lines: list[str], keep_inline: bool = False) -> list[str]:
+    """Blank fenced code; drop inline code unless keep_inline (headings keep its text)."""
     out, fenced = [], False
     for line in lines:
         if FENCE.match(line):
             fenced = not fenced
             out.append("")
             continue
-        out.append("" if fenced else INLINE_CODE.sub("", line))
+        if fenced:
+            out.append("")
+        else:
+            out.append(INLINE_CODE.sub(lambda m: m.group(0).strip("`") if keep_inline else "", line))
     return out
 
 
@@ -56,7 +60,7 @@ def anchors(path: pathlib.Path) -> set[str]:
     if path not in _anchor_cache:
         found: set[str] = set()
         counts: dict[str, int] = {}
-        for line in strip_code(path.read_text(encoding="utf-8").splitlines()):
+        for line in strip_code(path.read_text(encoding="utf-8").splitlines(), keep_inline=True):
             match = HEADING.match(line)
             if match:
                 slug = github_slug(match.group(2))

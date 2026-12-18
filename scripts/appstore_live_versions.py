@@ -4,7 +4,8 @@
 The public iTunes lookup only reports the iOS version of this universal app, so the
 README "Store status" rows for macOS and visionOS needed hand-checked versions. This
 helper asks the App Store Connect API instead and prints the matching arguments for
-scripts/sync_readme_appstore_versions.py, or runs it with --apply.
+scripts/sync_readme_appstore_versions.py, or runs it with --apply. The Sync README
+App Store Versions workflow runs it daily when the ASC_* repository secrets are set.
 
 Credentials are the same team API key as scripts/cloud_build_number.py:
 ASC_KEY_ID, ASC_ISSUER_ID and ASC_PRIVATE_KEY_PATH (or the local nve.asc.* Git
@@ -88,6 +89,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--app-id", default=APP_ID)
     parser.add_argument("--timeout", type=float, default=20.0)
+    parser.add_argument("--tag", help="Latest GitHub release tag, passed on to the sync script.")
     parser.add_argument("--apply", action="store_true",
                         help="Run sync_readme_appstore_versions.py with the live versions.")
     args = parser.parse_args()
@@ -106,7 +108,7 @@ def main() -> int:
     if "IOS" not in live:
         raise RuntimeError("No live iOS version found; refusing to sync.")
     print(json.dumps(live, indent=2, sort_keys=True))
-    command = [sys.executable, str(SYNC_SCRIPT), *sync_arguments(live)]
+    command = [sys.executable, str(SYNC_SCRIPT), *(["--tag", args.tag] if args.tag else []), *sync_arguments(live)]
     if not args.apply:
         print("Run to update README and site: " + " ".join(command[1:]))
         return 0

@@ -45,12 +45,14 @@
       --breaking: #ff8b8b;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; background: var(--canvas); }
     body {
       margin: 0;
       min-width: 320px;
       color: var(--ink);
-      background: radial-gradient(circle at 8% 0%, rgba(39, 138, 255, .14), transparent 25rem), var(--canvas);
+      background: radial-gradient(max(25rem, 46vw) 34rem at 8% 0%, rgba(39, 138, 255, .14), transparent) no-repeat, var(--canvas);
+      min-height: 100vh;
+      overflow-x: clip;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       line-height: 1.55;
     }

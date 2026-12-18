@@ -12,10 +12,12 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Fixed
 
+- On the Mac, MeierScript scripts and the run console in the GitHub build can write to `/tmp` again. Scripts run inside the app's sandbox, which blocked `/tmp`; the GitHub build now allows it. The App Store build is unchanged: scripts there write to the script's folder or another folder opened in the editor.
 - On the Mac, the floating Markdown formatting bar keeps its full width after expanding instead of showing only Bold and Italic, and the collapsed bar sits at the editor's trailing edge again.
 
 ### Maintenance
 
+- Development version 2.5.1 (build 1222): the GitHub build's sandbox allows reading and writing `/private/tmp`, so MeierScript and run-console scripts can use `/tmp`.
 - Development version 2.5.1 (build 1221): Markdown Formatting menu in the Mac window toolbar, floating bar opt-in, and it resizes when it expands or collapses.
 - Development version 2.5.1 (build 1220): fixes a launch crash on iPad from 2.5.1 (build 1219), where the Markdown formatting bar's new menu made the main window's view type too deep for the device stack.
 

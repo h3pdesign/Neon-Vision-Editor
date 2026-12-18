@@ -4,10 +4,16 @@
 Covers README.md, the other top-level *.md files, docs/ and release/. External
 http(s) links are not fetched. A link fails when its file is missing or when its
 #anchor matches no heading (GitHub slug rules) or explicit id/name in the target.
+
+With --fix, a broken link is rewritten when the repair is unambiguous: a missing
+file whose name exists exactly once elsewhere in the repository, or an anchor
+with one clearly closest heading in the target. Other broken links still fail.
 """
 from __future__ import annotations
 
+import difflib
 import html
+import os
 import pathlib
 import re
 import sys
@@ -69,9 +75,63 @@ def targets(line: str) -> list[str]:
     return links
 
 
-def check(path: pathlib.Path) -> list[str]:
-    errors = []
-    lines = strip_code(path.read_text(encoding="utf-8").splitlines())
+_file_index: dict[str, list[pathlib.Path]] | None = None
+
+
+def find_moved_file(name: str) -> pathlib.Path | None:
+    """The only tracked-looking file in the repository with this name, if any."""
+    global _file_index
+    if _file_index is None:
+        _file_index = {}
+        skip = {".git", "node_modules", "build", "DerivedData", ".build"}
+        for folder, dirs, names in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in skip]
+            for entry in names:
+                _file_index.setdefault(entry.lower(), []).append(pathlib.Path(folder, entry))
+    matches = _file_index.get(name.lower(), [])
+    return matches[0] if len(matches) == 1 else None
+
+
+def closest_anchor(fragment: str, target: pathlib.Path) -> str | None:
+    wanted = urllib.parse.unquote(fragment).lower()
+    choices = sorted(anchors(target))
+    lowered = [a.lower() for a in choices]
+    # A heading that only gained or lost words around the old slug.
+    contained = [a for a, low in zip(choices, lowered) if wanted in low or (len(low) > 3 and low in wanted)]
+    if len(contained) == 1:
+        return contained[0]
+    close = difflib.get_close_matches(wanted, lowered, n=2, cutoff=0.75)
+    if len(close) == 1 or (len(close) == 2 and difflib.SequenceMatcher(None, wanted, close[0]).ratio()
+                           - difflib.SequenceMatcher(None, wanted, close[1]).ratio() >= 0.1):
+        return choices[lowered.index(close[0])]
+    return None
+
+
+def repair(path: pathlib.Path, link: str) -> str | None:
+    """A fixed version of a broken relative link, or None when it is not certain."""
+    parsed = urllib.parse.urlsplit(link)
+    target = path if not parsed.path else (path.parent / urllib.parse.unquote(parsed.path)).resolve()
+    new_path = parsed.path
+    if not target.exists():
+        moved = find_moved_file(pathlib.PurePosixPath(urllib.parse.unquote(parsed.path)).name)
+        if moved is None:
+            return None
+        target = moved
+        new_path = urllib.parse.quote(os.path.relpath(moved, path.parent).replace(os.sep, "/"), safe="/._-~")
+    fragment = parsed.fragment
+    if fragment and target.suffix.lower() == ".md" and fragment.lower() not in {a.lower() for a in anchors(target)}:
+        fragment = closest_anchor(fragment, target)
+        if fragment is None:
+            return None
+    fixed = urllib.parse.urlunsplit(("", "", new_path, parsed.query, fragment or ""))
+    return fixed if fixed != link else None
+
+
+def check(path: pathlib.Path, fix: bool = False) -> tuple[list[str], list[str]]:
+    errors, fixes = [], []
+    text = path.read_text(encoding="utf-8")
+    raw_lines = text.split("\n")
+    lines = strip_code(raw_lines)
     for number, line in enumerate(lines, 1):
         for link in targets(line):
             if re.match(r"^[a-z][a-z0-9+.-]*:", link, re.I) or link.startswith("//"):
@@ -82,21 +142,48 @@ def check(path: pathlib.Path) -> list[str]:
             if not str(target).startswith(str(ROOT)):
                 errors.append(f"{where}: {link} points outside the repository")
                 continue
+            problem = None
             if not target.exists():
-                errors.append(f"{where}: {link} -> missing file")
-                continue
-            if parsed.fragment and target.suffix.lower() == ".md":
+                problem = "missing file"
+            elif parsed.fragment and target.suffix.lower() == ".md":
                 if urllib.parse.unquote(parsed.fragment).lower() not in {a.lower() for a in anchors(target)}:
-                    errors.append(f"{where}: {link} -> no heading #{parsed.fragment}")
-    return errors
+                    problem = f"no heading #{parsed.fragment}"
+            if problem is None:
+                continue
+            fixed = repair(path, link) if fix else None
+            if fixed is None:
+                errors.append(f"{where}: {link} -> {problem}")
+                continue
+            raw = raw_lines[number - 1]
+            for opener, closer in (("(", ")"), ("(<", ">)"), ('"', '"'), ("'", "'")):
+                if opener + link + closer in raw:
+                    raw_lines[number - 1] = raw.replace(opener + link + closer, opener + fixed + closer)
+                    break
+            else:
+                errors.append(f"{where}: {link} -> {problem} (could not rewrite)")
+                continue
+            fixes.append(f"{where}: {link} -> {fixed}")
+    if fixes:
+        path.write_text("\n".join(raw_lines), encoding="utf-8")
+    return errors, fixes
 
 
 def main() -> int:
+    fix = "--fix" in sys.argv[1:]
     files = sorted({p for pattern in SOURCES for p in ROOT.glob(pattern) if p.is_file()})
-    errors = [error for path in files for error in check(path)]
+    errors, fixes = [], []
+    for path in files:
+        file_errors, file_fixes = check(path, fix)
+        errors += file_errors
+        fixes += file_fixes
+        if file_fixes:
+            _anchor_cache.pop(path.resolve(), None)
+            _anchor_cache.pop(path, None)
+    for line in fixes:
+        print(f"fixed {line}")
     for error in errors:
         print(error, file=sys.stderr)
-    print(f"Checked {len(files)} Markdown files: {len(errors)} broken link(s).")
+    print(f"Checked {len(files)} Markdown files: {len(fixes)} fixed, {len(errors)} broken link(s).")
     return 1 if errors else 0
 
 

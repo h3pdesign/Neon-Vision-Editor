@@ -2469,3 +2469,9 @@
 "Show Floating Formatting Bar" = "Afficher la barre de mise en forme flottante";
 "Show floating Markdown formatting bar" = "Afficher la barre flottante de mise en forme Markdown";
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Affiche la barre de mise en forme au-dessus de l'éditeur. Le menu Mise en forme Markdown de la barre d'outils de la fenêtre reste toujours disponible. Désactivé par défaut.";
+"Color Intensity" = "Intensité des couleurs";
+"Dimmed" = "Atténué";
+"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "Atténué adoucit les couleurs de syntaxe. Vibrant les affiche à pleine intensité. Les couleurs que vous choisissez s’affichent telles quelles.";
+"Spelling and Grammar" = "Orthographe et grammaire";
+"Show Spelling and Grammar" = "Afficher l’orthographe et la grammaire";
+"Check Document Now" = "Vérifier le document maintenant";

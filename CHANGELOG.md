@@ -6,6 +6,21 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Highlights
+
+- Theme settings have a new Color Intensity option. Dimmed is the look you know and stays the default, Vibrant shows syntax colors at full strength. It works on Mac, iPhone, iPad and Apple Vision Pro.
+- The Mac editor has the Apple spell checker: Show Spelling and Grammar (Shift-Command-;) and Check Document Now (Command-;) in the Edit menu (#1309).
+
+### Fixes
+
+- Changing one color of a custom theme no longer turns the background and text into dark mode colors. Each color you pick is saved on its own.
+- Colors you pick yourself appear as picked in the editor, and the color settings show the colors the editor really uses.
+- Double-clicking a word in the Mac editor selects the whole word, also when the pointer moves a little or sits near the edge of the line. Dragging after a double click extends the selection word by word (#1312).
+- The text in the Mac editor stays in place while you type or delete, also in files with long wrapped lines (#1310).
+- Opening a file with one very long line no longer crashes the app on iPhone and iPad.
+- Saving a copy of a theme keeps all of its colors.
+- On iPhone and iPad, the system font picker can offer fonts that you installed with other apps, and the app asks for the chosen font again after a restart (#1315).
+
 ## [v2.5.3] - 2026-12-18
 
 ### Why Upgrade

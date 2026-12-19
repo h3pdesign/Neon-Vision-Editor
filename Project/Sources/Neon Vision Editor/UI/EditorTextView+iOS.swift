@@ -204,8 +204,6 @@ class EditorInputTextView: UITextView {
         !activeShiftPressIdentifiers.isEmpty
     }
     /// JSON and XML folding; inactive until the editor sets a fold syntax.
-    /// Lazy because `init(usingTextLayoutManager:)` (the segmented long-line
-    /// editor) skips Swift's stored-property initializers.
     private(set) lazy var structureFolding: StructureFoldController = {
         let controller = StructureFoldController()
         controller.attach(to: self)

@@ -6,6 +6,39 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.5.4] - 2026-12-19
+
+### Why Upgrade
+
+- Changing one color of a custom theme keeps its background and text colors.
+- Double-click selects the whole word on the Mac, and the text stays in place while you type and delete.
+- Files with one very long line open on iPhone and iPad without crashing the app.
+
+### Highlights
+
+- Theme settings have a Color Intensity option: Dimmed is the familiar look, Vibrant shows colors at full strength.
+- The Mac editor has the Apple spell checker in Edit > Spelling and Grammar.
+- The system font picker on iPhone and iPad can offer fonts that you installed with other apps.
+
+### Fixes
+
+- Changing one color of a custom theme no longer turns the background and text into dark mode colors. Each color you pick is saved on its own.
+- Colors you pick yourself appear as picked in the editor, and the color settings show the colors the editor really uses.
+- Double-clicking a word in the Mac editor selects the whole word, also when the pointer moves a little or sits near the edge of the line. Dragging after a double click extends the selection word by word (#1312).
+- The text in the Mac editor stays in place while you type or delete, also in files with long wrapped lines (#1310).
+- Opening a file with one very long line no longer crashes the app on iPhone and iPad.
+- Saving a copy of a theme keeps all of its colors.
+- On iPhone and iPad, the system font picker can offer fonts that you installed with other apps, and the app asks for the chosen font again after a restart (#1315).
+- Check Document Now is in the same menu (Command-;), and Show Spelling and Grammar opens the panel (Shift-Command-;) (#1309).
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- A custom theme that already turned dark gets its colors back with Reset to Defaults in the theme settings.
+
 ## [v2.5.3] - 2026-12-18
 
 ### Why Upgrade

@@ -60,6 +60,7 @@ enum SettingsPreferenceKey {
     static let themeName = "SettingsThemeName"
     static let themeHexOverrides = "SettingsThemeHexOverrides"
     static let savedCustomThemes = "SavedCustomThemesData"
+    static let themeColorIntensity = "SettingsThemeColorIntensity"
     static let themeBoldKeywords = "SettingsThemeBoldKeywords"
     static let themeItalicComments = "SettingsThemeItalicComments"
     static let themeUnderlineLinks = "SettingsThemeUnderlineLinks"
@@ -222,7 +223,7 @@ enum EditorThemeArchiveCodec {
     private static let maximumThemeCount = 100
     private static let allowedColorKeys: Set<String> = [
         "text", "background", "backgroundLight", "backgroundDark", "cursor", "selection",
-        "keyword", "string", "number", "comment", "type", "builtin"
+        "keyword", "string", "number", "comment", "type", "builtin", "property"
     ]
 
     static func encode(themes: [String: [String: String]]) throws -> Data {

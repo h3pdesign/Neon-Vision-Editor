@@ -72,6 +72,22 @@ private extension Array where Element == Int {
 final class SegmentedLargeLineInputView: EditorInputTextView {
     var copiedSource: ((NSRange) -> String)?
     var prepareInsertion: ((String, NSRange) -> String)?
+    private var contentStorage: NSTextContentStorage?
+
+    /// Builds the TextKit 2 stack by hand. `init(usingTextLayoutManager:)`
+    /// skips Swift's stored property initializers, so the first layout read an
+    /// uninitialized array and crashed when a long-line file opened.
+    static func makeWithTextLayoutManager() -> SegmentedLargeLineInputView {
+        let storage = NSTextContentStorage()
+        let layoutManager = NSTextLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+        container.widthTracksTextView = true
+        layoutManager.textContainer = container
+        storage.addTextLayoutManager(layoutManager)
+        let view = SegmentedLargeLineInputView(frame: .zero, textContainer: container)
+        view.contentStorage = storage
+        return view
+    }
 
     override func insertText(_ text: String) {
         super.insertText(prepareInsertion?(text, selectedRange) ?? text)
@@ -119,7 +135,7 @@ struct SegmentedLargeLineEditor: UIViewRepresentable {
     static let syntheticBreakKey = NSAttributedString.Key("NVESyntheticParagraphBreak")
 
     func makeUIView(context: Context) -> LineNumberedTextViewContainer {
-        let view = SegmentedLargeLineInputView(usingTextLayoutManager: true)
+        let view = SegmentedLargeLineInputView.makeWithTextLayoutManager()
         let container = LineNumberedTextViewContainer(textView: view)
         container.hideSyntheticLineGutter()
         view.delegate = context.coordinator

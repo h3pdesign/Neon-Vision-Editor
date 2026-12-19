@@ -27,6 +27,21 @@ final class MobileEditorInteractionTests: XCTestCase {
         XCTAssertEqual(UIFont(name: picked[0], size: 14)?.fontName, "Menlo-Italic")
     }
 
+    func testAFontThatCannotBeRequestedIsAskedForOnlyOnceAWeek() throws {
+        let suite = "font-request-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let name = "NoSuchFont-Regular"
+        XCTAssertFalse(SystemEditorFontPicker.isKnownUnavailable(name, defaults: defaults))
+        // A real request shows the system's missing font alert, so store its failure.
+        defaults.set([name: Date()], forKey: SystemEditorFontPicker.unavailableFontKey)
+        XCTAssertTrue(SystemEditorFontPicker.isKnownUnavailable(name, defaults: defaults))
+        XCTAssertFalse(SystemEditorFontPicker.isKnownUnavailable("Other-Regular", defaults: defaults))
+        XCTAssertFalse(SystemEditorFontPicker.isKnownUnavailable(
+            name, defaults: defaults, now: Date().addingTimeInterval(8 * 86_400)
+        ))
+    }
+
     func testNativeTextSnapshotFollowsEveryKindOfBufferEdit() {
         let editor = EditorInputTextView(frame: .zero, textContainer: nil)
         XCTAssertEqual(editor.nativeTextSnapshot, "")

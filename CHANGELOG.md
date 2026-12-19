@@ -17,6 +17,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - Colors you pick yourself appear as picked in the editor, and the color settings show the colors the editor really uses.
 - Double-clicking a word in the Mac editor selects the whole word, also when the pointer moves a little or sits near the edge of the line. Dragging after a double click extends the selection word by word (#1312).
 - The text in the Mac editor stays in place while you type or delete, also in files with long wrapped lines (#1310).
+- Opening a file with one very long line no longer crashes the app on iPhone and iPad.
+- Saving a copy of a theme keeps all of its colors.
 - On iPhone and iPad, the system font picker can offer fonts that you installed with other apps, and the app asks for the chosen font again after a restart (#1315).
 
 ## [v2.5.3] - 2026-12-18

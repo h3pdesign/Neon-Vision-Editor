@@ -917,6 +917,7 @@ struct ContentView: View {
     @State var isToolbarCollapsed: Bool = false
     @AppStorage("SettingsAppearance") var appearance: String = "system"
     @AppStorage(SettingsPreferenceKey.themeName) private var settingsThemeName: String = "Neon Glow"
+    @AppStorage(SettingsPreferenceKey.themeColorIntensity) private var settingsThemeColorIntensity: String = ThemeColorIntensity.dimmed.rawValue
     @AppStorage(SettingsPreferenceKey.themeBoldKeywords) private var settingsThemeBoldKeywords: Bool = false
     @AppStorage(SettingsPreferenceKey.themeItalicComments) private var settingsThemeItalicComments: Bool = false
     @AppStorage(SettingsPreferenceKey.themeUnderlineLinks) private var settingsThemeUnderlineLinks: Bool = false
@@ -3768,7 +3769,20 @@ struct ContentView: View {
                     settingsLineWrapEnabled = enabled
                 }
             }
+#if os(iOS)
+            .task {
+                let defaults = UserDefaults.standard
+                guard !defaults.bool(forKey: SettingsPreferenceKey.useSystemFont),
+                      let fontName = defaults.string(forKey: SettingsPreferenceKey.editorFontName) else { return }
+                if await SystemEditorFontPicker.requestInstalledFont(fontName) {
+                    scheduleHighlightRefresh()
+                }
+            }
+#endif
             .onChange(of: settingsThemeName) { _, _ in
+                scheduleHighlightRefresh()
+            }
+            .onChange(of: settingsThemeColorIntensity) { _, _ in
                 scheduleHighlightRefresh()
             }
             .onChange(of: settingsThemeBoldKeywords) { _, _ in

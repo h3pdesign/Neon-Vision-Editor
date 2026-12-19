@@ -421,8 +421,29 @@ struct NeonVisionMacAppCommands: Commands {
         }
     }
 
+    /// The system Spelling panel. Sent through the responder chain, so it
+    /// also works in text fields.
+    @CommandsBuilder
+    private var spellingCommands: some Commands {
+        CommandGroup(after: .pasteboard) {
+            Divider()
+            Menu("Spelling and Grammar") {
+                Button("Show Spelling and Grammar") {
+                    NSApp.sendAction(#selector(NSText.showGuessPanel(_:)), to: nil, from: nil)
+                }
+                .keyboardShortcut(";", modifiers: [.command, .shift])
+
+                Button("Check Document Now") {
+                    NSApp.sendAction(#selector(NSText.checkSpelling(_:)), to: nil, from: nil)
+                }
+                .keyboardShortcut(";", modifiers: .command)
+            }
+        }
+    }
+
     @CommandsBuilder
     private var editorCommands: some Commands {
+        spellingCommands
         CommandMenu("Editor") {
             MacEditorMenuItems(model: activeEditorViewModel(), post: postWindowCommand)
         }

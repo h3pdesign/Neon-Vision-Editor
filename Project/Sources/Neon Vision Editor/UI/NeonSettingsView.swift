@@ -272,19 +272,6 @@ struct NeonSettingsView: View {
     // MARK: - Theme Storage
 
     @AppStorage(SettingsPreferenceKey.themeName) private var selectedTheme: String = "Neon Glow"
-    // These values are editing drafts. The selected theme and its encoded overrides
-    // are the durable source of truth. Keeping every draft token in AppStorage made
-    // one theme click publish ten process-wide preference changes.
-    @State private var themeTextHex: String
-    @State private var themeBackgroundHex: String
-    @State private var themeCursorHex: String
-    @State private var themeSelectionHex: String
-    @State private var themeKeywordHex: String
-    @State private var themeStringHex: String
-    @State private var themeNumberHex: String
-    @State private var themeCommentHex: String
-    @State private var themeTypeHex: String
-    @State private var themeBuiltinHex: String
     @AppStorage(SettingsPreferenceKey.savedCustomThemes) private var savedCustomThemesData: Data = Data()
     @AppStorage("SettingsFavoriteThemes") private var favoriteThemesRaw: String = ""
     @AppStorage(SettingsPreferenceKey.themeHexOverrides) private var themeHexOverridesData: Data = Data()
@@ -296,6 +283,7 @@ struct NeonSettingsView: View {
     @State private var themeArchiveDocument = EditorThemeArchiveDocument(data: Data())
     @State private var showThemeTransferAlert: Bool = false
     @State private var themeTransferMessage: String = ""
+    @AppStorage(SettingsPreferenceKey.themeColorIntensity) private var themeColorIntensityRaw: String = ThemeColorIntensity.dimmed.rawValue
     @AppStorage(SettingsPreferenceKey.themeBoldKeywords) private var themeBoldKeywords: Bool = false
     @AppStorage(SettingsPreferenceKey.themeItalicComments) private var themeItalicComments: Bool = false
     @AppStorage(SettingsPreferenceKey.themeUnderlineLinks) private var themeUnderlineLinks: Bool = false
@@ -351,154 +339,34 @@ struct NeonSettingsView: View {
         themeHexOverridesData = (try? JSONEncoder().encode(overrides)) ?? Data()
     }
 
-    private func effectiveThemeColors(for themeName: String) -> [String: String] {
-        mergedThemeColorValues(
-            for: themeName,
-            customThemes: loadCustomThemes(),
-            overrides: loadHexOverrides()
-        )
-    }
-
-    private func applyThemeColors(for themeName: String) {
-        let colors = effectiveThemeColors(for: themeName)
-        // “Custom” without a saved palette represents the current in-progress colors.
-        guard themeName != "Custom" || !colors.isEmpty else { return }
-
-        let nextValues = [
-            colors["text"] ?? defaultHex(for: "text", themeName: themeName),
-            backgroundHex(from: colors, themeName: themeName),
-            colors["cursor"] ?? defaultHex(for: "cursor", themeName: themeName),
-            colors["selection"] ?? defaultHex(for: "selection", themeName: themeName),
-            colors["keyword"] ?? defaultHex(for: "keyword", themeName: themeName),
-            colors["string"] ?? defaultHex(for: "string", themeName: themeName),
-            colors["number"] ?? defaultHex(for: "number", themeName: themeName),
-            colors["comment"] ?? defaultHex(for: "comment", themeName: themeName),
-            colors["type"] ?? defaultHex(for: "type", themeName: themeName),
-            colors["builtin"] ?? defaultHex(for: "builtin", themeName: themeName)
-        ]
-        if themeTextHex != nextValues[0] { themeTextHex = nextValues[0] }
-        if themeBackgroundHex != nextValues[1] { themeBackgroundHex = nextValues[1] }
-        if themeCursorHex != nextValues[2] { themeCursorHex = nextValues[2] }
-        if themeSelectionHex != nextValues[3] { themeSelectionHex = nextValues[3] }
-        if themeKeywordHex != nextValues[4] { themeKeywordHex = nextValues[4] }
-        if themeStringHex != nextValues[5] { themeStringHex = nextValues[5] }
-        if themeNumberHex != nextValues[6] { themeNumberHex = nextValues[6] }
-        if themeCommentHex != nextValues[7] { themeCommentHex = nextValues[7] }
-        if themeTypeHex != nextValues[8] { themeTypeHex = nextValues[8] }
-        if themeBuiltinHex != nextValues[9] { themeBuiltinHex = nextValues[9] }
-    }
-
-    private var themeBackgroundOverrideKey: String {
-        effectiveSettingsColorScheme == .dark ? "backgroundDark" : "backgroundLight"
-    }
-
-    private func backgroundHex(from colors: [String: String], themeName: String) -> String {
-        colors[themeBackgroundOverrideKey] ?? colors["background"] ?? defaultHex(for: "background", themeName: themeName)
-    }
-
-    private func hasBackgroundOverride(_ colors: [String: String]) -> Bool {
-        colors["backgroundLight"] != nil || colors["backgroundDark"] != nil || colors["background"] != nil
-    }
-
-    private func removeAccidentalDefaultBackgroundOverride(from colors: inout [String: String], themeName: String) {
-        let defaultBackground = defaultHex(for: "background", themeName: themeName).lowercased()
-        if colors[themeBackgroundOverrideKey]?.lowercased() == defaultBackground {
-            colors.removeValue(forKey: themeBackgroundOverrideKey)
-        }
-        if colors["background"]?.lowercased() == defaultBackground {
-            colors.removeValue(forKey: "background")
-        }
-    }
-
-    private func removeAccidentalDefaultTextOverride(from colors: inout [String: String], themeName: String) {
-        let defaultText = defaultHex(for: "text", themeName: themeName).lowercased()
-        if colors["text"]?.lowercased() == defaultText && colors["textExplicit"] != "true" {
-            colors.removeValue(forKey: "text")
-        }
-    }
-
-    private func saveCurrentColorsToOverrides(
-        for themeName: String? = nil,
-        persistText: Bool = false,
-        persistBackground: Bool = false
-    ) {
-        let name = themeName ?? selectedTheme
+    private func updateThemeColorEdits(_ update: ([String: String]) -> [String: String]) {
         var overrides = loadHexOverrides()
-        var themeOverrides = overrides[name] ?? [:]
-        if !persistText {
-            removeAccidentalDefaultTextOverride(from: &themeOverrides, themeName: name)
-        }
-        if persistText || themeOverrides["text"] != nil {
-            themeOverrides["text"] = themeTextHex
-            if persistText {
-                themeOverrides["textExplicit"] = "true"
-            }
-        }
-        if !persistBackground {
-            removeAccidentalDefaultBackgroundOverride(from: &themeOverrides, themeName: name)
-        }
-        if persistBackground || hasBackgroundOverride(themeOverrides) {
-            themeOverrides[themeBackgroundOverrideKey] = themeBackgroundHex
-        }
-        let tokenValues = [
-            "cursor": themeCursorHex,
-            "selection": themeSelectionHex,
-            "keyword": themeKeywordHex,
-            "string": themeStringHex,
-            "number": themeNumberHex,
-            "comment": themeCommentHex,
-            "type": themeTypeHex,
-            "builtin": themeBuiltinHex
-        ]
-        let defaultPalette = themePaletteColors(for: name)
-        let defaultTokenValues = [
-            "cursor": colorToHex(defaultPalette.cursor),
-            "selection": colorToHex(defaultPalette.selection),
-            "keyword": colorToHex(defaultPalette.keyword),
-            "string": colorToHex(defaultPalette.string),
-            "number": colorToHex(defaultPalette.number),
-            "comment": colorToHex(defaultPalette.comment),
-            "type": colorToHex(defaultPalette.type),
-            "builtin": colorToHex(defaultPalette.builtin)
-        ]
-        for (key, value) in tokenValues {
-            if value.lowercased() == defaultTokenValues[key]?.lowercased() {
-                themeOverrides.removeValue(forKey: key)
-            } else {
-                themeOverrides[key] = value
-            }
-        }
-        if themeOverrides.isEmpty {
-            overrides.removeValue(forKey: name)
-        } else {
-            overrides[name] = themeOverrides
-        }
-        guard overrides != loadHexOverrides() else { return }
+        let colors = update(overrides[selectedTheme] ?? [:])
+        overrides[selectedTheme] = colors.isEmpty ? nil : colors
         saveHexOverrides(overrides)
     }
 
-    private func resetTextOverride() {
-        var overrides = loadHexOverrides()
-        var themeOverrides = overrides[selectedTheme] ?? [:]
-        themeOverrides.removeValue(forKey: "text")
-        themeOverrides.removeValue(forKey: "textExplicit")
-        overrides[selectedTheme] = themeOverrides
-        saveHexOverrides(overrides)
-    }
-
-    private func hexBinding(
-        _ hex: Binding<String>,
-        fallback: Color,
-        persistText: Bool = false,
-        persistBackground: Bool = false
-    ) -> Binding<Color> {
-        Binding<Color>(
-            get: { colorFromHex(hex.wrappedValue, fallback: fallback) },
+    /// Shows the picked color, or the color the editor shows when none was
+    /// picked. Both are read from storage, so one edit cannot carry over
+    /// another theme's colors.
+    private func themeColorBinding(_ key: String, shown: Color) -> Binding<Color> {
+        let scheme = effectiveSettingsColorScheme
+        let edits = loadHexOverrides()[selectedTheme] ?? [:]
+        let isPicked = key != "text" || edits["textExplicit"] == "true"
+        let picked = isPicked ? edits[ThemeColorEditing.storageKey(for: key, colorScheme: scheme)] : nil
+        return Binding<Color>(
+            get: { colorFromHex(picked ?? "", fallback: shown) },
             set: { newColor in
-                hex.wrappedValue = colorToHex(newColor)
-                saveCurrentColorsToOverrides(persistText: persistText, persistBackground: persistBackground)
+                let hex = colorToHex(newColor)
+                updateThemeColorEdits { ThemeColorEditing.setting(key, to: hex, colorScheme: scheme, in: $0) }
             }
         )
+    }
+
+    private func resetThemeColor(_ key: String) {
+        updateThemeColorEdits {
+            ThemeColorEditing.resetting(key, colorScheme: effectiveSettingsColorScheme, in: $0)
+        }
     }
 
     private var themes: [String] {
@@ -616,18 +484,10 @@ struct NeonSettingsView: View {
             themeSaveError = "A built-in theme with that name already exists."
             return
         }
-        let colors: [String: String] = [
-            "text": themeTextHex,
-            themeBackgroundOverrideKey: themeBackgroundHex,
-            "cursor": themeCursorHex,
-            "selection": themeSelectionHex,
-            "keyword": themeKeywordHex,
-            "string": themeStringHex,
-            "number": themeNumberHex,
-            "comment": themeCommentHex,
-            "type": themeTypeHex,
-            "builtin": themeBuiltinHex
-        ]
+        let colors = ThemeColorEditing.snapshot(
+            of: currentEditorTheme(colorScheme: effectiveSettingsColorScheme),
+            colorScheme: effectiveSettingsColorScheme
+        )
         var all = loadCustomThemes()
         all[trimmed] = colors
         saveCustomThemes(all)
@@ -859,16 +719,6 @@ struct NeonSettingsView: View {
             ) as? String ?? Self.defaultSettingsTab
         )
 #endif
-        _themeTextHex = State(initialValue: defaults.string(forKey: "SettingsThemeTextColor") ?? "#EDEDED")
-        _themeBackgroundHex = State(initialValue: defaults.string(forKey: "SettingsThemeBackgroundColor") ?? "#0E1116")
-        _themeCursorHex = State(initialValue: defaults.string(forKey: "SettingsThemeCursorColor") ?? "#4EA4FF")
-        _themeSelectionHex = State(initialValue: defaults.string(forKey: "SettingsThemeSelectionColor") ?? "#2A3340")
-        _themeKeywordHex = State(initialValue: defaults.string(forKey: "SettingsThemeKeywordColor") ?? "#F5D90A")
-        _themeStringHex = State(initialValue: defaults.string(forKey: "SettingsThemeStringColor") ?? "#4EA4FF")
-        _themeNumberHex = State(initialValue: defaults.string(forKey: "SettingsThemeNumberColor") ?? "#FFB86C")
-        _themeCommentHex = State(initialValue: defaults.string(forKey: "SettingsThemeCommentColor") ?? "#7F8C98")
-        _themeTypeHex = State(initialValue: defaults.string(forKey: "SettingsThemeTypeColor") ?? "#32D269")
-        _themeBuiltinHex = State(initialValue: defaults.string(forKey: "SettingsThemeBuiltinColor") ?? "#EC7887")
     }
 
 #if os(visionOS)
@@ -1309,6 +1159,7 @@ struct NeonSettingsView: View {
             selectedTheme,
             settingsDataFingerprint(savedCustomThemesData),
             settingsDataFingerprint(themeHexOverridesData),
+            themeColorIntensityRaw,
             String(themeBoldKeywords),
             String(themeItalicComments),
             String(themeUnderlineLinks),
@@ -1390,7 +1241,6 @@ struct NeonSettingsView: View {
                 moreSectionTab = "support"
             }
             selectedTheme = canonicalThemeName(selectedTheme)
-            migrateLegacyPinkSettingsIfNeeded()
             if settingsActiveTab == "editor" {
                 loadAvailableEditorFontsIfNeeded()
             }
@@ -3383,6 +3233,7 @@ struct NeonSettingsView: View {
         if !Self.cachedEditorFonts.isEmpty, !Self.cachedEditorFonts.contains(postScriptName) {
             Self.cachedEditorFonts.insert(postScriptName, at: 0)
         }
+        UserDefaults.standard.removeObject(forKey: SystemEditorFontPicker.unavailableFontKey)
         // Store the name first, so the previous font name never becomes
         // active on its own when system-font mode turns off.
         editorFontName = postScriptName
@@ -4360,6 +4211,29 @@ struct NeonSettingsView: View {
             }
 #endif
             VStack(alignment: .leading, spacing: UI.space10) {
+                Text("Color Intensity")
+                    .font(Typography.sectionSubheadline)
+                    .foregroundStyle(.secondary)
+
+                Picker("Color Intensity", selection: $themeColorIntensityRaw) {
+                    ForEach(ThemeColorIntensity.allCases) { intensity in
+                        Text(LocalizedStringKey(intensity.title)).tag(intensity.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .accessibilityLabel("Color Intensity")
+
+                Text("Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked.")
+                    .font(Typography.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(UI.space12)
+            .background(settingsCardBackground(cornerRadius: UI.cardCorner))
+
+            VStack(alignment: .leading, spacing: UI.space10) {
                 Text("Formatting")
                     .font(Typography.sectionSubheadline)
                     .foregroundStyle(.secondary)
@@ -4387,17 +4261,6 @@ struct NeonSettingsView: View {
         }
         .padding(UI.space8)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .onChange(of: selectedTheme) { _, newTheme in
-            // Apply the selected palette in the same state transaction. The
-            // editor observes this AppStorage value immediately; deferring it
-            // made the first click appear ineffective. Unchanged control values
-            // are skipped and no longer churn the theme-resolution cache key.
-            applyThemeColors(for: newTheme)
-        }
-        .onChange(of: effectiveSettingsColorScheme) { _, _ in
-            let colors = effectiveThemeColors(for: selectedTheme)
-            themeBackgroundHex = backgroundHex(from: colors, themeName: selectedTheme)
-        }
     }
 
     private var markdownPreviewThemeSettingsCard: some View {
@@ -4590,19 +4453,8 @@ struct NeonSettingsView: View {
                 .accessibilityLabel("Import or export custom themes")
 
                 Button("Reset to Defaults") {
-                    let n = selectedTheme
-                    themeTextHex = defaultHex(for: "text", themeName: n)
-                    themeBackgroundHex = defaultHex(for: "background", themeName: n)
-                    themeCursorHex = defaultHex(for: "cursor", themeName: n)
-                    themeSelectionHex = defaultHex(for: "selection", themeName: n)
-                    themeKeywordHex = defaultHex(for: "keyword", themeName: n)
-                    themeStringHex = defaultHex(for: "string", themeName: n)
-                    themeNumberHex = defaultHex(for: "number", themeName: n)
-                    themeCommentHex = defaultHex(for: "comment", themeName: n)
-                    themeTypeHex = defaultHex(for: "type", themeName: n)
-                    themeBuiltinHex = defaultHex(for: "builtin", themeName: n)
                     var overrides = loadHexOverrides()
-                    overrides.removeValue(forKey: n)
+                    overrides.removeValue(forKey: selectedTheme)
                     saveHexOverrides(overrides)
                 }
                 .buttonStyle(.bordered)
@@ -4640,34 +4492,31 @@ struct NeonSettingsView: View {
 
             colorRow(
                 title: "Text",
-                color: hexBinding($themeTextHex, fallback: .white, persistText: true),
+                color: themeColorBinding("text", shown: previewTheme.text),
                 effectiveColor: previewTheme.text,
                 labelWidth: labelWidth,
-                onReset: {
-                    themeTextHex = defaultHex(for: "text", themeName: selectedTheme)
-                    resetTextOverride()
-                }
+                onReset: { resetThemeColor("text") }
             )
             colorRow(
                 title: "Background",
-                color: hexBinding($themeBackgroundHex, fallback: .black, persistBackground: true),
+                color: themeColorBinding("background", shown: previewTheme.background),
                 effectiveColor: previewTheme.background,
                 labelWidth: labelWidth,
-                onReset: { themeBackgroundHex = defaultHex(for: "background", themeName: selectedTheme); saveCurrentColorsToOverrides(persistBackground: true) }
+                onReset: { resetThemeColor("background") }
             )
             colorRow(
                 title: "Cursor",
-                color: hexBinding($themeCursorHex, fallback: .blue),
+                color: themeColorBinding("cursor", shown: previewTheme.cursor),
                 effectiveColor: previewTheme.cursor,
                 labelWidth: labelWidth,
-                onReset: { themeCursorHex = defaultHex(for: "cursor", themeName: selectedTheme); saveCurrentColorsToOverrides() }
+                onReset: { resetThemeColor("cursor") }
             )
             colorRow(
                 title: "Selection",
-                color: hexBinding($themeSelectionHex, fallback: .gray),
+                color: themeColorBinding("selection", shown: previewTheme.selection),
                 effectiveColor: previewTheme.selection,
                 labelWidth: labelWidth,
-                onReset: { themeSelectionHex = defaultHex(for: "selection", themeName: selectedTheme); saveCurrentColorsToOverrides() }
+                onReset: { resetThemeColor("selection") }
             )
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -4686,45 +4535,45 @@ struct NeonSettingsView: View {
 
             colorRow(
                 title: "Keywords",
-                color: hexBinding($themeKeywordHex, fallback: .yellow),
+                color: themeColorBinding("keyword", shown: previewTheme.syntax.keyword),
                 effectiveColor: previewTheme.syntax.keyword,
                 labelWidth: labelWidth,
-                onReset: { themeKeywordHex = defaultHex(for: "keyword", themeName: selectedTheme); saveCurrentColorsToOverrides() }
+                onReset: { resetThemeColor("keyword") }
             )
             colorRow(
                 title: "Strings",
-                color: hexBinding($themeStringHex, fallback: .blue),
+                color: themeColorBinding("string", shown: previewTheme.syntax.string),
                 effectiveColor: previewTheme.syntax.string,
                 labelWidth: labelWidth,
-                onReset: { themeStringHex = defaultHex(for: "string", themeName: selectedTheme); saveCurrentColorsToOverrides() }
+                onReset: { resetThemeColor("string") }
             )
             colorRow(
                 title: "Numbers",
-                color: hexBinding($themeNumberHex, fallback: .orange),
+                color: themeColorBinding("number", shown: previewTheme.syntax.number),
                 effectiveColor: previewTheme.syntax.number,
                 labelWidth: labelWidth,
-                onReset: { themeNumberHex = defaultHex(for: "number", themeName: selectedTheme); saveCurrentColorsToOverrides() }
+                onReset: { resetThemeColor("number") }
             )
             colorRow(
                 title: "Comments",
-                color: hexBinding($themeCommentHex, fallback: .gray),
+                color: themeColorBinding("comment", shown: previewTheme.syntax.comment),
                 effectiveColor: previewTheme.syntax.comment,
                 labelWidth: labelWidth,
-                onReset: { themeCommentHex = defaultHex(for: "comment", themeName: selectedTheme); saveCurrentColorsToOverrides() }
+                onReset: { resetThemeColor("comment") }
             )
             colorRow(
                 title: "Types",
-                color: hexBinding($themeTypeHex, fallback: .green),
+                color: themeColorBinding("type", shown: previewTheme.syntax.type),
                 effectiveColor: previewTheme.syntax.type,
                 labelWidth: labelWidth,
-                onReset: { themeTypeHex = defaultHex(for: "type", themeName: selectedTheme); saveCurrentColorsToOverrides() }
+                onReset: { resetThemeColor("type") }
             )
             colorRow(
                 title: "Builtins",
-                color: hexBinding($themeBuiltinHex, fallback: .red),
+                color: themeColorBinding("builtin", shown: previewTheme.syntax.builtin),
                 effectiveColor: previewTheme.syntax.builtin,
                 labelWidth: labelWidth,
-                onReset: { themeBuiltinHex = defaultHex(for: "builtin", themeName: selectedTheme); saveCurrentColorsToOverrides() }
+                onReset: { resetThemeColor("builtin") }
             )
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -7082,25 +6931,6 @@ struct NeonSettingsView: View {
         }
     }
 
-    private func defaultHex(for colorKey: String, themeName: String) -> String {
-        let palette = themePaletteColors(for: themeName)
-        let color: Color
-        switch colorKey {
-        case "text": color = palette.text
-        case "background": color = palette.background
-        case "cursor": color = palette.cursor
-        case "selection": color = palette.selection
-        case "keyword": color = palette.keyword
-        case "string": color = palette.string
-        case "number": color = palette.number
-        case "comment": color = palette.comment
-        case "type": color = palette.type
-        case "builtin": color = palette.builtin
-        default: return "#000000"
-        }
-        return colorToHex(color)
-    }
-
     private func aiKeyRow(title: String, placeholder: String, value: Binding<String>, provider: APITokenKey) -> some View {
         Group {
             if isCompactSettingsLayout {
@@ -7251,12 +7081,6 @@ struct NeonSettingsView: View {
 #endif
 
     // MARK: - Template Defaults
-
-    private func migrateLegacyPinkSettingsIfNeeded() {
-        if themeStringHex.uppercased() == "#FF7AD9" {
-            themeStringHex = "#4EA4FF"
-        }
-    }
 
     private func templateOverrideKey(for language: String) -> String {
         CodeTemplateCatalog.overrideKey(for: language)
@@ -7529,6 +7353,26 @@ struct SystemEditorFontPicker: UIViewControllerRepresentable {
         let name = UIFont(descriptor: descriptor, size: 12).fontName
         return name.isEmpty ? nil : name
     }
+
+    /// Fonts installed by other apps are not available to this one after a
+    /// relaunch until it asks for them again. Returns whether the font became
+    /// available. iOS itself reports a font that is no longer installed, so a
+    /// failed name is asked for only once per pick.
+    @MainActor
+    static func requestInstalledFont(_ postScriptName: String, defaults: UserDefaults = .standard) async -> Bool {
+        guard !postScriptName.isEmpty, UIFont(name: postScriptName, size: 12) == nil,
+              defaults.string(forKey: unavailableFontKey) != postScriptName else { return false }
+        let descriptor = UIFontDescriptor(fontAttributes: [.name: postScriptName])
+        let isResolved = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            CTFontManagerRequestFonts([descriptor] as CFArray) { unresolved in
+                continuation.resume(returning: CFArrayGetCount(unresolved) == 0)
+            }
+        }
+        defaults.set(isResolved ? nil : postScriptName, forKey: unavailableFontKey)
+        return isResolved
+    }
+
+    static let unavailableFontKey = "SettingsEditorFontUnavailable"
 
     final class Coordinator: NSObject, UIFontPickerViewControllerDelegate {
         var onPick: (String) -> Void

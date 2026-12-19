@@ -540,4 +540,106 @@ final class ThemeSettingsTests: XCTestCase {
             "Nearby neon themes should not collapse onto the same string token color."
         )
     }
+
+    private func withThemeDefaults(_ body: (UserDefaults) throws -> Void) rethrows {
+        let defaults = UserDefaults.standard
+        let keys = [
+            "SettingsThemeName", "SettingsThemeOverridesVersion", "SavedCustomThemesData",
+            "SettingsThemeHexOverrides", "SettingsThemeColorIntensity"
+        ]
+        let previous = keys.map { ($0, defaults.object(forKey: $0)) }
+        defer { for (key, value) in previous { defaults.set(value, forKey: key) } }
+        keys.forEach(defaults.removeObject(forKey:))
+        defaults.set("v2", forKey: "SettingsThemeOverridesVersion")
+        try body(defaults)
+    }
+
+    func testEditingOneColorOfACustomThemeKeepsItsBackgroundAndText() throws {
+        try withThemeDefaults { defaults in
+            let saved = [
+                "Paper Custom": ["text": "#202020", "backgroundLight": "#FFF8E7", "keyword": "#AA0055", "cursor": "#0055AA"]
+            ]
+            defaults.set("Paper Custom", forKey: "SettingsThemeName")
+            defaults.set(try JSONEncoder().encode(saved), forKey: "SavedCustomThemesData")
+            var edits = ThemeColorEditing.setting("background", to: "#FFFFF0", colorScheme: .light, in: [:])
+            defaults.set(try JSONEncoder().encode(["Paper Custom": edits]), forKey: "SettingsThemeHexOverrides")
+            let before = currentEditorTheme(colorScheme: .light)
+
+            edits = ThemeColorEditing.setting("keyword", to: "#FF0000", colorScheme: .light, in: edits)
+            XCTAssertEqual(edits, ["backgroundLight": "#FFFFF0", "keyword": "#FF0000"])
+            defaults.set(try JSONEncoder().encode(["Paper Custom": edits]), forKey: "SettingsThemeHexOverrides")
+            let after = currentEditorTheme(colorScheme: .light)
+
+            XCTAssertEqual(colorToHex(after.background), "#FFFFF0")
+            XCTAssertEqual(colorToHex(after.text), "#202020")
+            XCTAssertEqual(colorToHex(after.background), colorToHex(before.background))
+            XCTAssertEqual(colorToHex(after.syntax.keyword), "#FF0000")
+            XCTAssertEqual(ThemeColorEditing.resetting("background", colorScheme: .light, in: edits), ["keyword": "#FF0000"])
+        }
+    }
+
+    func testNamedCopyMadeInLightModeKeepsTheLightLook() throws {
+        try withThemeDefaults { defaults in
+            defaults.set("Neon Glow", forKey: "SettingsThemeName")
+            let original = currentEditorTheme(colorScheme: .light)
+            let copy = ThemeColorEditing.snapshot(of: original, colorScheme: .light)
+            defaults.set(try JSONEncoder().encode(["My Glow": copy]), forKey: "SavedCustomThemesData")
+            defaults.set("My Glow", forKey: "SettingsThemeName")
+            XCTAssertEqual(ThemeColorEditing.snapshot(of: currentEditorTheme(colorScheme: .light), colorScheme: .light), copy)
+            XCTAssertLessThan(testRelativeLuminance(currentEditorTheme(colorScheme: .dark).background), 0.34)
+            XCTAssertGreaterThan(testRelativeLuminance(currentEditorTheme(colorScheme: .dark).text), 0.5)
+        }
+    }
+
+    func testPickedColorsAreShownAsPickedInBothIntensities() throws {
+        try withThemeDefaults { defaults in
+            defaults.set("Nord", forKey: "SettingsThemeName")
+            let picked = ["keyword": "#E06C75", "string": "#2E8B57", "comment": "#8899AA"]
+            defaults.set(try JSONEncoder().encode(["Nord": picked]), forKey: "SettingsThemeHexOverrides")
+            for intensity in ThemeColorIntensity.allCases {
+                defaults.set(intensity.rawValue, forKey: "SettingsThemeColorIntensity")
+                for scheme in [ColorScheme.light, .dark] {
+                    let syntax = currentEditorTheme(colorScheme: scheme).syntax
+                    XCTAssertEqual(colorToHex(syntax.keyword), "#E06C75")
+                    XCTAssertEqual(colorToHex(syntax.string), "#2E8B57")
+                    XCTAssertEqual(colorToHex(syntax.comment), "#8899AA")
+                }
+            }
+        }
+    }
+
+    func testVibrantIntensityIsMoreColorfulAndStaysReadable() {
+        func chroma(_ color: Color) -> Int {
+            guard let value = testColorComponents(color) else { return 0 }
+            return max(value.red, value.green, value.blue) - min(value.red, value.green, value.blue)
+        }
+        withThemeDefaults { defaults in
+            XCTAssertEqual(ThemeColorIntensity.current(), .dimmed)
+            for name in editorThemeNames {
+                defaults.set(name, forKey: "SettingsThemeName")
+                for scheme in [ColorScheme.light, .dark] {
+                    defaults.removeObject(forKey: "SettingsThemeColorIntensity")
+                    let dimmed = currentEditorTheme(colorScheme: scheme)
+                    defaults.set("vibrant", forKey: "SettingsThemeColorIntensity")
+                    let vibrant = currentEditorTheme(colorScheme: scheme)
+                    let pairs = [
+                        (dimmed.syntax.keyword, vibrant.syntax.keyword), (dimmed.syntax.string, vibrant.syntax.string),
+                        (dimmed.syntax.number, vibrant.syntax.number), (dimmed.syntax.type, vibrant.syntax.type),
+                        (dimmed.syntax.builtin, vibrant.syntax.builtin)
+                    ]
+                    let dimmedChroma = pairs.reduce(0) { $0 + chroma($1.0) }
+                    let vibrantChroma = pairs.reduce(0) { $0 + chroma($1.1) }
+                    if dimmedChroma == 0 {
+                        // A gray theme such as Mono stays gray.
+                        XCTAssertEqual(vibrantChroma, 0, "\(name) \(scheme)")
+                    } else {
+                        XCTAssertGreaterThan(vibrantChroma, dimmedChroma, "\(name) \(scheme)")
+                    }
+                    for (_, color) in pairs {
+                        XCTAssertGreaterThanOrEqual(wcagContrastRatio(color, vibrant.background) ?? 0, scheme == .dark ? 4.49 : 2.99, "\(name) \(scheme)")
+                    }
+                }
+            }
+        }
+    }
 }

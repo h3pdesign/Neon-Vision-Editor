@@ -2469,3 +2469,9 @@
 "Show Floating Formatting Bar" = "Vis svævende formateringslinje";
 "Show floating Markdown formatting bar" = "Vis svævende Markdown-formateringslinje";
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Viser formateringslinjen over editoren. Menuen Markdown-formatering i vinduets værktøjslinje er altid tilgængelig. Slået fra som standard.";
+"Color Intensity" = "Farveintensitet";
+"Dimmed" = "Dæmpet";
+"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "Dæmpet nedtoner syntaksfarverne. Levende viser dem i fuld styrke. Farver, du selv vælger, vises som valgt.";
+"Spelling and Grammar" = "Stavning og grammatik";
+"Show Spelling and Grammar" = "Vis stavning og grammatik";
+"Check Document Now" = "Kontroller dokumentet nu";

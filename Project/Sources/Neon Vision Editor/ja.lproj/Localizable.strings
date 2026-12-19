@@ -1723,7 +1723,7 @@
 "Verification Passed" = "検証合格";
 "Verification Timed Out" = "検証タイムアウト";
 "Version %@ · Build %@" = "バージョン %@ · ビルド %@";
-"Vibrant" = "彩り豊かなUI";
+"Vibrant" = "鮮やか";
 "View Releases" = "リリース一覧";
 "Visible Toolbar Actions" = "表示されるツールバーアクション";
 "Visible row limit reached. Collapse branches to explore more." = "表示される行数制限に達しました。より多くの項目を閲覧するには、枝を折りたたんでください。";
@@ -2469,3 +2469,9 @@
 "Show Floating Formatting Bar" = "フローティング書式バーを表示";
 "Show floating Markdown formatting bar" = "フローティングMarkdown書式バーを表示";
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "エディタの上に書式バーを表示します。ウインドウのツールバーの「Markdown書式」メニューはいつでも使えます。デフォルトはオフです。";
+"Color Intensity" = "カラーの強さ";
+"Dimmed" = "控えめ";
+"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "「控えめ」はシンタックスカラーを和らげます。「鮮やか」は本来の強さで表示します。自分で選んだカラーは選んだとおりに表示されます。";
+"Spelling and Grammar" = "スペルと文法";
+"Show Spelling and Grammar" = "スペルと文法を表示";
+"Check Document Now" = "今すぐ書類をチェック";

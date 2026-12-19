@@ -1327,7 +1327,8 @@ enum VirtualEditorSelectionPolicy {
 
     private static func isWordUnit(_ unit: UInt16) -> Bool {
         guard let scalar = UnicodeScalar(unit) else { return false }
-        return CharacterSet.alphanumerics.contains(scalar) || scalar.value == 95
+        return CharacterSet.alphanumerics.contains(scalar)
+            || CharacterSet.nonBaseCharacters.contains(scalar) || scalar.value == 95
     }
 }
 
@@ -1425,6 +1426,11 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private var markedTextSelectedRange = NSRange(location: 0, length: 0)
     private var markedReplacementRange: NSRange?
     private var selectionAnchor: Int?
+    /// The word or line a double or triple click selected. Dragging on extends
+    /// the selection by whole words or lines and never shrinks it below this.
+    private var pointerSelectionUnit: (range: NSRange, isLine: Bool)?
+    private var isRestoringEditAnchor = false
+    private lazy var spellDocumentTag = NSSpellChecker.uniqueSpellDocumentTag()
     private var pendingDragPublication: DispatchWorkItem?
     private var dragAutoScrollTimer: Timer?
     private let documentUndoManager = UndoManager()
@@ -1588,8 +1594,10 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let generation = visualMetricsGeneration
         DispatchQueue.main.async { [weak self] in
             guard let self, self.visualMetricsGeneration == generation else { return }
+            let anchor = self.editAnchor(at: self.absoluteCaret)
             self.recalculateVisualMetrics()
             self.setFrameSize(NSSize(width: self.contentWidth, height: self.logicalHeight))
+            self.restore(anchor)
             self.needsLayout = true
             self.needsDisplay = true
         }
@@ -1739,6 +1747,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         // editor's in-progress drag anchor before AppKit starts moving the
         // window, otherwise subsequent drag events can extend the text range.
         selectionAnchor = nil
+        pointerSelectionUnit = nil
         stopDragAutoScroll()
         pendingDragPublication?.cancel()
         pendingDragPublication = nil
@@ -2132,8 +2141,10 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             deferredViewportTask = nil
             activationGeneration &+= 1
             clearInlineSuggestion()
+            let anchor = editAnchor(at: absoluteCaret)
             reloadViewport(anchorLine: lineForAbsoluteOffset(absoluteCaret), maximumByteCount: editRefreshMaximumByteCount)
             setFrameSize(NSSize(width: contentWidth, height: logicalHeight))
+            restore(anchor)
             scheduleVisualMetricsRecalculation()
             needsLayout = true
             needsDisplay = true
@@ -3051,8 +3062,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         colorPickerPopover?.close()
         colorPickerPopover = nil
         let clickedOffset = documentOffset(at: point)
-        let localOffset = clickedOffset - viewportLineOriginStartUTF16
         if event.clickCount == 1, event.modifierFlags.contains(.shift) {
+            pointerSelectionUnit = nil
             selectionAnchor = VirtualEditorSelectionPolicy.anchor(
                 for: selection, caret: absoluteCaret, existingAnchor: selectionAnchor
             )
@@ -3061,13 +3072,12 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             needsDisplay = true
             return
         }
+        pointerSelectionUnit = nil
         switch event.clickCount {
-        case 3...:
-            selection = VirtualEditorSelectionPolicy.lineRange(in: viewportText, at: localOffset)
-            absoluteCaret = NSMaxRange(selection)
-            selectionAnchor = selection.location
-        case 2:
-            selection = VirtualEditorSelectionPolicy.wordRange(in: viewportText, at: localOffset)
+        case 2...:
+            let isLine = event.clickCount > 2
+            selection = pointerUnitRange(at: point, isLine: isLine)
+            pointerSelectionUnit = (selection, isLine)
             absoluteCaret = NSMaxRange(selection)
             selectionAnchor = selection.location
         default:
@@ -3077,6 +3087,15 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         }
         publishCaret()
         needsDisplay = true
+    }
+
+    /// The word or line under the pointer, in canvas coordinates.
+    private func pointerUnitRange(at point: NSPoint, isLine: Bool) -> NSRange {
+        let start = viewportLineOriginStartUTF16
+        let range = isLine
+            ? VirtualEditorSelectionPolicy.lineRange(in: viewportText, at: documentOffset(at: point) - start)
+            : VirtualEditorSelectionPolicy.wordRange(in: viewportText, at: characterOffset(at: point) - start)
+        return NSRange(location: start + range.location, length: range.length)
     }
 
     private struct HexColorSwatchTarget {
@@ -3164,9 +3183,17 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
 
     private func updateDragSelection(at point: NSPoint) {
         guard let selectionAnchor else { return }
-        let caret = documentOffset(at: point)
-        absoluteCaret = caret
-        selection = NSRange(location: min(selectionAnchor, caret), length: abs(selectionAnchor - caret))
+        if let unit = pointerSelectionUnit {
+            // A click almost always comes with a few points of pointer travel,
+            // which must not cut the selected word short (#1312).
+            let target = pointerUnitRange(at: point, isLine: unit.isLine)
+            selection = NSUnionRange(unit.range, target)
+            absoluteCaret = target.location < unit.range.location ? selection.location : NSMaxRange(selection)
+        } else {
+            let caret = documentOffset(at: point)
+            absoluteCaret = caret
+            selection = NSRange(location: min(selectionAnchor, caret), length: abs(selectionAnchor - caret))
+        }
         scheduleDragPublication()
         needsDisplay = true
     }
@@ -3596,6 +3623,80 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     @objc func copy(_ sender: Any?) { copySelection() }
     @objc func paste(_ sender: Any?) { pasteSelection() }
     override func selectAll(_ sender: Any?) { selectAllContent() }
+
+    // MARK: Spelling
+
+    /// Edit > Spelling and Grammar > Show Spelling and Grammar.
+    @objc func showGuessPanel(_ sender: Any?) {
+        NSSpellChecker.shared.spellingPanel.orderFront(sender)
+        checkSpelling(sender)
+    }
+
+    /// Selects the next misspelled word after the selection, wrapping to the
+    /// start, and shows it in the Spelling panel when that is open.
+    @objc func checkSpelling(_ sender: Any?) {
+        let checker = NSSpellChecker.shared
+        guard let baseDocument,
+              let range = nextMisspelledRange(in: baseDocument, from: NSMaxRange(documentRange(forCanvasRange: selection))),
+              let word = try? baseDocument.text(inUTF16Range: range) else {
+            checker.updateSpellingPanel(withMisspelledWord: "")
+            return
+        }
+        clearInlineSuggestion()
+        selection = canvasRangeRevealing(range)
+        absoluteCaret = NSMaxRange(selection)
+        selectionAnchor = selection.location
+        ensureCaretVisible()
+        publishCaret()
+        needsDisplay = true
+        checker.updateSpellingPanel(withMisspelledWord: word)
+    }
+
+    /// The Spelling panel's Change button.
+    @objc func changeSpelling(_ sender: Any?) {
+        guard !isReadOnly, selection.length > 0,
+              let replacement = (sender as? NSControl)?.selectedCell()?.stringValue,
+              !replacement.isEmpty else { return }
+        replaceSelection(with: EditorTextSanitizer.sanitize(replacement))
+    }
+
+    /// The Spelling panel's Ignore button.
+    @objc func ignoreSpelling(_ sender: Any?) {
+        guard let word = (sender as? NSControl)?.selectedCell()?.stringValue, !word.isEmpty else { return }
+        NSSpellChecker.shared.ignoreWord(word, inSpellDocumentWithTag: spellDocumentTag)
+    }
+
+    /// Reads the document in bounded chunks so a large file is never turned
+    /// into one string.
+    func nextMisspelledRange(in document: any EditorDocument, from start: Int, chunkLength: Int = 32_768) -> NSRange? {
+        let length = document.utf16Length
+        guard length > 0 else { return nil }
+        let origin = min(max(0, start), length)
+        for (lower, upper) in [(origin, length), (0, origin)] {
+            var offset = lower
+            while offset < upper {
+                let count = min(chunkLength, upper - offset)
+                guard let text = try? document.text(inUTF16Range: NSRange(location: offset, length: count)) else { return nil }
+                let source = text as NSString
+                var usable = source.length
+                if offset + count < upper {
+                    // Keep a word that crosses the chunk end for the next chunk.
+                    let lastBreak = source.rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards)
+                    if lastBreak.location != NSNotFound { usable = NSMaxRange(lastBreak) }
+                }
+                let found = NSSpellChecker.shared.checkSpelling(
+                    of: source.substring(to: usable), startingAt: 0, language: nil,
+                    wrap: false, inSpellDocumentWithTag: spellDocumentTag, wordCount: nil
+                )
+                if found.location != NSNotFound, found.length > 0 {
+                    return NSRange(location: offset + found.location, length: found.length)
+                }
+                offset += max(1, usable)
+            }
+        }
+        return nil
+    }
+
     @objc func undo(_ sender: Any?) { documentUndoManager.undo() }
     @objc func redo(_ sender: Any?) { documentUndoManager.redo() }
 
@@ -3920,6 +4021,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let range = NSRange(location: local, length: length)
         let original = (viewportText as NSString).substring(with: range)
         let absoluteRange = NSRange(location: selection.location, length: length)
+        let anchor = editAnchor(at: absoluteRange.location)
         guard onTextMutation?(EditorTextMutation(documentID: documentID, range: range, replacement: value, viewport: viewport)) == true else {
             reloadViewport(anchorLine: viewportLineOrigin)
             return false
@@ -3935,6 +4037,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         // The next native key event can arrive before SwiftUI configures again.
         // Refresh byte/UTF-16 coordinates before publishing or accepting input.
         reloadViewport(anchorLine: lineForAbsoluteOffset(absoluteRange.location), maximumByteCount: editRefreshMaximumByteCount)
+        settleScrollPositionAfterEdit(anchor)
         publishCaret()
         publishTextChange()
         return true
@@ -4466,6 +4569,70 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         )
     }
 
+    /// A line and its distance from the top of the visible region.
+    private struct EditAnchor {
+        let line: Int
+        let screenY: CGFloat
+    }
+
+    /// The baseline of the first row of a loaded line. Counts the wrapped rows
+    /// above it, like `visualRows()`, but without its visible-region bound.
+    private func firstBaseline(ofLine line: Int) -> CGFloat? {
+        let localLine = line - viewportLineOrigin
+        guard viewportLines.indices.contains(localLine) else { return nil }
+        let availableWidth = max(1, viewportSize.width - gutterWidth - 16)
+        let rowsAbove = viewportLines[..<localLine].reduce(0) { count, line in
+            count + cachedVisualFragments(
+                for: line.text, localLine: line.localLine,
+                absoluteStart: line.startUTF16, width: availableWidth
+            ).count
+        }
+        return VirtualEditorVisualLayout.baseline(
+            rowOrigin: visualRowIndex.rowOrigin(forLogicalLine: viewportLineOrigin),
+            lineHeight: lineHeight,
+            fontAscender: editorFont.ascender
+        ) + CGFloat(rowsAbove) * lineHeight
+    }
+
+    /// Remembers where the line holding `offset` is on screen. An edit leaves
+    /// the start of that line alone, so it is the fixed point of the edit. Nil
+    /// when the caret is outside the visible region.
+    private func editAnchor(at offset: Int) -> EditAnchor? {
+        guard !isRestoringEditAnchor, installedDocumentID == documentID, installedResourceID == resourceID,
+              let visible = enclosingScrollView?.contentView.bounds, visible.height > 1 else { return nil }
+        let local = offset - viewportLineOriginStartUTF16
+        guard local >= 0, local <= viewportText.utf16.count,
+              let row = visualRow(containing: local, in: visualRows()),
+              row.baseline > visible.minY, row.baseline - lineHeight < visible.maxY,
+              let baseline = firstBaseline(ofLine: row.logicalLine) else { return nil }
+        return EditAnchor(line: row.logicalLine, screenY: baseline - visible.minY)
+    }
+
+    /// Scrolls so the anchored line is back where it was. Reloading the text
+    /// window or measuring wrapped lines again changes the estimated height of
+    /// everything above the window, which moved the edited text away from the
+    /// user's eyes on every keystroke (#1310).
+    private func restore(_ anchor: EditAnchor?) {
+        guard let anchor, let scrollView = enclosingScrollView,
+              let baseline = firstBaseline(ofLine: anchor.line) else { return }
+        isRestoringEditAnchor = true
+        defer { isRestoringEditAnchor = false }
+        setFrameSize(NSSize(width: contentWidth, height: logicalHeight))
+        let clipView = scrollView.contentView
+        let maximumY = max(0, frame.height - clipView.bounds.height)
+        let targetY = min(maximumY, max(0, baseline - anchor.screenY))
+        guard abs(targetY - clipView.bounds.minY) >= 0.5 else { return }
+        clipView.scroll(to: NSPoint(x: clipView.bounds.minX, y: targetY))
+        scrollView.reflectScrolledClipView(clipView)
+    }
+
+    /// After typing or deleting, keeps the text where it was and scrolls only
+    /// when the caret would otherwise be off screen.
+    private func settleScrollPositionAfterEdit(_ anchor: EditAnchor?) {
+        restore(anchor)
+        if window?.firstResponder === self { ensureCaretVisible() }
+    }
+
     private func ensureCaretVisible() {
         if absoluteCaret < viewportLineOriginStartUTF16 ||
             absoluteCaret > viewportLineOriginStartUTF16 + viewportText.utf16.count {
@@ -4536,6 +4703,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     }
 
     func reloadViewportIfNeeded(scrollY: CGFloat) {
+        // The window around the edit is already loaded.
+        guard !isRestoringEditAnchor else { return }
         let visibleHeight = enclosingScrollView?.contentView.bounds.height ?? 0
         let maximumY = max(0, logicalHeight - visibleHeight)
         let isAtBottom = scrollY >= maximumY - max(1, lineHeight)
@@ -5029,8 +5198,31 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         return CGPoint(x: gutterWidth + Geometry.gutterTextInset + x, y: row.baseline - lineHeight + 2)
     }
 
+    /// The row drawn at `y`. Rows extend from a line height above their
+    /// baseline, so compare row centers: the nearest baseline belongs to the
+    /// previous row in the upper half of a line.
+    private func visualRow(at y: CGFloat) -> VisualRow? {
+        visualRow(closestToBaseline: y + lineHeight / 2 - 2, in: visualRows())
+    }
+
+    /// The character under the pointer. `documentOffset(at:)` is the nearest
+    /// insertion point, which lies after the character on its right half.
+    private func characterOffset(at point: NSPoint) -> Int {
+        let offset = documentOffset(at: point)
+        guard let row = visualRow(at: point.y) else { return offset }
+        let local = offset - viewportLineOriginStartUTF16
+        guard local > row.fragment.absoluteStartUTF16, local <= viewportText.utf16.count else { return offset }
+        let textX = point.x - gutterWidth - Geometry.gutterTextInset
+        let insertionX = CGFloat(CTLineGetOffsetForStringIndex(
+            row.fragment.line, row.coreTextStringIndex(forViewportOffset: local), nil
+        ))
+        guard textX < insertionX else { return offset }
+        let previous = (viewportText as NSString).rangeOfComposedCharacterSequence(at: local - 1)
+        return viewportLineOriginStartUTF16 + previous.location
+    }
+
     private func documentOffset(at point: NSPoint) -> Int {
-        guard let row = visualRow(closestToBaseline: point.y, in: visualRows()) else {
+        guard let row = visualRow(at: point.y) else {
             return viewportLineOriginStartUTF16
         }
         let index = CTLineGetStringIndexForPosition(

@@ -2469,3 +2469,9 @@
 "Show Floating Formatting Bar" = "Show Floating Formatting Bar";
 "Show floating Markdown formatting bar" = "Show floating Markdown formatting bar";
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default.";
+"Color Intensity" = "Color Intensity";
+"Dimmed" = "Dimmed";
+"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked.";
+"Spelling and Grammar" = "Spelling and Grammar";
+"Show Spelling and Grammar" = "Show Spelling and Grammar";
+"Check Document Now" = "Check Document Now";

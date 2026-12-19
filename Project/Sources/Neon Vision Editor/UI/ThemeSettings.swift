@@ -69,6 +69,69 @@ func mergedThemeColorValues(
     (customThemes[themeName] ?? [:]).merging(overrides[themeName] ?? [:]) { _, override in override }
 }
 
+/// How strongly the editor shows theme colors. Dimmed is the default look;
+/// vibrant shows the palette without softening and with fuller saturation.
+/// Colors the user picked are always shown as picked.
+enum ThemeColorIntensity: String, CaseIterable, Identifiable {
+    case dimmed
+    case vibrant
+
+    var id: String { rawValue }
+    var title: String { self == .dimmed ? "Dimmed" : "Vibrant" }
+
+    static func current(defaults: UserDefaults = .standard) -> Self {
+        defaults.string(forKey: SettingsPreferenceKey.themeColorIntensity).flatMap(Self.init(rawValue:)) ?? .dimmed
+    }
+}
+
+/// Theme color edits, stored per theme. Each edit touches only its own color,
+/// so changing one color never rewrites the background or text.
+enum ThemeColorEditing {
+    static func storageKey(for key: String, colorScheme: ColorScheme) -> String {
+        key == "background" ? backgroundOverrideKey(for: colorScheme) : key
+    }
+
+    static func setting(
+        _ key: String,
+        to hex: String,
+        colorScheme: ColorScheme,
+        in colors: [String: String]
+    ) -> [String: String] {
+        var colors = colors
+        colors[storageKey(for: key, colorScheme: colorScheme)] = hex
+        if key == "text" { colors["textExplicit"] = "true" }
+        return colors
+    }
+
+    static func resetting(
+        _ key: String,
+        colorScheme: ColorScheme,
+        in colors: [String: String]
+    ) -> [String: String] {
+        var colors = colors
+        colors.removeValue(forKey: storageKey(for: key, colorScheme: colorScheme))
+        if key == "background" { colors.removeValue(forKey: "background") }
+        if key == "text" { colors.removeValue(forKey: "textExplicit") }
+        return colors
+    }
+
+    /// The colors a named copy stores: what the editor shows right now.
+    static func snapshot(of theme: EditorTheme, colorScheme: ColorScheme) -> [String: String] {
+        [
+            "text": colorToHex(theme.text),
+            backgroundOverrideKey(for: colorScheme): colorToHex(theme.background),
+            "cursor": colorToHex(theme.cursor),
+            "selection": colorToHex(theme.selection),
+            "keyword": colorToHex(theme.syntax.keyword),
+            "string": colorToHex(theme.syntax.string),
+            "number": colorToHex(theme.syntax.number),
+            "comment": colorToHex(theme.syntax.comment),
+            "type": colorToHex(theme.syntax.type),
+            "builtin": colorToHex(theme.syntax.builtin)
+        ]
+    }
+}
+
 private struct RGBColorComponents {
     let red: Double
     let green: Double
@@ -150,6 +213,27 @@ func readableSyntaxColor(_ color: Color, on background: Color, minimumContrast: 
     return blend(color, with: target, amount: 1.0)
 }
 
+/// The palette color with fuller saturation and brightness. Grays stay gray,
+/// and already saturated neon colors are unchanged.
+private func vividColor(_ color: Color) -> Color {
+    guard let components = colorComponents(color) else { return color }
+    let channels = [components.red, components.green, components.blue]
+    guard let high = channels.max(), let low = channels.min(), high > 0 else { return color }
+    let saturation = (high - low) / high
+    guard saturation > 0.12 else { return color }
+    let targetSaturation = saturation + (1 - saturation) * 0.4
+    let targetBrightness = high + (1 - high) * 0.4
+    func vivid(_ value: Double) -> Double {
+        targetBrightness * (1 - ((high - value) / (high - low)) * targetSaturation)
+    }
+    return Color(
+        red: vivid(components.red),
+        green: vivid(components.green),
+        blue: vivid(components.blue),
+        opacity: components.alpha
+    )
+}
+
 private func modeAdjustedEditorBackground(_ background: Color, colorScheme: ColorScheme) -> Color {
     guard let components = colorComponents(background) else { return background }
     let luminance = relativeLuminance(components)
@@ -171,7 +255,13 @@ private func modeAdjustedEditorBackground(_ background: Color, colorScheme: Colo
     return blend(background, with: .black, amount: mixAmount)
 }
 
-private func modeAdjustedEditorText(_ text: Color, background: Color, colorScheme: ColorScheme) -> Color {
+private func modeAdjustedEditorText(
+    _ text: Color,
+    background: Color,
+    colorScheme: ColorScheme,
+    intensity: ThemeColorIntensity
+) -> Color {
+    let amount = intensity == .vibrant ? 0.92 : 0.72
     guard let textComponents = colorComponents(text), let backgroundComponents = colorComponents(background) else {
         return text
     }
@@ -180,15 +270,15 @@ private func modeAdjustedEditorText(_ text: Color, background: Color, colorSchem
 
     if colorScheme == .light {
         if backgroundLuminance < 0.72 {
-            return textLuminance <= 0.22 ? text : blend(text, with: .black, amount: 0.72)
+            return textLuminance <= 0.22 ? text : blend(text, with: .black, amount: amount)
         }
-        return textLuminance <= 0.35 ? text : blend(text, with: .black, amount: 0.72)
+        return textLuminance <= 0.35 ? text : blend(text, with: .black, amount: amount)
     }
 
     if backgroundLuminance > 0.34 {
-        return textLuminance >= 0.78 ? text : blend(text, with: .white, amount: 0.72)
+        return textLuminance >= 0.78 ? text : blend(text, with: .white, amount: amount)
     }
-    return textLuminance >= 0.68 ? text : blend(text, with: .white, amount: 0.72)
+    return textLuminance >= 0.68 ? text : blend(text, with: .white, amount: amount)
 }
 
 private func backgroundOverrideKey(for colorScheme: ColorScheme) -> String {
@@ -946,6 +1036,7 @@ private enum EditorThemeResolutionCache {
 }
 
 private struct EditorThemeResolutionCacheKey: Equatable {
+    let intensity: String
     let colorSchemeID: String
     let name: String
     let boldKeywords: Bool
@@ -959,7 +1050,8 @@ private struct EditorThemeResolutionCacheKey: Equatable {
         lhs: EditorThemeResolutionCacheKey,
         rhs: EditorThemeResolutionCacheKey
     ) -> Bool {
-        lhs.colorSchemeID == rhs.colorSchemeID &&
+        lhs.intensity == rhs.intensity &&
+            lhs.colorSchemeID == rhs.colorSchemeID &&
             lhs.name == rhs.name &&
             lhs.boldKeywords == rhs.boldKeywords &&
             lhs.italicComments == rhs.italicComments &&
@@ -1002,7 +1094,9 @@ func currentEditorTheme(
     let overridesData = defaults.data(forKey: SettingsPreferenceKey.themeHexOverrides)
     let overrides = ThemeOverrideDecodeCache.overrides(from: overridesData)
     let colorSchemeID = colorScheme == .dark ? "dark" : "light"
+    let intensity = ThemeColorIntensity.current(defaults: defaults)
     let cacheKey = EditorThemeResolutionCacheKey(
+        intensity: intensity.rawValue,
         colorSchemeID: "\(colorSchemeID)|background-overrides:\(!ignoreBackgroundOverrides)",
         name: name,
         boldKeywords: boldKeywords,
@@ -1042,7 +1136,12 @@ func currentEditorTheme(
         )
     }
     let editorBackground = hasBackgroundOverride ? palette.background : modeAdjustedEditorBackground(palette.background, colorScheme: colorScheme)
-    let baseTextColor = modeAdjustedEditorText(palette.text, background: editorBackground, colorScheme: colorScheme)
+    // A picked text color is shown as picked unless it would be unreadable on
+    // this appearance's background (a theme is shared by light and dark mode).
+    let textIsReadable = (wcagContrastRatio(palette.text, editorBackground) ?? 0) >= 3
+    let baseTextColor = hasTextOverride && textIsReadable
+        ? palette.text
+        : modeAdjustedEditorText(palette.text, background: editorBackground, colorScheme: colorScheme, intensity: intensity)
 
     let profile: SyntaxAdjustmentProfile = {
         let vividNeonThemes: Set<String> = [
@@ -1114,20 +1213,30 @@ func currentEditorTheme(
             brightenInDark: 0.08
         )
 
-    // Keep generated token colors legible: code tokens meet WCAG AA (4.5:1) and
-    // comments stay de-emphasized but readable (3:1). Colors the user picked are kept.
-    func legible(_ color: Color, key: String, minimum: Double = 4.5) -> Color {
-        themeOverrides[key] != nil ? color : readableSyntaxColor(color, on: editorBackground, minimumContrast: minimum)
+    // Colors edited by the user are shown exactly as picked. A saved theme's
+    // colors are too, except where they would be unreadable in the other
+    // appearance. Generated colors stay legible: code tokens meet WCAG AA
+    // (4.5:1), comments and the vibrant look in light mode keep 3:1.
+    let edits = overrides[name] ?? [:]
+    func resolved(_ dimmed: Color, raw: Color, keys: [String], isComment: Bool = false) -> Color {
+        if keys.contains(where: { edits[$0] != nil }) { return raw }
+        if keys.contains(where: { savedCustomColors?[$0] != nil }) {
+            return readableSyntaxColor(raw, on: editorBackground, minimumContrast: 3.0)
+        }
+        if intensity == .vibrant {
+            // Fuller saturation darkens blues and reds, so dark mode keeps the stricter floor.
+            let minimum = isComment || colorScheme == .light ? 3.0 : 4.5
+            return readableSyntaxColor(isComment ? raw : vividColor(raw), on: editorBackground, minimumContrast: minimum)
+        }
+        return readableSyntaxColor(dimmed, on: editorBackground, minimumContrast: isComment ? 3.0 : 4.5)
     }
-    let legibleKeyword = legible(keyword, key: "keyword")
-    let legibleString = legible(string, key: "string")
-    let legibleNumber = legible(number, key: "number")
-    let legibleComment = legible(comment, key: "comment", minimum: 3.0)
-    let legibleType = legible(type, key: "type")
-    let legibleProperty = themeOverrides["property"] != nil || themeOverrides["string"] != nil
-        ? property
-        : readableSyntaxColor(property, on: editorBackground, minimumContrast: 4.5)
-    let legibleBuiltin = legible(builtin, key: "builtin")
+    let legibleKeyword = resolved(keyword, raw: palette.keyword, keys: ["keyword"])
+    let legibleString = resolved(string, raw: palette.string, keys: ["string"])
+    let legibleNumber = resolved(number, raw: palette.number, keys: ["number"])
+    let legibleComment = resolved(comment, raw: palette.comment, keys: ["comment"], isComment: true)
+    let legibleType = resolved(type, raw: palette.type, keys: ["type"])
+    let legibleProperty = resolved(property, raw: palette.property, keys: ["property", "string"])
+    let legibleBuiltin = resolved(builtin, raw: palette.builtin, keys: ["builtin"])
 
     let syntax = SyntaxColors(
         keyword: legibleKeyword,

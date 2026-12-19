@@ -2875,15 +2875,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.5.3",
-            subtitle: "Release highlights for v2.5.3.",
+            title: "What’s New in v2.5.4",
+            subtitle: "Release highlights for v2.5.4.",
             bullets: [
-                "Faster Launch: Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.",
-                "Responsive Editor: The editor stays responsive while project cards load, even in a project with over 1,500 Markdown files.",
-                "Fewer Redraws: The project card grid fills in without redrawing the editor window every few moments.",
-                "Background Sorting: Project cards are sorted and grouped into folder sections in the background, not on the main thread.",
-                "Spaced Updates: While a large project loads, card list updates come further apart the longer preparation takes, up to 2 seconds.",
-                "First Cards: The first project cards still appear right away, and the full list shows as soon as preparation finishes."
+                "Theme Colors: Changing one color of a custom theme keeps its background and text colors.",
+                "Steady Editing: Double-click selects the whole word on the Mac, and the text stays in place while you type and delete.",
+                "Long Lines: Files with one very long line open on iPhone and iPad without crashing the app.",
+                "Color Intensity: Theme settings have a Color Intensity option: Dimmed is the familiar look, Vibrant shows colors at full strength.",
+                "Spell Checking: The Mac editor has the Apple spell checker in Edit > Spelling and Grammar.",
+                "Installed Fonts: The system font picker on iPhone and iPad can offer fonts that you installed with other apps."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4796,6 +4796,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.5.4", version: "2.5.4", date: "2026-12-19", highlights: [
+            "Changing one color of a custom theme keeps its background and text colors.",
+            "Double-click selects the whole word on the Mac, and the text stays in place while you type and delete.",
+            "Files with one very long line open on iPhone and iPad without crashing the app."
+        ]),
         Release(id: "2.5.3", version: "2.5.3", date: "2026-12-18", highlights: [
             "Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.",
             "The editor stays responsive while project cards load, even in a project with over 1,500 Markdown files.",

@@ -1,9 +1,7 @@
 <p align="center"><a href="https://apps-h3p.com"><img alt="Docs on h3p apps" src="https://img.shields.io/badge/Docs-h3p%20apps-111827?style=for-the-badge"></a><a href="https://buymeacoffee.com/h3pdesign"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a-Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=111827"></a><a href="https://www.patreon.com/h3p"><img alt="Support on Patreon" src="https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white"></a><a href="https://www.paypal.com/paypalme/HilthartPedersen"><img alt="Support via PayPal" src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a></p>
 
-> Prepared release: **v2.5.4** — not published. See [candidate notes](CHANGELOG.md).
-
 <p align="center">
-  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.5.3-0A84FF"></a>
+  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.5.4-0A84FF"></a>
   <a href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965"><img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-0A84FF"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/actions/workflows/release-github-only.yml"><img alt="Primary Release" src="https://img.shields.io/github/actions/workflow/status/h3pdesign/Neon-Vision-Editor/release-github-only.yml?branch=main&label=Primary%20Release"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/SECURITY.md"><img alt="Security Policy" src="https://img.shields.io/badge/security-policy-22C55E"></a>
@@ -54,16 +52,28 @@
 </p>
 
 > Status: **active release**  
-> Latest release: **v2.5.3**
-> Next release target: **v2.5.4**
+> Latest release: **v2.5.4**
+> Next release target: **v2.5.5**
 > Platforms: **macOS 14.6+**, **iOS / iPadOS 18.6+**, **visionOS 26.5+**, with a Neon Pulse companion for **watchOS 11+**
 > Mac hardware: Apple Silicon only (Intel Macs are not supported since v1.8.3)
-> Direct GitHub release: **v2.5.3** / App Store and TestFlight availability varies by platform and review status
-> Last updated (README): **2026-12-19** for latest release **v2.5.3**
+> Direct GitHub release: **v2.5.4** / App Store and TestFlight availability varies by platform and review status
+> Last updated (README): **2026-12-19** for latest release **v2.5.4**
 
-## What's New in v2.5.2 and v2.5.3
+## What's New in v2.5.3 and v2.5.4
 
 ### Why Upgrade
+
+- v2.5.4: Changing one color of a custom theme keeps its background and text colors.
+- v2.5.4: Double-click selects the whole word on the Mac, and the text stays in place while you type and delete.
+- v2.5.4: Files with one very long line open on iPhone and iPad without crashing the app.
+
+### v2.5.4 Highlights
+
+- Theme settings have a Color Intensity option: Dimmed is the familiar look, Vibrant shows colors at full strength.
+- The Mac editor has the Apple spell checker in Edit > Spelling and Grammar.
+- The system font picker on iPhone and iPad can offer fonts that you installed with other apps.
+
+### v2.5.3 Context
 
 - v2.5.3: Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.
 - v2.5.3: The editor stays responsive while project cards load, even in a project with over 1,500 Markdown files.
@@ -74,19 +84,6 @@
 - Project cards are sorted and grouped into folder sections in the background, not on the main thread.
 - While a large project loads, card list updates come further apart the longer preparation takes, up to 2 seconds.
 - The first project cards still appear right away, and the full list shows as soon as preparation finishes.
-
-### v2.5.2 Context
-
-- v2.5.2: On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.
-- v2.5.2: On the Mac, the end of a document stays reachable after pasting text that wraps over several lines.
-- v2.5.2: On the Mac, dictation and input-method text appear at the insertion point, not a line higher behind the text above.
-
-### v2.5.2 Highlights
-
-- On the Mac, MeierScript and run-console scripts in the GitHub build can write to /tmp again.
-- On the Mac, a Markdown Formatting menu in the window toolbar holds the formatting commands for Markdown documents.
-- On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings.
-- In the App Store build, scripts still write only to the script's folder or another folder opened in the editor; its sandbox doesn't allow `/tmp`.
 
 ## Start Here
 
@@ -140,7 +137,7 @@
         <td><img alt="Stable" src="https://img.shields.io/badge/Stable-22C55E?style=flat-square"></td>
         <td>Direct notarized builds and fastest stable updates</td>
         <td><a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases">GitHub Releases</a></td>
-        <td>v2.5.3 release docs current; v2.5.3 direct download current</td>
+        <td>v2.5.4 release docs current; v2.5.4 direct download current</td>
       </tr>
       <tr>
         <td><img alt="Store" src="https://img.shields.io/badge/Store-0A84FF?style=flat-square"></td>
@@ -166,7 +163,7 @@ The direct GitHub release is currently ahead of the iOS/iPadOS App Store version
 
 | Channel | Platform | Best For | Download | Release Track | Notes |
 |---|---|---|---|---|---|
-| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.5.3** | Current direct download |
+| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.5.4** | Current direct download |
 | **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.1** | Current public App Store listing |
 | **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.4.2** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no `nve` helper or Sparkle updater |
 | **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.1** | Updates after its own App Review |
@@ -312,7 +309,7 @@ The [User Guide](docs/USER_GUIDE.md#features) describes every feature in detail.
 - **Languages and structured documents:** Swift 6-ready highlighting includes TeX/LaTeX and Typst/CeTZ-aware editing; CSV/TSV, property lists, Apple crash reports, and recognized logs can switch between structured and raw-text views, and plain text can be transformed into validated JSON through an explicit AI-assisted action.
 - **Project and preview workflows:** project-level Markdown/PDF cards reuse the project index for bounded excerpts and thumbnails, while Markdown, HTML, SVG, PDF, and PNG previews remain integrated with the editor.
 - **macOS integration:** the embedded Quick Look extension previews supported Markdown and source files in Finder, and detached Markdown previews can use the same glass treatment without changing editor content.
-- **Latest stable additions (v2.5.3):** Project cards are sorted and grouped into folder sections in the background, not on the main thread; While a large project loads, card list updates come further apart the longer preparation takes, up to 2 seconds; The first project cards still appear right away, and the full list shows as soon as preparation finishes.
+- **Latest stable additions (v2.5.4):** Theme settings have a Color Intensity option: Dimmed is the familiar look, Vibrant shows colors at full strength; The Mac editor has the Apple spell checker in Edit > Spelling and Grammar; The system font picker on iPhone and iPad can offer fonts that you installed with other apps.
 <!-- FEATURE_COVERAGE:END -->
 
 Full feature reference: [User Guide > Features](docs/USER_GUIDE.md#features).
@@ -537,7 +534,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 | Track | Current Focus | Status |
 |---|---|---|
-| Stable direct download | `v2.5.3` notarized GitHub release | Current |
+| Stable direct download | `v2.5.4` notarized GitHub release | Current |
 | App Store rollout | Platform releases are published independently after App Review | Check the relevant App Store listing |
 | Patch train | Reviewed fixes from the `Unreleased` section of `CHANGELOG.md`, crash triage, platform polish | Next patch release |
 | Larger workflow work | Native Mac window structure ([ADR-0001](docs/ADR-0001-Native-macOS-Document-Windows.md)), remote workflow hardening, end-to-end UI tests | Later, not scheduled |
@@ -551,19 +548,19 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 ## Roadmap (Near Term)
 
 <p align="center">
-  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.5.3-22C55E?style=for-the-badge">
-  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.5.4-F59E0B?style=for-the-badge">
+  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.5.4-22C55E?style=for-the-badge">
+  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.5.5-F59E0B?style=for-the-badge">
   <img alt="Later" src="https://img.shields.io/badge/LATER-Unscheduled-0A84FF?style=for-the-badge">
 </p>
 
-### Now (v2.5.3)
+### Now (v2.5.4)
 
-- ![v2.5.3](https://img.shields.io/badge/v2.5.3-22C55E?style=flat-square) Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.
-  Tracking: [Release v2.5.3](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.3)
+- ![v2.5.4](https://img.shields.io/badge/v2.5.4-22C55E?style=flat-square) Changing one color of a custom theme keeps its background and text colors.
+  Tracking: [Release v2.5.4](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.4)
 
-### Next (v2.5.4)
+### Next (v2.5.5)
 
-- ![v2.5.4](https://img.shields.io/badge/v2.5.4-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
+- ![v2.5.5](https://img.shields.io/badge/v2.5.5-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
   Tracking: [Milestones](https://github.com/h3pdesign/Neon-Vision-Editor/milestones)
 
 ### Later
@@ -573,7 +570,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 ## Changelog
 
-Latest stable: **v2.5.3** (2026-12-18)
+Latest stable: **v2.5.4** (2026-12-19)
 
 ### Editor Evolution
 
@@ -581,8 +578,6 @@ Latest stable: **v2.5.3** (2026-12-18)
 ```mermaid
 timeline
     title Neon Vision Editor — recent release story
-    13 December 2026 : v2.4.2 · Readable in every theme
-                : Syntax colors stay readable in every theme, in light and dark appearance.
     15 December 2026 : v2.4.3 · Reopen tabs and bookmark lines
                 : On the Mac, File > Reopen Closed Tab (Shift-Command-T) brings back the files you closed, most recent first.
     17 December 2026 : v2.5.1 · Markdown that renders like GitHub
@@ -591,6 +586,8 @@ timeline
                 : On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.
     18 December 2026 : v2.5.3 · Project cards without the slowdown
                 : Project cards no longer slow the app down while they prepare previews for a large project, for example at launch.
+    19 December 2026 : v2.5.4 · Real theme colors and a steady editor
+                : Changing one color of a custom theme keeps its background and text colors.
 ```
 <!-- RELEASE_TIMELINE:END -->
 
@@ -600,13 +597,13 @@ The recent release arc turns Neon Vision Editor into a complete Markdown workspa
 
 | Release | The editor change | What it protects or enables |
 |---|---|---|
+| [`v2.5.4`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.4) | **Real theme colors and a steady editor** — Changing one color of a custom theme keeps its background and text colors. | Changing one color of a custom theme no longer turns the background and text into dark mode colors. Each color you pick is saved on its own. |
 | [`v2.5.3`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.3) | **Project cards without the slowdown** — Project cards no longer slow the app down while they prepare previews for a large project, for example at launch. | Preparing project card previews no longer re-sorts the whole card list on the main thread and re-renders the editor window every 150 ms. |
 | [`v2.5.2`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.2) | **Uppercase, lowercase and a reachable end** — On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line. | On the Mac, the scroll area grows to every wrapped row instead of stopping a few lines short of the document end (#1269). |
-| [`v2.5.1`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.1) | **Markdown that renders like GitHub** — The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub. | The Markdown preview no longer flattens indented lines, so nested lists, indented code, nested quotes and list items with several paragraphs keep their structure. |
 
 - Full release history: [`CHANGELOG.md`](CHANGELOG.md)
-- Latest release: **v2.5.3**
-- Compare recent changes: [v2.5.2...v2.5.3](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.5.2...v2.5.3)
+- Latest release: **v2.5.4**
+- Compare recent changes: [v2.5.3...v2.5.4](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.5.3...v2.5.4)
 
 ## Privacy & Security
 
@@ -757,11 +754,11 @@ Keep it free, sustainable, and improving.
 
 ## Release Integrity
 
-- Tag: `v2.5.3`
+- Tag: `v2.5.4`
 - Verify local tag target:
 
 ```bash
-git rev-parse --verify v2.5.3
+git rev-parse --verify v2.5.4
 ```
 
 - Verify downloaded artifact checksum locally:

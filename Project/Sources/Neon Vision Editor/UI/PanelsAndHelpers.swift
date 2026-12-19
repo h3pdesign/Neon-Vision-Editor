@@ -3705,6 +3705,8 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
+            "Theme Colors", "Steady Editing", "Long Lines",
+            "Color Intensity", "Spell Checking", "Installed Fonts",
             "Faster Launch", "Responsive Editor", "Fewer Redraws",
             "Background Sorting", "Spaced Updates", "First Cards",
             "Uppercase and Lowercase", "Document End", "Dictation",

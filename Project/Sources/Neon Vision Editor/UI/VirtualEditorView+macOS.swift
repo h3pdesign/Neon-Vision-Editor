@@ -1430,7 +1430,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     /// the selection by whole words or lines and never shrinks it below this.
     private var pointerSelectionUnit: (range: NSRange, isLine: Bool)?
     private var isRestoringEditAnchor = false
-    private lazy var spellDocumentTag = NSSpellChecker.uniqueSpellDocumentTag()
+    private var spellCheckTask: Task<Void, Never>?
     private var pendingDragPublication: DispatchWorkItem?
     private var dragAutoScrollTimer: Timer?
     private let documentUndoManager = UndoManager()
@@ -2786,9 +2786,11 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         DispatchQueue.main.async { [weak self] in
             guard let self, self.resourceID == resource, self.configuredContentRevision == revision,
                   estimate > self.estimatedRowsPerLogicalLine else { return }
+            let anchor = self.editAnchor(at: self.absoluteCaret)
             self.estimatedRowsPerLogicalLine = estimate
             self.visualRowsSnapshot = nil
             self.setFrameSize(NSSize(width: self.contentWidth, height: self.logicalHeight))
+            self.restore(anchor)
             self.needsDisplay = true
         }
     }
@@ -3187,8 +3189,11 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             // A click almost always comes with a few points of pointer travel,
             // which must not cut the selected word short (#1312).
             let target = pointerUnitRange(at: point, isLine: unit.isLine)
+            let extendsBackwards = target.location < unit.range.location
             selection = NSUnionRange(unit.range, target)
-            absoluteCaret = target.location < unit.range.location ? selection.location : NSMaxRange(selection)
+            absoluteCaret = extendsBackwards ? selection.location : NSMaxRange(selection)
+            // Extending further from the keyboard keeps the clicked word.
+            self.selectionAnchor = extendsBackwards ? NSMaxRange(unit.range) : unit.range.location
         } else {
             let caret = documentOffset(at: point)
             absoluteCaret = caret
@@ -3633,12 +3638,32 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     }
 
     /// Selects the next misspelled word after the selection, wrapping to the
-    /// start, and shows it in the Spelling panel when that is open.
+    /// start, and shows it in the Spelling panel when that is open. The scan
+    /// pauses between chunks and stops when the text or selection changes.
     @objc func checkSpelling(_ sender: Any?) {
+        spellCheckTask?.cancel()
+        guard let baseDocument, let documentID else { return }
+        let resource = resourceID
+        let revision = configuredContentRevision
+        let startSelection = selection
+        let start = NSMaxRange(documentRange(forCanvasRange: selection))
+        spellCheckTask = Task { [weak self] in
+            let range = await Self.nextMisspelledRange(
+                in: baseDocument, from: start, tag: SpellDocumentTags.tag(for: documentID)
+            ) { [weak self] in
+                guard let self else { return false }
+                return self.documentID == documentID && self.resourceID == resource
+                    && self.configuredContentRevision == revision && self.selection == startSelection
+            }
+            guard !Task.isCancelled, let self, self.documentID == documentID, self.resourceID == resource,
+                  self.configuredContentRevision == revision, self.selection == startSelection else { return }
+            self.showMisspelling(range, in: baseDocument)
+        }
+    }
+
+    private func showMisspelling(_ range: NSRange?, in document: any EditorDocument) {
         let checker = NSSpellChecker.shared
-        guard let baseDocument,
-              let range = nextMisspelledRange(in: baseDocument, from: NSMaxRange(documentRange(forCanvasRange: selection))),
-              let word = try? baseDocument.text(inUTF16Range: range) else {
+        guard let range, let word = try? document.text(inUTF16Range: range) else {
             checker.updateSpellingPanel(withMisspelledWord: "")
             return
         }
@@ -3662,17 +3687,25 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
 
     /// The Spelling panel's Ignore button.
     @objc func ignoreSpelling(_ sender: Any?) {
-        guard let word = (sender as? NSControl)?.selectedCell()?.stringValue, !word.isEmpty else { return }
-        NSSpellChecker.shared.ignoreWord(word, inSpellDocumentWithTag: spellDocumentTag)
+        guard let documentID,
+              let word = (sender as? NSControl)?.selectedCell()?.stringValue, !word.isEmpty else { return }
+        NSSpellChecker.shared.ignoreWord(word, inSpellDocumentWithTag: SpellDocumentTags.tag(for: documentID))
     }
 
+    /// The next misspelled word that ends after `start`, wrapping around.
     /// Reads the document in bounded chunks so a large file is never turned
-    /// into one string.
-    func nextMisspelledRange(in document: any EditorDocument, from start: Int, chunkLength: Int = 32_768) -> NSRange? {
+    /// into one string, and lets the app handle events between chunks.
+    static func nextMisspelledRange(
+        in document: any EditorDocument, from start: Int, chunkLength: Int = 32_768, tag: Int = 0,
+        shouldContinue: () -> Bool = { true }
+    ) async -> NSRange? {
         let length = document.utf16Length
         guard length > 0 else { return nil }
-        let origin = min(max(0, start), length)
-        for (lower, upper) in [(origin, length), (0, origin)] {
+        let start = min(max(0, start), length)
+        // Both passes cover the whole word at `start`, so a correct word with
+        // the caret inside it is never checked in two halves.
+        let word = wordBounds(around: start, in: document)
+        for (lower, upper, minimumEnd) in [(word.lowerBound, length, start), (0, word.upperBound, 0)] {
             var offset = lower
             while offset < upper {
                 let count = min(chunkLength, upper - offset)
@@ -3684,17 +3717,43 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
                     let lastBreak = source.rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards)
                     if lastBreak.location != NSNotFound { usable = NSMaxRange(lastBreak) }
                 }
-                let found = NSSpellChecker.shared.checkSpelling(
-                    of: source.substring(to: usable), startingAt: 0, language: nil,
-                    wrap: false, inSpellDocumentWithTag: spellDocumentTag, wordCount: nil
-                )
-                if found.location != NSNotFound, found.length > 0 {
-                    return NSRange(location: offset + found.location, length: found.length)
+                let chunk = source.substring(to: usable)
+                var searchStart = 0
+                while searchStart < usable {
+                    let found = NSSpellChecker.shared.checkSpelling(
+                        of: chunk, startingAt: searchStart, language: nil,
+                        wrap: false, inSpellDocumentWithTag: tag, wordCount: nil
+                    )
+                    guard found.location != NSNotFound, found.length > 0 else { break }
+                    if offset + NSMaxRange(found) > minimumEnd {
+                        return NSRange(location: offset + found.location, length: found.length)
+                    }
+                    searchStart = NSMaxRange(found)
                 }
                 offset += max(1, usable)
+                try? await Task.sleep(for: .milliseconds(1))
+                guard !Task.isCancelled, shouldContinue() else { return nil }
             }
         }
         return nil
+    }
+
+    /// The whitespace-delimited text around an offset, within a bounded reach.
+    private static func wordBounds(around offset: Int, in document: any EditorDocument) -> Range<Int> {
+        let reach = 1_024
+        let before = max(0, offset - reach)
+        let after = min(document.utf16Length, offset + reach)
+        var lower = offset
+        var upper = offset
+        if let text = try? document.text(inUTF16Range: NSRange(location: before, length: offset - before)) {
+            let gap = (text as NSString).rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards)
+            if gap.location != NSNotFound { lower = before + NSMaxRange(gap) } else if before == 0 { lower = 0 }
+        }
+        if let text = try? document.text(inUTF16Range: NSRange(location: offset, length: after - offset)) {
+            let gap = (text as NSString).rangeOfCharacter(from: .whitespacesAndNewlines)
+            if gap.location != NSNotFound { upper = offset + gap.location } else if after == document.utf16Length { upper = after }
+        }
+        return lower..<upper
     }
 
     @objc func undo(_ sender: Any?) { documentUndoManager.undo() }
@@ -4200,6 +4259,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         guard let document, let documentID else { return }
         let location = max(0, min(document.utf16Length, range.location))
         let length = max(0, min(range.length, document.utf16Length - location))
+        let anchor = editAnchor(at: location)
         reloadViewport(anchorLine: lineForAbsoluteOffset(location))
         guard let viewport,
               location >= viewport.startUTF16Offset,
@@ -4218,6 +4278,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         selection = NSRange(location: absoluteCaret, length: 0)
         selectionAnchor = nil
         reloadViewport(anchorLine: lineForAbsoluteOffset(location), maximumByteCount: editRefreshMaximumByteCount)
+        settleScrollPositionAfterEdit(anchor)
         publishCaret()
         publishTextChange()
     }
@@ -5672,6 +5733,23 @@ extension VirtualEditorCanvas {
             return requestedID == documentIdentifier
         }
         return Self.activeCanvas(in: window).map { $0 === self } ?? true
+    }
+}
+
+/// One spell checker tag per open document, so a word ignored in one tab is
+/// still reported in the others. Only the most recent tags are kept.
+@MainActor
+enum SpellDocumentTags {
+    private static var tags: [(documentID: UUID, tag: Int)] = []
+
+    static func tag(for documentID: UUID) -> Int {
+        if let known = tags.first(where: { $0.documentID == documentID }) { return known.tag }
+        if tags.count >= 64 {
+            NSSpellChecker.shared.closeSpellDocument(withTag: tags.removeFirst().tag)
+        }
+        let tag = NSSpellChecker.uniqueSpellDocumentTag()
+        tags.append((documentID, tag))
+        return tag
     }
 }
 #endif

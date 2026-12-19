@@ -484,13 +484,23 @@ struct NeonSettingsView: View {
             themeSaveError = "A built-in theme with that name already exists."
             return
         }
-        let colors = ThemeColorEditing.snapshot(
+        var all = loadCustomThemes()
+        var overrides = loadHexOverrides()
+        let source = mergedThemeColorValues(for: selectedTheme, customThemes: all, overrides: overrides)
+        var colors = ThemeColorEditing.snapshot(
             of: currentEditorTheme(colorScheme: effectiveSettingsColorScheme),
             colorScheme: effectiveSettingsColorScheme
         )
-        var all = loadCustomThemes()
+        // Keep the background picked for the appearance that is not showing.
+        for key in ["backgroundLight", "backgroundDark"] where colors[key] == nil {
+            colors[key] = source[key]
+        }
         all[trimmed] = colors
         saveCustomThemes(all)
+        // The copy includes the current edits. Edits left from an earlier theme
+        // with this name would cover its colors.
+        overrides[trimmed] = nil
+        saveHexOverrides(overrides)
         selectedTheme = trimmed
         showSaveThemeDialog = false
         themeSaveError = nil
@@ -3110,6 +3120,9 @@ struct NeonSettingsView: View {
                     useSystemFont = true
                 } else {
                     useSystemFont = false
+#if os(iOS)
+                    UserDefaults.standard.removeObject(forKey: SystemEditorFontPicker.unavailableFontKey)
+#endif
                     editorFontName = newValue
                 }
             }
@@ -7357,19 +7370,26 @@ struct SystemEditorFontPicker: UIViewControllerRepresentable {
     /// Fonts installed by other apps are not available to this one after a
     /// relaunch until it asks for them again. Returns whether the font became
     /// available. iOS itself reports a font that is no longer installed, so a
-    /// failed name is asked for only once per pick.
+    /// failed name is asked for again only after a week or a new pick.
     @MainActor
     static func requestInstalledFont(_ postScriptName: String, defaults: UserDefaults = .standard) async -> Bool {
         guard !postScriptName.isEmpty, UIFont(name: postScriptName, size: 12) == nil,
-              defaults.string(forKey: unavailableFontKey) != postScriptName else { return false }
+              !isKnownUnavailable(postScriptName, defaults: defaults) else { return false }
         let descriptor = UIFontDescriptor(fontAttributes: [.name: postScriptName])
         let isResolved = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
-            CTFontManagerRequestFonts([descriptor] as CFArray) { unresolved in
+            // CoreText may call back on any queue, so this must not be
+            // isolated to the main actor.
+            CTFontManagerRequestFonts([descriptor] as CFArray) { @Sendable unresolved in
                 continuation.resume(returning: CFArrayGetCount(unresolved) == 0)
             }
         }
-        defaults.set(isResolved ? nil : postScriptName, forKey: unavailableFontKey)
+        defaults.set(isResolved ? nil : [postScriptName: Date()], forKey: unavailableFontKey)
         return isResolved
+    }
+
+    static func isKnownUnavailable(_ postScriptName: String, defaults: UserDefaults, now: Date = Date()) -> Bool {
+        guard let failure = defaults.dictionary(forKey: unavailableFontKey)?[postScriptName] as? Date else { return false }
+        return (0..<604_800).contains(now.timeIntervalSince(failure))
     }
 
     static let unavailableFontKey = "SettingsEditorFontUnavailable"

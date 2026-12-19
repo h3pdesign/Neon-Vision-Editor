@@ -223,7 +223,7 @@ enum EditorThemeArchiveCodec {
     private static let maximumThemeCount = 100
     private static let allowedColorKeys: Set<String> = [
         "text", "background", "backgroundLight", "backgroundDark", "cursor", "selection",
-        "keyword", "string", "number", "comment", "type", "builtin"
+        "keyword", "string", "number", "comment", "type", "builtin", "property"
     ]
 
     static func encode(themes: [String: [String: String]]) throws -> Data {

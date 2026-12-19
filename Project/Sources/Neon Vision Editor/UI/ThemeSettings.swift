@@ -127,7 +127,8 @@ enum ThemeColorEditing {
             "number": colorToHex(theme.syntax.number),
             "comment": colorToHex(theme.syntax.comment),
             "type": colorToHex(theme.syntax.type),
-            "builtin": colorToHex(theme.syntax.builtin)
+            "builtin": colorToHex(theme.syntax.builtin),
+            "property": colorToHex(theme.syntax.property)
         ]
     }
 }

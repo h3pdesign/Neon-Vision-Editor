@@ -152,20 +152,84 @@ final class MacEditorPointerAndEditTests: XCTestCase {
         }
     }
 
-    func testSpellCheckSelectsMisspellingsAndAppliesTheCorrection() throws {
+    func testShiftArrowAfterDraggingBackwardsKeepsTheDoubleClickedWord() {
+        let source = "alpha bravo charlie\n"
+        let harness = Harness(source)
+        let box = harness.rect((source as NSString).range(of: "bravo"))
+        harness.doubleClick(at: NSPoint(x: box.minX + 20, y: box.midY), travel: -60)
+        XCTAssertEqual(harness.canvas.selectedRange(), NSRange(location: 0, length: 11))
+        harness.canvas.keyDown(with: NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: .shift, timestamp: 0, windowNumber: harness.window.windowNumber,
+            context: nil, characters: "\u{F703}", charactersIgnoringModifiers: "\u{F703}", isARepeat: false, keyCode: 124
+        )!)
+        XCTAssertEqual(harness.canvas.selectedRange(), NSRange(location: 1, length: 10))
+    }
+
+    /// Covers the document end, where the scroll extent grows after a draw.
+    func testUndoAndEditsNearTheEndKeepTheEditedLineWhereItIs() {
+        let long = String(repeating: "wrapping words fill this paragraph ", count: 12)
+        let source = (0..<1_600).map { $0 % 5 == 0 && $0 > 1_100 ? "\($0) \(long)" : "line \($0)" }.joined(separator: "\n")
+        let harness = Harness(source)
+        for line in [420, 1_300, 1_560] {
+            NotificationCenter.default.post(name: .moveCursorToLine, object: line + 2, userInfo: [
+                EditorCommandUserInfo.documentID: harness.id.uuidString
+            ])
+            harness.settle()
+            let caret = harness.canvas.selectedRange().location
+            let offset = 187 - harness.rect(NSRange(location: caret, length: 0)).minY
+            harness.scrollView.contentView.scroll(to: NSPoint(x: 0, y: harness.scrollView.contentView.bounds.minY + offset))
+            harness.settle()
+            let before = harness.rect(NSRange(location: caret, length: 0)).minY
+            XCTAssertTrue((0...400).contains(before), "line \(line) should start on screen")
+            func check(_ step: String) {
+                harness.configure()
+                harness.settle()
+                harness.canvas.display()
+                harness.settle()
+                XCTAssertEqual(harness.rect(NSRange(location: caret, length: 0)).minY, before, accuracy: 1, "line \(line) \(step)")
+            }
+            harness.canvas.insertText("word", replacementRange: NSRange(location: NSNotFound, length: 0))
+            check("typed")
+            harness.canvas.undo(nil)
+            check("undone")
+            harness.canvas.redo(nil)
+            check("redone")
+        }
+    }
+
+    func testSpellCheckSelectsMisspellingsAndAppliesTheCorrection() async throws {
         let source = "This sentence is fine. This wurd is not."
         let harness = Harness(source)
-        let expected = (source as NSString).range(of: "wurd")
-        let found = harness.canvas.nextMisspelledRange(in: harness.document, from: 0, chunkLength: 10)
+        let text = source as NSString
+        let expected = text.range(of: "wurd")
+        func next(from start: Int, chunk: Int = 32_768) async -> NSRange? {
+            await VirtualEditorCanvas.nextMisspelledRange(in: harness.document, from: start, chunkLength: chunk)
+        }
+        let found = await next(from: 0, chunk: 10)
         try XCTSkipIf(found == nil, "No English dictionary on this Mac")
         XCTAssertEqual(found, expected)
-        XCTAssertEqual(harness.canvas.nextMisspelledRange(in: harness.document, from: source.utf16.count), expected)
+        let wrapped = await next(from: text.length)
+        XCTAssertEqual(wrapped, expected)
+        // A caret inside a correct word does not report half of it.
+        for start in text.range(of: "sentence").location..<expected.location {
+            let range = await next(from: start)
+            XCTAssertEqual(range, expected, "from \(start)")
+        }
 
         harness.canvas.checkSpelling(nil)
+        let deadline = Date().addingTimeInterval(5)
+        while harness.canvas.selectedRange() != expected, Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(harness.canvas.selectedRange(), expected)
         harness.canvas.changeSpelling(NSTextField(string: "word"))
         XCTAssertEqual(harness.document.string(), "This sentence is fine. This word is not.")
-        XCTAssertNil(harness.canvas.nextMisspelledRange(in: harness.document, from: 0))
+        let remaining = await next(from: 10)
+        XCTAssertNil(remaining)
+    }
+
+    func testWordsIgnoredInOneDocumentAreStillReportedInAnother() {
+        let first = UUID(), second = UUID()
+        XCTAssertEqual(SpellDocumentTags.tag(for: first), SpellDocumentTags.tag(for: first))
+        XCTAssertNotEqual(SpellDocumentTags.tag(for: first), SpellDocumentTags.tag(for: second))
     }
 }
 #endif

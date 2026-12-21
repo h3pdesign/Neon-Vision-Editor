@@ -150,9 +150,10 @@ extension ContentView {
                 }
             }
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                // Right-aligned, clear of the window controls on the left.
+                // Right-aligned so it ends exactly where the last tab ends,
+                // clear of the window controls on the left.
                 .padding(.leading, 88)
-                .padding(.trailing, 8)
+                .padding(.trailing, iPadTabBarTrailingEdgeInset)
                 .padding(.top, 2)
                 .padding(.bottom, 4)
         } else if isIPadToolbarLayout {
@@ -999,6 +1000,11 @@ extension ContentView {
                 trailingAccessoryWidth: showsIPadInlineToolbar ? IPadInlineToolbarMetrics.reservedWidth : 0,
                 transitionColor: UIColor(iOSNonTranslucentSurfaceColor),
                 transitionOpacity: enableTranslucentWindow ? 0.35 : 1,
+                onTrailingEdgeInsetChange: { inset in
+                    if iPadTabBarTrailingEdgeInset != inset {
+                        iPadTabBarTrailingEdgeInset = inset
+                    }
+                },
                 onSelect: { tabID in
                     // Tapping the current tab of the collapsed bar expands it.
                     if usesCollapsibleIPadTabBar,

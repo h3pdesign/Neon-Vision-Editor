@@ -1365,6 +1365,7 @@ struct ContentView: View {
     @AppStorage(IPadToolbarPlacement.storageKey) var iPadToolbarPlacementRaw: String = IPadToolbarPlacement.top.rawValue
     /// The top iPad toolbar starts collapsed to Settings and the sidebar buttons.
     @State var isIPadTopToolbarCollapsed: Bool = true
+    @State var iPadTabBarTrailingEdgeInset: CGFloat = 8
     /// True while an iPad with a hardware keyboard shows only the slim
     /// shortcut bar. Its frame must not push the whole layout up.
     @State var isIPadKeyboardShortcutBarOnly: Bool = false

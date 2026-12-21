@@ -2497,6 +2497,21 @@
 "Top" = "上";
 "Bottom" = "下";
 
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "JSON テキストをインデント付きで整形するか、1 行にまとめます。";
+"One Line" = "1 行";
+"Format ${text} as JSON" = "${text} を JSON として整形";
+"New Tab with Text" = "テキストで新規タブ";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "テキストを未保存の新しい Neon Vision Editor タブで開きます。";
+"What text should the new tab have?" = "新しいタブにどのテキストを入れますか？";
+"Open ${text} in a new tab" = "${text} を新規タブで開く";
+"Open in Neon Vision Editor" = "Neon Vision Editor で開く";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "ファイルを Neon Vision Editor で開きます。フォルダはプロジェクトとして開きます。";
+"Open ${files} in Neon Vision Editor" = "${files} を Neon Vision Editor で開く";
+"Open Files" = "ファイルを開く";
+"The text is not valid JSON: %@" = "テキストは有効な JSON ではありません: %@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor はエディタウインドウを開けませんでした。";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor はファイルを読み込めませんでした。";
 /* File history */
 "Browse File History…" = "ファイルの履歴をブラウズ…";
 "File History" = "ファイルの履歴";

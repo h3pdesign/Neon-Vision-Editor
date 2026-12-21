@@ -87,6 +87,15 @@ private enum RuntimeLanguageOverride {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// The running app's delegate, for App Intents. SwiftUI's adaptor puts
+    /// its own object in `NSApp.delegate`, so that can't be used.
+    private(set) static weak var current: AppDelegate?
+
+    override init() {
+        super.init()
+        if Self.current == nil { Self.current = self }
+    }
+
     var editorWindows: () -> [NSWindow] = { NSApp.windows }
     weak var viewModel: EditorViewModel? {
         didSet {

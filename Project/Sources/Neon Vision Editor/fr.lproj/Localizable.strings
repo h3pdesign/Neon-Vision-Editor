@@ -2497,6 +2497,21 @@
 "Top" = "En haut";
 "Bottom" = "En bas";
 
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "Met en forme le texte JSON avec indentation ou le regroupe sur une seule ligne.";
+"One Line" = "Une ligne";
+"Format ${text} as JSON" = "Formater ${text} en JSON";
+"New Tab with Text" = "Nouvel onglet avec du texte";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "Ouvre du texte dans un nouvel onglet Neon Vision Editor non enregistré.";
+"What text should the new tab have?" = "Quel texte le nouvel onglet doit-il contenir ?";
+"Open ${text} in a new tab" = "Ouvrir ${text} dans un nouvel onglet";
+"Open in Neon Vision Editor" = "Ouvrir dans Neon Vision Editor";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "Ouvre des fichiers dans Neon Vision Editor. Un dossier s’ouvre comme projet.";
+"Open ${files} in Neon Vision Editor" = "Ouvrir ${files} dans Neon Vision Editor";
+"Open Files" = "Ouvrir des fichiers";
+"The text is not valid JSON: %@" = "Le texte n’est pas du JSON valide : %@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor n’a pas pu ouvrir de fenêtre d’éditeur.";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor n’a pas pu lire le fichier.";
 /* File history */
 "Browse File History…" = "Parcourir l’historique du fichier…";
 "File History" = "Historique du fichier";

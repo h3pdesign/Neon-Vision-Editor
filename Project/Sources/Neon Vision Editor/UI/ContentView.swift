@@ -1362,6 +1362,7 @@ struct ContentView: View {
     @AppStorage(IPadToolbarPlacement.storageKey) var iPadToolbarPlacementRaw: String = IPadToolbarPlacement.top.rawValue
     /// The top iPad toolbar starts collapsed to Settings and the sidebar buttons.
     @State var isIPadTopToolbarCollapsed: Bool = true
+    @State var iPadTabBarTrailingEdgeInset: CGFloat = 8
     /// True while an iPad with a hardware keyboard shows only the slim
     /// shortcut bar. Its frame must not push the whole layout up.
     @State var isIPadKeyboardShortcutBarOnly: Bool = false
@@ -3715,6 +3716,9 @@ struct ContentView: View {
                 // macOS document windows run this from their owner's activation task.
 #if !os(macOS)
                 handleSettingsAndEditorDefaultsOnAppear()
+#endif
+#if os(iOS)
+                applyIPadTopToolbarDefaultsOnce()
 #endif
             }
             .onChange(of: settingsLineWrapEnabled) { _, enabled in
@@ -6670,11 +6674,11 @@ struct ContentView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .editorUserDidScroll)) { notif in
-            guard usesIOSBottomToolbar,
+            guard usesIOSBottomToolbar || usesIPadTopToolbar,
                   let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
                   documentID == viewModel.selectedTab?.id,
                   let scrollingDown = notif.userInfo?[EditorCommandUserInfo.scrollingDown] as? Bool else { return }
-            if UIDevice.current.userInterfaceIdiom == .pad {
+            if usesIPadChrome {
                 if isIPadTabBarCollapsed != scrollingDown {
                     withAnimation(.snappy(duration: 0.22)) {
                         isIPadTabBarCollapsed = scrollingDown

@@ -4250,7 +4250,7 @@ struct NeonSettingsView: View {
                 .labelsHidden()
                 .accessibilityLabel("Color Intensity")
 
-                Text("Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked.")
+                Text("Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included.")
                     .font(Typography.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

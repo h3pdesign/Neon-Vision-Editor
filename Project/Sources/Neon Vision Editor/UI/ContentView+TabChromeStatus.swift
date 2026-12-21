@@ -28,7 +28,7 @@ enum IPadToolbarPlacement: String, CaseIterable {
 
 /// Sizes of the collapsed iPad toolbar that sits in the tab row.
 enum IPadInlineToolbarMetrics {
-    static let buttonWidth: CGFloat = 32
+    static let buttonWidth: CGFloat = 38
     static let buttonCount: CGFloat = 4
     static let horizontalPadding: CGFloat = 4
     static let trailingPadding: CGFloat = 8
@@ -77,13 +77,15 @@ extension ContentView {
 #endif
     }
 
-    /// The collapsed top toolbar sits in the tab row instead of its own row.
+    /// Settings, both sidebars and Expand stay at the trailing end of the
+    /// tab row whether the top toolbar is collapsed or expanded.
     var showsIPadInlineToolbar: Bool {
-        usesIPadTopToolbar && isIPadTopToolbarCollapsed && isIPadToolbarLayout
+        usesIPadTopToolbar && isIPadToolbarLayout
     }
 
+    /// Expanded, the standard toolbar items get their own row above the tabs.
     var showsIOSTopToolbarRow: Bool {
-        !usesIOSBottomToolbar && !showsIPadInlineToolbar
+        !usesIOSBottomToolbar && !(showsIPadInlineToolbar && isIPadTopToolbarCollapsed)
     }
 
     var usesIOSBottomToolbar: Bool {
@@ -982,7 +984,7 @@ extension ContentView {
             )
             .overlay(alignment: .trailing) {
                 if showsIPadInlineToolbar {
-                    iPadInlineToolbarCapsule(height: max(0, iOSTabBarHeight - 6))
+                    iPadInlineToolbarCapsule(height: max(0, iOSTabBarHeight - 4))
                         .padding(.trailing, IPadInlineToolbarMetrics.trailingPadding)
                         .transition(.opacity)
                 }
@@ -1032,9 +1034,8 @@ extension ContentView {
         guard usesCollapsibleIPadTabBar else {
             return min(max(mobileTabBarHeight, 42), 60)
         }
-        return isIPadTabBarCollapsed
-            ? min(max(mobileTabBarHeight - 8, 34), 48)
-            : min(max(mobileTabBarHeight - 2, 40), 56)
+        // The tab row matches the toolbar row: 40 pt controls plus padding.
+        return min(max(mobileTabBarHeight + 2, 44), 56)
     }
 
     private func reorderDroppedTab(

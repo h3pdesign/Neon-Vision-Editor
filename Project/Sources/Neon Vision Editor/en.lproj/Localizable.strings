@@ -2489,7 +2489,7 @@
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default.";
 "Color Intensity" = "Color Intensity";
 "Dimmed" = "Dimmed";
-"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked.";
+"Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included." = "Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included.";
 "Spelling and Grammar" = "Spelling and Grammar";
 "Show Spelling and Grammar" = "Show Spelling and Grammar";
 "Check Document Now" = "Check Document Now";

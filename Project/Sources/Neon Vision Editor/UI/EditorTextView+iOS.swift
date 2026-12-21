@@ -2200,6 +2200,11 @@ final class LineNumberedTextViewContainer: UIView, UIScrollViewDelegate {
     let invisibleCharactersOverlayView = InvisibleCharacterOverlayView()
     private let divider = UIView()
     private var lineNumberWidthConstraint: NSLayoutConstraint?
+    private var lineNumberLeadingConstraint: NSLayoutConstraint?
+    /// iPad keeps the line numbers clear of the window's rounded border.
+    static var gutterLeadingInset: CGFloat {
+        UIDevice.current.userInterfaceIdiom == .pad ? 10 : 0
+    }
     private var cachedLineStarts: [Int] = [0]
     private var cachedFontPointSize: CGFloat = 0
     private var cachedLineNumberWidth: CGFloat = 46
@@ -2232,6 +2237,7 @@ final class LineNumberedTextViewContainer: UIView, UIScrollViewDelegate {
         lineNumberView.isHidden = true
         divider.isHidden = true
         lineNumberWidthConstraint?.constant = 0
+        lineNumberLeadingConstraint?.constant = 0
     }
 
     private func configureViews() {
@@ -2278,8 +2284,14 @@ final class LineNumberedTextViewContainer: UIView, UIScrollViewDelegate {
         let dividerWidthConstraint = divider.widthAnchor.constraint(equalToConstant: 1)
         dividerWidthConstraint.priority = .defaultHigh
 
+        let lineNumberLeading = lineNumberView.leadingAnchor.constraint(
+            equalTo: leadingAnchor,
+            constant: Self.gutterLeadingInset
+        )
+        lineNumberLeadingConstraint = lineNumberLeading
+
         NSLayoutConstraint.activate([
-            lineNumberView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            lineNumberLeading,
             lineNumberView.topAnchor.constraint(equalTo: topAnchor),
             lineNumberView.bottomAnchor.constraint(equalTo: bottomAnchor),
 
@@ -2394,7 +2406,8 @@ final class LineNumberedTextViewContainer: UIView, UIScrollViewDelegate {
     func updateHorizontalCanvas(wrapped: Bool, width: CGFloat) {
         wrapsText = wrapped
         textCanvasWidth = width
-        let viewportWidth = max(1, bounds.width - (lineNumberWidthConstraint?.constant ?? 46) - 1)
+        let gutterWidth = (lineNumberWidthConstraint?.constant ?? 46) + (lineNumberLeadingConstraint?.constant ?? 0)
+        let viewportWidth = max(1, bounds.width - gutterWidth - 1)
         let canvasWidth = wrapped ? viewportWidth : max(viewportWidth, width)
         if textCanvasWidthConstraint?.constant != canvasWidth {
             textCanvasWidthConstraint?.constant = canvasWidth
@@ -4993,7 +5006,9 @@ struct CustomTextEditor: UIViewRepresentable {
         }
 
         private func postUserScrollDirectionIfNeeded(_ scrollView: UIScrollView) {
-            guard UIDevice.current.userInterfaceIdiom == .phone,
+            // The phone minimizes its bottom toolbar on scroll; iPad collapses
+            // its document tab bar.
+            guard UIDevice.current.userInterfaceIdiom == .phone || UIDevice.current.userInterfaceIdiom == .pad,
                   let documentID = parent.documentID,
                   scrollView.panGestureRecognizer.state == .changed else {
                 lastUserScrollOffsetY = nil

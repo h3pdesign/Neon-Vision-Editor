@@ -165,6 +165,7 @@ struct NeonSettingsView: View {
     @AppStorage("SettingsUseLiquidGlassToolbarIOS") private var shouldUseLiquidGlass: Bool = true
     @AppStorage("SettingsToolbarButtonLabelsIOS") private var toolbarButtonLabelsIOS: Bool = true
     @AppStorage("SettingsToolbarLargeSymbolsIOS") private var toolbarLargeSymbolsIOS: Bool = false
+    @AppStorage(IPadToolbarPlacement.storageKey) private var iPadToolbarPlacementRaw: String = IPadToolbarPlacement.top.rawValue
     @AppStorage("SettingsMobileEditingStatusPresetEnabled") private var mobileEditingStatusPresetEnabled: Bool = false
 #endif
 
@@ -2015,6 +2016,18 @@ struct NeonSettingsView: View {
                         Label(localized("Choose and Reorder Icons"), systemImage: "line.3.horizontal.decrease.circle")
                     }
                     .buttonStyle(.bordered)
+                }
+            }
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                iOSLabeledRow(LocalizedStringKey(localized("iPad Toolbar Position"))) {
+                    Picker("", selection: $iPadToolbarPlacementRaw) {
+                        Text(localized("Top")).tag(IPadToolbarPlacement.top.rawValue)
+                        Text(localized("Bottom")).tag(IPadToolbarPlacement.bottom.rawValue)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(maxWidth: 220)
+                    .accessibilityLabel(LocalizedStringKey(localized("iPad Toolbar Position")))
                 }
             }
             iOSToggleRow(

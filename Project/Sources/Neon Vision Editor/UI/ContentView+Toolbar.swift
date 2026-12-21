@@ -2692,6 +2692,13 @@ extension ContentView {
                 }
                 .padding(.horizontal, 8)
                 .frame(height: MobileToolbarPresentationPolicy.standardHeight)
+            } else if usesIPadTopToolbar {
+                HStack(spacing: 0) {
+                    iPadScrollableToolbarControls
+                    iPadTopToolbarCollapseToggle
+                        .frame(width: 44, height: 44)
+                        .padding(.trailing, 6)
+                }
             } else {
                 iPadScrollableToolbarControls
             }
@@ -2699,7 +2706,7 @@ extension ContentView {
         .frame(width: IPadBottomToolbarWidthPolicy.width(
             availableWidth: availableWidth,
             minimized: isPhoneBottomToolbarMinimized,
-            contentWidth: iPadBottomToolbarContentWidth
+            contentWidth: iPadBottomToolbarContentWidth + (usesIPadTopToolbar ? 50 : 0)
         ))
         .background {
             IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
@@ -2729,6 +2736,48 @@ extension ContentView {
     }
 
 #if os(iOS)
+    /// Expands or collapses the top iPad toolbar.
+    private var iPadTopToolbarCollapseToggle: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.22)) {
+                isIPadTopToolbarCollapsed.toggle()
+            }
+        } label: {
+            Image(systemName: isIPadTopToolbarCollapsed ? "chevron.down" : "chevron.up")
+                .font(.system(size: 13, weight: .semibold))
+        }
+        .accessibilityLabel(isIPadTopToolbarCollapsed ? "Show Toolbar" : "Collapse Toolbar")
+        .accessibilityHint(isIPadTopToolbarCollapsed
+            ? "Shows all editor toolbar actions"
+            : "Collapses the toolbar to Settings and the sidebar buttons")
+    }
+
+    /// The collapsed top toolbar: Settings, both sidebars, and expand, in a
+    /// Liquid Glass capsule inside the tab row.
+    func iPadInlineToolbarCapsule(height: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            Group {
+                settingsControl
+                toggleSidebarControl
+                toggleProjectSidebarControl
+                iPadTopToolbarCollapseToggle
+            }
+            .font(.system(size: 13, weight: .medium))
+            .frame(width: IPadInlineToolbarMetrics.buttonWidth, height: height)
+            .contentShape(Rectangle())
+        }
+        .padding(.horizontal, IPadInlineToolbarMetrics.horizontalPadding)
+        .frame(width: IPadInlineToolbarMetrics.capsuleWidth, height: height)
+        .background {
+            IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
+                .clipShape(Capsule())
+        }
+        .tint(iOSToolbarTintColor)
+        .foregroundStyle(iOSToolbarTintColor)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Editor toolbar")
+    }
+
     private var iPadBottomToolbarContentWidth: CGFloat {
         let itemWidth = toolbarButtonLabelsIOS ? MobileToolbarPresentationPolicy.labeledItemWidth : 44
         let scrollingCount = visibleIPadToolbarActions.count + 2 // Preset and language.

@@ -1357,6 +1357,14 @@ struct ContentView: View {
     @State var isPhoneEditorFocused: Bool = false
     @State var isPhoneSoftwareKeyboardVisible: Bool = false
     @State var isPhoneBottomToolbarMinimized: Bool = false
+    /// The iPad document tab bar starts collapsed and collapses again on scroll.
+    @State var isIPadTabBarCollapsed: Bool = true
+    @AppStorage(IPadToolbarPlacement.storageKey) var iPadToolbarPlacementRaw: String = IPadToolbarPlacement.top.rawValue
+    /// The top iPad toolbar starts collapsed to Settings and the sidebar buttons.
+    @State var isIPadTopToolbarCollapsed: Bool = true
+    /// True while an iPad with a hardware keyboard shows only the slim
+    /// shortcut bar. Its frame must not push the whole layout up.
+    @State var isIPadKeyboardShortcutBarOnly: Bool = false
     @State var isPhoneToolbarExpanded: Bool = false
     @State var isPhoneStatusBarExpanded: Bool = false
     @State var phoneStatusAutoCollapseTask: Task<Void, Never>? = nil
@@ -3359,7 +3367,7 @@ struct ContentView: View {
                 if shouldUseSplitView {
                     VStack(spacing: 0) {
                         if usesAppOwnedIOSSplitChromeLayout {
-                            if !usesIOSBottomToolbar {
+                            if showsIOSTopToolbarRow {
                                 iOSUnifiedToolbarHost
                             }
                             iOSUnifiedDocumentChromeHost
@@ -5400,9 +5408,12 @@ struct ContentView: View {
         ZStack {
             Rectangle()
                 .fill(iOSSurfaceSeparatorFill)
-            Rectangle()
-                .fill(iOSSurfaceSeparatorLine)
-                .frame(width: 1)
+            // iPad hides the line between editor, preview and sidebar panes.
+            if UIDevice.current.userInterfaceIdiom != .pad {
+                Rectangle()
+                    .fill(iOSSurfaceSeparatorLine)
+                    .frame(width: 1)
+            }
         }
         .frame(width: enableTranslucentWindow ? 6 : 10)
     }
@@ -6527,8 +6538,11 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
 #if os(iOS) || os(visionOS)
-        let bottomUnderlayContent = usesIOSBottomToolbar
-            ? AnyView(content.ignoresSafeArea(.container, edges: .bottom))
+        // iPad runs edge to edge at the bottom whether its toolbar is on top or bottom.
+        let bottomUnderlayContent = (usesIOSBottomToolbar || usesIPadTopToolbar)
+            ? (isIPadKeyboardShortcutBarOnly
+                ? AnyView(content.ignoresSafeArea([.container, .keyboard], edges: .bottom))
+                : AnyView(content.ignoresSafeArea(.container, edges: .bottom)))
             : AnyView(content)
         let contentWithTopChrome = useIOSUnifiedTopHost && !usesAppOwnedIOSSplitChromeLayout
             ? AnyView(
@@ -6660,17 +6674,35 @@ struct ContentView: View {
                   let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
                   documentID == viewModel.selectedTab?.id,
                   let scrollingDown = notif.userInfo?[EditorCommandUserInfo.scrollingDown] as? Bool else { return }
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                if isIPadTabBarCollapsed != scrollingDown {
+                    withAnimation(.snappy(duration: 0.22)) {
+                        isIPadTabBarCollapsed = scrollingDown
+                    }
+                }
+                if usesIPadTopToolbar, scrollingDown, !isIPadTopToolbarCollapsed {
+                    withAnimation(.snappy(duration: 0.22)) {
+                        isIPadTopToolbarCollapsed = true
+                    }
+                }
+                if !usesIPadBottomToolbar { return }
+            }
             isPhoneBottomToolbarMinimized = scrollingDown
             if scrollingDown {
                 cancelPhoneStatusAutoCollapse()
                 isPhoneStatusBarExpanded = false
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notif in
             isPhoneToolbarExpanded = false
+            updateIPadKeyboardShortcutBarState(notif)
             handlePhoneKeyboardVisibilityChange(isVisible: true)
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notif in
+            updateIPadKeyboardShortcutBarState(notif)
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            isIPadKeyboardShortcutBarOnly = false
             handlePhoneKeyboardVisibilityChange(isVisible: false)
         }
         .onChange(of: mobileEditingStatusPresetEnabled) { _, isEnabled in

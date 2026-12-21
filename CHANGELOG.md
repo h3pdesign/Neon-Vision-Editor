@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.5.4] - 2026-12-19
+
 ### Why Upgrade
 
 - Changing one color of a custom theme keeps its background and text colors.

@@ -702,7 +702,7 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
 
     private func scaledTitleFont(weight: UIFont.Weight) -> UIFont {
         UIFontMetrics(forTextStyle: .caption1).scaledFont(
-            for: .systemFont(ofSize: isCompact ? 11 : 12, weight: weight),
+            for: .systemFont(ofSize: isCompact ? 12 : 13, weight: weight),
             maximumPointSize: 18
         )
     }

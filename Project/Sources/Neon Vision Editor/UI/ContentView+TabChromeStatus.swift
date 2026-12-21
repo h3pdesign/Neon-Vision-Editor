@@ -99,6 +99,22 @@ extension ContentView {
 
     @ViewBuilder
     var iOSUnifiedToolbarHost: some View {
+#if os(iOS)
+        if usesIPadTopToolbar && isIPadToolbarLayout {
+            // Shares the title-bar line with the window controls.
+            iPadTopToolbarExpandedRow(availableWidth: liveContainerWidth)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.horizontal, 8)
+                .padding(.top, 2)
+                .padding(.bottom, 4)
+        } else if isIPadToolbarLayout {
+            iPadUnifiedToolbarRow(availableWidth: liveContainerWidth)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+        } else {
+            iPhoneUnifiedToolbarHostRow
+        }
+#else
         if isIPadToolbarLayout {
             iPadUnifiedToolbarRow(availableWidth: liveContainerWidth)
                 .padding(.horizontal, 8)
@@ -116,7 +132,24 @@ extension ContentView {
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
         }
+#endif
     }
+
+#if os(iOS)
+    private var iPhoneUnifiedToolbarHostRow: some View {
+        GlassSurface(
+            enabled: enableTranslucentWindow || visionOSSystemGlassEnabled,
+            material: primaryGlassMaterial,
+            fallbackColor: iOSNonTranslucentSurfaceColor,
+            shape: .capsule,
+            chromeStyle: .single
+        ) {
+            iPhoneUnifiedToolbarRow
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+    }
+#endif
 
     var iOSUnifiedDocumentChromeHost: some View {
         VStack(spacing: 0) {
@@ -1000,8 +1033,8 @@ extension ContentView {
             return min(max(mobileTabBarHeight, 42), 60)
         }
         return isIPadTabBarCollapsed
-            ? min(max(mobileTabBarHeight - 14, 28), 44)
-            : min(max(mobileTabBarHeight - 6, 36), 52)
+            ? min(max(mobileTabBarHeight - 8, 34), 48)
+            : min(max(mobileTabBarHeight - 2, 40), 56)
     }
 
     private func reorderDroppedTab(

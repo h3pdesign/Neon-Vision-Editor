@@ -2497,6 +2497,10 @@
 "Top" = "顶部";
 "Bottom" = "底部";
 
+/* Path bar */
+"Show Path Bar" = "显示路径栏";
+"Symbols" = "符号";
+"No Files" = "无文件";
 /* App Shortcuts */
 "Formats JSON text with indentation, or combines it into one line." = "使用缩进格式化 JSON 文本，或将其合并为一行。";
 "One Line" = "单行";

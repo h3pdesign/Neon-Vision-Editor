@@ -2497,6 +2497,10 @@
 "Top" = "Arriba";
 "Bottom" = "Abajo";
 
+/* Path bar */
+"Show Path Bar" = "Mostrar barra de ruta";
+"Symbols" = "Símbolos";
+"No Files" = "No hay archivos";
 /* App Shortcuts */
 "Formats JSON text with indentation, or combines it into one line." = "Da formato al texto JSON con sangría o lo combina en una sola línea.";
 "One Line" = "Una línea";

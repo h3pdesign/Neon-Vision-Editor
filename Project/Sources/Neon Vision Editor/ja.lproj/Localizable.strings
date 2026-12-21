@@ -2497,6 +2497,10 @@
 "Top" = "上";
 "Bottom" = "下";
 
+/* Path bar */
+"Show Path Bar" = "パスバーを表示";
+"Symbols" = "シンボル";
+"No Files" = "ファイルなし";
 /* App Shortcuts */
 "Formats JSON text with indentation, or combines it into one line." = "JSON テキストをインデント付きで整形するか、1 行にまとめます。";
 "One Line" = "1 行";

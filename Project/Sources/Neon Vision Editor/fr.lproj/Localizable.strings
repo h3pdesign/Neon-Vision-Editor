@@ -423,6 +423,7 @@
 "Compare with %@" = "Comparer avec %@";
 "Toggle Side by Side Editor" = "Afficher ou masquer l’éditeur côte à côte";
 "Move Tab to New Window" = "Placer l’onglet dans une nouvelle fenêtre";
+"Merge All Windows" = "Fusionner toutes les fenêtres";
 "Show %@ side by side" = "Afficher %@ côte à côte";
 "No other open tabs. Open another tab first." = "Aucun autre onglet ouvert. Ouvrez d’abord un autre onglet.";
 "Compare with Disk" = "Comparer avec disque";
@@ -2488,10 +2489,53 @@
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Affiche la barre de mise en forme au-dessus de l'éditeur. Le menu Mise en forme Markdown de la barre d'outils de la fenêtre reste toujours disponible. Désactivé par défaut.";
 "Color Intensity" = "Intensité des couleurs";
 "Dimmed" = "Atténué";
-"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "Atténué adoucit les couleurs de syntaxe. Vibrant les affiche à pleine intensité. Les couleurs que vous choisissez s’affichent telles quelles.";
+"Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included." = "Atténué adoucit les couleurs de syntaxe et affiche les couleurs que vous choisissez telles quelles. Vif affiche toutes les couleurs de syntaxe à pleine intensité, thèmes personnalisés compris.";
 "Spelling and Grammar" = "Orthographe et grammaire";
 "Show Spelling and Grammar" = "Afficher l’orthographe et la grammaire";
 "Check Document Now" = "Vérifier le document maintenant";
 "iPad Toolbar Position" = "Position de la barre d’outils sur iPad";
 "Top" = "En haut";
 "Bottom" = "En bas";
+
+/* Shortcut recorder */
+"Record" = "Enregistrer";
+"Press Keys…" = "Appuyez sur les touches…";
+"Press the new shortcut, or Escape to cancel." = "Appuyez sur le nouveau raccourci ou sur Échap pour annuler.";
+"Record a new shortcut" = "Enregistrer un nouveau raccourci";
+"Open Folder" = "Ouvrir le dossier";
+/* Path bar */
+"Show Path Bar" = "Afficher la barre du chemin d’accès";
+"Symbols" = "Symboles";
+"No Files" = "Aucun fichier";
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "Met en forme le texte JSON avec indentation ou le regroupe sur une seule ligne.";
+"One Line" = "Une ligne";
+"Format ${text} as JSON" = "Formater ${text} en JSON";
+"New Tab with Text" = "Nouvel onglet avec du texte";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "Ouvre du texte dans un nouvel onglet Neon Vision Editor non enregistré.";
+"What text should the new tab have?" = "Quel texte le nouvel onglet doit-il contenir ?";
+"Open ${text} in a new tab" = "Ouvrir ${text} dans un nouvel onglet";
+"Open in Neon Vision Editor" = "Ouvrir dans Neon Vision Editor";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "Ouvre des fichiers dans Neon Vision Editor. Un dossier s’ouvre comme projet.";
+"Open ${files} in Neon Vision Editor" = "Ouvrir ${files} dans Neon Vision Editor";
+"Open Files" = "Ouvrir des fichiers";
+"The text is not valid JSON: %@" = "Le texte n’est pas du JSON valide : %@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor n’a pas pu ouvrir de fenêtre d’éditeur.";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor n’a pas pu lire le fichier.";
+/* File history */
+"Browse File History…" = "Parcourir l’historique du fichier…";
+"File History" = "Historique du fichier";
+"No Earlier Versions" = "Aucune version antérieure";
+"A copy of this file is kept each time you save it." = "Une copie de ce fichier est conservée à chaque enregistrement.";
+"Compare with Current" = "Comparer avec la version actuelle";
+"Restore This Version" = "Restaurer cette version";
+"Saved versions" = "Versions enregistrées";
+"Keep a copy of files each time they are saved" = "Conserver une copie des fichiers à chaque enregistrement";
+"Clear History…" = "Effacer l’historique…";
+"Replaces the editor text with this version. Save to keep it." = "Remplace le texte de l’éditeur par cette version. Enregistrez pour la conserver.";
+"Delete the saved versions of %@?" = "Supprimer les versions enregistrées de « %@ » ?";
+"Delete Versions" = "Supprimer les versions";
+"The file itself is not changed." = "Le fichier lui-même n’est pas modifié.";
+"Restored an earlier version. Save to keep it." = "Version antérieure restaurée. Enregistrez pour la conserver.";
+"File history is available for saved files." = "L’historique est disponible pour les fichiers enregistrés.";
+"Saved %@" = "Enregistré %@";

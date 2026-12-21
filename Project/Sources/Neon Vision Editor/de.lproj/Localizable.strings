@@ -423,6 +423,7 @@
 "Compare with %@" = "Mit %@ vergleichen";
 "Toggle Side by Side Editor" = "Editor nebeneinander ein-/ausblenden";
 "Move Tab to New Window" = "Tab in neues Fenster bewegen";
+"Merge All Windows" = "Alle Fenster zusammenführen";
 "Show %@ side by side" = "%@ nebeneinander anzeigen";
 "No other open tabs. Open another tab first." = "Keine anderen offenen Tabs. Erst einen anderen Tab öffnen.";
 "Compare with Disk" = "Mit Festplatte vergleichen";
@@ -2488,10 +2489,53 @@
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Zeigt die Formatierungsleiste über dem Editor. Das Menü „Markdown-Formatierung“ in der Fenster-Symbolleiste ist immer verfügbar. Standardmäßig aus.";
 "Color Intensity" = "Farbintensität";
 "Dimmed" = "Gedämpft";
-"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "Gedämpft schwächt die Syntaxfarben ab. Intensiv zeigt sie in voller Stärke. Selbst gewählte Farben erscheinen wie gewählt.";
+"Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included." = "Gedämpft schwächt Syntaxfarben ab und zeigt selbst gewählte Farben wie gewählt. Lebendig zeigt alle Syntaxfarben in voller Stärke, auch bei eigenen Themes.";
 "Spelling and Grammar" = "Rechtschreibung und Grammatik";
 "Show Spelling and Grammar" = "Rechtschreibung und Grammatik einblenden";
 "Check Document Now" = "Dokument jetzt prüfen";
 "iPad Toolbar Position" = "iPad-Toolbar-Position";
 "Top" = "Oben";
 "Bottom" = "Unten";
+
+/* Shortcut recorder */
+"Record" = "Aufnehmen";
+"Press Keys…" = "Tasten drücken …";
+"Press the new shortcut, or Escape to cancel." = "Drücke den neuen Kurzbefehl oder Escape zum Abbrechen.";
+"Record a new shortcut" = "Neuen Kurzbefehl aufnehmen";
+"Open Folder" = "Ordner öffnen";
+/* Path bar */
+"Show Path Bar" = "Pfadleiste einblenden";
+"Symbols" = "Symbole";
+"No Files" = "Keine Dateien";
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "Formatiert JSON-Text mit Einrückung oder fasst ihn in einer Zeile zusammen.";
+"One Line" = "Eine Zeile";
+"Format ${text} as JSON" = "${text} als JSON formatieren";
+"New Tab with Text" = "Neuer Tab mit Text";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "Öffnet Text in einem neuen, nicht gesicherten Neon Vision Editor-Tab.";
+"What text should the new tab have?" = "Welchen Text soll der neue Tab enthalten?";
+"Open ${text} in a new tab" = "${text} in einem neuen Tab öffnen";
+"Open in Neon Vision Editor" = "In Neon Vision Editor öffnen";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "Öffnet Dateien in Neon Vision Editor. Ein Ordner wird als Projekt geöffnet.";
+"Open ${files} in Neon Vision Editor" = "${files} in Neon Vision Editor öffnen";
+"Open Files" = "Dateien öffnen";
+"The text is not valid JSON: %@" = "Der Text ist kein gültiges JSON: %@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor konnte kein Editorfenster öffnen.";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor konnte die Datei nicht lesen.";
+/* File history */
+"Browse File History…" = "Dateiverlauf durchsuchen …";
+"File History" = "Dateiverlauf";
+"No Earlier Versions" = "Keine früheren Versionen";
+"A copy of this file is kept each time you save it." = "Bei jedem Sichern wird eine Kopie dieser Datei aufbewahrt.";
+"Compare with Current" = "Mit aktueller Version vergleichen";
+"Restore This Version" = "Diese Version wiederherstellen";
+"Saved versions" = "Gesicherte Versionen";
+"Keep a copy of files each time they are saved" = "Bei jedem Sichern eine Kopie der Datei aufbewahren";
+"Clear History…" = "Verlauf löschen …";
+"Replaces the editor text with this version. Save to keep it." = "Ersetzt den Editortext durch diese Version. Sichere, um sie zu behalten.";
+"Delete the saved versions of %@?" = "Die gesicherten Versionen von „%@“ löschen?";
+"Delete Versions" = "Versionen löschen";
+"The file itself is not changed." = "Die Datei selbst wird nicht verändert.";
+"Restored an earlier version. Save to keep it." = "Frühere Version wiederhergestellt. Sichere, um sie zu behalten.";
+"File history is available for saved files." = "Der Dateiverlauf ist für gesicherte Dateien verfügbar.";
+"Saved %@" = "Gesichert %@";

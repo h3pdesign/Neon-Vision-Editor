@@ -108,7 +108,7 @@ final class KeyboardCommandView: UIView {
 
     static func configuredAppCommands(action selector: Selector) -> [UIKeyCommand] {
         ShortcutPreferences.nonConflictingActions(
-            EditorShortcutAction.allCases,
+            EditorShortcutAction.configurableCases,
             reservedShortcuts: ShortcutPreferences.reservedMobileCommandShortcuts
         ).compactMap { action in
             let descriptor = ShortcutPreferences.shortcut(for: action)
@@ -125,7 +125,7 @@ final class KeyboardCommandView: UIView {
 
     static func configuredAction(for command: UIKeyCommand) -> EditorShortcutAction? {
         ShortcutPreferences.nonConflictingActions(
-            EditorShortcutAction.allCases,
+            EditorShortcutAction.configurableCases,
             reservedShortcuts: ShortcutPreferences.reservedMobileCommandShortcuts
         ).first { action in
             let descriptor = ShortcutPreferences.shortcut(for: action)
@@ -201,6 +201,10 @@ final class KeyboardCommandView: UIView {
         case .toggleProjectSidebar: onToggleProjectSidebar?()
         case .joinLines: onJoinLines?()
         case .formatJSON: onFormatJSON?()
+        case .newWindow, .openFolder, .reopenClosedTab, .closeWindow, .findNext, .addNextMatch,
+             .toggleComment, .deleteLine, .togglePreview, .toggleSplitEditor, .toggleMinimap,
+             .openAIChat, .suggestCode:
+            break // Mac menu commands; never registered here.
         }
     }
     @objc private func undo() { onUndo?() }

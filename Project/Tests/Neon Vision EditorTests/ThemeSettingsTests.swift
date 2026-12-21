@@ -591,19 +591,28 @@ final class ThemeSettingsTests: XCTestCase {
         }
     }
 
-    func testPickedColorsAreShownAsPickedInBothIntensities() throws {
+    func testPickedColorsAreShownAsPickedWhenDimmedAndBrightenedWhenVibrant() throws {
+        func chroma(_ hex: String) -> Int {
+            guard let value = testColorComponents(colorFromHex(hex, fallback: .clear)) else { return 0 }
+            return max(value.red, value.green, value.blue) - min(value.red, value.green, value.blue)
+        }
         try withThemeDefaults { defaults in
             defaults.set("Nord", forKey: "SettingsThemeName")
             let picked = ["keyword": "#E06C75", "string": "#2E8B57", "comment": "#8899AA"]
             defaults.set(try JSONEncoder().encode(["Nord": picked]), forKey: "SettingsThemeHexOverrides")
-            for intensity in ThemeColorIntensity.allCases {
-                defaults.set(intensity.rawValue, forKey: "SettingsThemeColorIntensity")
-                for scheme in [ColorScheme.light, .dark] {
-                    let syntax = currentEditorTheme(colorScheme: scheme).syntax
-                    XCTAssertEqual(colorToHex(syntax.keyword), "#E06C75")
-                    XCTAssertEqual(colorToHex(syntax.string), "#2E8B57")
-                    XCTAssertEqual(colorToHex(syntax.comment), "#8899AA")
-                }
+            for scheme in [ColorScheme.light, .dark] {
+                defaults.set(ThemeColorIntensity.dimmed.rawValue, forKey: "SettingsThemeColorIntensity")
+                let dimmed = currentEditorTheme(colorScheme: scheme).syntax
+                XCTAssertEqual(colorToHex(dimmed.keyword), "#E06C75")
+                XCTAssertEqual(colorToHex(dimmed.string), "#2E8B57")
+                XCTAssertEqual(colorToHex(dimmed.comment), "#8899AA")
+
+                defaults.set(ThemeColorIntensity.vibrant.rawValue, forKey: "SettingsThemeColorIntensity")
+                let vibrant = currentEditorTheme(colorScheme: scheme).syntax
+                // Vibrant now also applies to picked colors (comments stay as picked).
+                XCTAssertGreaterThan(chroma(colorToHex(vibrant.keyword)), chroma("#E06C75"), "\(scheme)")
+                XCTAssertGreaterThan(chroma(colorToHex(vibrant.string)), chroma("#2E8B57"), "\(scheme)")
+                XCTAssertEqual(colorToHex(vibrant.comment), "#8899AA")
             }
         }
     }

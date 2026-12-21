@@ -1,0 +1,4 @@
+"New tab in ${applicationName}" = "在 ${applicationName} 中新建标签页";
+"Paste into a new ${applicationName} tab" = "粘贴到新的 ${applicationName} 标签页";
+"Open files in ${applicationName}" = "在 ${applicationName} 中打开文件";
+"Format JSON with ${applicationName}" = "用 ${applicationName} 格式化 JSON";

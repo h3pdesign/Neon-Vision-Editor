@@ -423,6 +423,7 @@
 "Compare with %@" = "与 %@ 比较";
 "Toggle Side by Side Editor" = "切换并排编辑器";
 "Move Tab to New Window" = "将标签页移到新窗口";
+"Merge All Windows" = "合并所有窗口";
 "Show %@ side by side" = "并排显示 %@";
 "No other open tabs. Open another tab first." = "没有其他打开的标签页。请先打开另一个标签页。";
 "Compare with Disk" = "与磁盘比较";
@@ -2488,10 +2489,53 @@
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "在编辑器上方显示格式栏。窗口工具栏中的“Markdown 格式”菜单始终可用。默认关闭。";
 "Color Intensity" = "颜色强度";
 "Dimmed" = "柔和";
-"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "“柔和”会减弱语法颜色。“鲜明”以完整强度显示。您自行选择的颜色会按所选显示。";
+"Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included." = "“柔和”会减弱语法颜色，自选颜色按所选显示。“鲜艳”以全强度显示所有语法颜色，包括自定义主题。";
 "Spelling and Grammar" = "拼写和语法";
 "Show Spelling and Grammar" = "显示拼写和语法";
 "Check Document Now" = "立即检查文稿";
 "iPad Toolbar Position" = "iPad 工具栏位置";
 "Top" = "顶部";
 "Bottom" = "底部";
+
+/* Shortcut recorder */
+"Record" = "录制";
+"Press Keys…" = "按下按键…";
+"Press the new shortcut, or Escape to cancel." = "按下新的快捷键，或按 Esc 键取消。";
+"Record a new shortcut" = "录制新的快捷键";
+"Open Folder" = "打开文件夹";
+/* Path bar */
+"Show Path Bar" = "显示路径栏";
+"Symbols" = "符号";
+"No Files" = "无文件";
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "使用缩进格式化 JSON 文本，或将其合并为一行。";
+"One Line" = "单行";
+"Format ${text} as JSON" = "将 ${text} 格式化为 JSON";
+"New Tab with Text" = "用文本新建标签页";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "在新的未保存 Neon Vision Editor 标签页中打开文本。";
+"What text should the new tab have?" = "新标签页应包含什么文本？";
+"Open ${text} in a new tab" = "在新标签页中打开 ${text}";
+"Open in Neon Vision Editor" = "在 Neon Vision Editor 中打开";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "在 Neon Vision Editor 中打开文件。文件夹将作为项目打开。";
+"Open ${files} in Neon Vision Editor" = "在 Neon Vision Editor 中打开 ${files}";
+"Open Files" = "打开文件";
+"The text is not valid JSON: %@" = "文本不是有效的 JSON：%@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor 无法打开编辑器窗口。";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor 无法读取该文件。";
+/* File history */
+"Browse File History…" = "浏览文件历史记录…";
+"File History" = "文件历史记录";
+"No Earlier Versions" = "没有较早的版本";
+"A copy of this file is kept each time you save it." = "每次存储此文件时都会保留一份副本。";
+"Compare with Current" = "与当前版本比较";
+"Restore This Version" = "恢复此版本";
+"Saved versions" = "已存储的版本";
+"Keep a copy of files each time they are saved" = "每次存储时保留文件副本";
+"Clear History…" = "清除历史记录…";
+"Replaces the editor text with this version. Save to keep it." = "用此版本替换编辑器文本。存储以保留它。";
+"Delete the saved versions of %@?" = "删除“%@”的已存储版本？";
+"Delete Versions" = "删除版本";
+"The file itself is not changed." = "文件本身不会更改。";
+"Restored an earlier version. Save to keep it." = "已恢复较早的版本。存储以保留它。";
+"File history is available for saved files." = "文件历史记录适用于已存储的文件。";
+"Saved %@" = "存储于 %@";

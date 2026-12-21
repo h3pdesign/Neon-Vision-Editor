@@ -325,6 +325,10 @@ extension ContentView {
         case .toggleProjectSidebar: toggleProjectSidebarFromToolbar()
         case .joinLines: joinSelectedLines()
         case .formatJSON: formatJSONDocument()
+        case .newWindow, .openFolder, .reopenClosedTab, .closeWindow, .findNext, .addNextMatch,
+             .toggleComment, .deleteLine, .togglePreview, .toggleSplitEditor, .toggleMinimap,
+             .openAIChat, .suggestCode:
+            break // Mac menu commands; the menu bar runs them.
         }
     }
 

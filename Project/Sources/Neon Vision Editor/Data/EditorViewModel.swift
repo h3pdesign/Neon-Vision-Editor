@@ -1703,6 +1703,30 @@ class EditorViewModel {
         )
     }
 
+    /// Opens `content` in a new, unsaved tab, used by the macOS Services menu
+    /// and App Shortcuts. On macOS the tab is a native document tab; a blank
+    /// untitled document in this window is reused instead of left behind.
+    @discardableResult
+    func openUntitledTab(content: String) -> UUID? {
+        #if os(macOS)
+        if let destination = nativeDocumentDestination?(nil, true) {
+            return destination.openUntitledTab(content: content)
+        }
+        if canReuseNativeBlankDocument { resetTabsForSessionRestore() }
+        #endif
+        _ = applyTabCommand(
+            .addNewTab(
+                name: nextUntitledTabName(),
+                language: defaultNewTabLanguage()
+            )
+        )
+        guard let tabID = selectedTabID else { return nil }
+        if !content.isEmpty {
+            updateTabContent(tabID: tabID, content: content)
+        }
+        return tabID
+    }
+
     /// Creates a Markdown tab for an attached PDF note. An unsaved note keeps
     /// a nil file URL until it receives content, so it cannot participate in
     /// Save As or close confirmation before the user writes anything.
@@ -2453,6 +2477,28 @@ class EditorViewModel {
         }
     }
 
+    #if os(macOS)
+    /// Keeps a copy of each saved version off the main thread (File History).
+    nonisolated static func recordFileHistory(_ content: String, for url: URL) {
+        guard FileHistoryStore.isEnabled, url.isFileURL else { return }
+        Task.detached(priority: .utility) {
+            _ = try? FileHistoryStore.standard.record(content, for: url)
+        }
+    }
+
+    nonisolated static func recordOriginalFileHistoryIfNeeded(for url: URL) async {
+        guard FileHistoryStore.isEnabled, url.isFileURL else { return }
+        await Task.detached(priority: .utility) {
+            let store = FileHistoryStore.standard
+            guard store.snapshots(for: url).isEmpty,
+                  let data = try? Data(contentsOf: url), data.count <= FileHistoryStore.maximumBytes,
+                  let text = String(data: data, encoding: .utf8) else { return }
+            let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
+            _ = try? store.record(text, for: url, at: min(modified, Date()))
+        }.value
+    }
+    #endif
+
     private func enqueueSave(
         tabID: UUID,
         to destinationURL: URL,
@@ -2506,6 +2552,10 @@ class EditorViewModel {
             let expectedRevision = normalizationOutcome.contentRevision ?? self.tabs[preflightIndex].contentRevision
 
             let priorRecoveryDate = Self.recoveryCopyModificationDate(for: destinationURL)
+            #if os(macOS)
+            // The first save of a file also keeps the version it replaces.
+            await Self.recordOriginalFileHistoryIfNeeded(for: destinationURL)
+            #endif
             do {
                 let (actualEncoding, fileMetadata) = try await Self.writeFileContent(
                     payload.content,
@@ -2515,6 +2565,9 @@ class EditorViewModel {
                     expectedMetadata: expectedMetadata
                 )
                 self.clearLocalSaveFailure(tabID: tabID)
+                #if os(macOS)
+                Self.recordFileHistory(payload.content, for: destinationURL)
+                #endif
                 if let writtenIndex = self.tabIndex(for: tabID),
                    self.tabs[writtenIndex].fileURL?.standardizedFileURL == destinationURL.standardizedFileURL {
                     // A later edit remains dirty, but the next queued save must

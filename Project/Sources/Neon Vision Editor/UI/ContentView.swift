@@ -886,6 +886,9 @@ struct ContentView: View {
     @AppStorage("SettingsShowScopeGuides") var showScopeGuides: Bool = false
     @AppStorage("SettingsHighlightScopeBackground") var highlightScopeBackground: Bool = false
     @AppStorage("SettingsShowCodeMinimap") var showCodeMinimap: Bool = false
+#if os(macOS)
+    @AppStorage(EditorPathBarModel.storageKey) var showEditorPathBar: Bool = true
+#endif
     @AppStorage(SettingsPreferenceKey.lineWrapEnabled) var settingsLineWrapEnabled: Bool = true
     // Removed showHorizontalRuler and showVerticalRuler AppStorage properties
     @AppStorage(SettingsPreferenceKey.indentStyle) var indentStyle: String = "spaces"
@@ -1024,6 +1027,9 @@ struct ContentView: View {
     @State var remoteConflictDiff: DocumentDiff?
     @State var showCompareTabsPicker: Bool = false
     @State var editorDiffPresentation: DocumentDiffPresentation?
+#if os(macOS)
+    @State var showFileHistory = false
+#endif
     @State var sidebarCompareDiffPresentation: DocumentDiffPresentation?
     @State var showFolderCompare: Bool = false
     @State var markdownConversionProposal: PlainTextMarkdownProposal? = nil
@@ -1362,6 +1368,7 @@ struct ContentView: View {
     @AppStorage(IPadToolbarPlacement.storageKey) var iPadToolbarPlacementRaw: String = IPadToolbarPlacement.top.rawValue
     /// The top iPad toolbar starts collapsed to Settings and the sidebar buttons.
     @State var isIPadTopToolbarCollapsed: Bool = true
+    @State var iPadTabBarTrailingEdgeInset: CGFloat = 8
     /// True while an iPad with a hardware keyboard shows only the slim
     /// shortcut bar. Its frame must not push the whole layout up.
     @State var isIPadKeyboardShortcutBarOnly: Bool = false
@@ -3175,7 +3182,17 @@ struct ContentView: View {
                 showSupportPromptSheet = true
             }
 
-        let viewWithSharedImportRequests = viewWithPanelTriggers
+#if os(macOS)
+        let viewWithFileHistory = AnyView(viewWithPanelTriggers
+            .onReceive(NotificationCenter.default.publisher(for: .showFileHistoryRequested)) { notif in
+                guard matchesCurrentWindow(notif), viewModel.selectedTab?.fileURL != nil else { return }
+                showFileHistory = true
+            }
+            .sheet(isPresented: $showFileHistory) { fileHistorySheet })
+#else
+        let viewWithFileHistory = viewWithPanelTriggers
+#endif
+        let viewWithSharedImportRequests = viewWithFileHistory
             .onReceive(NotificationCenter.default.publisher(for: .sharedImportURLRequested)) { notif in
                 guard let url = notif.object as? URL else { return }
                 handleSharedImportURL(url)
@@ -3720,6 +3737,9 @@ struct ContentView: View {
                 // macOS document windows run this from their owner's activation task.
 #if !os(macOS)
                 handleSettingsAndEditorDefaultsOnAppear()
+#endif
+#if os(iOS)
+                applyIPadTopToolbarDefaultsOnce()
 #endif
             }
             .onChange(of: settingsLineWrapEnabled) { _, enabled in
@@ -6168,9 +6188,11 @@ struct ContentView: View {
             shouldShow: shouldShowMarkdownFormattingControls && showMarkdownFloatingFormattingBarMac,
             overlaysEditor: shouldOverlayMarkdownFormattingControls,
             reservesChromeRow: shouldPlaceMarkdownFormattingBelowTabs)
-        if isConvertingTextToMarkdown || isStructuringTextAsJSON || showBracketHelperBarMac || formatting || structured {
+        let pathBar = showEditorPathBar && !brainDumpLayoutEnabled && viewModel.selectedTab != nil
+        if pathBar || isConvertingTextToMarkdown || isStructuringTextAsJSON || showBracketHelperBarMac || formatting || structured {
             configuration.header = {
                 AnyView(VStack(spacing: 0) {
+                    if pathBar { editorPathBar }
                     if isConvertingTextToMarkdown { markdownConversionProgressBanner }
                     if isStructuringTextAsJSON { jsonStructuringProgressBanner }
                     if showBracketHelperBarMac { bracketHelperBar }
@@ -6675,11 +6697,11 @@ struct ContentView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .editorUserDidScroll)) { notif in
-            guard usesIOSBottomToolbar,
+            guard usesIOSBottomToolbar || usesIPadTopToolbar,
                   let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
                   documentID == viewModel.selectedTab?.id,
                   let scrollingDown = notif.userInfo?[EditorCommandUserInfo.scrollingDown] as? Bool else { return }
-            if UIDevice.current.userInterfaceIdiom == .pad {
+            if usesIPadChrome {
                 if isIPadTabBarCollapsed != scrollingDown {
                     withAnimation(.snappy(duration: 0.22)) {
                         isIPadTabBarCollapsed = scrollingDown

@@ -87,6 +87,15 @@ private enum RuntimeLanguageOverride {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// The running app's delegate, for App Intents. SwiftUI's adaptor puts
+    /// its own object in `NSApp.delegate`, so that can't be used.
+    private(set) static weak var current: AppDelegate?
+
+    override init() {
+        super.init()
+        if Self.current == nil { Self.current = self }
+    }
+
     var editorWindows: () -> [NSWindow] = { NSApp.windows }
     weak var viewModel: EditorViewModel? {
         didSet {
@@ -97,6 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var appUpdateManager: AppUpdateManager?
     private var pendingOpenURLs: [URL] = []
     private var pendingProjectFolderURLs: [URL] = []
+    private var pendingUntitledTexts: [String] = []
     var openPrimaryWindow: (() -> Void)? {
         didSet {
             if oldValue == nil && needsPrimaryWindow {
@@ -108,6 +118,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func application(_ application: NSApplication, open urls: [URL]) {
         handleExternalOpenURLs(urls)
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.servicesProvider = self
+        NSUpdateDynamicServices()
+    }
+
+    // MARK: Services menu
+
+    /// Services > New Neon Vision Editor Tab with Selection.
+    @objc func newTabWithSelection(
+        _ pasteboard: NSPasteboard,
+        userData: String?,
+        error: AutoreleasingUnsafeMutablePointer<NSString?>
+    ) {
+        guard let text = pasteboard.string(forType: .string), !text.isEmpty else {
+            error.pointee = "There is no text to open." as NSString
+            return
+        }
+        openUntitledText(text)
+    }
+
+    /// Services > Open in Neon Vision Editor, for files and folders.
+    @objc func openFilesInEditor(
+        _ pasteboard: NSPasteboard,
+        userData: String?,
+        error: AutoreleasingUnsafeMutablePointer<NSString?>
+    ) {
+        let urls = (pasteboard.readObjects(forClasses: [NSURL.self], options: [
+            .urlReadingFileURLsOnly: true
+        ]) as? [URL]) ?? []
+        guard !urls.isEmpty else {
+            error.pointee = "There are no files to open." as NSString
+            return
+        }
+        handleExternalOpenURLs(urls)
+    }
+
+    /// Opens text in a new unsaved tab of the frontmost editor window, or of
+    /// the primary window once it exists.
+    func openUntitledText(_ text: String) {
+        if let target = existingEditorViewModel() {
+            target.openUntitledTab(content: text)
+            bringEditorWindowToFront(for: target)
+        } else {
+            pendingUntitledTexts.append(text)
+            requestPrimaryWindowIfNeeded()
+        }
     }
 
     @objc func newWindowForTab(_ sender: Any?) {
@@ -155,6 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
         return NSApp.windows.isEmpty && pendingOpenURLs.isEmpty && pendingProjectFolderURLs.isEmpty
+            && pendingUntitledTexts.isEmpty
     }
 
     func applicationShouldRestoreState(_ application: NSApplication) -> Bool {
@@ -191,7 +250,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let opened = viewModel.openFileFromExternalRequest(url: url)
             return didOpen || opened
         }
-        if didOpenFile {
+        let texts = pendingUntitledTexts
+        pendingUntitledTexts.removeAll()
+        for text in texts {
+            viewModel.openUntitledTab(content: text)
+        }
+        if didOpenFile || !texts.isEmpty {
             bringEditorWindowToFront(for: viewModel)
         }
 

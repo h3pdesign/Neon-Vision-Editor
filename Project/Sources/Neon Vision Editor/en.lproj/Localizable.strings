@@ -423,6 +423,7 @@
 "Compare with %@" = "Compare with %@";
 "Toggle Side by Side Editor" = "Toggle Side by Side Editor";
 "Move Tab to New Window" = "Move Tab to New Window";
+"Merge All Windows" = "Merge All Windows";
 "Show %@ side by side" = "Show %@ side by side";
 "No other open tabs. Open another tab first." = "No other open tabs. Open another tab first.";
 "Compare with Disk" = "Compare with Disk";

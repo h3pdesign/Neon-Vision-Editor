@@ -1703,6 +1703,30 @@ class EditorViewModel {
         )
     }
 
+    /// Opens `content` in a new, unsaved tab, used by the macOS Services menu
+    /// and App Shortcuts. On macOS the tab is a native document tab; a blank
+    /// untitled document in this window is reused instead of left behind.
+    @discardableResult
+    func openUntitledTab(content: String) -> UUID? {
+        #if os(macOS)
+        if let destination = nativeDocumentDestination?(nil, true) {
+            return destination.openUntitledTab(content: content)
+        }
+        if canReuseNativeBlankDocument { resetTabsForSessionRestore() }
+        #endif
+        _ = applyTabCommand(
+            .addNewTab(
+                name: nextUntitledTabName(),
+                language: defaultNewTabLanguage()
+            )
+        )
+        guard let tabID = selectedTabID else { return nil }
+        if !content.isEmpty {
+            updateTabContent(tabID: tabID, content: content)
+        }
+        return tabID
+    }
+
     /// Creates a Markdown tab for an attached PDF note. An unsaved note keeps
     /// a nil file URL until it receives content, so it cannot participate in
     /// Save As or close confirmation before the user writes anything.

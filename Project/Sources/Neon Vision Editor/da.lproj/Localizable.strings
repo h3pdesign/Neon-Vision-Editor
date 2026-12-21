@@ -423,6 +423,7 @@
 "Compare with %@" = "Sammenlign med %@";
 "Toggle Side by Side Editor" = "Slå Side om side-editor til/fra";
 "Move Tab to New Window" = "Flyt fane til nyt vindue";
+"Merge All Windows" = "Flet alle vinduer";
 "Show %@ side by side" = "Vis %@ side om side";
 "No other open tabs. Open another tab first." = "Ingen andre åbne faner. Åbn en anden fane først.";
 "Compare with Disk" = "Sammenlign med Disk";

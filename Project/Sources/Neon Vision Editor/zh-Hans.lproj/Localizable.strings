@@ -423,6 +423,7 @@
 "Compare with %@" = "与 %@ 比较";
 "Toggle Side by Side Editor" = "切换并排编辑器";
 "Move Tab to New Window" = "将标签页移到新窗口";
+"Merge All Windows" = "合并所有窗口";
 "Show %@ side by side" = "并排显示 %@";
 "No other open tabs. Open another tab first." = "没有其他打开的标签页。请先打开另一个标签页。";
 "Compare with Disk" = "与磁盘比较";

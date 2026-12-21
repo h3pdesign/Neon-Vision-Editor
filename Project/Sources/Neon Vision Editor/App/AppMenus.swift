@@ -330,6 +330,11 @@ struct NeonVisionMacAppCommands: Commands {
             Button("Move Tab to New Window") {
                 NSApp.keyWindow?.moveTabToNewWindow(nil)
             }
+            Button("Merge All Windows") {
+                // Only editor windows allow tabbing, so Settings and utility
+                // windows stay separate.
+                NSApp.keyWindow?.mergeAllWindows(nil)
+            }
         }
         CommandGroup(after: .toolbar) {
             Button("Toggle Sidebar") {

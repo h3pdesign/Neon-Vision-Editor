@@ -423,6 +423,7 @@
 "Compare with %@" = "Comparar con %@";
 "Toggle Side by Side Editor" = "Activar o desactivar editor lado a lado";
 "Move Tab to New Window" = "Mover pestaña a una ventana nueva";
+"Merge All Windows" = "Combinar todas las ventanas";
 "Show %@ side by side" = "Mostrar %@ lado a lado";
 "No other open tabs. Open another tab first." = "No hay otras pestañas abiertas. Abre otra pestaña primero.";
 "Compare with Disk" = "Comparar con Disco";

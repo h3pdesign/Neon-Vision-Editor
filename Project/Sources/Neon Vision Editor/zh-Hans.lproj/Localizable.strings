@@ -2512,3 +2512,20 @@
 "The text is not valid JSON: %@" = "文本不是有效的 JSON：%@";
 "Neon Vision Editor could not open an editor window." = "Neon Vision Editor 无法打开编辑器窗口。";
 "Neon Vision Editor could not read the file." = "Neon Vision Editor 无法读取该文件。";
+/* File history */
+"Browse File History…" = "浏览文件历史记录…";
+"File History" = "文件历史记录";
+"No Earlier Versions" = "没有较早的版本";
+"A copy of this file is kept each time you save it." = "每次存储此文件时都会保留一份副本。";
+"Compare with Current" = "与当前版本比较";
+"Restore This Version" = "恢复此版本";
+"Saved versions" = "已存储的版本";
+"Keep a copy of files each time they are saved" = "每次存储时保留文件副本";
+"Clear History…" = "清除历史记录…";
+"Replaces the editor text with this version. Save to keep it." = "用此版本替换编辑器文本。存储以保留它。";
+"Delete the saved versions of %@?" = "删除“%@”的已存储版本？";
+"Delete Versions" = "删除版本";
+"The file itself is not changed." = "文件本身不会更改。";
+"Restored an earlier version. Save to keep it." = "已恢复较早的版本。存储以保留它。";
+"File history is available for saved files." = "文件历史记录适用于已存储的文件。";
+"Saved %@" = "存储于 %@";

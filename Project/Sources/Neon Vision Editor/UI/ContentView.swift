@@ -1024,6 +1024,9 @@ struct ContentView: View {
     @State var remoteConflictDiff: DocumentDiff?
     @State var showCompareTabsPicker: Bool = false
     @State var editorDiffPresentation: DocumentDiffPresentation?
+#if os(macOS)
+    @State var showFileHistory = false
+#endif
     @State var sidebarCompareDiffPresentation: DocumentDiffPresentation?
     @State var showFolderCompare: Bool = false
     @State var markdownConversionProposal: PlainTextMarkdownProposal? = nil
@@ -3171,7 +3174,17 @@ struct ContentView: View {
                 showSupportPromptSheet = true
             }
 
-        let viewWithSharedImportRequests = viewWithPanelTriggers
+#if os(macOS)
+        let viewWithFileHistory = AnyView(viewWithPanelTriggers
+            .onReceive(NotificationCenter.default.publisher(for: .showFileHistoryRequested)) { notif in
+                guard matchesCurrentWindow(notif), viewModel.selectedTab?.fileURL != nil else { return }
+                showFileHistory = true
+            }
+            .sheet(isPresented: $showFileHistory) { fileHistorySheet })
+#else
+        let viewWithFileHistory = viewWithPanelTriggers
+#endif
+        let viewWithSharedImportRequests = viewWithFileHistory
             .onReceive(NotificationCenter.default.publisher(for: .sharedImportURLRequested)) { notif in
                 guard let url = notif.object as? URL else { return }
                 handleSharedImportURL(url)

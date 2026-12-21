@@ -2512,3 +2512,20 @@
 "The text is not valid JSON: %@" = "テキストは有効な JSON ではありません: %@";
 "Neon Vision Editor could not open an editor window." = "Neon Vision Editor はエディタウインドウを開けませんでした。";
 "Neon Vision Editor could not read the file." = "Neon Vision Editor はファイルを読み込めませんでした。";
+/* File history */
+"Browse File History…" = "ファイルの履歴をブラウズ…";
+"File History" = "ファイルの履歴";
+"No Earlier Versions" = "以前のバージョンはありません";
+"A copy of this file is kept each time you save it." = "保存するたびにこのファイルのコピーが保持されます。";
+"Compare with Current" = "現在のバージョンと比較";
+"Restore This Version" = "このバージョンを復元";
+"Saved versions" = "保存されたバージョン";
+"Keep a copy of files each time they are saved" = "保存するたびにファイルのコピーを保持";
+"Clear History…" = "履歴を消去…";
+"Replaces the editor text with this version. Save to keep it." = "エディタのテキストをこのバージョンで置き換えます。保持するには保存してください。";
+"Delete the saved versions of %@?" = "“%@”の保存されたバージョンを削除しますか？";
+"Delete Versions" = "バージョンを削除";
+"The file itself is not changed." = "ファイル自体は変更されません。";
+"Restored an earlier version. Save to keep it." = "以前のバージョンを復元しました。保持するには保存してください。";
+"File history is available for saved files." = "ファイルの履歴は保存済みのファイルで使用できます。";
+"Saved %@" = "保存日時 %@";

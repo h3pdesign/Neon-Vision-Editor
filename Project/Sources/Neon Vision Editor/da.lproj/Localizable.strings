@@ -2512,3 +2512,20 @@
 "The text is not valid JSON: %@" = "Teksten er ikke gyldig JSON: %@";
 "Neon Vision Editor could not open an editor window." = "Neon Vision Editor kunne ikke åbne et editorvindue.";
 "Neon Vision Editor could not read the file." = "Neon Vision Editor kunne ikke læse filen.";
+/* File history */
+"Browse File History…" = "Gennemse filhistorik …";
+"File History" = "Filhistorik";
+"No Earlier Versions" = "Ingen tidligere versioner";
+"A copy of this file is kept each time you save it." = "Der gemmes en kopi af filen, hver gang du gemmer den.";
+"Compare with Current" = "Sammenlign med den aktuelle";
+"Restore This Version" = "Gendan denne version";
+"Saved versions" = "Gemte versioner";
+"Keep a copy of files each time they are saved" = "Gem en kopi af filer, hver gang de gemmes";
+"Clear History…" = "Ryd historik …";
+"Replaces the editor text with this version. Save to keep it." = "Erstatter teksten i editoren med denne version. Gem for at beholde den.";
+"Delete the saved versions of %@?" = "Slet de gemte versioner af “%@”?";
+"Delete Versions" = "Slet versioner";
+"The file itself is not changed." = "Selve filen ændres ikke.";
+"Restored an earlier version. Save to keep it." = "En tidligere version er gendannet. Gem for at beholde den.";
+"File history is available for saved files." = "Filhistorik findes for gemte filer.";
+"Saved %@" = "Gemt %@";

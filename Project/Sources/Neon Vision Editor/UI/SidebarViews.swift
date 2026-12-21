@@ -1031,6 +1031,9 @@ struct ProjectStructureSidebarView: View {
     var activateFilesToken: Int = 0
     let gitFileStatusMap: [String: GitFileStatus]
     let embeddedHeader: AnyView?
+    /// Extra scroll space below the file list for chrome that overlaps the
+    /// sidebar's bottom edge, such as the iPad floating status pill.
+    var listBottomContentMargin: CGFloat = 0
     var onLoadDirectory: ((URL, @escaping @MainActor @Sendable () -> Void) -> Void)? = nil
     var onExpandAllDirectories: ((@escaping @MainActor @Sendable () -> Void) -> Void)? = nil
     @State private var expandedDirectories: Set<String> = []
@@ -1500,6 +1503,7 @@ struct ProjectStructureSidebarView: View {
                 .listStyle(platformListStyle)
 #if os(iOS)
                 .environment(\.defaultMinListRowHeight, isCompactProjectLayout ? 24 : 44)
+                .contentMargins(.bottom, listBottomContentMargin, for: .scrollContent)
 #endif
                 // SwiftUI may repaint an automatic List scroller after the shared
                 // AppKit configurator applies the idle-hidden state. Keep the

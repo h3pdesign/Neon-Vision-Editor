@@ -528,6 +528,9 @@ struct ToolbarPresetLabel: View {
 
 enum MobileToolbarPresentationPolicy {
     nonisolated static let standardHeight: CGFloat = 52
+    /// The expanded iPad top toolbar is taller than the bottom bar so its
+    /// controls clear the window controls and read as a primary toolbar.
+    nonisolated static let iPadTopToolbarHeight: CGFloat = 60
     nonisolated static let labeledItemWidth: CGFloat = 52
 
     nonisolated static func showsButtonLabels(preferenceEnabled: Bool, toolbarMinimized: Bool) -> Bool {
@@ -2666,7 +2669,7 @@ extension ContentView {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: usesIPadBottomToolbar ? MobileToolbarPresentationPolicy.standardHeight : 52)
+        .frame(minHeight: usesIPadBottomToolbar ? MobileToolbarPresentationPolicy.standardHeight : MobileToolbarPresentationPolicy.iPadTopToolbarHeight)
         .accessibilityLabel("Editor toolbar")
         .accessibilityHint("Swipe horizontally to reveal more editor actions")
     }

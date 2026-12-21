@@ -423,6 +423,7 @@
 "Compare with %@" = "Compare with %@";
 "Toggle Side by Side Editor" = "Toggle Side by Side Editor";
 "Move Tab to New Window" = "Move Tab to New Window";
+"Merge All Windows" = "Merge All Windows";
 "Show %@ side by side" = "Show %@ side by side";
 "No other open tabs. Open another tab first." = "No other open tabs. Open another tab first.";
 "Compare with Disk" = "Compare with Disk";
@@ -2502,3 +2503,39 @@
 "Press the new shortcut, or Escape to cancel." = "Press the new shortcut, or Escape to cancel.";
 "Record a new shortcut" = "Record a new shortcut";
 "Open Folder" = "Open Folder";
+/* Path bar */
+"Show Path Bar" = "Show Path Bar";
+"Symbols" = "Symbols";
+"No Files" = "No Files";
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "Formats JSON text with indentation, or combines it into one line.";
+"One Line" = "One Line";
+"Format ${text} as JSON" = "Format ${text} as JSON";
+"New Tab with Text" = "New Tab with Text";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "Opens text in a new, unsaved Neon Vision Editor tab.";
+"What text should the new tab have?" = "What text should the new tab have?";
+"Open ${text} in a new tab" = "Open ${text} in a new tab";
+"Open in Neon Vision Editor" = "Open in Neon Vision Editor";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "Opens files in Neon Vision Editor. A folder opens as the project.";
+"Open ${files} in Neon Vision Editor" = "Open ${files} in Neon Vision Editor";
+"Open Files" = "Open Files";
+"The text is not valid JSON: %@" = "The text is not valid JSON: %@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor could not open an editor window.";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor could not read the file.";
+/* File history */
+"Browse File History…" = "Browse File History…";
+"File History" = "File History";
+"No Earlier Versions" = "No Earlier Versions";
+"A copy of this file is kept each time you save it." = "A copy of this file is kept each time you save it.";
+"Compare with Current" = "Compare with Current";
+"Restore This Version" = "Restore This Version";
+"Saved versions" = "Saved versions";
+"Keep a copy of files each time they are saved" = "Keep a copy of files each time they are saved";
+"Clear History…" = "Clear History…";
+"Replaces the editor text with this version. Save to keep it." = "Replaces the editor text with this version. Save to keep it.";
+"Delete the saved versions of %@?" = "Delete the saved versions of %@?";
+"Delete Versions" = "Delete Versions";
+"The file itself is not changed." = "The file itself is not changed.";
+"Restored an earlier version. Save to keep it." = "Restored an earlier version. Save to keep it.";
+"File history is available for saved files." = "File history is available for saved files.";
+"Saved %@" = "Saved %@";

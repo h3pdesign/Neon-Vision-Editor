@@ -26,6 +26,7 @@ struct NeonVisionMacAppCommands: Commands {
     @Binding var showGrokError: Bool
     @Binding var grokErrorMessage: String
     @AppStorage("SelectedAIModel") private var selectedAIModelRaw: String = AIModel.appleIntelligence.rawValue
+    @AppStorage(EditorPathBarModel.storageKey) private var showEditorPathBar: Bool = true
 
     private static let languageOptions = [
         "swift", "python", "javascript", "typescript", "php", "java", "kotlin", "go", "ruby",
@@ -330,6 +331,11 @@ struct NeonVisionMacAppCommands: Commands {
             Button("Move Tab to New Window") {
                 NSApp.keyWindow?.moveTabToNewWindow(nil)
             }
+            Button("Merge All Windows") {
+                // Only editor windows allow tabbing, so Settings and utility
+                // windows stay separate.
+                NSApp.keyWindow?.mergeAllWindows(nil)
+            }
         }
         CommandGroup(after: .toolbar) {
             Button("Toggle Sidebar") {
@@ -346,6 +352,8 @@ struct NeonVisionMacAppCommands: Commands {
                 post(.revealCurrentProjectFileRequested)
             }
             .disabled(!hasSelectedTabWithFileURL)
+
+            Toggle("Show Path Bar", isOn: $showEditorPathBar)
 
             Button("Toggle Line Wrap") {
                 post(.toggleLineWrapRequested)
@@ -462,6 +470,11 @@ struct NeonVisionMacAppCommands: Commands {
 
             Button("Compare with Disk") {
                 post(.compareCurrentTabAgainstDiskRequested)
+            }
+            .disabled(!hasSelectedTabWithFileURL)
+
+            Button("Browse File History…") {
+                post(.showFileHistoryRequested)
             }
             .disabled(!hasSelectedTabWithFileURL)
 

@@ -162,6 +162,46 @@
 	</array>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>New Neon Vision Editor Tab with Selection</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>newTabWithSelection</string>
+			<key>NSPortName</key>
+			<string>Neon Vision Editor</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.utf8-plain-text</string>
+				<string>NSStringPboardType</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Open in Neon Vision Editor</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>openFilesInEditor</string>
+			<key>NSPortName</key>
+			<string>Neon Vision Editor</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.text</string>
+				<string>public.data</string>
+				<string>public.folder</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Send or receive a document with a nearby device only when you start a transfer.</string>
 	<key>SUEnableInstallerLauncherService</key>

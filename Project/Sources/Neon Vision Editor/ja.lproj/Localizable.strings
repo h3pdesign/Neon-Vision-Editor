@@ -423,6 +423,7 @@
 "Compare with %@" = "%@ と比較する";
 "Toggle Side by Side Editor" = "左右に並べたエディタを切り替え";
 "Move Tab to New Window" = "タブを新規ウインドウに移動";
+"Merge All Windows" = "すべてのウインドウを結合";
 "Show %@ side by side" = "%@ を左右に並べて表示";
 "No other open tabs. Open another tab first." = "ほかに開いているタブはありません。先に別のタブを開いてください。";
 "Compare with Disk" = "ディスクとの比較";
@@ -2502,3 +2503,39 @@
 "Press the new shortcut, or Escape to cancel." = "新しいショートカットを押すか、Esc キーでキャンセルします。";
 "Record a new shortcut" = "新しいショートカットを記録";
 "Open Folder" = "フォルダを開く";
+/* Path bar */
+"Show Path Bar" = "パスバーを表示";
+"Symbols" = "シンボル";
+"No Files" = "ファイルなし";
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "JSON テキストをインデント付きで整形するか、1 行にまとめます。";
+"One Line" = "1 行";
+"Format ${text} as JSON" = "${text} を JSON として整形";
+"New Tab with Text" = "テキストで新規タブ";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "テキストを未保存の新しい Neon Vision Editor タブで開きます。";
+"What text should the new tab have?" = "新しいタブにどのテキストを入れますか？";
+"Open ${text} in a new tab" = "${text} を新規タブで開く";
+"Open in Neon Vision Editor" = "Neon Vision Editor で開く";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "ファイルを Neon Vision Editor で開きます。フォルダはプロジェクトとして開きます。";
+"Open ${files} in Neon Vision Editor" = "${files} を Neon Vision Editor で開く";
+"Open Files" = "ファイルを開く";
+"The text is not valid JSON: %@" = "テキストは有効な JSON ではありません: %@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor はエディタウインドウを開けませんでした。";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor はファイルを読み込めませんでした。";
+/* File history */
+"Browse File History…" = "ファイルの履歴をブラウズ…";
+"File History" = "ファイルの履歴";
+"No Earlier Versions" = "以前のバージョンはありません";
+"A copy of this file is kept each time you save it." = "保存するたびにこのファイルのコピーが保持されます。";
+"Compare with Current" = "現在のバージョンと比較";
+"Restore This Version" = "このバージョンを復元";
+"Saved versions" = "保存されたバージョン";
+"Keep a copy of files each time they are saved" = "保存するたびにファイルのコピーを保持";
+"Clear History…" = "履歴を消去…";
+"Replaces the editor text with this version. Save to keep it." = "エディタのテキストをこのバージョンで置き換えます。保持するには保存してください。";
+"Delete the saved versions of %@?" = "“%@”の保存されたバージョンを削除しますか？";
+"Delete Versions" = "バージョンを削除";
+"The file itself is not changed." = "ファイル自体は変更されません。";
+"Restored an earlier version. Save to keep it." = "以前のバージョンを復元しました。保持するには保存してください。";
+"File history is available for saved files." = "ファイルの履歴は保存済みのファイルで使用できます。";
+"Saved %@" = "保存日時 %@";

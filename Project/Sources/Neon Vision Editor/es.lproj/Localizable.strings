@@ -423,6 +423,7 @@
 "Compare with %@" = "Comparar con %@";
 "Toggle Side by Side Editor" = "Activar o desactivar editor lado a lado";
 "Move Tab to New Window" = "Mover pestaña a una ventana nueva";
+"Merge All Windows" = "Combinar todas las ventanas";
 "Show %@ side by side" = "Mostrar %@ lado a lado";
 "No other open tabs. Open another tab first." = "No hay otras pestañas abiertas. Abre otra pestaña primero.";
 "Compare with Disk" = "Comparar con Disco";
@@ -2502,3 +2503,39 @@
 "Press the new shortcut, or Escape to cancel." = "Pulsa el nuevo atajo o Escape para cancelar.";
 "Record a new shortcut" = "Grabar un atajo nuevo";
 "Open Folder" = "Abrir carpeta";
+/* Path bar */
+"Show Path Bar" = "Mostrar barra de ruta";
+"Symbols" = "Símbolos";
+"No Files" = "No hay archivos";
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "Da formato al texto JSON con sangría o lo combina en una sola línea.";
+"One Line" = "Una línea";
+"Format ${text} as JSON" = "Formatear ${text} como JSON";
+"New Tab with Text" = "Nueva pestaña con texto";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "Abre texto en una pestaña nueva sin guardar de Neon Vision Editor.";
+"What text should the new tab have?" = "¿Qué texto debe tener la pestaña nueva?";
+"Open ${text} in a new tab" = "Abrir ${text} en una pestaña nueva";
+"Open in Neon Vision Editor" = "Abrir en Neon Vision Editor";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "Abre archivos en Neon Vision Editor. Una carpeta se abre como proyecto.";
+"Open ${files} in Neon Vision Editor" = "Abrir ${files} en Neon Vision Editor";
+"Open Files" = "Abrir archivos";
+"The text is not valid JSON: %@" = "El texto no es JSON válido: %@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor no pudo abrir una ventana del editor.";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor no pudo leer el archivo.";
+/* File history */
+"Browse File History…" = "Explorar historial del archivo…";
+"File History" = "Historial del archivo";
+"No Earlier Versions" = "No hay versiones anteriores";
+"A copy of this file is kept each time you save it." = "Se guarda una copia de este archivo cada vez que lo guardas.";
+"Compare with Current" = "Comparar con la actual";
+"Restore This Version" = "Restaurar esta versión";
+"Saved versions" = "Versiones guardadas";
+"Keep a copy of files each time they are saved" = "Guardar una copia de los archivos cada vez que se guarden";
+"Clear History…" = "Borrar historial…";
+"Replaces the editor text with this version. Save to keep it." = "Reemplaza el texto del editor por esta versión. Guarda para conservarla.";
+"Delete the saved versions of %@?" = "¿Eliminar las versiones guardadas de “%@”?";
+"Delete Versions" = "Eliminar versiones";
+"The file itself is not changed." = "El archivo no se modifica.";
+"Restored an earlier version. Save to keep it." = "Se ha restaurado una versión anterior. Guarda para conservarla.";
+"File history is available for saved files." = "El historial está disponible para archivos guardados.";
+"Saved %@" = "Guardado %@";

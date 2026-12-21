@@ -33,7 +33,6 @@ enum APITokenKey: String, CaseIterable {
 // Keychain-backed storage for provider API tokens.
 enum SecureTokenStore {
     private static let service = "h3p.Neon-Vision-Editor.tokens"
-    private static let debugTokenPrefix = "DebugTokenStore."
 
     // Returns UTF-8 token value or empty string when token is missing.
     static func token(for key: APITokenKey) -> String {
@@ -79,41 +78,6 @@ enum SecureTokenStore {
     }
 
     // Migrates legacy UserDefaults tokens into Keychain and cleans stale defaults.
-    static func migrateLegacyUserDefaultsTokens() {
-        for key in APITokenKey.allCases {
-            let defaultsKey = key.account
-            let defaultsValue = UserDefaults.standard.string(forKey: defaultsKey) ?? ""
-            let debugDefaultsKey = debugTokenPrefix + key.account
-            let debugDefaultsValue = UserDefaults.standard.string(forKey: debugDefaultsKey) ?? ""
-            let trimmedDefaultsValue = defaultsValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            let trimmedDebugDefaultsValue = debugDefaultsValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            let hasStoredValue = !token(for: key).isEmpty
-
-            if !hasStoredValue && !trimmedDefaultsValue.isEmpty {
-                let didStore = setToken(trimmedDefaultsValue, for: key)
-                if didStore {
-                    UserDefaults.standard.removeObject(forKey: defaultsKey)
-                    UserDefaults.standard.removeObject(forKey: debugDefaultsKey)
-                }
-                continue
-            }
-
-            if !hasStoredValue && !trimmedDebugDefaultsValue.isEmpty {
-                let didStore = setToken(trimmedDebugDefaultsValue, for: key)
-                if didStore {
-                    UserDefaults.standard.removeObject(forKey: debugDefaultsKey)
-                }
-                continue
-            }
-
-            if hasStoredValue || trimmedDefaultsValue.isEmpty {
-                UserDefaults.standard.removeObject(forKey: defaultsKey)
-            }
-            if hasStoredValue || trimmedDebugDefaultsValue.isEmpty {
-                UserDefaults.standard.removeObject(forKey: debugDefaultsKey)
-            }
-        }
-    }
 
     private static func readData(for key: APITokenKey) -> Data? {
         var query = baseQuery(for: key)

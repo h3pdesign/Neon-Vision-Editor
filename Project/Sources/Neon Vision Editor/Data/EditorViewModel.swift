@@ -636,10 +636,6 @@ final class TabData: Identifiable {
         lastKnownFileModificationDate = date
     }
 
-    func updateFileEncodingRawValue(_ rawValue: UInt) {
-        updateFileEncoding(TextEncodingDescriptor.descriptor(forRawValue: rawValue), usesAutomatic: true)
-    }
-
     func updateFileEncoding(_ encoding: TextEncodingDescriptor, usesAutomatic: Bool) {
         fileEncoding = encoding
         fileEncodingRawValue = encoding.encodingRawValue
@@ -1716,42 +1712,6 @@ class EditorViewModel {
         tab.markClean(withFingerprint: fileURL == nil ? nil : contentFingerprint(content))
         tabs.append(tab)
         selectedTabID = tab.id
-        recordTabStateMutation(rebuildIndexes: true)
-        return tab.id
-    }
-
-    /// Reuses the selected editor tab for an attached PDF note. The PDF source
-    /// is retained by ContentView so its preview can remain visible while this
-    /// tab becomes the editable Markdown note.
-    @discardableResult
-    func useSelectedTabForPDFNote(
-        name: String,
-        fileURL: URL?,
-        content: String
-    ) -> UUID? {
-        guard let selectedTabID,
-              let index = tabIndex(for: selectedTabID) else { return nil }
-        let tab = tabs[index]
-        tab.name = name
-        tab.fileURL = fileURL
-        tab.language = "markdown"
-        tab.languageLocked = true
-        tab.remotePreviewPath = nil
-        tab.remoteRevisionToken = nil
-        tab.isReadOnlyPreview = false
-        tab.isPartialFilePreview = false
-        tab.isLoadingContent = false
-        tab.isLargeFileCandidate = false
-        tab.fileByteCount = content.utf8.count
-        tab.lineEnding = .lf
-        _ = tab.replaceContentStorage(with: content, markDirty: false, compareIfLengthAtMost: nil)
-        tab.markClean(withFingerprint: fileURL == nil ? nil : contentFingerprint(content))
-        if let fileURL,
-           let modificationDate = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate {
-            tab.updateLastKnownFileModificationDate(modificationDate)
-        } else {
-            tab.updateLastKnownFileModificationDate(nil)
-        }
         recordTabStateMutation(rebuildIndexes: true)
         return tab.id
     }
@@ -3414,10 +3374,6 @@ class EditorViewModel {
             }
         }
         return true
-    }
-
-    func openRemotePreviewDocument(name: String, remotePath: String, content: String, revisionToken: String? = nil) {
-        openRemoteDocument(name: name, remotePath: remotePath, content: content, isReadOnly: true, revisionToken: revisionToken)
     }
 
     func openRemoteDocument(name: String, remotePath: String, content: String, isReadOnly: Bool, revisionToken: String? = nil) {

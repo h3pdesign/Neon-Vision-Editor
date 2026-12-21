@@ -48,16 +48,6 @@ enum NeonUIStyle {
     static let accentBlueSoft = Color(red: 0.44, green: 0.72, blue: 0.99)
     static let accentBlueStrong = Color(red: 0.05, green: 0.44, blue: 0.98)
 
-    static func surfaceFill(for scheme: ColorScheme) -> LinearGradient {
-        let top = scheme == .dark
-            ? Color(red: 0.09, green: 0.14, blue: 0.23).opacity(0.82)
-            : Color(red: 0.94, green: 0.97, blue: 1.00).opacity(0.94)
-        let bottom = scheme == .dark
-            ? Color(red: 0.06, green: 0.10, blue: 0.18).opacity(0.88)
-            : Color(red: 0.88, green: 0.94, blue: 1.00).opacity(0.96)
-        return LinearGradient(colors: [top, bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-
     static func surfaceStroke(for scheme: ColorScheme) -> Color {
         scheme == .dark
             ? accentBlueSoft.opacity(0.34)
@@ -2307,13 +2297,6 @@ struct FindInFilesPanel: View {
             rendered += remainingText
         }
         return Text(rendered)
-    }
-
-    private func abbreviatedPath(for fileURL: URL) -> String {
-        let components = fileURL.standardizedFileURL.pathComponents
-        guard components.count > 4 else { return fileURL.deletingLastPathComponent().path }
-        let suffix = components.dropLast().suffix(4).joined(separator: "/")
-        return "…/\(suffix)"
     }
 
     private func groupHeaderSubtitle(for fileURL: URL) -> String {

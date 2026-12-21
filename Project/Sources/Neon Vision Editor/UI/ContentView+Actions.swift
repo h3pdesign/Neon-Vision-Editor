@@ -819,10 +819,6 @@ extension ContentView {
 #endif
     }
 
-    func toggleMarkdownPreviewFromToolbar() {
-        togglePreviewFromToolbar()
-    }
-
     func togglePreviewFromToolbar() {
         guard !isSafeModeActive else { return }
         guard let requestedMode = previewModeForCurrentDocument else { return }
@@ -2284,16 +2280,6 @@ extension ContentView {
             supportedOnly: supportedOnly,
             includeHidden: includeHidden,
             ignoredFolderNames: ignoredFolderNames
-        )
-    }
-
-    func loadProjectTreeChildren(for directory: URL) -> [ProjectTreeNode] {
-        Self.readChildren(
-            of: directory,
-            recursive: false,
-            supportedOnly: showSupportedProjectFilesOnly,
-            includeHidden: showHiddenProjectFiles,
-            ignoredFolderNames: ProjectIgnoredFolders.names(from: projectIgnoredFolderNamesRaw)
         )
     }
 

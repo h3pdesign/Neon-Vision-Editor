@@ -2903,54 +2903,6 @@ struct ContentView: View {
         }
     }
 
-    func handleDelimitedViewModeChange(_ newValue: DelimitedViewMode) {
-        if let key = selectedDelimitedViewModePersistenceKey {
-            persistDelimitedViewMode(newValue, for: key)
-        }
-        if newValue == .table {
-            refreshSecondaryContentViewsIfNeeded()
-        } else {
-            delimitedParseTask?.cancel()
-            isBuildingDelimitedTable = false
-            delimitedTableSnapshot = nil
-            activeDelimitedCell = nil
-            delimitedTableStatus = ""
-        }
-    }
-
-    func handlePlistViewModeChange(_ newValue: PlistViewMode) {
-        if newValue == .structure {
-            refreshSecondaryContentViewsIfNeeded()
-        } else {
-            plistParseTask?.cancel()
-            isBuildingPlistStructure = false
-            plistStructureNodes = []
-            plistStructureStatus = ""
-        }
-    }
-
-    func handleCrashReportViewModeChange(_ newValue: CrashReportViewMode) {
-        if newValue == .structure {
-            refreshSecondaryContentViewsIfNeeded()
-        } else {
-            crashReportParseTask?.cancel()
-            isBuildingCrashReportStructure = false
-            crashReportSections = []
-            crashReportStatus = ""
-        }
-    }
-
-    func handleLogViewModeChange(_ newValue: LogViewMode) {
-        if newValue == .summary {
-            refreshSecondaryContentViewsIfNeeded()
-        } else {
-            structuredLogParseTask?.cancel()
-            isBuildingStructuredLog = false
-            structuredLogSnapshot = nil
-            structuredLogStatus = ""
-        }
-    }
-
     private func clearSecondaryContentViews() {
         delimitedParseTask?.cancel()
         isBuildingDelimitedTable = false
@@ -5236,18 +5188,6 @@ struct ContentView: View {
         )
     }
 
-    func tabLanguageBinding(for tabID: UUID) -> Binding<String> {
-        let owner = editorOwner(for: tabID)
-        return Binding(
-            get: {
-                owner.tabs.first(where: { $0.id == tabID })?.language ?? currentLanguage
-            },
-            set: { newValue in
-                owner.updateTabLanguage(tabID: tabID, language: newValue)
-            }
-        )
-    }
-
     func tabForID(_ tabID: UUID?) -> TabData? {
         guard let tabID else { return nil }
         return editorOwner(for: tabID).tabs.first(where: { $0.id == tabID })
@@ -5489,41 +5429,6 @@ struct ContentView: View {
         .frame(width: 10, height: 18)
     }
 #endif
-
-    @MainActor
-    func presentGitDiff(
-        title: String,
-        leftTitle: String,
-        rightTitle: String,
-        leftContent: String,
-        rightContent: String
-    ) {
-        Task { @MainActor in
-            let diff = await Task.detached(priority: .userInitiated) {
-                DocumentDiffBuilder.build(leftContent: leftContent, rightContent: rightContent)
-            }.value
-            await Task.yield()
-#if os(iOS) || os(visionOS)
-            if usesCompactIOSLayout {
-                sidebarCompareDiffPresentation = DocumentDiffPresentation(
-                    title: title,
-                    leftTitle: leftTitle,
-                    rightTitle: rightTitle,
-                    diff: diff
-                )
-                dismissKeyboard()
-                showCompactProjectSidebarSheet = true
-                return
-            }
-#endif
-            editorDiffPresentation = DocumentDiffPresentation(
-                title: title,
-                leftTitle: leftTitle,
-                rightTitle: rightTitle,
-                diff: diff
-            )
-        }
-    }
 
     @ViewBuilder
     private func editorPane(

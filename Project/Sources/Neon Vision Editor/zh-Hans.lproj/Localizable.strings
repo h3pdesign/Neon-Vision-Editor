@@ -2488,7 +2488,7 @@
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "在编辑器上方显示格式栏。窗口工具栏中的“Markdown 格式”菜单始终可用。默认关闭。";
 "Color Intensity" = "颜色强度";
 "Dimmed" = "柔和";
-"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "“柔和”会减弱语法颜色。“鲜明”以完整强度显示。您自行选择的颜色会按所选显示。";
+"Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included." = "“柔和”会减弱语法颜色，自选颜色按所选显示。“鲜艳”以全强度显示所有语法颜色，包括自定义主题。";
 "Spelling and Grammar" = "拼写和语法";
 "Show Spelling and Grammar" = "显示拼写和语法";
 "Check Document Now" = "立即检查文稿";

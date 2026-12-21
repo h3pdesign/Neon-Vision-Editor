@@ -2488,7 +2488,7 @@
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "エディタの上に書式バーを表示します。ウインドウのツールバーの「Markdown書式」メニューはいつでも使えます。デフォルトはオフです。";
 "Color Intensity" = "カラーの強さ";
 "Dimmed" = "控えめ";
-"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "「控えめ」はシンタックスカラーを和らげます。「鮮やか」は本来の強さで表示します。自分で選んだカラーは選んだとおりに表示されます。";
+"Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included." = "「控えめ」は構文カラーを和らげ、自分で選んだ色はそのまま表示します。「鮮やか」はカスタムテーマを含むすべての構文カラーを最大の強さで表示します。";
 "Spelling and Grammar" = "スペルと文法";
 "Show Spelling and Grammar" = "スペルと文法を表示";
 "Check Document Now" = "今すぐ書類をチェック";

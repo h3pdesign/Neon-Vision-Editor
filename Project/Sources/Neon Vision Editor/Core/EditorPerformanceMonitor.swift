@@ -244,10 +244,6 @@ final class EditorPerformanceMonitor {
 #endif
     }
 
-    func beginMinimapViewportUpdate(tabID: UUID) {
-        minimapViewportStartUptimeByTabID[tabID] = ProcessInfo.processInfo.systemUptime
-    }
-
     func endMinimapViewportUpdate(tabID: UUID) {
         guard let startedAt = minimapViewportStartUptimeByTabID.removeValue(forKey: tabID) else { return }
         lastMinimapViewportLatencyMilliseconds = Self.elapsedMilliseconds(since: startedAt)

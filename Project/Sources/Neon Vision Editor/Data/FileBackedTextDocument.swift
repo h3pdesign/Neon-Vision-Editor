@@ -1131,45 +1131,6 @@ nonisolated final class FileBackedTextDocument: EditorDocument, @unchecked Senda
         return TextEncodingDescriptor.detected(in: prefix)
     }
 
-    private static func validUTF8UTF16Length(in data: Data, skipsBOM: Bool) -> Int? {
-        var index = skipsBOM ? 3 : 0
-        guard index <= data.count else { return nil }
-        var utf16Length = 0
-        while index < data.count {
-            let first = data[index]
-            if first < 0x80 {
-                utf16Length += 1
-                index += 1
-                continue
-            }
-            let continuationCount: Int
-            let minimumScalar: UInt32
-            var scalar: UInt32
-            switch first {
-            case 0xC2...0xDF:
-                continuationCount = 1; minimumScalar = 0x80; scalar = UInt32(first & 0x1F)
-            case 0xE0...0xEF:
-                continuationCount = 2; minimumScalar = 0x800; scalar = UInt32(first & 0x0F)
-            case 0xF0...0xF4:
-                continuationCount = 3; minimumScalar = 0x10000; scalar = UInt32(first & 0x07)
-            default:
-                return nil
-            }
-            guard index + continuationCount < data.count else { return nil }
-            for offset in 1...continuationCount {
-                let byte = data[index + offset]
-                guard byte & 0xC0 == 0x80 else { return nil }
-                scalar = (scalar << 6) | UInt32(byte & 0x3F)
-            }
-            guard scalar >= minimumScalar,
-                  scalar <= 0x10FFFF,
-                  !(0xD800...0xDFFF).contains(scalar) else { return nil }
-            utf16Length += scalar >= 0x10000 ? 2 : 1
-            index += continuationCount + 1
-        }
-        return utf16Length
-    }
-
     private struct UTF8Index {
         let utf16Length: Int
         let lineStarts: [Int]
@@ -1550,39 +1511,6 @@ nonisolated final class FileBackedTextDocument: EditorDocument, @unchecked Senda
         lazyOffsetCheckpoints = [(0, 0)]
         lazyEstimatedLineCount = 1
         lazyIndexComplete = true
-    }
-
-    private func lineStartsAcrossPieces() -> [Int] {
-        guard let endianness = Self.utf16Endianness(for: encodingDescriptor) else {
-            var starts = [0]
-            var absoluteOffset = 0
-            for piece in pieces {
-                for (relativeOffset, byte) in piece.data.enumerated() where byte == 0x0A {
-                    starts.append(absoluteOffset + relativeOffset + 1)
-                }
-                absoluteOffset += piece.length
-            }
-            return starts
-        }
-
-        var starts = [0]
-        var absoluteOffset = 0
-        var pendingByte: UInt8?
-        for piece in pieces {
-            for byte in piece.data {
-                if let firstByte = pendingByte {
-                    let unit = endianness == .littleEndian
-                        ? UInt16(firstByte) | (UInt16(byte) << 8)
-                        : (UInt16(firstByte) << 8) | UInt16(byte)
-                    if unit == 0x000A { starts.append(absoluteOffset + 1) }
-                    pendingByte = nil
-                } else {
-                    pendingByte = byte
-                }
-                absoluteOffset += 1
-            }
-        }
-        return starts
     }
 
     private func lineStartsFromPieceMetadata() -> [Int] {

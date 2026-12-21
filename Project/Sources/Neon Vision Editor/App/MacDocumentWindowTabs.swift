@@ -212,16 +212,6 @@ final class MacDocumentWindowTabs {
         surfaceDeactivationActions[ObjectIdentifier(model)] = action
     }
 
-    func deactivateSurface(for model: EditorViewModel) {
-        surfaceDeactivationActions[ObjectIdentifier(model)]?()
-    }
-
-    func refreshWindowMetadata(for model: EditorViewModel) {
-        guard let window = entries[ObjectIdentifier(model)]?.window else { return }
-        MacDocumentTabPolicy.applyDocumentMetadata(title: MacDocumentTabPolicy.windowTitle(for: model),
-            url: model.selectedTab?.fileURL, edited: model.tabs.contains(where: \.isDirty), to: window)
-    }
-
     private func observeWindowMetadata(for model: EditorViewModel, window: NSWindow) {
         let identity = ObjectIdentifier(model)
         let generation = (metadataObservationGenerations[identity] ?? 0) &+ 1

@@ -96,10 +96,6 @@ final class RuntimeReliabilityMonitor {
 #endif
     }
 
-    func requestSafeModeOnNextLaunch() {
-        defaults.set(true, forKey: safeModeNextLaunchKey)
-    }
-
     func clearSafeModeRecoveryState() {
         defaults.set(0, forKey: consecutiveFailedLaunchesKey)
         defaults.set(false, forKey: safeModeNextLaunchKey)

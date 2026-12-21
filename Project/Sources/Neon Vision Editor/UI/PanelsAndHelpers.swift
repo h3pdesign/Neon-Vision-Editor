@@ -4698,6 +4698,7 @@ extension Notification.Name {
     static let showGoToSymbolRequested = Notification.Name("showGoToSymbolRequested")
     static let showLanguageSearchRequested = Notification.Name("showLanguageSearchRequested")
     static let compareCurrentTabAgainstDiskRequested = Notification.Name("compareCurrentTabAgainstDiskRequested")
+    static let showFileHistoryRequested = Notification.Name("showFileHistoryRequested")
     static let compareOpenTabsRequested = Notification.Name("compareOpenTabsRequested")
     static let toggleSplitEditorRequested = Notification.Name("toggleSplitEditorRequested")
     static let showWelcomeTourRequested = Notification.Name("showWelcomeTourRequested")

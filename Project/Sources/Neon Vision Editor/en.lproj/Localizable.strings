@@ -2496,3 +2496,21 @@
 "iPad Toolbar Position" = "iPad Toolbar Position";
 "Top" = "Top";
 "Bottom" = "Bottom";
+
+/* File history */
+"Browse File History…" = "Browse File History…";
+"File History" = "File History";
+"No Earlier Versions" = "No Earlier Versions";
+"A copy of this file is kept each time you save it." = "A copy of this file is kept each time you save it.";
+"Compare with Current" = "Compare with Current";
+"Restore This Version" = "Restore This Version";
+"Saved versions" = "Saved versions";
+"Keep a copy of files each time they are saved" = "Keep a copy of files each time they are saved";
+"Clear History…" = "Clear History…";
+"Replaces the editor text with this version. Save to keep it." = "Replaces the editor text with this version. Save to keep it.";
+"Delete the saved versions of %@?" = "Delete the saved versions of %@?";
+"Delete Versions" = "Delete Versions";
+"The file itself is not changed." = "The file itself is not changed.";
+"Restored an earlier version. Save to keep it." = "Restored an earlier version. Save to keep it.";
+"File history is available for saved files." = "File history is available for saved files.";
+"Saved %@" = "Saved %@";

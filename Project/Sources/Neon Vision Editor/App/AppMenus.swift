@@ -470,6 +470,11 @@ struct NeonVisionMacAppCommands: Commands {
             }
             .disabled(!hasSelectedTabWithFileURL)
 
+            Button("Browse File History…") {
+                post(.showFileHistoryRequested)
+            }
+            .disabled(!hasSelectedTabWithFileURL)
+
             // Tab group membership is window state these commands do not
             // observe; the picker explains when no other tab is open.
             Button("Compare Open Tabs…") {

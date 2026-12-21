@@ -6,6 +6,11 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Highlights
+
+- The Mac Services menu can open selected text from any app in a new Neon Vision Editor tab, and open selected files and folders from Finder.
+- Window > Merge All Windows gathers every editor window into one window with tabs.
+
 ## [v2.5.4] - 2026-12-19
 
 ### Why Upgrade

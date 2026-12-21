@@ -423,6 +423,7 @@
 "Compare with %@" = "Comparer avec %@";
 "Toggle Side by Side Editor" = "Afficher ou masquer l’éditeur côte à côte";
 "Move Tab to New Window" = "Placer l’onglet dans une nouvelle fenêtre";
+"Merge All Windows" = "Fusionner toutes les fenêtres";
 "Show %@ side by side" = "Afficher %@ côte à côte";
 "No other open tabs. Open another tab first." = "Aucun autre onglet ouvert. Ouvrez d’abord un autre onglet.";
 "Compare with Disk" = "Comparer avec disque";

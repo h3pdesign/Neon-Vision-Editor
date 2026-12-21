@@ -423,6 +423,7 @@
 "Compare with %@" = "%@ と比較する";
 "Toggle Side by Side Editor" = "左右に並べたエディタを切り替え";
 "Move Tab to New Window" = "タブを新規ウインドウに移動";
+"Merge All Windows" = "すべてのウインドウを結合";
 "Show %@ side by side" = "%@ を左右に並べて表示";
 "No other open tabs. Open another tab first." = "ほかに開いているタブはありません。先に別のタブを開いてください。";
 "Compare with Disk" = "ディスクとの比較";

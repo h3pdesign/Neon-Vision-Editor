@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-19 (v2.5.4 release-aligned architecture)
+Last updated: 2026-12-22 (v2.6.0 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -8,6 +8,15 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
+
+### v2.6.0 (2026-12-22)
+
+- The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder.
+- Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab.
+- Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it.
+- Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab. The Mac keeps up to 50 versions of each file.
+- On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
+- On iPad with a hardware keyboard, the editor no longer leaves an empty band at the bottom of the window.
 
 ### v2.5.4 (2026-12-19)
 
@@ -17,13 +26,6 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 - Changing one color of a custom theme no longer turns the background and text into dark mode colors. Each color you pick is saved on its own.
 - Colors you pick yourself appear as picked in the editor, and the color settings show the colors the editor really uses.
 - Double-clicking a word in the Mac editor selects the whole word, also when the pointer moves a little or sits near the edge of the line. Dragging after a double click extends the selection word by word (#1312).
-
-### v2.5.3 (2026-12-18)
-
-- Project cards are sorted and grouped into folder sections in the background, not on the main thread.
-- While a large project loads, card list updates come further apart the longer preparation takes, up to 2 seconds.
-- The first project cards still appear right away, and the full list shows as soon as preparation finishes.
-- Preparing project card previews no longer re-sorts the whole card list on the main thread and re-renders the editor window every 150 ms.
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

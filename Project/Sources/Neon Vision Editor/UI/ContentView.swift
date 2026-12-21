@@ -886,6 +886,9 @@ struct ContentView: View {
     @AppStorage("SettingsShowScopeGuides") var showScopeGuides: Bool = false
     @AppStorage("SettingsHighlightScopeBackground") var highlightScopeBackground: Bool = false
     @AppStorage("SettingsShowCodeMinimap") var showCodeMinimap: Bool = false
+#if os(macOS)
+    @AppStorage(EditorPathBarModel.storageKey) var showEditorPathBar: Bool = true
+#endif
     @AppStorage(SettingsPreferenceKey.lineWrapEnabled) var settingsLineWrapEnabled: Bool = true
     // Removed showHorizontalRuler and showVerticalRuler AppStorage properties
     @AppStorage(SettingsPreferenceKey.indentStyle) var indentStyle: String = "spaces"
@@ -6166,9 +6169,11 @@ struct ContentView: View {
             shouldShow: shouldShowMarkdownFormattingControls && showMarkdownFloatingFormattingBarMac,
             overlaysEditor: shouldOverlayMarkdownFormattingControls,
             reservesChromeRow: shouldPlaceMarkdownFormattingBelowTabs)
-        if isConvertingTextToMarkdown || isStructuringTextAsJSON || showBracketHelperBarMac || formatting || structured {
+        let pathBar = showEditorPathBar && !brainDumpLayoutEnabled && viewModel.selectedTab != nil
+        if pathBar || isConvertingTextToMarkdown || isStructuringTextAsJSON || showBracketHelperBarMac || formatting || structured {
             configuration.header = {
                 AnyView(VStack(spacing: 0) {
+                    if pathBar { editorPathBar }
                     if isConvertingTextToMarkdown { markdownConversionProgressBanner }
                     if isStructuringTextAsJSON { jsonStructuringProgressBanner }
                     if showBracketHelperBarMac { bracketHelperBar }

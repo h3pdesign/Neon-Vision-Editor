@@ -2495,3 +2495,8 @@
 "iPad Toolbar Position" = "iPad Toolbar Position";
 "Top" = "Top";
 "Bottom" = "Bottom";
+
+/* Path bar */
+"Show Path Bar" = "Show Path Bar";
+"Symbols" = "Symbols";
+"No Files" = "No Files";

@@ -6,6 +6,10 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Highlights
+
+- A path bar above the Mac editor shows the project folders, the file and the symbol at the caret. Click a folder to open its files, or the symbol to jump to another one. View > Show Path Bar turns it off.
+
 ## [v2.5.4] - 2026-12-19
 
 ### Why Upgrade

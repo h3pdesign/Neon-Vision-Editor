@@ -2495,3 +2495,8 @@
 "iPad Toolbar Position" = "Placering af iPad-værktøjslinjen";
 "Top" = "Øverst";
 "Bottom" = "Nederst";
+
+/* Path bar */
+"Show Path Bar" = "Vis stilinje";
+"Symbols" = "Symboler";
+"No Files" = "Ingen filer";

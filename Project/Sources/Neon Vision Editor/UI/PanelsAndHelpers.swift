@@ -1731,6 +1731,33 @@ struct DocumentSymbolItem: Identifiable, Hashable {
 }
 
 enum DocumentSymbolNavigator {
+    private static let swiftModifiers: Set<String> = [
+        "public", "private", "fileprivate", "internal", "open", "package", "static", "final",
+        "override", "mutating", "nonmutating", "nonisolated", "convenience", "required", "lazy", "indirect"
+    ]
+
+    /// `@MainActor private static func load()` becomes `func load()`.
+    static func droppingSwiftModifiers(_ line: String) -> Substring {
+        var rest = Substring(line)
+        while true {
+            if rest.hasPrefix("@") {
+                guard let space = rest.firstIndex(of: " ") else { return rest }
+                rest = rest[rest.index(after: space)...].drop { $0 == " " }
+                continue
+            }
+            let word = rest.prefix { $0.isLetter }
+            let afterWord = rest.dropFirst(word.count)
+            if swiftModifiers.contains(String(word)), afterWord.first == " " || afterWord.first == "(" {
+                // `private(set)` carries its own parentheses.
+                var next = afterWord
+                if next.first == "(", let close = next.firstIndex(of: ")") { next = next[next.index(after: close)...] }
+                rest = next.drop { $0 == " " }
+                continue
+            }
+            return rest
+        }
+    }
+
     static func symbols(content: String, language: String) -> [DocumentSymbolItem] {
         guard !content.isEmpty else {
             return [DocumentSymbolItem(id: "empty", title: "No content available", line: nil)]
@@ -1747,7 +1774,11 @@ enum DocumentSymbolNavigator {
         case "swift":
             symbols = lines.enumerated().compactMap { index, line in
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
-                if trimmed.hasPrefix("func ") || trimmed.hasPrefix("struct ") || trimmed.hasPrefix("class ") || trimmed.hasPrefix("enum ") {
+                // Declarations often start with modifiers: `private static func`.
+                let declaration = Self.droppingSwiftModifiers(trimmed)
+                if declaration.hasPrefix("func ") || declaration.hasPrefix("struct ") || declaration.hasPrefix("class ")
+                    || declaration.hasPrefix("enum ") || declaration.hasPrefix("extension ")
+                    || declaration.hasPrefix("protocol ") || declaration.hasPrefix("actor ") || declaration.hasPrefix("init(") {
                     return DocumentSymbolItem(id: "swift-\(index)", title: "\(trimmed) (Line \(index + 1))", line: index + 1)
                 }
                 return nil

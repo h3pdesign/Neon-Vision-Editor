@@ -2495,3 +2495,8 @@
 "iPad Toolbar Position" = "iPad 工具栏位置";
 "Top" = "顶部";
 "Bottom" = "底部";
+
+/* Path bar */
+"Show Path Bar" = "显示路径栏";
+"Symbols" = "符号";
+"No Files" = "无文件";

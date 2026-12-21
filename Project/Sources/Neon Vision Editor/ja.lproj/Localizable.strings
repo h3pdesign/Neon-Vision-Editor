@@ -2495,3 +2495,8 @@
 "iPad Toolbar Position" = "iPadのツールバーの位置";
 "Top" = "上";
 "Bottom" = "下";
+
+/* Path bar */
+"Show Path Bar" = "パスバーを表示";
+"Symbols" = "シンボル";
+"No Files" = "ファイルなし";

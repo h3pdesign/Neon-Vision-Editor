@@ -2495,3 +2495,8 @@
 "iPad Toolbar Position" = "Posición de la barra de herramientas del iPad";
 "Top" = "Arriba";
 "Bottom" = "Abajo";
+
+/* Path bar */
+"Show Path Bar" = "Mostrar barra de ruta";
+"Symbols" = "Símbolos";
+"No Files" = "No hay archivos";

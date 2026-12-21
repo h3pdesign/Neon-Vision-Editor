@@ -2495,3 +2495,8 @@
 "iPad Toolbar Position" = "iPad-Toolbar-Position";
 "Top" = "Oben";
 "Bottom" = "Unten";
+
+/* Path bar */
+"Show Path Bar" = "Pfadleiste einblenden";
+"Symbols" = "Symbole";
+"No Files" = "Keine Dateien";

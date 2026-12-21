@@ -2488,7 +2488,7 @@
 "Shows the formatting bar over the editor. The Markdown Formatting menu in the window toolbar is always available. Off by default." = "Zeigt die Formatierungsleiste über dem Editor. Das Menü „Markdown-Formatierung“ in der Fenster-Symbolleiste ist immer verfügbar. Standardmäßig aus.";
 "Color Intensity" = "Farbintensität";
 "Dimmed" = "Gedämpft";
-"Dimmed softens syntax colors. Vibrant shows them at full strength. Colors you pick yourself appear as picked." = "Gedämpft schwächt die Syntaxfarben ab. Intensiv zeigt sie in voller Stärke. Selbst gewählte Farben erscheinen wie gewählt.";
+"Dimmed softens syntax colors and shows colors you pick as picked. Vibrant shows all syntax colors at full strength, custom themes included." = "Gedämpft schwächt Syntaxfarben ab und zeigt selbst gewählte Farben wie gewählt. Lebendig zeigt alle Syntaxfarben in voller Stärke, auch bei eigenen Themes.";
 "Spelling and Grammar" = "Rechtschreibung und Grammatik";
 "Show Spelling and Grammar" = "Rechtschreibung und Grammatik einblenden";
 "Check Document Now" = "Dokument jetzt prüfen";

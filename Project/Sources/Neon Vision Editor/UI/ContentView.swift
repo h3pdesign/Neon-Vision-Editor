@@ -3716,6 +3716,9 @@ struct ContentView: View {
 #if !os(macOS)
                 handleSettingsAndEditorDefaultsOnAppear()
 #endif
+#if os(iOS)
+                applyIPadTopToolbarDefaultsOnce()
+#endif
             }
             .onChange(of: settingsLineWrapEnabled) { _, enabled in
                 let target = projectOverrideLineWrapEnabled ?? enabled
@@ -6670,11 +6673,11 @@ struct ContentView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .editorUserDidScroll)) { notif in
-            guard usesIOSBottomToolbar,
+            guard usesIOSBottomToolbar || usesIPadTopToolbar,
                   let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
                   documentID == viewModel.selectedTab?.id,
                   let scrollingDown = notif.userInfo?[EditorCommandUserInfo.scrollingDown] as? Bool else { return }
-            if UIDevice.current.userInterfaceIdiom == .pad {
+            if usesIPadChrome {
                 if isIPadTabBarCollapsed != scrollingDown {
                     withAnimation(.snappy(duration: 0.22)) {
                         isIPadTabBarCollapsed = scrollingDown

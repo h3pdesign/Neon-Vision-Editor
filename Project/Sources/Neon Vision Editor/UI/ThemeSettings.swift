@@ -1220,9 +1220,14 @@ func currentEditorTheme(
     // (4.5:1), comments and the vibrant look in light mode keep 3:1.
     let edits = overrides[name] ?? [:]
     func resolved(_ dimmed: Color, raw: Color, keys: [String], isComment: Bool = false) -> Color {
-        if keys.contains(where: { edits[$0] != nil }) { return raw }
+        // Vibrant also brightens custom and edited colors, so the setting
+        // works with every theme. Dimmed shows them exactly as picked.
+        let boostsPicked = intensity == .vibrant && !isComment
+        if keys.contains(where: { edits[$0] != nil }) {
+            return boostsPicked ? readableSyntaxColor(vividColor(raw), on: editorBackground, minimumContrast: 3.0) : raw
+        }
         if keys.contains(where: { savedCustomColors?[$0] != nil }) {
-            return readableSyntaxColor(raw, on: editorBackground, minimumContrast: 3.0)
+            return readableSyntaxColor(boostsPicked ? vividColor(raw) : raw, on: editorBackground, minimumContrast: 3.0)
         }
         if intensity == .vibrant {
             // Fuller saturation darkens blues and reds, so dark mode keeps the stricter floor.

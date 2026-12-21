@@ -62,6 +62,22 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
     private let tabsView = UIView()
     /// The recessed strip behind the tabs, like the macOS window tab bar.
     private let trackView = UIView()
+    /// The tab strip sits on a Liquid Glass capsule on iPhone, iPhone Duo
+    /// and iPad, so it picks up the editor theme behind it.
+    private lazy var glassTrackView: UIVisualEffectView? = {
+        guard #available(iOS 26.0, *) else { return nil }
+        let glass = UIGlassEffect()
+        glass.isInteractive = false
+        let view = UIVisualEffectView(effect: glass)
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        view.clipsToBounds = true
+        return view
+    }()
+
+    private var usesGlassTrack: Bool {
+        glassTrackView != nil
+    }
     private let trailingTransitionView = UIView()
     private let trailingTransitionGradient = CAGradientLayer()
     private let addButton = MobileTabBarHitExpandingButton(type: .system)
@@ -113,6 +129,9 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
                 : UIColor(white: 0, alpha: 0.055)
         }
         addSubview(trackView)
+        if let glassTrackView {
+            insertSubview(glassTrackView, belowSubview: trackView)
+        }
         addSubview(scrollView)
 
         trailingTransitionView.isUserInteractionEnabled = false
@@ -222,6 +241,16 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
         let trackInset = MobileTabStripMetrics.verticalInset(collapsed: isCollapsed, isPhone: traitCollection.userInterfaceIdiom == .phone)
         trackView.frame = scrollView.frame.insetBy(dx: 0, dy: max(0, trackInset - 2))
         trackView.layer.cornerRadius = isCollapsed ? 7 : 9
+        if usesGlassTrack, let glassTrackView {
+            glassTrackView.frame = trackView.frame
+            glassTrackView.layer.cornerRadius = trackView.frame.height / 2
+            glassTrackView.layer.cornerCurve = .continuous
+            glassTrackView.isHidden = false
+            trackView.isHidden = true
+        } else {
+            glassTrackView?.isHidden = true
+            trackView.isHidden = false
+        }
         layoutTabs(viewportWidth: scrollView.bounds.width)
         // Frame changes (rotation, split-view resizing, keyboard chrome) can
         // preserve an old content offset. Re-apply the selected-tab invariant
@@ -275,7 +304,8 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
                 // Keep tab interaction consistent across iPhone and iPad.
                 // The same drag/drop implementation supports both sizes.
                 allowsReordering: true,
-                isCompact: isCollapsed
+                isCompact: isCollapsed,
+                usesCapsuleShape: usesGlassTrack
             )
         }
 
@@ -476,6 +506,7 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
     private var snapshot: MobileNativeFileTabSnapshot?
     private var isCurrentSelection = false
     private var isCompact = false
+    private var usesCapsuleShape = false
     private var insertionBefore: Bool?
 
     /// A thin line after the tab when neither it nor its neighbour is selected.
@@ -615,6 +646,9 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        if usesCapsuleShape {
+            layer.cornerRadius = bounds.height / 2
+        }
         // Mac layout: close (or the unsaved dot) at the leading edge and the
         // title centred in the space between two equal side columns.
         let sideWidth = closeColumnWidth
@@ -672,11 +706,13 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
         snapshot: MobileNativeFileTabSnapshot,
         isSelected: Bool,
         allowsReordering: Bool,
-        isCompact: Bool = false
+        isCompact: Bool = false,
+        usesCapsuleShape: Bool = false
     ) {
         self.snapshot = snapshot
         isCurrentSelection = isSelected
         self.isCompact = isCompact
+        self.usesCapsuleShape = usesCapsuleShape
         layer.cornerRadius = isCompact ? 5 : 7
         titleLabel.text = snapshot.title
         titleLabel.font = scaledTitleFont(weight: isSelected ? .semibold : .regular)
@@ -702,7 +738,7 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
 
     private func scaledTitleFont(weight: UIFont.Weight) -> UIFont {
         UIFontMetrics(forTextStyle: .caption1).scaledFont(
-            for: .systemFont(ofSize: isCompact ? 11 : 12, weight: weight),
+            for: .systemFont(ofSize: isCompact ? 12 : 13, weight: weight),
             maximumPointSize: 18
         )
     }
@@ -714,8 +750,8 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
     /// The current tab is raised above the strip, like the selected macOS tab.
     private static let selectedFill = UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(white: 1, alpha: 0.16)
-            : UIColor.white
+            ? UIColor(white: 1, alpha: 0.13)
+            : UIColor(white: 1, alpha: 0.85)
     }
 
     private func updateAppearance() {

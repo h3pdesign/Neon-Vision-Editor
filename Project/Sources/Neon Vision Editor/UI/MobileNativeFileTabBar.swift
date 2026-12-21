@@ -21,6 +21,9 @@ struct MobileNativeFileTabBar: UIViewRepresentable {
     var trailingAccessoryWidth: CGFloat = 0
     let transitionColor: UIColor
     let transitionOpacity: CGFloat
+    /// Reports the distance from the New Tab button's right edge to the
+    /// bar's right edge, so the toolbar above can end at the same place.
+    var onTrailingEdgeInsetChange: ((CGFloat) -> Void)? = nil
     let onSelect: (UUID) -> Void
     let onClose: (UUID) -> Void
     let onMove: (UUID, UUID, Bool) -> Void
@@ -43,6 +46,7 @@ struct MobileNativeFileTabBar: UIViewRepresentable {
         view.onMove = onMove
         view.onAdd = onAdd
         view.onRename = onRename
+        view.onTrailingEdgeInsetChange = onTrailingEdgeInsetChange
         view.setTrailingTransitionColor(transitionColor, opacity: transitionOpacity)
         view.isCollapsed = isCollapsed
         view.trailingAccessoryWidth = trailingAccessoryWidth
@@ -57,6 +61,8 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
     var onMove: ((UUID, UUID, Bool) -> Void)?
     var onAdd: (() -> Void)?
     var onRename: ((UUID) -> Void)?
+    var onTrailingEdgeInsetChange: ((CGFloat) -> Void)?
+    private var lastReportedTrailingEdgeInset: CGFloat?
 
     private let scrollView = UIScrollView()
     private let tabsView = UIView()
@@ -225,6 +231,11 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
             width: buttonSide,
             height: buttonSide
         )
+        let trailingEdgeInset = max(0, (bounds.width - addButton.frame.maxX).rounded())
+        if trailingEdgeInset != lastReportedTrailingEdgeInset, let report = onTrailingEdgeInsetChange {
+            lastReportedTrailingEdgeInset = trailingEdgeInset
+            DispatchQueue.main.async { report(trailingEdgeInset) }
+        }
         scrollView.frame = CGRect(
             x: leadingInset,
             y: 0,

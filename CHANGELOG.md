@@ -8,6 +8,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Highlights
 
+- The Mac keeps a copy of a file each time you save it. Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab.
 - The Mac Services menu can open selected text from any app in a new Neon Vision Editor tab, and open selected files and folders from Finder.
 - Window > Merge All Windows gathers every editor window into one window with tabs.
 

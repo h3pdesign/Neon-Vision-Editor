@@ -2496,3 +2496,21 @@
 "iPad Toolbar Position" = "Posición de la barra de herramientas del iPad";
 "Top" = "Arriba";
 "Bottom" = "Abajo";
+
+/* File history */
+"Browse File History…" = "Explorar historial del archivo…";
+"File History" = "Historial del archivo";
+"No Earlier Versions" = "No hay versiones anteriores";
+"A copy of this file is kept each time you save it." = "Se guarda una copia de este archivo cada vez que lo guardas.";
+"Compare with Current" = "Comparar con la actual";
+"Restore This Version" = "Restaurar esta versión";
+"Saved versions" = "Versiones guardadas";
+"Keep a copy of files each time they are saved" = "Guardar una copia de los archivos cada vez que se guarden";
+"Clear History…" = "Borrar historial…";
+"Replaces the editor text with this version. Save to keep it." = "Reemplaza el texto del editor por esta versión. Guarda para conservarla.";
+"Delete the saved versions of %@?" = "¿Eliminar las versiones guardadas de “%@”?";
+"Delete Versions" = "Eliminar versiones";
+"The file itself is not changed." = "El archivo no se modifica.";
+"Restored an earlier version. Save to keep it." = "Se ha restaurado una versión anterior. Guarda para conservarla.";
+"File history is available for saved files." = "El historial está disponible para archivos guardados.";
+"Saved %@" = "Guardado %@";

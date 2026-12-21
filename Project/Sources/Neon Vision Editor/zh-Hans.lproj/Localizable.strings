@@ -2496,3 +2496,19 @@
 "iPad Toolbar Position" = "iPad 工具栏位置";
 "Top" = "顶部";
 "Bottom" = "底部";
+
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "使用缩进格式化 JSON 文本，或将其合并为一行。";
+"One Line" = "单行";
+"Format ${text} as JSON" = "将 ${text} 格式化为 JSON";
+"New Tab with Text" = "用文本新建标签页";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "在新的未保存 Neon Vision Editor 标签页中打开文本。";
+"What text should the new tab have?" = "新标签页应包含什么文本？";
+"Open ${text} in a new tab" = "在新标签页中打开 ${text}";
+"Open in Neon Vision Editor" = "在 Neon Vision Editor 中打开";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "在 Neon Vision Editor 中打开文件。文件夹将作为项目打开。";
+"Open ${files} in Neon Vision Editor" = "在 Neon Vision Editor 中打开 ${files}";
+"Open Files" = "打开文件";
+"The text is not valid JSON: %@" = "文本不是有效的 JSON：%@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor 无法打开编辑器窗口。";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor 无法读取该文件。";

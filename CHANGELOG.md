@@ -10,6 +10,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 - The Mac Services menu can open selected text from any app in a new Neon Vision Editor tab, and open selected files and folders from Finder.
 - Window > Merge All Windows gathers every editor window into one window with tabs.
+- New actions for the Shortcuts app, Spotlight and Siri: New Tab with Text and Open in Neon Vision Editor on the Mac, and Format JSON on every device.
 
 ## [v2.5.4] - 2026-12-19
 

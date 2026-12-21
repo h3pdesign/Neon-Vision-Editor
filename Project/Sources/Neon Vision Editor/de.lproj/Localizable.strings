@@ -2496,3 +2496,19 @@
 "iPad Toolbar Position" = "iPad-Toolbar-Position";
 "Top" = "Oben";
 "Bottom" = "Unten";
+
+/* App Shortcuts */
+"Formats JSON text with indentation, or combines it into one line." = "Formatiert JSON-Text mit Einrückung oder fasst ihn in einer Zeile zusammen.";
+"One Line" = "Eine Zeile";
+"Format ${text} as JSON" = "${text} als JSON formatieren";
+"New Tab with Text" = "Neuer Tab mit Text";
+"Opens text in a new, unsaved Neon Vision Editor tab." = "Öffnet Text in einem neuen, nicht gesicherten Neon Vision Editor-Tab.";
+"What text should the new tab have?" = "Welchen Text soll der neue Tab enthalten?";
+"Open ${text} in a new tab" = "${text} in einem neuen Tab öffnen";
+"Open in Neon Vision Editor" = "In Neon Vision Editor öffnen";
+"Opens files in Neon Vision Editor. A folder opens as the project." = "Öffnet Dateien in Neon Vision Editor. Ein Ordner wird als Projekt geöffnet.";
+"Open ${files} in Neon Vision Editor" = "${files} in Neon Vision Editor öffnen";
+"Open Files" = "Dateien öffnen";
+"The text is not valid JSON: %@" = "Der Text ist kein gültiges JSON: %@";
+"Neon Vision Editor could not open an editor window." = "Neon Vision Editor konnte kein Editorfenster öffnen.";
+"Neon Vision Editor could not read the file." = "Neon Vision Editor konnte die Datei nicht lesen.";

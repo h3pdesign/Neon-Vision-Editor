@@ -104,7 +104,9 @@ extension ContentView {
             : Color.clear
 #else
         let isActive = projectSidebarResizeHandleIsActive
-        return isActive ? Color.accentColor.opacity(0.70) : projectSidebarHandleDividerColor
+        if isActive { return Color.accentColor.opacity(0.70) }
+        // iPad shows no resting divider line; it appears only while resizing.
+        return UIDevice.current.userInterfaceIdiom == .pad ? Color.clear : projectSidebarHandleDividerColor
 #endif
     }
 

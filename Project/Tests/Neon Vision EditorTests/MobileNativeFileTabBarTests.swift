@@ -189,6 +189,40 @@ final class MobileNativeFileTabBarTests: XCTestCase {
         XCTAssertEqual(view.addButtonFrameForTesting.width, 44)
     }
 
+    func testNewTabGlassCircleStaysCenteredInItsTouchColumn() {
+        let view = MobileNativeFileTabBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 36))
+        view.apply(tabs: [snapshot(id: UUID(), title: "Document")], selectedTabID: nil)
+        view.layoutIfNeeded()
+        let column = view.addButtonFrameForTesting
+        let glass = view.addButtonGlassFrameForTesting
+        XCTAssertEqual(glass.width, glass.height, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(glass.width, 28)
+        XCTAssertEqual(glass.midX, column.midX, accuracy: 0.5)
+        XCTAssertEqual(glass.midY, column.midY, accuracy: 0.5)
+
+        view.isCollapsed = true
+        view.layoutIfNeeded()
+        XCTAssertLessThanOrEqual(view.addButtonGlassFrameForTesting.width, 22)
+        XCTAssertEqual(view.addButtonFrameForTesting.width, 44)
+    }
+
+    func testCollapsedBarKeepsTabsInsideTheSlimStrip() throws {
+        let id = UUID()
+        let view = MobileNativeFileTabBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 28))
+        view.isCollapsed = true
+        view.apply(tabs: [snapshot(id: id, title: "Document"), snapshot(id: UUID(), title: "Other")], selectedTabID: id)
+        view.layoutIfNeeded()
+        let frame = try XCTUnwrap(view.tabFrameForTesting(id))
+        XCTAssertGreaterThanOrEqual(frame.minY, 0)
+        XCTAssertLessThanOrEqual(frame.maxY, 28)
+    }
+
+    func testOnlyTheShortHardwareKeyboardBarIsIgnored() {
+        XCTAssertTrue(IPadKeyboardShortcutBarPolicy.isShortcutBarOnly(keyboardHeight: 55))
+        XCTAssertFalse(IPadKeyboardShortcutBarPolicy.isShortcutBarOnly(keyboardHeight: 0))
+        XCTAssertFalse(IPadKeyboardShortcutBarPolicy.isShortcutBarOnly(keyboardHeight: 398))
+    }
+
     func testSelectingOverflowingLastTabScrollsItIntoView() throws {
         let ids = (0..<12).map { _ in UUID() }
         let lastID = try XCTUnwrap(ids.last)

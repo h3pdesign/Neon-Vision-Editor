@@ -18,6 +18,13 @@ private struct FileTabBarScrollFadeMask<Mask: View>: ViewModifier {
 }
 #endif
 
+/// The iPad shortcut bar is well under 120 pt; a software keyboard is taller.
+enum IPadKeyboardShortcutBarPolicy {
+    nonisolated static func isShortcutBarOnly(keyboardHeight: CGFloat) -> Bool {
+        keyboardHeight > 0 && keyboardHeight < 120
+    }
+}
+
 extension ContentView {
 #if os(iOS) || os(visionOS)
     var usesIPhoneBottomToolbar: Bool {
@@ -75,7 +82,7 @@ extension ContentView {
     var iOSUnifiedDocumentChromeHost: some View {
         VStack(spacing: 0) {
             tabBarView
-                .padding(.bottom, 8)
+                .padding(.bottom, tabBarBottomSpacing)
             if shouldPlaceMarkdownFormattingBelowTabs {
                 iPhoneMarkdownFormattingTopChrome
             }
@@ -95,6 +102,14 @@ extension ContentView {
                     }
             }
         }
+    }
+
+    private var tabBarBottomSpacing: CGFloat {
+#if os(iOS)
+        usesCollapsibleIPadTabBar ? 4 : 8
+#else
+        8
+#endif
     }
 
     var iOSUnifiedTopChromeHost: some View {
@@ -277,6 +292,24 @@ extension ContentView {
         }
         return items
     }
+
+#if os(iOS) || os(visionOS)
+    /// An iPad with a hardware keyboard reports only its shortcut bar as the
+    /// keyboard. Reserving that height left an empty band under the editor,
+    /// preview and sidebar, so the layout ignores it.
+    @MainActor
+    func updateIPadKeyboardShortcutBarState(_ notification: Notification) {
+        guard UIDevice.current.userInterfaceIdiom == .pad,
+              let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else {
+            if isIPadKeyboardShortcutBarOnly { isIPadKeyboardShortcutBarOnly = false }
+            return
+        }
+        let isShortcutBarOnly = IPadKeyboardShortcutBarPolicy.isShortcutBarOnly(keyboardHeight: frame.height)
+        if isIPadKeyboardShortcutBarOnly != isShortcutBarOnly {
+            isIPadKeyboardShortcutBarOnly = isShortcutBarOnly
+        }
+    }
+#endif
 
 #if os(iOS) || os(visionOS)
     @MainActor
@@ -842,9 +875,21 @@ extension ContentView {
                     )
                 },
                 selectedTabID: viewModel.selectedTabID,
+                isCollapsed: usesCollapsibleIPadTabBar && isIPadTabBarCollapsed,
                 transitionColor: UIColor(iOSNonTranslucentSurfaceColor),
                 transitionOpacity: enableTranslucentWindow ? 0.35 : 1,
-                onSelect: { viewModel.selectTab(id: $0) },
+                onSelect: { tabID in
+                    // Tapping the current tab of the collapsed bar expands it.
+                    if usesCollapsibleIPadTabBar,
+                       isIPadTabBarCollapsed,
+                       tabID == viewModel.selectedTabID {
+                        withAnimation(.snappy(duration: 0.22)) {
+                            isIPadTabBarCollapsed = false
+                        }
+                        return
+                    }
+                    viewModel.selectTab(id: tabID)
+                },
                 onClose: { tabID in
                     guard let tab = viewModel.tabs.first(where: { $0.id == tabID }) else { return }
                     requestCloseTab(tab)
@@ -877,7 +922,8 @@ extension ContentView {
 #endif
         }
 #if os(iOS)
-        .frame(height: min(max(mobileTabBarHeight, 42), 60), alignment: .center)
+        .frame(height: iOSTabBarHeight, alignment: .center)
+        .clipped()
         .background(
             enableTranslucentWindow
                 ? AnyShapeStyle(.ultraThinMaterial)
@@ -897,6 +943,20 @@ extension ContentView {
     }
 
 #if os(iOS)
+    /// iPad collapses its tab bar to a slim strip; iPhone keeps a fixed bar.
+    var usesCollapsibleIPadTabBar: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    private var iOSTabBarHeight: CGFloat {
+        guard usesCollapsibleIPadTabBar else {
+            return min(max(mobileTabBarHeight, 42), 60)
+        }
+        return isIPadTabBarCollapsed
+            ? min(max(mobileTabBarHeight - 14, 28), 44)
+            : min(max(mobileTabBarHeight - 6, 36), 52)
+    }
+
     private func reorderDroppedTab(
         draggedTabID: UUID,
         destinationTabID: UUID,

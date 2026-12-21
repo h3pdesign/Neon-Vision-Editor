@@ -2815,13 +2815,29 @@ extension ContentView {
     /// capsule that sizes to its content and scrolls only when the window is
     /// too narrow. Settings, both sidebars and Collapse stay in the tab row.
     func iPadTopToolbarExpandedRow(availableWidth: CGFloat) -> some View {
-        let width = min(iPadTopToolbarContentWidth, max(120, availableWidth - 40))
-        return ScrollView(.horizontal, showsIndicators: false) {
-            iPadTopToolbarExpandedContent
+        HStack(spacing: 0) {
+            // A scroll view fills what it is offered, so capping it at the
+            // content width shows every item when there is room and scrolls
+            // only on a narrow window.
+            ScrollView(.horizontal, showsIndicators: false) {
+                iPadTopToolbarExpandedContent
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .frame(maxWidth: iPadTopToolbarContentWidth)
+            Divider()
+                .frame(height: 24)
+            Group {
+                settingsControl
+                toggleSidebarControl
+                toggleProjectSidebarControl
+                iPadTopToolbarCollapseToggle
+            }
+            .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.buttonSize)
+            .contentShape(Rectangle())
         }
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .padding(.trailing, IPadTopToolbarMetrics.horizontalPadding)
         .font(.system(size: 16, weight: .medium))
-        .frame(width: width, height: IPadTopToolbarMetrics.buttonSize + 4)
+        .frame(height: IPadTopToolbarMetrics.buttonSize + 4)
         .background {
             IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
                 .clipShape(Capsule())
@@ -2833,7 +2849,7 @@ extension ContentView {
     }
 
     /// The collapsed top toolbar: Settings, both sidebars, and expand, in a
-    /// Liquid Glass capsule inside the tab row.
+    /// Liquid Glass capsule in the row above the tabs.
     func iPadInlineToolbarCapsule(height: CGFloat) -> some View {
         HStack(spacing: 0) {
             Group {
@@ -2842,12 +2858,12 @@ extension ContentView {
                 toggleProjectSidebarControl
                 iPadTopToolbarCollapseToggle
             }
-            .font(.system(size: 15, weight: .medium))
-            .frame(width: IPadInlineToolbarMetrics.buttonWidth, height: height)
+            .font(.system(size: 16, weight: .medium))
+            .frame(width: IPadTopToolbarMetrics.buttonSize, height: height)
             .contentShape(Rectangle())
         }
-        .padding(.horizontal, IPadInlineToolbarMetrics.horizontalPadding)
-        .frame(width: IPadInlineToolbarMetrics.capsuleWidth, height: height)
+        .padding(.horizontal, IPadTopToolbarMetrics.horizontalPadding)
+        .frame(height: height + 4)
         .background {
             IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
                 .clipShape(Capsule())

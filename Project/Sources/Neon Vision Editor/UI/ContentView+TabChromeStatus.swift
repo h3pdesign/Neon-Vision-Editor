@@ -90,15 +90,14 @@ extension ContentView {
 #endif
     }
 
-    /// Settings, both sidebars and Expand stay at the trailing end of the
-    /// tab row whether the top toolbar is collapsed or expanded.
+    /// The iPad top toolbar always has its own row above the tabs, so no
+    /// toolbar buttons sit inside the tab row any more.
     var showsIPadInlineToolbar: Bool {
-        usesIPadTopToolbar && isIPadToolbarLayout
+        false
     }
 
-    /// Expanded, the standard toolbar items get their own row above the tabs.
     var showsIOSTopToolbarRow: Bool {
-        !usesIOSBottomToolbar && !(showsIPadInlineToolbar && isIPadTopToolbarCollapsed)
+        !usesIOSBottomToolbar
     }
 
     var usesIOSBottomToolbar: Bool {
@@ -117,9 +116,17 @@ extension ContentView {
 #if os(iOS)
         if usesIPadTopToolbar && isIPadToolbarLayout {
             // Shares the title-bar line with the window controls.
-            iPadTopToolbarExpandedRow(availableWidth: liveContainerWidth)
+            Group {
+                if isIPadTopToolbarCollapsed {
+                    iPadInlineToolbarCapsule(height: IPadTopToolbarMetrics.buttonSize)
+                } else {
+                    iPadTopToolbarExpandedRow(availableWidth: liveContainerWidth)
+                }
+            }
                 .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.horizontal, 8)
+                // Clear of the window controls on the leading edge, and
+                // symmetric so the toolbar stays centred.
+                .padding(.horizontal, 88)
                 .padding(.top, 2)
                 .padding(.bottom, 4)
         } else if isIPadToolbarLayout {

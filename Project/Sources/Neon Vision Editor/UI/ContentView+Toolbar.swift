@@ -2783,40 +2783,45 @@ extension ContentView {
     }
 
     private var iPadTopToolbarExpandedContent: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: IPadTopToolbarMetrics.spacing) {
             toolbarPresetMenuControl
-                .frame(width: 40, height: 40)
+                .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.buttonSize)
             languagePickerControl
-                .frame(minWidth: 40, minHeight: 40)
+                .frame(width: IPadTopToolbarMetrics.languageWidth, height: IPadTopToolbarMetrics.buttonSize)
             ForEach(iPadTopToolbarScrollingActions, id: \.self) { action in
                 iPadToolbarActionControl(action)
-                    .frame(width: 40, height: 40)
+                    .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.buttonSize)
                     .contentShape(Rectangle())
             }
             if !iPadTopToolbarOverflowActions.isEmpty {
                 iPadOverflowMenuControl(actions: iPadTopToolbarOverflowActions)
-                    .frame(width: 40, height: 40)
+                    .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.buttonSize)
             }
         }
-        .padding(.horizontal, 6)
-        .fixedSize(horizontal: true, vertical: false)
+        .padding(.horizontal, IPadTopToolbarMetrics.horizontalPadding)
+    }
+
+    /// Width of the expanded toolbar's content, computed from its item count
+    /// so the capsule never depends on SwiftUI's ideal-size negotiation (a
+    /// scroll view's ideal width is zero, which hid every item before).
+    private var iPadTopToolbarContentWidth: CGFloat {
+        IPadTopToolbarMetrics.contentWidth(
+            actionCount: iPadTopToolbarScrollingActions.count,
+            hasOverflow: !iPadTopToolbarOverflowActions.isEmpty
+        )
     }
 
     /// The expanded top toolbar: the standard actions in one Liquid Glass
     /// capsule that sizes to its content and scrolls only when the window is
     /// too narrow. Settings, both sidebars and Collapse stay in the tab row.
     func iPadTopToolbarExpandedRow(availableWidth: CGFloat) -> some View {
-        HStack(spacing: 2) {
-            ViewThatFits(in: .horizontal) {
-                iPadTopToolbarExpandedContent
-                ScrollView(.horizontal, showsIndicators: false) {
-                    iPadTopToolbarExpandedContent
-                }
-            }
+        let width = min(iPadTopToolbarContentWidth, max(120, availableWidth - 40))
+        return ScrollView(.horizontal, showsIndicators: false) {
+            iPadTopToolbarExpandedContent
         }
-        .font(.system(size: 15, weight: .medium))
-        .frame(maxWidth: max(0, availableWidth - 200))
-        .fixedSize(horizontal: true, vertical: false)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .font(.system(size: 16, weight: .medium))
+        .frame(width: width, height: IPadTopToolbarMetrics.buttonSize + 4)
         .background {
             IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
                 .clipShape(Capsule())

@@ -27,6 +27,19 @@ enum IPadToolbarPlacement: String, CaseIterable {
 }
 
 /// Sizes of the collapsed iPad toolbar that sits in the tab row.
+enum IPadTopToolbarMetrics {
+    static let buttonSize: CGFloat = 44
+    static let languageWidth: CGFloat = 96
+    static let spacing: CGFloat = 2
+    static let horizontalPadding: CGFloat = 8
+
+    static func contentWidth(actionCount: Int, hasOverflow: Bool) -> CGFloat {
+        let buttons = CGFloat(actionCount + 1 + (hasOverflow ? 1 : 0))
+        let items = buttons + 1
+        return buttons * buttonSize + languageWidth + max(0, items - 1) * spacing + horizontalPadding * 2
+    }
+}
+
 enum IPadInlineToolbarMetrics {
     static let buttonWidth: CGFloat = 38
     static let buttonCount: CGFloat = 4
@@ -1034,7 +1047,7 @@ extension ContentView {
         guard usesCollapsibleIPadTabBar else {
             return min(max(mobileTabBarHeight, 42), 60)
         }
-        // The tab row matches the toolbar row: 40 pt controls plus padding.
+        // The tab row keeps the height confirmed on TestFlight 1232.
         return min(max(mobileTabBarHeight + 2, 44), 56)
     }
 

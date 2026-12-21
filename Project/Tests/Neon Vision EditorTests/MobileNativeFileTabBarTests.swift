@@ -217,6 +217,26 @@ final class MobileNativeFileTabBarTests: XCTestCase {
         XCTAssertLessThanOrEqual(frame.maxY, 28)
     }
 
+    func testMacStyleTabsShareTheRowEquallyAndDivideUnselectedNeighbours() throws {
+        let ids = (0..<4).map { _ in UUID() }
+        let view = MobileNativeFileTabBarView(frame: CGRect(x: 0, y: 0, width: 1_024, height: 36))
+        view.apply(tabs: ids.map { snapshot(id: $0, title: "file.md") }, selectedTabID: ids[1])
+        view.layoutIfNeeded()
+
+        let widths = try ids.map { try XCTUnwrap(view.tabFrameForTesting($0)).width }
+        XCTAssertEqual(Set(widths).count, 1)
+        XCTAssertEqual(widths[0] * 4, view.scrollViewFrameForTesting.width, accuracy: 4)
+        XCTAssertEqual(view.showsTrailingDividerForTesting(ids[0]), false)
+        XCTAssertEqual(view.showsTrailingDividerForTesting(ids[1]), false)
+        XCTAssertEqual(view.showsTrailingDividerForTesting(ids[2]), true)
+        XCTAssertEqual(view.showsTrailingDividerForTesting(ids[3]), false)
+    }
+
+    func testEqualTabWidthFallsBackToTheMinimumWhenTabsOverflow() {
+        XCTAssertEqual(MobileTabStripMetrics.equalTabWidth(viewportWidth: 400, tabCount: 2, minimumWidth: 128), 200)
+        XCTAssertEqual(MobileTabStripMetrics.equalTabWidth(viewportWidth: 400, tabCount: 8, minimumWidth: 128), 128)
+    }
+
     func testOnlyTheShortHardwareKeyboardBarIsIgnored() {
         XCTAssertTrue(IPadKeyboardShortcutBarPolicy.isShortcutBarOnly(keyboardHeight: 55))
         XCTAssertFalse(IPadKeyboardShortcutBarPolicy.isShortcutBarOnly(keyboardHeight: 0))

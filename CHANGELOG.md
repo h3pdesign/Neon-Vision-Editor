@@ -6,6 +6,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Fixed
+
+- On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
+
+### Maintenance
+
+- Development version 2.5.5 (build 1231): restored tab windows keep their saved size.
+
 ### Highlights
 
 - Settings > Shortcuts on the Mac covers 13 more menu commands (among them New Window, Toggle Comment, Delete Line, Add Next Match and Toggle Side by Side Editor), and a Record button sets a shortcut by pressing it.

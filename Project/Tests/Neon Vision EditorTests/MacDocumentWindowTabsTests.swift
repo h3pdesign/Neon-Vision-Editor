@@ -395,6 +395,41 @@ final class MacDocumentWindowTabsTests: XCTestCase {
 
     /// Each native tab's window owns one document, so Side by Side and Compare
     /// Open Tabs must find the other documents through the tab group.
+    /// #1328: restored tabs can be selected before the primary window's saved
+    /// frame is applied. The visible group must still get that frame.
+    func testSavedFrameRestoresTheSelectedTabOfTheGroup() {
+        let primary = window("Primary")
+        let restored = window("Restored tab")
+        defer { restored.close(); primary.close() }
+        primary.tabbingMode = .preferred
+        restored.tabbingMode = .preferred
+        primary.makeKeyAndOrderFront(nil)
+        primary.addTabbedWindow(restored, ordered: .above)
+        primary.tabGroup?.selectedWindow = restored
+        let saved = NSRect(x: 80, y: 80, width: 1500, height: 760)
+        MacDocumentTabPolicy.restoreFrame(saved, of: primary)
+        XCTAssertEqual(restored.frame, saved, "The selected tab is the window the user sees")
+        XCTAssertEqual(primary.frame, saved)
+        primary.tabGroup?.selectedWindow = primary
+        XCTAssertEqual(primary.frame, saved)
+    }
+
+    /// #1328: a resize while another tab is selected must be saved for the
+    /// primary window, or the next launch restores the previous size.
+    func testFrameChangesOfAnyTabInTheGroupBelongToTheWindow() {
+        let primary = window("Primary")
+        let tab = window("Tab")
+        let unrelated = window("Unrelated")
+        defer { tab.close(); primary.close(); unrelated.close() }
+        primary.tabbingMode = .preferred
+        tab.tabbingMode = .preferred
+        primary.makeKeyAndOrderFront(nil)
+        primary.addTabbedWindow(tab, ordered: .above)
+        XCTAssertTrue(MacDocumentTabPolicy.sharesFrame(primary, with: primary))
+        XCTAssertTrue(MacDocumentTabPolicy.sharesFrame(tab, with: primary))
+        XCTAssertFalse(MacDocumentTabPolicy.sharesFrame(unrelated, with: primary))
+    }
+
     func testSideBySideFindsOtherDocumentsOnlyInTheSameTabGroup() throws {
         let store = immediateStore()
         let first = MacDocumentTabPolicy.makeWindowModel()

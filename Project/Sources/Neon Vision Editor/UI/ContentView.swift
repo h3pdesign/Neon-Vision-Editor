@@ -2131,7 +2131,8 @@ struct ContentView: View {
         let originalAlphaValue = window.alphaValue
         window.alphaValue = 0
         DispatchQueue.main.async {
-            window.setFrame(savedFrame, display: false, animate: false)
+            // Session restoration may already have selected another tab.
+            MacDocumentTabPolicy.restoreFrame(savedFrame, of: window)
             window.alphaValue = originalAlphaValue
         }
     }
@@ -2159,7 +2160,11 @@ struct ContentView: View {
 
     private func persistWindowFrame(for notification: Notification) {
         guard let window = notification.object as? NSWindow,
-              window.windowNumber == hostWindowNumber else { return }
+              let hostWindowNumber,
+              let host = NSApp.window(withWindowNumber: hostWindowNumber),
+              MacDocumentTabPolicy.sharesFrame(window, with: host) else { return }
+        // A resize while another tab is selected changes only that tab's
+        // frame. Saving it here keeps the next launch at the size the user set.
         persistWindowFrame(window)
     }
 

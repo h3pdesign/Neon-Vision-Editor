@@ -2495,3 +2495,10 @@
 "iPad Toolbar Position" = "Position de la barre d’outils sur iPad";
 "Top" = "En haut";
 "Bottom" = "En bas";
+
+/* Shortcut recorder */
+"Record" = "Enregistrer";
+"Press Keys…" = "Appuyez sur les touches…";
+"Press the new shortcut, or Escape to cancel." = "Appuyez sur le nouveau raccourci ou sur Échap pour annuler.";
+"Record a new shortcut" = "Enregistrer un nouveau raccourci";
+"Open Folder" = "Ouvrir le dossier";

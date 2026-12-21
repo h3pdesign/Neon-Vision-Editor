@@ -6,6 +6,10 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Highlights
+
+- Settings > Shortcuts on the Mac covers 13 more menu commands (among them New Window, Toggle Comment, Delete Line, Add Next Match and Toggle Side by Side Editor), and a Record button sets a shortcut by pressing it.
+
 ## [v2.5.4] - 2026-12-19
 
 ### Why Upgrade

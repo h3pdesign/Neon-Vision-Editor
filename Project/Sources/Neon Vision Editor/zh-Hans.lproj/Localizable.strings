@@ -2495,3 +2495,10 @@
 "iPad Toolbar Position" = "iPad 工具栏位置";
 "Top" = "顶部";
 "Bottom" = "底部";
+
+/* Shortcut recorder */
+"Record" = "录制";
+"Press Keys…" = "按下按键…";
+"Press the new shortcut, or Escape to cancel." = "按下新的快捷键，或按 Esc 键取消。";
+"Record a new shortcut" = "录制新的快捷键";
+"Open Folder" = "打开文件夹";

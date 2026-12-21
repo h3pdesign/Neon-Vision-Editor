@@ -2495,3 +2495,10 @@
 "iPad Toolbar Position" = "iPadのツールバーの位置";
 "Top" = "上";
 "Bottom" = "下";
+
+/* Shortcut recorder */
+"Record" = "記録";
+"Press Keys…" = "キーを押してください…";
+"Press the new shortcut, or Escape to cancel." = "新しいショートカットを押すか、Esc キーでキャンセルします。";
+"Record a new shortcut" = "新しいショートカットを記録";
+"Open Folder" = "フォルダを開く";

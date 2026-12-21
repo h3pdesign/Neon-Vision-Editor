@@ -28,8 +28,48 @@ enum EditorShortcutAction: String, CaseIterable, Identifiable {
     case toggleProjectSidebar
     case joinLines
     case formatJSON
+    // Mac menu commands. Append new cases only: raw values are stored keys.
+    case newWindow
+    case openFolder
+    case reopenClosedTab
+    case closeWindow
+    case findNext
+    case addNextMatch
+    case toggleComment
+    case deleteLine
+    case togglePreview
+    case toggleSplitEditor
+    case toggleMinimap
+    case openAIChat
+    case suggestCode
 
     var id: String { rawValue }
+
+    /// Commands that exist only in the Mac menu bar.
+    static let macOnlyCases: Set<EditorShortcutAction> = [
+        .newWindow,
+        .openFolder,
+        .reopenClosedTab,
+        .closeWindow,
+        .findNext,
+        .addNextMatch,
+        .toggleComment,
+        .deleteLine,
+        .togglePreview,
+        .toggleSplitEditor,
+        .toggleMinimap,
+        .openAIChat,
+        .suggestCode
+    ]
+
+    /// The commands this platform can bind; Settings lists these.
+    static var configurableCases: [EditorShortcutAction] {
+        #if os(macOS)
+        allCases
+        #else
+        allCases.filter { !macOnlyCases.contains($0) }
+        #endif
+    }
 
     var title: String {
         switch self {
@@ -49,6 +89,19 @@ enum EditorShortcutAction: String, CaseIterable, Identifiable {
         case .toggleProjectSidebar: return "Toggle Project Sidebar"
         case .joinLines: return "Join Lines"
         case .formatJSON: return "Format JSON"
+        case .newWindow: return "New Window"
+        case .openFolder: return "Open Folder"
+        case .reopenClosedTab: return "Reopen Closed Tab"
+        case .closeWindow: return "Close Window"
+        case .findNext: return "Find Next"
+        case .addNextMatch: return "Add Next Match"
+        case .toggleComment: return "Toggle Comment"
+        case .deleteLine: return "Delete Line"
+        case .togglePreview: return "Toggle Document Preview"
+        case .toggleSplitEditor: return "Toggle Side by Side Editor"
+        case .toggleMinimap: return "Toggle Code Minimap"
+        case .openAIChat: return "Open AI Chat"
+        case .suggestCode: return "Suggest Code"
         }
     }
 
@@ -70,6 +123,19 @@ enum EditorShortcutAction: String, CaseIterable, Identifiable {
         case .toggleProjectSidebar: return .init(key: "p", modifiers: [.command, .alternate])
         case .joinLines: return .init(key: "j", modifiers: [.command])
         case .formatJSON: return .init(key: "j", modifiers: [.command, .alternate])
+        case .newWindow: return .init(key: "n", modifiers: [.command])
+        case .openFolder: return .init(key: "o", modifiers: [.command, .shift])
+        case .reopenClosedTab: return .init(key: "t", modifiers: [.command, .shift])
+        case .closeWindow: return .init(key: "w", modifiers: [.command, .shift])
+        case .findNext: return .init(key: "g", modifiers: [.command])
+        case .addNextMatch: return .init(key: "d", modifiers: [.command])
+        case .toggleComment: return .init(key: "/", modifiers: [.command])
+        case .deleteLine: return .init(key: "k", modifiers: [.command, .shift])
+        case .togglePreview: return .init(key: "p", modifiers: [.command, .shift])
+        case .toggleSplitEditor: return .init(key: "\\", modifiers: [.command, .alternate])
+        case .toggleMinimap: return .init(key: "m", modifiers: [.command, .alternate])
+        case .openAIChat: return .init(key: "a", modifiers: [.command, .alternate])
+        case .suggestCode: return .init(key: "g", modifiers: [.command, .shift])
         }
     }
 }
@@ -157,6 +223,8 @@ enum ShortcutPreferences {
         .init(key: "?", modifiers: [.command]),
         .init(key: ",", modifiers: [.command])
     ]
+
+    static let punctuationKeys: Set<String> = ["/", "\\", ";", ",", ".", "[", "]", "'", "-", "=", "`"]
 
     static func storageKey(for action: EditorShortcutAction) -> String {
         keyPrefix + action.rawValue
@@ -248,6 +316,8 @@ enum ShortcutPreferences {
             if let scalar, CharacterSet.alphanumerics.contains(scalar) {
                 return String(token.lowercased())
             }
+            // Punctuation keys such as cmd+/ or cmd+alt+\.
+            if Self.punctuationKeys.contains(token) { return token }
         }
 
         switch token {

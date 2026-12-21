@@ -7128,7 +7128,7 @@ struct NeonSettingsView: View {
     @ViewBuilder
     private var shortcutSettingsContent: some View {
         VStack(alignment: .leading, spacing: UI.space8) {
-            ForEach(EditorShortcutAction.allCases) { action in
+            ForEach(EditorShortcutAction.configurableCases) { action in
                 HStack(alignment: .center, spacing: UI.space10) {
                     Text(action.title)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -7140,6 +7140,11 @@ struct NeonSettingsView: View {
 #endif
                         .font(.system(.body, design: .monospaced))
                         .frame(width: 190, alignment: .trailing)
+#if os(macOS)
+                    ShortcutRecorderButton { raw in
+                        shortcutDraftBinding(for: action).wrappedValue = raw
+                    }
+#endif
                 }
             }
             Text("Format: cmd+<key>, optional shift/alt/ctrl. Example: cmd+shift+f")
@@ -7190,12 +7195,15 @@ struct NeonSettingsView: View {
 
     private var shortcutConflictMessage: String {
         var collisionMap: [EditorShortcutDescriptor: [String]] = [:]
-        for action in EditorShortcutAction.allCases {
+        for action in EditorShortcutAction.configurableCases {
             let raw = shortcutDrafts[action] ?? ShortcutPreferences.rawShortcut(for: action)
             guard let descriptor = ShortcutPreferences.parseShortcut(raw) else { continue }
+#if !os(macOS)
+            // Reserved for the iPad's own commands; the Mac menu owns these.
             if ShortcutPreferences.reservedMobileCommandShortcuts.contains(descriptor) {
                 return String(format: NSLocalizedString("Conflict: %@ uses a reserved app shortcut.", comment: "Keyboard shortcut conflict"), action.title)
             }
+#endif
             collisionMap[descriptor, default: []].append(action.title)
         }
         let collisions = collisionMap.values.filter { $0.count > 1 }
@@ -7204,9 +7212,9 @@ struct NeonSettingsView: View {
     }
 
     private func loadShortcutDraftsIfNeeded() {
-        if shortcutDrafts.count == EditorShortcutAction.allCases.count { return }
+        if shortcutDrafts.count == EditorShortcutAction.configurableCases.count { return }
         var drafts: [EditorShortcutAction: String] = [:]
-        for action in EditorShortcutAction.allCases {
+        for action in EditorShortcutAction.configurableCases {
             drafts[action] = ShortcutPreferences.rawShortcut(for: action)
         }
         shortcutDrafts = drafts
@@ -7215,7 +7223,7 @@ struct NeonSettingsView: View {
     private func resetShortcutDraftsToDefaults() {
         ShortcutPreferences.resetAllToDefaults()
         var drafts: [EditorShortcutAction: String] = [:]
-        for action in EditorShortcutAction.allCases {
+        for action in EditorShortcutAction.configurableCases {
             drafts[action] = action.defaultShortcut.normalizedStorageValue
         }
         shortcutDrafts = drafts

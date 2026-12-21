@@ -2497,6 +2497,12 @@
 "Top" = "Øverst";
 "Bottom" = "Nederst";
 
+/* Shortcut recorder */
+"Record" = "Optag";
+"Press Keys…" = "Tryk på taster …";
+"Press the new shortcut, or Escape to cancel." = "Tryk på den nye genvej, eller Escape for at annullere.";
+"Record a new shortcut" = "Optag en ny genvej";
+"Open Folder" = "Åbn mappe";
 /* Path bar */
 "Show Path Bar" = "Vis stilinje";
 "Symbols" = "Symboler";

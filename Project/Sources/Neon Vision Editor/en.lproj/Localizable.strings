@@ -2497,6 +2497,12 @@
 "Top" = "Top";
 "Bottom" = "Bottom";
 
+/* Shortcut recorder */
+"Record" = "Record";
+"Press Keys…" = "Press Keys…";
+"Press the new shortcut, or Escape to cancel." = "Press the new shortcut, or Escape to cancel.";
+"Record a new shortcut" = "Record a new shortcut";
+"Open Folder" = "Open Folder";
 /* Path bar */
 "Show Path Bar" = "Show Path Bar";
 "Symbols" = "Symbols";

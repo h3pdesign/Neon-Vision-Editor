@@ -8,6 +8,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Highlights
 
+- Settings > Shortcuts on the Mac covers 13 more menu commands (among them New Window, Toggle Comment, Delete Line, Add Next Match and Toggle Side by Side Editor), and a Record button sets a shortcut by pressing it.
 - A path bar above the Mac editor shows the project folders, the file and the symbol at the caret. Click a folder to open its files, or the symbol to jump to another one. View > Show Path Bar turns it off.
 - The Mac keeps a copy of a file each time you save it. Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab.
 - The Mac Services menu can open selected text from any app in a new Neon Vision Editor tab, and open selected files and folders from Finder.

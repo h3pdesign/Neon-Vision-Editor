@@ -2497,6 +2497,12 @@
 "Top" = "Oben";
 "Bottom" = "Unten";
 
+/* Shortcut recorder */
+"Record" = "Aufnehmen";
+"Press Keys…" = "Tasten drücken …";
+"Press the new shortcut, or Escape to cancel." = "Drücke den neuen Kurzbefehl oder Escape zum Abbrechen.";
+"Record a new shortcut" = "Neuen Kurzbefehl aufnehmen";
+"Open Folder" = "Ordner öffnen";
 /* Path bar */
 "Show Path Bar" = "Pfadleiste einblenden";
 "Symbols" = "Symbole";

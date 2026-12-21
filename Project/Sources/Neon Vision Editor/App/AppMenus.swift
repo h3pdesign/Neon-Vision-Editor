@@ -133,7 +133,7 @@ struct NeonVisionMacAppCommands: Commands {
             Button("New Window") {
                 openNewWindow()
             }
-            .keyboardShortcut("n", modifiers: .command)
+            .modifier(dynamicShortcut(.newWindow))
 
             Button("Focus Mode") {
                 post(.toggleFocusModeRequested)
@@ -164,7 +164,7 @@ struct NeonVisionMacAppCommands: Commands {
             Button("Open Folder…") {
                 post(.openProjectFolderRequested)
             }
-            .keyboardShortcut("o", modifiers: [.command, .shift])
+            .modifier(dynamicShortcut(.openFolder))
         }
 
         CommandMenu("Open Recent") {
@@ -272,13 +272,13 @@ struct NeonVisionMacAppCommands: Commands {
                 guard let url = ClosedTabHistory.shared.takeMostRecent() else { return }
                 openFileURLs([url])
             }
-            .keyboardShortcut("t", modifiers: [.command, .shift])
+            .modifier(dynamicShortcut(.reopenClosedTab))
             .disabled(!ClosedTabHistory.shared.canReopen)
             #if os(macOS)
             Button("Close Window") {
                 NSApp.keyWindow?.performClose(nil)
             }
-            .keyboardShortcut("w", modifiers: [.command, .shift])
+            .modifier(dynamicShortcut(.closeWindow))
             .disabled(!hasActiveEditorWindow())
             #endif
         }
@@ -313,7 +313,7 @@ struct NeonVisionMacAppCommands: Commands {
             Button("Open AI Chat") {
                 post(.showAIChatRequested)
             }
-            .keyboardShortcut("a", modifiers: [.command, .option])
+            .modifier(dynamicShortcut(.openAIChat))
 
             Divider()
 
@@ -364,19 +364,19 @@ struct NeonVisionMacAppCommands: Commands {
             Button("Toggle Document Preview") {
                 post(.togglePreviewRequested)
             }
-            .keyboardShortcut("p", modifiers: [.command, .shift])
+            .modifier(dynamicShortcut(.togglePreview))
             .disabled(!hasSelectedTab)
 
             Button("Toggle Side by Side Editor") {
                 post(.toggleSplitEditorRequested)
             }
-            .keyboardShortcut("\\", modifiers: [.command, .option])
+            .modifier(dynamicShortcut(.toggleSplitEditor))
             .disabled(!hasSelectedTab)
 
             Button("Toggle Code Minimap") {
                 post(.toggleCodeMinimapRequested)
             }
-            .keyboardShortcut("m", modifiers: [.command, .option])
+            .modifier(dynamicShortcut(.toggleMinimap))
 
             Button("Brain Dump Mode") {
                 post(.toggleBrainDumpModeRequested)
@@ -410,7 +410,7 @@ struct NeonVisionMacAppCommands: Commands {
             Button("Find Next") {
                 post(.findNextRequested)
             }
-            .keyboardShortcut("g", modifiers: .command)
+            .modifier(dynamicShortcut(.findNext))
 
             Button("Find in Files…") {
                 post(.showFindInFilesRequested)
@@ -463,7 +463,7 @@ struct NeonVisionMacAppCommands: Commands {
             Button("Suggest Code") {
                 suggestCode()
             }
-            .keyboardShortcut("g", modifiers: [.command, .shift])
+            .modifier(dynamicShortcut(.suggestCode))
             .disabled(!hasSelectedTab)
 
             Divider()
@@ -911,7 +911,7 @@ struct MacEditorMenuItems: View {
         Button("Add Next Match") {
             send(.addNextMatchRequested)
         }
-        .keyboardShortcut("d", modifiers: .command)
+        .modifier(dynamicShortcut(.addNextMatch))
         .disabled(!hasSelectedTab)
 
         Button("Expand Selection") {
@@ -970,7 +970,7 @@ struct MacEditorMenuItems: View {
         Button("Toggle Comment") {
             send(.transformSelectedLinesRequested, object: EditorLineTransform.toggleComment.rawValue)
         }
-        .keyboardShortcut("/", modifiers: [.command])
+        .modifier(dynamicShortcut(.toggleComment))
         .disabled(!hasSavableSelectedTab)
 
         Button("Duplicate Line") {
@@ -982,7 +982,7 @@ struct MacEditorMenuItems: View {
         Button("Delete Line") {
             send(.transformSelectedLinesRequested, object: EditorLineTransform.delete.rawValue)
         }
-        .keyboardShortcut("k", modifiers: [.command, .shift])
+        .modifier(dynamicShortcut(.deleteLine))
         .disabled(!hasSavableSelectedTab)
 
         Menu("Transform") {

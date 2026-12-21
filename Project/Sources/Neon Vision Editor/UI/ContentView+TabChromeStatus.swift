@@ -29,6 +29,9 @@ enum IPadToolbarPlacement: String, CaseIterable {
 /// Sizes of the collapsed iPad toolbar that sits in the tab row.
 enum IPadTopToolbarMetrics {
     static let buttonSize: CGFloat = 44
+    /// Row height of the top toolbar; lower than the button width so the
+    /// glass capsule stays slim while icons get bigger.
+    static let rowHeight: CGFloat = 36
     static let languageWidth: CGFloat = 96
     static let spacing: CGFloat = 2
     static let horizontalPadding: CGFloat = 8
@@ -71,24 +74,47 @@ extension ContentView {
 #endif
     }
 
-    var usesIPadBottomToolbar: Bool {
+    /// An iPad, or an unfolded iPhone Duo (a phone in the regular layout),
+    /// gets the iPad chrome. A folded Duo keeps the iPhone look.
+    var usesIPadChrome: Bool {
 #if os(iOS)
-        (UIDevice.current.userInterfaceIdiom == .pad &&
-            IPadToolbarPlacement(rawValue: iPadToolbarPlacementRaw) == .bottom) ||
+        UIDevice.current.userInterfaceIdiom == .pad ||
             (UIDevice.current.userInterfaceIdiom == .phone && usesRegularIOSLayout)
 #else
         false
 #endif
     }
 
-    /// iPad shows its toolbar at the top unless Settings moves it to the bottom.
-    var usesIPadTopToolbar: Bool {
+    var usesIPadBottomToolbar: Bool {
 #if os(iOS)
-        UIDevice.current.userInterfaceIdiom == .pad && !usesIPadBottomToolbar
+        usesIPadChrome && IPadToolbarPlacement(rawValue: iPadToolbarPlacementRaw) == .bottom
 #else
         false
 #endif
     }
+
+    /// iPad chrome shows its toolbar at the top unless Settings moves it to the bottom.
+    var usesIPadTopToolbar: Bool {
+#if os(iOS)
+        usesIPadChrome && !usesIPadBottomToolbar
+#else
+        false
+#endif
+    }
+
+#if os(iOS)
+    /// The top toolbar on iPad starts with the Standard preset, the same set
+    /// of items the Mac shows. Applied once, so a later choice is kept.
+    func applyIPadTopToolbarDefaultsOnce() {
+        let key = "IPadTopToolbarStandardPresetApplied"
+        guard usesIPadChrome,
+              !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        toolbarUseCustomFiveIOS = false
+        toolbarPresetIOSRaw = ToolbarPreset.standard.rawValue
+        isIPadTopToolbarCollapsed = true
+    }
+#endif
 
     /// The iPad top toolbar always has its own row above the tabs, so no
     /// toolbar buttons sit inside the tab row any more.
@@ -118,15 +144,15 @@ extension ContentView {
             // Shares the title-bar line with the window controls.
             Group {
                 if isIPadTopToolbarCollapsed {
-                    iPadInlineToolbarCapsule(height: IPadTopToolbarMetrics.buttonSize)
+                    iPadInlineToolbarCapsule(height: IPadTopToolbarMetrics.rowHeight)
                 } else {
                     iPadTopToolbarExpandedRow(availableWidth: liveContainerWidth)
                 }
             }
-                .frame(maxWidth: .infinity, alignment: .center)
-                // Clear of the window controls on the leading edge, and
-                // symmetric so the toolbar stays centred.
-                .padding(.horizontal, 88)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                // Right-aligned, clear of the window controls on the left.
+                .padding(.leading, 88)
+                .padding(.trailing, 8)
                 .padding(.top, 2)
                 .padding(.bottom, 4)
         } else if isIPadToolbarLayout {
@@ -1047,7 +1073,7 @@ extension ContentView {
 #if os(iOS)
     /// iPad collapses its tab bar to a slim strip; iPhone keeps a fixed bar.
     var usesCollapsibleIPadTabBar: Bool {
-        UIDevice.current.userInterfaceIdiom == .pad
+        usesIPadChrome
     }
 
     private var iOSTabBarHeight: CGFloat {

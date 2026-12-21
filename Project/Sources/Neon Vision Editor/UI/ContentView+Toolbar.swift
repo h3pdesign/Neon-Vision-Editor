@@ -2785,17 +2785,17 @@ extension ContentView {
     private var iPadTopToolbarExpandedContent: some View {
         HStack(spacing: IPadTopToolbarMetrics.spacing) {
             toolbarPresetMenuControl
-                .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.buttonSize)
+                .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.rowHeight)
             languagePickerControl
-                .frame(width: IPadTopToolbarMetrics.languageWidth, height: IPadTopToolbarMetrics.buttonSize)
+                .frame(width: IPadTopToolbarMetrics.languageWidth, height: IPadTopToolbarMetrics.rowHeight)
             ForEach(iPadTopToolbarScrollingActions, id: \.self) { action in
                 iPadToolbarActionControl(action)
-                    .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.buttonSize)
+                    .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.rowHeight)
                     .contentShape(Rectangle())
             }
             if !iPadTopToolbarOverflowActions.isEmpty {
                 iPadOverflowMenuControl(actions: iPadTopToolbarOverflowActions)
-                    .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.buttonSize)
+                    .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.rowHeight)
             }
         }
         .padding(.horizontal, IPadTopToolbarMetrics.horizontalPadding)
@@ -2832,12 +2832,12 @@ extension ContentView {
                 toggleProjectSidebarControl
                 iPadTopToolbarCollapseToggle
             }
-            .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.buttonSize)
+            .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.rowHeight)
             .contentShape(Rectangle())
         }
         .padding(.trailing, IPadTopToolbarMetrics.horizontalPadding)
-        .font(.system(size: 16, weight: .medium))
-        .frame(height: IPadTopToolbarMetrics.buttonSize + 4)
+        .font(.system(size: 19, weight: .regular))
+        .frame(height: IPadTopToolbarMetrics.rowHeight + 2)
         .background {
             IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
                 .clipShape(Capsule())
@@ -2858,12 +2858,12 @@ extension ContentView {
                 toggleProjectSidebarControl
                 iPadTopToolbarCollapseToggle
             }
-            .font(.system(size: 16, weight: .medium))
+            .font(.system(size: 19, weight: .regular))
             .frame(width: IPadTopToolbarMetrics.buttonSize, height: height)
             .contentShape(Rectangle())
         }
         .padding(.horizontal, IPadTopToolbarMetrics.horizontalPadding)
-        .frame(height: height + 4)
+        .frame(height: height + 2)
         .background {
             IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
                 .clipShape(Capsule())

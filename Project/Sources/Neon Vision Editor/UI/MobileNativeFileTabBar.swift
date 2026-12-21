@@ -62,8 +62,8 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
     private let tabsView = UIView()
     /// The recessed strip behind the tabs, like the macOS window tab bar.
     private let trackView = UIView()
-    /// iPhone (and iPhone Duo) only: the tab strip sits on a Liquid Glass
-    /// capsule, matching the glass bottom toolbar.
+    /// The tab strip sits on a Liquid Glass capsule on iPhone, iPhone Duo
+    /// and iPad, so it picks up the editor theme behind it.
     private lazy var glassTrackView: UIVisualEffectView? = {
         guard #available(iOS 26.0, *) else { return nil }
         let glass = UIGlassEffect()
@@ -76,7 +76,7 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
     }()
 
     private var usesGlassTrack: Bool {
-        traitCollection.userInterfaceIdiom == .phone && glassTrackView != nil
+        glassTrackView != nil
     }
     private let trailingTransitionView = UIView()
     private let trailingTransitionGradient = CAGradientLayer()
@@ -129,7 +129,7 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
                 : UIColor(white: 0, alpha: 0.055)
         }
         addSubview(trackView)
-        if traitCollection.userInterfaceIdiom == .phone, let glassTrackView {
+        if let glassTrackView {
             insertSubview(glassTrackView, belowSubview: trackView)
         }
         addSubview(scrollView)
@@ -245,6 +245,7 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
             glassTrackView.frame = trackView.frame
             glassTrackView.layer.cornerRadius = trackView.frame.height / 2
             glassTrackView.layer.cornerCurve = .continuous
+            glassTrackView.isHidden = false
             trackView.isHidden = true
         } else {
             glassTrackView?.isHidden = true
@@ -749,8 +750,8 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
     /// The current tab is raised above the strip, like the selected macOS tab.
     private static let selectedFill = UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(white: 1, alpha: 0.16)
-            : UIColor.white
+            ? UIColor(white: 1, alpha: 0.13)
+            : UIColor(white: 1, alpha: 0.85)
     }
 
     private func updateAppearance() {

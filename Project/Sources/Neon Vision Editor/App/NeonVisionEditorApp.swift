@@ -376,32 +376,6 @@ private struct DetachedWindowContentView: View {
     }
 }
 
-/// Native AppKit windows retain the same SwiftUI document content, toolbar,
-/// providers and scene actions without opening another SwiftUI WindowGroup.
-@MainActor
-struct NativeDocumentWindowContent: View {
-    let windowID: UUID
-    let supportPurchaseManager: SupportPurchaseManager
-    let appUpdateManager: AppUpdateManager
-    let showGrokError: Binding<Bool>
-    let grokErrorMessage: Binding<String>
-    let openWindow: OpenWindowAction
-    let openSettings: OpenSettingsAction
-    @AppStorage("SettingsAppearance") private var appearance = "system"
-    @AppStorage("SettingsAppLanguageCode") private var languageCode = "system"
-
-    var body: some View {
-        DetachedWindowContentView(windowID: windowID, isSafeMode: false,
-            supportPurchaseManager: supportPurchaseManager, appUpdateManager: appUpdateManager,
-            showGrokError: showGrokError, grokErrorMessage: grokErrorMessage)
-            .environment(\.nativeEditorWindowActions, NativeEditorWindowActions(openWindow: openWindow, openSettings: openSettings))
-            .environment(\.locale, languageCode == "system" ? .autoupdatingCurrent : Locale(identifier: languageCode))
-            .preferredColorScheme(ReleaseRuntimePolicy.preferredColorScheme(for: appearance))
-            .tint(.blue)
-            .onChange(of: languageCode) { _, code in RuntimeLanguageOverride.apply(languageCode: code) }
-    }
-}
-
 struct NativeEditorWindowActions {
     let openWindow: OpenWindowAction
     let openSettings: OpenSettingsAction

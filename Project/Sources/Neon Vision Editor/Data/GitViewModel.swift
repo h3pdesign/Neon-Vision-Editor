@@ -139,29 +139,6 @@ final class GitViewModel {
         performOperation { try await $0.push() }
     }
 
-    func selectHistoryEntry(_ entry: GitHistoryEntry) {
-        detailTask?.cancel()
-        let generation = projectGeneration
-        guard let git = gitService else { return }
-        detailTask = Task { [weak self] in
-            guard let self else { return }
-            isLoadingCommitDetail = true
-            isPreparingCommitDiff = true
-            defer { isLoadingCommitDetail = false }
-            defer { isPreparingCommitDiff = false }
-            do {
-                let detail = try await git.commitDetail(hash: entry.hash)
-                guard !Task.isCancelled, generation == self.projectGeneration, self.gitService === git else { return }
-                selectedCommitDetail = detail
-                statusMessage = nil
-            } catch {
-                if !Task.isCancelled, generation == self.projectGeneration, self.gitService === git {
-                    statusMessage = error.localizedDescription
-                }
-            }
-        }
-    }
-
     func prepareCommitDiff(for entry: GitHistoryEntry) async -> GitCommitDiff? {
         guard let git = gitService else { return nil }
         isLoadingCommitDetail = true

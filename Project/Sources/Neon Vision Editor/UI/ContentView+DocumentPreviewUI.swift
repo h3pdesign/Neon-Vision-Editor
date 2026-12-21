@@ -115,15 +115,6 @@ private struct ImagePreviewDocumentView: View {
     }
 }
 
-private struct PDFPreviewDocumentView: View {
-    let url: URL
-
-    var body: some View {
-        NativePDFView(url: url)
-            .accessibilityLabel("PDF document")
-    }
-}
-
 #if os(macOS)
 private func platformImage(data: Data) -> Image? {
     guard let image = NSImage(data: data) else { return nil }

@@ -7,10 +7,6 @@ extension ContentView {
         return SharedImportStore.items(limit: 5)
     }
 
-    var shareImportsAutoOpenEnabled: Bool {
-        UserDefaults.standard.object(forKey: "SettingsShareImportsAutoOpen") as? Bool ?? true
-    }
-
     var sharedImportDestinationMessage: String {
         let count = pendingSharedImportURLs.count
         if count == 1, let name = pendingSharedImportURLs.first?.lastPathComponent {
@@ -249,14 +245,6 @@ extension ContentView {
         .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 6)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Shared imports")
-    }
-
-    func openSharedImportURLs(_ urls: [URL]) {
-        SharedImportStore.remember(urls)
-        guard shareImportsAutoOpenEnabled else { return }
-        for url in urls {
-            _ = viewModel.openFile(url: url)
-        }
     }
 
     func promptForSharedImportDestination(_ urls: [URL]) {

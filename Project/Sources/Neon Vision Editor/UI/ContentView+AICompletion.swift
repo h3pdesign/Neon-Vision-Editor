@@ -15,123 +15,6 @@ extension ContentView {
         set { selectedModelRaw = newValue.rawValue }
     }
 
-    func promptForGrokTokenIfNeeded() -> Bool {
-        if !grokAPIToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
-#if os(macOS)
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Grok API Token Required", comment: "AI token prompt title")
-        alert.informativeText = NSLocalizedString("Enter your Grok API token to enable suggestions. You can obtain this from your Grok account.", comment: "AI token prompt detail")
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: NSLocalizedString("Save", comment: "AI token prompt"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "AI token prompt"))
-        let input = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-        input.placeholderString = "sk-..."
-        alert.accessoryView = input
-        let response = alert.runModal()
-        if response == .alertFirstButtonReturn {
-            let token = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if token.isEmpty { return false }
-            grokAPIToken = token
-            SecureTokenStore.setToken(token, for: .grok)
-            return true
-        }
-#endif
-        return false
-    }
-
-    func promptForOpenAITokenIfNeeded() -> Bool {
-        if !openAIAPIToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
-#if os(macOS)
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("OpenAI API Token Required", comment: "AI token prompt title")
-        alert.informativeText = NSLocalizedString("Enter your OpenAI API token to enable suggestions.", comment: "AI token prompt detail")
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: NSLocalizedString("Save", comment: "AI token prompt"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "AI token prompt"))
-        let input = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-        input.placeholderString = "sk-..."
-        alert.accessoryView = input
-        let response = alert.runModal()
-        if response == .alertFirstButtonReturn {
-            let token = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if token.isEmpty { return false }
-            openAIAPIToken = token
-            SecureTokenStore.setToken(token, for: .openAI)
-            return true
-        }
-#endif
-        return false
-    }
-
-    func promptForGeminiTokenIfNeeded() -> Bool {
-        if !geminiAPIToken.isEmpty { return true }
-#if os(macOS)
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Gemini API Key Required", comment: "AI token prompt title")
-        alert.informativeText = NSLocalizedString("Enter your Gemini API key to enable suggestions.", comment: "AI token prompt detail")
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: NSLocalizedString("Save", comment: "AI token prompt"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "AI token prompt"))
-        let input = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-        input.placeholderString = "AIza..."
-        alert.accessoryView = input
-        let response = alert.runModal()
-        if response == .alertFirstButtonReturn {
-            let token = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if token.isEmpty { return false }
-            geminiAPIToken = token
-            SecureTokenStore.setToken(token, for: .gemini)
-            return true
-        }
-#endif
-        return false
-    }
-
-    func promptForAnthropicTokenIfNeeded() -> Bool {
-        if !anthropicAPIToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
-#if os(macOS)
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Anthropic API Token Required", comment: "AI token prompt title")
-        alert.informativeText = NSLocalizedString("Enter your Anthropic API token to enable suggestions.", comment: "AI token prompt detail")
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: NSLocalizedString("Save", comment: "AI token prompt"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "AI token prompt"))
-        let input = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-        input.placeholderString = "sk-ant-..."
-        alert.accessoryView = input
-        let response = alert.runModal()
-        if response == .alertFirstButtonReturn {
-            let token = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if token.isEmpty { return false }
-            anthropicAPIToken = token
-            SecureTokenStore.setToken(token, for: .anthropic)
-            return true
-        }
-#endif
-        return false
-    }
-
-    func promptForOpenCodeGoTokenIfNeeded() -> Bool {
-        if !openCodeGoAPIToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
-        #if os(macOS)
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("OpenCode Go API Token Required", comment: "AI token prompt title")
-        alert.informativeText = NSLocalizedString("Enter your OpenCode Go API token to enable suggestions.", comment: "AI token prompt detail")
-        alert.addButton(withTitle: NSLocalizedString("Save", comment: "AI token prompt"))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "AI token prompt"))
-        let input = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
-        input.placeholderString = "sk-..."
-        alert.accessoryView = input
-        if alert.runModal() == .alertFirstButtonReturn {
-            let token = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            openCodeGoAPIToken = token
-            SecureTokenStore.setToken(token, for: .openCodeGo)
-            return !token.isEmpty
-        }
-        #endif
-        return false
-    }
-
     #if os(macOS)
     // MARK: - Inline Completion Flow
 
@@ -419,13 +302,6 @@ extension ContentView {
         return aggregated
     }
 
-    func appleModelCompletion(prefix: String, language: String) async -> String {
-        let client = AppleIntelligenceAIClient()
-        let candidate = await completionFromClient(client, prompt: completionPrompt(prefix: prefix, language: language))
-        await MainActor.run { lastProviderUsed = "Apple" }
-        return candidate
-    }
-
     func generateModelCompletion(prefix: String, language: String) async -> String {
         let prompt = completionPrompt(prefix: prefix, language: language)
         let resolvedGrokToken = grokAPIToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? SecureTokenStore.token(for: .grok) : grokAPIToken
@@ -502,10 +378,6 @@ extension ContentView {
     }
 
     // MARK: - Completion Sanitizing and Logging
-
-    func sanitizeCompletion(_ raw: String) -> String {
-        CompletionHeuristics.sanitizeModelSuggestion(raw, currentTokenPrefix: "", nextDocumentText: "")
-    }
 
     func debugLog(_ message: String) {
         if message.contains("[Completion]") || message.contains("AI ") || message.contains("[AI]") {

@@ -1,0 +1,4 @@
+"New tab in ${applicationName}" = "${applicationName} で新規タブ";
+"Paste into a new ${applicationName} tab" = "新しい ${applicationName} タブにペースト";
+"Open files in ${applicationName}" = "${applicationName} でファイルを開く";
+"Format JSON with ${applicationName}" = "${applicationName} で JSON を整形";

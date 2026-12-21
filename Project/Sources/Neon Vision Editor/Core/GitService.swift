@@ -408,11 +408,6 @@ actor GitService {
             }
     }
 
-    private func commitChangeStat(hash: String) -> (insertions: Int, deletions: Int) {
-        let output = (try? runGit(["show", "--no-ext-diff", "--shortstat", "--format=", hash])) ?? ""
-        return parseShortStat(output)
-    }
-
     private func parseShortStat(_ output: String) -> (insertions: Int, deletions: Int) {
         let tokens = output
             .replacingOccurrences(of: ",", with: "")

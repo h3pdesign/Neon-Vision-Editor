@@ -97,3 +97,38 @@ final class ShortcutPreferencesTests: XCTestCase {
         )
     }
 }
+
+@MainActor
+final class MacMenuShortcutPreferencesTests: XCTestCase {
+    func testMacMenuDefaultsMatchTheFormerFixedShortcuts() {
+        XCTAssertEqual(EditorShortcutAction.toggleComment.defaultShortcut.normalizedStorageValue, "cmd+/")
+        XCTAssertEqual(EditorShortcutAction.toggleSplitEditor.defaultShortcut.normalizedStorageValue, "cmd+alt+\\")
+        XCTAssertEqual(EditorShortcutAction.deleteLine.defaultShortcut.normalizedStorageValue, "cmd+shift+k")
+        XCTAssertEqual(EditorShortcutAction.newWindow.defaultShortcut.normalizedStorageValue, "cmd+n")
+    }
+
+    func testPunctuationKeysParse() {
+        XCTAssertEqual(ShortcutPreferences.parseShortcut("cmd+/")?.key, "/")
+        XCTAssertEqual(ShortcutPreferences.parseShortcut("cmd+alt+\\")?.key, "\\")
+        XCTAssertEqual(ShortcutPreferences.parseShortcut("cmd+shift+]")?.key, "]")
+        XCTAssertNil(ShortcutPreferences.parseShortcut("cmd+§"))
+    }
+
+    func testDefaultsDoNotCollideOnThisPlatform() {
+        var seen: [EditorShortcutDescriptor: EditorShortcutAction] = [:]
+        for action in EditorShortcutAction.configurableCases {
+            if let other = seen[action.defaultShortcut] {
+                XCTFail("\(action) and \(other) share \(action.defaultShortcut.normalizedStorageValue)")
+            }
+            seen[action.defaultShortcut] = action
+        }
+    }
+
+    func testMacOnlyCommandsStayOffOtherPlatforms() {
+        #if os(macOS)
+        XCTAssertEqual(EditorShortcutAction.configurableCases.count, EditorShortcutAction.allCases.count)
+        #else
+        XCTAssertTrue(EditorShortcutAction.configurableCases.allSatisfy { !EditorShortcutAction.macOnlyCases.contains($0) })
+        #endif
+    }
+}

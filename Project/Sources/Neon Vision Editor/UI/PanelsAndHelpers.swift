@@ -48,16 +48,6 @@ enum NeonUIStyle {
     static let accentBlueSoft = Color(red: 0.44, green: 0.72, blue: 0.99)
     static let accentBlueStrong = Color(red: 0.05, green: 0.44, blue: 0.98)
 
-    static func surfaceFill(for scheme: ColorScheme) -> LinearGradient {
-        let top = scheme == .dark
-            ? Color(red: 0.09, green: 0.14, blue: 0.23).opacity(0.82)
-            : Color(red: 0.94, green: 0.97, blue: 1.00).opacity(0.94)
-        let bottom = scheme == .dark
-            ? Color(red: 0.06, green: 0.10, blue: 0.18).opacity(0.88)
-            : Color(red: 0.88, green: 0.94, blue: 1.00).opacity(0.96)
-        return LinearGradient(colors: [top, bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-
     static func surfaceStroke(for scheme: ColorScheme) -> Color {
         scheme == .dark
             ? accentBlueSoft.opacity(0.34)
@@ -1741,6 +1731,33 @@ struct DocumentSymbolItem: Identifiable, Hashable {
 }
 
 enum DocumentSymbolNavigator {
+    private static let swiftModifiers: Set<String> = [
+        "public", "private", "fileprivate", "internal", "open", "package", "static", "final",
+        "override", "mutating", "nonmutating", "nonisolated", "convenience", "required", "lazy", "indirect"
+    ]
+
+    /// `@MainActor private static func load()` becomes `func load()`.
+    static func droppingSwiftModifiers(_ line: String) -> Substring {
+        var rest = Substring(line)
+        while true {
+            if rest.hasPrefix("@") {
+                guard let space = rest.firstIndex(of: " ") else { return rest }
+                rest = rest[rest.index(after: space)...].drop { $0 == " " }
+                continue
+            }
+            let word = rest.prefix { $0.isLetter }
+            let afterWord = rest.dropFirst(word.count)
+            if swiftModifiers.contains(String(word)), afterWord.first == " " || afterWord.first == "(" {
+                // `private(set)` carries its own parentheses.
+                var next = afterWord
+                if next.first == "(", let close = next.firstIndex(of: ")") { next = next[next.index(after: close)...] }
+                rest = next.drop { $0 == " " }
+                continue
+            }
+            return rest
+        }
+    }
+
     static func symbols(content: String, language: String) -> [DocumentSymbolItem] {
         guard !content.isEmpty else {
             return [DocumentSymbolItem(id: "empty", title: "No content available", line: nil)]
@@ -1757,7 +1774,11 @@ enum DocumentSymbolNavigator {
         case "swift":
             symbols = lines.enumerated().compactMap { index, line in
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
-                if trimmed.hasPrefix("func ") || trimmed.hasPrefix("struct ") || trimmed.hasPrefix("class ") || trimmed.hasPrefix("enum ") {
+                // Declarations often start with modifiers: `private static func`.
+                let declaration = Self.droppingSwiftModifiers(trimmed)
+                if declaration.hasPrefix("func ") || declaration.hasPrefix("struct ") || declaration.hasPrefix("class ")
+                    || declaration.hasPrefix("enum ") || declaration.hasPrefix("extension ")
+                    || declaration.hasPrefix("protocol ") || declaration.hasPrefix("actor ") || declaration.hasPrefix("init(") {
                     return DocumentSymbolItem(id: "swift-\(index)", title: "\(trimmed) (Line \(index + 1))", line: index + 1)
                 }
                 return nil
@@ -2307,13 +2328,6 @@ struct FindInFilesPanel: View {
             rendered += remainingText
         }
         return Text(rendered)
-    }
-
-    private func abbreviatedPath(for fileURL: URL) -> String {
-        let components = fileURL.standardizedFileURL.pathComponents
-        guard components.count > 4 else { return fileURL.deletingLastPathComponent().path }
-        let suffix = components.dropLast().suffix(4).joined(separator: "/")
-        return "…/\(suffix)"
     }
 
     private func groupHeaderSubtitle(for fileURL: URL) -> String {
@@ -2875,15 +2889,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.5.4",
-            subtitle: "Release highlights for v2.5.4.",
+            title: "What’s New in v2.6.0",
+            subtitle: "Release highlights for v2.6.0.",
             bullets: [
-                "Theme Colors: Changing one color of a custom theme keeps its background and text colors.",
-                "Steady Editing: Double-click selects the whole word on the Mac, and the text stays in place while you type and delete.",
-                "Long Lines: Files with one very long line open on iPhone and iPad without crashing the app.",
-                "Color Intensity: Theme settings have a Color Intensity option: Dimmed is the familiar look, Vibrant shows colors at full strength.",
-                "Spell Checking: The Mac editor has the Apple spell checker in Edit > Spelling and Grammar.",
-                "Installed Fonts: The system font picker on iPhone and iPad can offer fonts that you installed with other apps."
+                "Mac-style Tabs: Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.",
+                "File History: The Mac keeps earlier versions of each file you save, so you can compare or restore them.",
+                "Path Bar: A path bar above the Mac editor shows the project folders, the file and the symbol at the caret.",
+                "Services Menu: The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder.",
+                "Shortcuts Actions: Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab.",
+                "More Shortcuts: Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -3705,6 +3719,7 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
+            "Mac-style Tabs", "File History", "Path Bar", "Services Menu", "Shortcuts Actions", "More Shortcuts",
             "Theme Colors", "Steady Editing", "Long Lines",
             "Color Intensity", "Spell Checking", "Installed Fonts",
             "Faster Launch", "Responsive Editor", "Fewer Redraws",
@@ -4715,6 +4730,7 @@ extension Notification.Name {
     static let showGoToSymbolRequested = Notification.Name("showGoToSymbolRequested")
     static let showLanguageSearchRequested = Notification.Name("showLanguageSearchRequested")
     static let compareCurrentTabAgainstDiskRequested = Notification.Name("compareCurrentTabAgainstDiskRequested")
+    static let showFileHistoryRequested = Notification.Name("showFileHistoryRequested")
     static let compareOpenTabsRequested = Notification.Name("compareOpenTabsRequested")
     static let toggleSplitEditorRequested = Notification.Name("toggleSplitEditorRequested")
     static let showWelcomeTourRequested = Notification.Name("showWelcomeTourRequested")
@@ -4796,6 +4812,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.6.0", version: "2.6.0", date: "2026-12-22", highlights: [
+            "Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.",
+            "The Mac keeps earlier versions of each file you save, so you can compare or restore them.",
+            "A path bar above the Mac editor shows the project folders, the file and the symbol at the caret."
+        ]),
         Release(id: "2.5.4", version: "2.5.4", date: "2026-12-19", highlights: [
             "Changing one color of a custom theme keeps its background and text colors.",
             "Double-click selects the whole word on the Mac, and the text stays in place while you type and delete.",

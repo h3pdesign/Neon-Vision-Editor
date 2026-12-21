@@ -35,6 +35,23 @@ enum MacDocumentTabPolicy {
         if window.titlebarSeparatorStyle != .none { window.titlebarSeparatorStyle = .none }
     }
 
+    /// Native tabs show one frame, but AppKit resizes only the selected tab and
+    /// gives another tab that frame when it is selected. A frame change of any tab
+    /// in `window`'s group is therefore a change of `window`'s frame (#1328).
+    static func sharesFrame(_ candidate: NSWindow, with window: NSWindow) -> Bool {
+        candidate === window || window.tabGroup?.windows.contains(where: { $0 === candidate }) == true
+    }
+
+    /// Restores a saved frame for `window` and the tab group it may have joined.
+    /// Restored tabs can be selected before the saved frame is applied; setting
+    /// the frame of a background tab alone leaves the visible group at its launch
+    /// size, so the toolbar collapses into its overflow menu (#1328).
+    static func restoreFrame(_ frame: NSRect, of window: NSWindow) {
+        let selected = window.tabGroup?.selectedWindow ?? window
+        if selected.frame != frame { selected.setFrame(frame, display: false, animate: false) }
+        if selected !== window, window.frame != frame { window.setFrame(frame, display: false, animate: false) }
+    }
+
     static func applyDocumentMetadata(title: String, url: URL?, edited: Bool, to window: NSWindow) {
         // Native setters notify the tab group and can synchronize WindowServer
         // transactions even when the metadata is unchanged.
@@ -210,16 +227,6 @@ final class MacDocumentWindowTabs {
 
     func registerSurfaceDeactivation(for model: EditorViewModel, action: @escaping () -> Void) {
         surfaceDeactivationActions[ObjectIdentifier(model)] = action
-    }
-
-    func deactivateSurface(for model: EditorViewModel) {
-        surfaceDeactivationActions[ObjectIdentifier(model)]?()
-    }
-
-    func refreshWindowMetadata(for model: EditorViewModel) {
-        guard let window = entries[ObjectIdentifier(model)]?.window else { return }
-        MacDocumentTabPolicy.applyDocumentMetadata(title: MacDocumentTabPolicy.windowTitle(for: model),
-            url: model.selectedTab?.fileURL, edited: model.tabs.contains(where: \.isDirty), to: window)
     }
 
     private func observeWindowMetadata(for model: EditorViewModel, window: NSWindow) {

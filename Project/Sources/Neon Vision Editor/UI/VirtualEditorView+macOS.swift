@@ -2671,16 +2671,6 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         }
     }
 
-    private func cachedLine(_ attributed: NSAttributedString, for line: Int) -> CTLine {
-        if let cached = layoutCache[line] { return cached }
-        let created = CTLineCreateWithAttributedString(attributed)
-        layoutCache[line] = created
-        if layoutCache.count > 700 {
-            layoutCache.removeAll(keepingCapacity: true)
-        }
-        return created
-    }
-
     struct VisualRow {
         let logicalLine: Int
         let localStart: Int

@@ -145,42 +145,6 @@ enum PlainTextMarkdownRenderer {
         )
     }
 
-    static func removingMarkdownSyntax(from markdown: String) -> String {
-        markdown.components(separatedBy: "\n").map { line in
-            if line.hasPrefix("# ") { return String(line.dropFirst(2)) }
-            if line.hasPrefix("- ") || line.hasPrefix("* ") || line.hasPrefix("> ") { return String(line.dropFirst(2)) }
-            if line.hasPrefix("    ") { return String(line.dropFirst(4)) }
-            if line.hasPrefix("**"), line.hasSuffix("**"), line.count >= 4 {
-                return String(line.dropFirst(2).dropLast(2))
-            }
-            if line.hasPrefix("*"), line.hasSuffix("*"), line.count >= 2 {
-                return String(line.dropFirst().dropLast())
-            }
-            if line.range(of: #"^\|(?:\s*:?-{3,}:?\s*\|)+$"#, options: .regularExpression) != nil {
-                return nil
-            }
-            if line.hasPrefix("| "), line.hasSuffix(" |") {
-                return String(line.dropFirst(2).dropLast(2))
-            }
-            if let match = line.range(of: #"^\[(.*)\]\(((?:https?|mailto):[^\s)]+)\)$"#, options: .regularExpression) {
-                let value = String(line[match])
-                if let closeBracket = value.range(of: "](") {
-                    let label = value.dropFirst().prefix(upTo: closeBracket.lowerBound)
-                    let url = value[closeBracket.upperBound...].dropLast()
-                    return "\(label) | \(url)"
-                }
-            }
-            if let range = line.range(of: "^[0-9]+\\.\\s", options: .regularExpression) {
-                return String(line[range.upperBound...])
-            }
-            return line.replacingOccurrences(
-                of: #"<((?:https?|mailto):[^\s<>]+)>"#,
-                with: "$1",
-                options: .regularExpression
-            )
-        }.compactMap { $0 }.joined(separator: "\n")
-    }
-
     static func styles(fromProviderCodes response: String, expectedCount: Int) -> [LineStyle]? {
         let trimmed = response
             .replacingOccurrences(of: "```json", with: "")

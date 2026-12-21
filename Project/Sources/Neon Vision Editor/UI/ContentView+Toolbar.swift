@@ -2729,6 +2729,151 @@ extension ContentView {
     }
 
 #if os(iOS)
+    /// Expands or collapses the top iPad toolbar.
+    private var iPadTopToolbarCollapseToggle: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.22)) {
+                isIPadTopToolbarCollapsed.toggle()
+            }
+        } label: {
+            Image(systemName: isIPadTopToolbarCollapsed ? "chevron.down" : "chevron.up")
+                .font(.system(size: 13, weight: .semibold))
+        }
+        .accessibilityLabel(isIPadTopToolbarCollapsed ? "Show Toolbar" : "Collapse Toolbar")
+        .accessibilityHint(isIPadTopToolbarCollapsed
+            ? "Shows all editor toolbar actions"
+            : "Collapses the toolbar to Settings and the sidebar buttons")
+    }
+
+    /// Actions of the expanded top toolbar. Settings and both sidebars sit in
+    /// the fixed trailing group, so they are left out here.
+    private var iPadTopToolbarScrollingActions: [IPadToolbarAction] {
+        let trailing: Set<IPadToolbarAction> = [.settings, .toggleSidebar, .toggleProjectSidebar]
+        let preset = effectiveIOSToolbarPreset
+        guard preset != .custom else {
+            return visibleIPadToolbarActions.filter { !trailing.contains($0) }
+        }
+        // Expanded, the iPad shows the same standard items as the Mac toolbar
+        // for the chosen preset, minus what has no iPad counterpart.
+        var actions: [IPadToolbarAction] = []
+        for id in preset.macOSIDs {
+            let mapped: [IPadToolbarAction]
+            switch id {
+            case "compare": mapped = [.compareDisk, .compareTabs]
+            default: mapped = IPadToolbarAction(rawValue: id).map { [$0] } ?? []
+            }
+            for action in mapped where !trailing.contains(action) && !actions.contains(action) {
+                guard MobileToolbarPresentationPolicy.isContextualActionAvailable(
+                    actionID: action.rawValue,
+                    supportsMinimap: supportsCodeMinimap(language: currentLanguage),
+                    showsMarkdownPreview: showMarkdownPreviewPane,
+                    isMarkdownDocument: isMarkdownPreviewDocument
+                ) else { continue }
+                actions.append(action)
+            }
+        }
+        return actions
+    }
+
+    /// Everything else the iPad offers stays one tap away in More.
+    private var iPadTopToolbarOverflowActions: [IPadToolbarAction] {
+        let shown = Set(iPadTopToolbarScrollingActions)
+        let trailing: Set<IPadToolbarAction> = [.settings, .toggleSidebar, .toggleProjectSidebar]
+        return enabledIPadActionPriority.filter { !shown.contains($0) && !trailing.contains($0) }
+    }
+
+    private var iPadTopToolbarExpandedContent: some View {
+        HStack(spacing: IPadTopToolbarMetrics.spacing) {
+            toolbarPresetMenuControl
+                .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.rowHeight)
+            languagePickerControl
+                .frame(width: IPadTopToolbarMetrics.languageWidth, height: IPadTopToolbarMetrics.rowHeight)
+            ForEach(iPadTopToolbarScrollingActions, id: \.self) { action in
+                iPadToolbarActionControl(action)
+                    .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.rowHeight)
+                    .contentShape(Rectangle())
+            }
+            if !iPadTopToolbarOverflowActions.isEmpty {
+                iPadOverflowMenuControl(actions: iPadTopToolbarOverflowActions)
+                    .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.rowHeight)
+            }
+        }
+        .padding(.horizontal, IPadTopToolbarMetrics.horizontalPadding)
+    }
+
+    /// Width of the expanded toolbar's content, computed from its item count
+    /// so the capsule never depends on SwiftUI's ideal-size negotiation (a
+    /// scroll view's ideal width is zero, which hid every item before).
+    private var iPadTopToolbarContentWidth: CGFloat {
+        IPadTopToolbarMetrics.contentWidth(
+            actionCount: iPadTopToolbarScrollingActions.count,
+            hasOverflow: !iPadTopToolbarOverflowActions.isEmpty
+        )
+    }
+
+    /// The expanded top toolbar: the standard actions in one Liquid Glass
+    /// capsule that sizes to its content and scrolls only when the window is
+    /// too narrow. Settings, both sidebars and Collapse stay in the tab row.
+    func iPadTopToolbarExpandedRow(availableWidth: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            // A scroll view fills what it is offered, so capping it at the
+            // content width shows every item when there is room and scrolls
+            // only on a narrow window.
+            ScrollView(.horizontal, showsIndicators: false) {
+                iPadTopToolbarExpandedContent
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .frame(maxWidth: iPadTopToolbarContentWidth)
+            Divider()
+                .frame(height: 24)
+            Group {
+                settingsControl
+                toggleSidebarControl
+                toggleProjectSidebarControl
+                iPadTopToolbarCollapseToggle
+            }
+            .frame(width: IPadTopToolbarMetrics.buttonSize, height: IPadTopToolbarMetrics.rowHeight)
+            .contentShape(Rectangle())
+        }
+        .padding(.trailing, IPadTopToolbarMetrics.horizontalPadding)
+        .font(.system(size: 19, weight: .regular))
+        .frame(height: IPadTopToolbarMetrics.rowHeight + 2)
+        .background {
+            IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
+                .clipShape(Capsule())
+        }
+        .tint(iOSToolbarTintColor)
+        .foregroundStyle(iOSToolbarTintColor)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Editor toolbar")
+    }
+
+    /// The collapsed top toolbar: Settings, both sidebars, and expand, in a
+    /// Liquid Glass capsule in the row above the tabs.
+    func iPadInlineToolbarCapsule(height: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            Group {
+                settingsControl
+                toggleSidebarControl
+                toggleProjectSidebarControl
+                iPadTopToolbarCollapseToggle
+            }
+            .font(.system(size: 19, weight: .regular))
+            .frame(width: IPadTopToolbarMetrics.buttonSize, height: height)
+            .contentShape(Rectangle())
+        }
+        .padding(.horizontal, IPadTopToolbarMetrics.horizontalPadding)
+        .frame(height: height + 2)
+        .background {
+            IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
+                .clipShape(Capsule())
+        }
+        .tint(iOSToolbarTintColor)
+        .foregroundStyle(iOSToolbarTintColor)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Editor toolbar")
+    }
+
     private var iPadBottomToolbarContentWidth: CGFloat {
         let itemWidth = toolbarButtonLabelsIOS ? MobileToolbarPresentationPolicy.labeledItemWidth : 44
         let scrollingCount = visibleIPadToolbarActions.count + 2 // Preset and language.

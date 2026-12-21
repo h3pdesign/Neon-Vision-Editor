@@ -16,8 +16,14 @@ struct MobileNativeFileTabSnapshot: Equatable, Identifiable {
 struct MobileNativeFileTabBar: UIViewRepresentable {
     let tabs: [MobileNativeFileTabSnapshot]
     let selectedTabID: UUID?
+    var isCollapsed = false
+    /// Room kept free after New Tab for an accessory such as the inline toolbar.
+    var trailingAccessoryWidth: CGFloat = 0
     let transitionColor: UIColor
     let transitionOpacity: CGFloat
+    /// Reports the distance from the last tab's right edge to the bar's
+    /// right edge, so the toolbar above can end at the same place.
+    var onTrailingEdgeInsetChange: ((CGFloat) -> Void)? = nil
     let onSelect: (UUID) -> Void
     let onClose: (UUID) -> Void
     let onMove: (UUID, UUID, Bool) -> Void
@@ -40,7 +46,10 @@ struct MobileNativeFileTabBar: UIViewRepresentable {
         view.onMove = onMove
         view.onAdd = onAdd
         view.onRename = onRename
+        view.onTrailingEdgeInsetChange = onTrailingEdgeInsetChange
         view.setTrailingTransitionColor(transitionColor, opacity: transitionOpacity)
+        view.isCollapsed = isCollapsed
+        view.trailingAccessoryWidth = trailingAccessoryWidth
         view.apply(tabs: tabs, selectedTabID: selectedTabID)
     }
 }
@@ -52,16 +61,53 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
     var onMove: ((UUID, UUID, Bool) -> Void)?
     var onAdd: (() -> Void)?
     var onRename: ((UUID) -> Void)?
+    var onTrailingEdgeInsetChange: ((CGFloat) -> Void)?
+    private var lastReportedTrailingEdgeInset: CGFloat?
 
     private let scrollView = UIScrollView()
     private let tabsView = UIView()
+    /// The recessed strip behind the tabs, like the macOS window tab bar.
+    private let trackView = UIView()
+    /// The tab strip sits on a Liquid Glass capsule on iPhone, iPhone Duo
+    /// and iPad, so it picks up the editor theme behind it.
+    private lazy var glassTrackView: UIVisualEffectView? = {
+        guard #available(iOS 26.0, *) else { return nil }
+        let glass = UIGlassEffect()
+        glass.isInteractive = false
+        let view = UIVisualEffectView(effect: glass)
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        view.clipsToBounds = true
+        return view
+    }()
+
+    private var usesGlassTrack: Bool {
+        glassTrackView != nil
+    }
     private let trailingTransitionView = UIView()
     private let trailingTransitionGradient = CAGradientLayer()
-    private let addButton = UIButton(type: .system)
+    private let addButton = MobileTabBarHitExpandingButton(type: .system)
+    /// The 44 pt touch column the glass New Tab circle sits in.
+    private var addButtonColumnFrame: CGRect = .zero
     private let separator = UIView()
     private var tabViewsByID: [UUID: MobileNativeFileTabItemView] = [:]
     private(set) var orderedTabIDs: [UUID] = []
     private(set) var selectedTabID: UUID?
+    /// The slim iPad strip: smaller tabs, close buttons only on the current tab.
+    var isCollapsed = false {
+        didSet {
+            guard isCollapsed != oldValue else { return }
+            updateAddButtonConfiguration()
+            setNeedsLayout()
+        }
+    }
+
+    var trailingAccessoryWidth: CGFloat = 0 {
+        didSet {
+            guard trailingAccessoryWidth != oldValue else { return }
+            setNeedsLayout()
+        }
+    }
 
     var managedTabViewCount: Int { tabViewsByID.count }
 
@@ -80,6 +126,18 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.delegate = self
         scrollView.addSubview(tabsView)
+        trackView.isUserInteractionEnabled = false
+        trackView.isAccessibilityElement = false
+        trackView.layer.cornerCurve = .continuous
+        trackView.backgroundColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(white: 0, alpha: 0.22)
+                : UIColor(white: 0, alpha: 0.055)
+        }
+        addSubview(trackView)
+        if let glassTrackView {
+            insertSubview(glassTrackView, belowSubview: trackView)
+        }
         addSubview(scrollView)
 
         trailingTransitionView.isUserInteractionEnabled = false
@@ -90,11 +148,7 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
         trailingTransitionView.layer.addSublayer(trailingTransitionGradient)
         addSubview(trailingTransitionView)
 
-        var configuration = UIButton.Configuration.plain()
-        configuration.image = UIImage(systemName: "plus")
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
-        configuration.contentInsets = .zero
-        addButton.configuration = configuration
+        updateAddButtonConfiguration()
         addButton.accessibilityLabel = NSLocalizedString("New Tab", comment: "Add editor tab accessibility label")
         addButton.accessibilityHint = NSLocalizedString("Creates a new untitled tab", comment: "Add editor tab accessibility hint")
         addButton.addTarget(self, action: #selector(addTab), for: .touchUpInside)
@@ -109,6 +163,47 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
         nil
     }
 
+    /// iOS 26 and later draw New Tab as a Liquid Glass circle.
+    private func updateAddButtonConfiguration() {
+        var configuration: UIButton.Configuration
+        if #available(iOS 26.0, *) {
+            configuration = .glass()
+            configuration.cornerStyle = .capsule
+        } else {
+            configuration = .plain()
+        }
+        configuration.image = UIImage(systemName: "plus")
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
+            pointSize: isCollapsed ? 11 : 13,
+            weight: .semibold
+        )
+        configuration.contentInsets = .zero
+        addButton.configuration = configuration
+    }
+
+    /// The leading inset that keeps tabs clear of the iPadOS window controls.
+    private var leadingContentInset: CGFloat {
+        if #available(iOS 26.0, *) {
+            let insets = directionalEdgeInsets(for: .margins(cornerAdaptation: .horizontal))
+            return max(directionalLayoutMargins.leading, insets.leading)
+        }
+        return directionalLayoutMargins.leading
+    }
+
+    private var trailingContentInset: CGFloat {
+        let accessory = max(0, trailingAccessoryWidth)
+        if #available(iOS 26.0, *) {
+            let insets = directionalEdgeInsets(for: .margins(cornerAdaptation: .horizontal))
+            return max(directionalLayoutMargins.trailing, insets.trailing) + accessory
+        }
+        return directionalLayoutMargins.trailing + accessory
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+    }
+
     override func layoutMarginsDidChange() {
         super.layoutMarginsDidChange()
         setNeedsLayout()
@@ -118,19 +213,29 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
         super.layoutSubviews()
         let scale = max(1, traitCollection.displayScale)
         let separatorHeight = 1 / scale
-        let leadingInset = directionalLayoutMargins.leading
+        let leadingInset = leadingContentInset
         let buttonWidth: CGFloat = 44
-        let trailingInset = directionalLayoutMargins.trailing
+        let trailingInset = trailingContentInset
         let transitionWidth: CGFloat = 2
         let buttonX = max(leadingInset, bounds.width - trailingInset - buttonWidth)
+        let contentHeight = max(0, bounds.height - separatorHeight)
+        // A Liquid Glass circle centered in the 44 pt touch column.
+        let buttonDiameter = min(contentHeight - 4, isCollapsed ? 22 : 28)
+        let buttonSide = max(0, buttonDiameter)
 
         separator.frame = CGRect(x: 0, y: bounds.height - separatorHeight, width: bounds.width, height: separatorHeight)
-        addButton.frame = CGRect(x: buttonX, y: 0, width: buttonWidth, height: max(0, bounds.height - separatorHeight))
+        addButtonColumnFrame = CGRect(x: buttonX, y: 0, width: buttonWidth, height: contentHeight)
+        addButton.frame = CGRect(
+            x: buttonX + (buttonWidth - buttonSide) / 2,
+            y: (contentHeight - buttonSide) / 2,
+            width: buttonSide,
+            height: buttonSide
+        )
         scrollView.frame = CGRect(
             x: leadingInset,
             y: 0,
             width: max(0, buttonX - transitionWidth - leadingInset),
-            height: max(0, bounds.height - separatorHeight)
+            height: contentHeight
         )
         trailingTransitionView.frame = CGRect(
             x: scrollView.frame.maxX,
@@ -139,6 +244,25 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
             height: max(0, bounds.height - separatorHeight)
         )
         trailingTransitionGradient.frame = trailingTransitionView.bounds
+        let trackInset = MobileTabStripMetrics.verticalInset(collapsed: isCollapsed, isPhone: traitCollection.userInterfaceIdiom == .phone)
+        trackView.frame = scrollView.frame.insetBy(dx: 0, dy: max(0, trackInset - 2))
+        trackView.layer.cornerRadius = isCollapsed ? 7 : 9
+        // The toolbar above ends where the tab strip (the last tab) ends.
+        let trailingEdgeInset = max(0, (bounds.width - trackView.frame.maxX).rounded())
+        if trailingEdgeInset != lastReportedTrailingEdgeInset, let report = onTrailingEdgeInsetChange {
+            lastReportedTrailingEdgeInset = trailingEdgeInset
+            DispatchQueue.main.async { report(trailingEdgeInset) }
+        }
+        if usesGlassTrack, let glassTrackView {
+            glassTrackView.frame = trackView.frame
+            glassTrackView.layer.cornerRadius = trackView.frame.height / 2
+            glassTrackView.layer.cornerCurve = .continuous
+            glassTrackView.isHidden = false
+            trackView.isHidden = true
+        } else {
+            glassTrackView?.isHidden = true
+            trackView.isHidden = false
+        }
         layoutTabs(viewportWidth: scrollView.bounds.width)
         // Frame changes (rotation, split-view resizing, keyboard chrome) can
         // preserve an old content offset. Re-apply the selected-tab invariant
@@ -191,7 +315,9 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
                 isSelected: snapshot.id == selectedTabID,
                 // Keep tab interaction consistent across iPhone and iPad.
                 // The same drag/drop implementation supports both sizes.
-                allowsReordering: true
+                allowsReordering: true,
+                isCompact: isCollapsed,
+                usesCapsuleShape: usesGlassTrack
             )
         }
 
@@ -213,16 +339,21 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
             return
         }
 
-        let spacing: CGFloat = 5
-        let totalSpacing = spacing * CGFloat(max(0, count - 1))
+        // Like macOS window tabs: every tab gets the same width and together
+        // they fill the row. Past the minimum width the row scrolls.
+        let spacing: CGFloat = 0
         let isPhone = traitCollection.userInterfaceIdiom == .phone
-        let maximumWidth: CGFloat = isPhone ? 240 : 188
-        let minimumWidth: CGFloat = isPhone ? 160 : (traitCollection.horizontalSizeClass == .regular ? 136 : 104)
-        let tabWidths = orderedTabIDs.map { id in
-            guard let tabView = tabViewsByID[id] else { return minimumWidth }
-            return min(maximumWidth, max(minimumWidth, tabView.preferredTabWidth + (isPhone ? 14 : 0)))
-        }
-        let contentWidth = max(viewportWidth, tabWidths.reduce(0, +) + totalSpacing)
+        let minimumWidth = MobileTabStripMetrics.minimumTabWidth(
+            isPhone: isPhone,
+            regularWidth: traitCollection.horizontalSizeClass == .regular
+        )
+        let tabWidth = MobileTabStripMetrics.equalTabWidth(
+            viewportWidth: viewportWidth,
+            tabCount: count,
+            minimumWidth: minimumWidth
+        )
+        let tabWidths = Array(repeating: tabWidth, count: count)
+        let contentWidth = max(viewportWidth, tabWidth * CGFloat(count))
         tabsView.frame = CGRect(x: 0, y: 0, width: contentWidth, height: scrollView.bounds.height)
         scrollView.contentSize = tabsView.bounds.size
         let maximumOffset = max(0, contentWidth - viewportWidth)
@@ -233,9 +364,21 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
             )
         }
         var x: CGFloat = 0
+        let verticalInset = MobileTabStripMetrics.verticalInset(collapsed: isCollapsed, isPhone: isPhone)
+        let minimumTabHeight: CGFloat = isCollapsed ? 20 : (isPhone ? 28 : 26)
+        let selectedIndex = selectedTabID.flatMap { orderedTabIDs.firstIndex(of: $0) }
         for (index, id) in orderedTabIDs.enumerated() {
             let tabWidth = tabWidths[index]
-            tabViewsByID[id]?.frame = CGRect(x: x, y: 5, width: tabWidth, height: max(28, tabsView.bounds.height - 10))
+            // A divider separates two unselected neighbours, as on the Mac.
+            let isLast = index == count - 1
+            tabViewsByID[id]?.showsTrailingDivider = !isLast &&
+                index != selectedIndex && index + 1 != selectedIndex
+            tabViewsByID[id]?.frame = CGRect(
+                x: x,
+                y: verticalInset,
+                width: tabWidth,
+                height: max(minimumTabHeight, tabsView.bounds.height - verticalInset * 2)
+            )
             x += tabWidth + spacing
         }
     }
@@ -300,12 +443,14 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
     }
 
     func tabFrameForTesting(_ id: UUID) -> CGRect? { tabViewsByID[id]?.frame }
+    func showsTrailingDividerForTesting(_ id: UUID) -> Bool? { tabViewsByID[id]?.showsTrailingDividerForTesting }
     func tabFrameInScrollViewForTesting(_ id: UUID) -> CGRect? {
         guard let tabView = tabViewsByID[id] else { return nil }
         return tabView.convert(tabView.bounds, to: scrollView)
     }
 
-    var addButtonFrameForTesting: CGRect { addButton.frame }
+    var addButtonFrameForTesting: CGRect { addButtonColumnFrame }
+    var addButtonGlassFrameForTesting: CGRect { addButton.frame }
     var scrollViewFrameForTesting: CGRect { scrollView.frame }
     var trailingTransitionFrameForTesting: CGRect { trailingTransitionView.frame }
     var trailingTransitionAcceptsTouchesForTesting: Bool { trailingTransitionView.isUserInteractionEnabled }
@@ -318,6 +463,31 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
 
     @objc private func addTab() {
         onAdd?()
+    }
+}
+
+/// Sizes of the Mac-style tab strip.
+enum MobileTabStripMetrics {
+    static func minimumTabWidth(isPhone: Bool, regularWidth: Bool) -> CGFloat {
+        isPhone ? 128 : (regularWidth ? 136 : 120)
+    }
+
+    static func equalTabWidth(viewportWidth: CGFloat, tabCount: Int, minimumWidth: CGFloat) -> CGFloat {
+        guard tabCount > 0 else { return minimumWidth }
+        return max(minimumWidth, floor(viewportWidth / CGFloat(tabCount)))
+    }
+
+    static func verticalInset(collapsed: Bool, isPhone: Bool) -> CGFloat {
+        collapsed ? 3 : (isPhone ? 5 : 4)
+    }
+}
+
+/// Keeps a 44 pt touch target around the smaller glass New Tab circle.
+private final class MobileTabBarHitExpandingButton: UIButton {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        let dx = min(0, (bounds.width - 44) / 2)
+        let dy = min(0, (bounds.height - 44) / 2)
+        return bounds.insetBy(dx: dx, dy: dy).contains(point)
     }
 }
 
@@ -341,31 +511,63 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
     private let dirtyIndicator = UIView()
     private let closeButton = UIButton(type: .system)
     private let selectionIndicator = UIView()
+    private let dividerView = UIView()
+    private var isHovered = false
     private lazy var dragInteraction = UIDragInteraction(delegate: self)
     private lazy var dropInteraction = UIDropInteraction(delegate: self)
     private var snapshot: MobileNativeFileTabSnapshot?
     private var isCurrentSelection = false
+    private var isCompact = false
+    private var usesCapsuleShape = false
     private var insertionBefore: Bool?
+
+    /// A thin line after the tab when neither it nor its neighbour is selected.
+    var showsTrailingDivider = false {
+        didSet {
+            guard showsTrailingDivider != oldValue else { return }
+            dividerView.isHidden = !showsTrailingDivider
+        }
+    }
+
+    /// Like macOS tabs, the close button sits at the leading edge: always on
+    /// the current tab, on hover elsewhere. Unsaved tabs show a dot there.
+    private var showsCloseButton: Bool { isCurrentSelection || isHovered }
+    private var showsDirtyDot: Bool { snapshot?.isDirty == true && !showsCloseButton }
+    private var closeColumnWidth: CGFloat { isCompact ? 22 : 26 }
 
     var preferredTabWidth: CGFloat {
         let titleWidth = titleLabel.intrinsicContentSize.width
         let remoteWidth: CGFloat = snapshot?.isRemote == true ? 49 : 0
         let lockWidth: CGFloat = snapshot?.isReadOnly == true ? 17 : 0
         let dirtyWidth: CGFloat = snapshot?.isDirty == true ? 11 : 0
-        return titleWidth + 50 + remoteWidth + lockWidth + dirtyWidth
+        return titleWidth + closeColumnWidth * 2 + remoteWidth + lockWidth + dirtyWidth
     }
 
     var visualStateForTesting: (selected: Bool, previous: Bool, dirty: Bool) {
         (isCurrentSelection, false, snapshot?.isDirty == true)
     }
 
+    var showsTrailingDividerForTesting: Bool { showsTrailingDivider }
+
     init(tabID: UUID) {
         self.tabID = tabID
         super.init(frame: .zero)
         layer.cornerCurve = .continuous
-        layer.cornerRadius = 8
-        layer.borderWidth = 0.5
+        layer.cornerRadius = 7
+        layer.borderWidth = 0
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOffset = CGSize(width: 0, height: 0.5)
+        layer.shadowRadius = 1.5
         clipsToBounds = false
+        dividerView.backgroundColor = UIColor.separator.withAlphaComponent(0.55)
+        dividerView.isUserInteractionEnabled = false
+        dividerView.isAccessibilityElement = false
+        dividerView.isHidden = true
+        addSubview(dividerView)
+        addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(handleHover(_:))))
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _: UITraitCollection) in
+            self.updateAppearance()
+        }
         isAccessibilityElement = true
         accessibilityTraits = .button
         addTarget(self, action: #selector(selectTab), for: .touchUpInside)
@@ -398,14 +600,15 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
         lockImage.isAccessibilityElement = false
         addSubview(lockImage)
 
-        dirtyIndicator.backgroundColor = .systemOrange
-        dirtyIndicator.layer.cornerRadius = 3
+        dirtyIndicator.backgroundColor = UIColor.label.withAlphaComponent(0.6)
+        dirtyIndicator.layer.cornerRadius = 3.5
         dirtyIndicator.isAccessibilityElement = false
         addSubview(dirtyIndicator)
 
         var closeConfiguration = UIButton.Configuration.plain()
         closeConfiguration.image = UIImage(systemName: "xmark")
-        closeConfiguration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
+        closeConfiguration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 9, weight: .bold)
+        closeConfiguration.baseForegroundColor = .secondaryLabel
         closeConfiguration.contentInsets = .zero
         closeButton.configuration = closeConfiguration
         closeButton.accessibilityHint = NSLocalizedString("Closes this editor tab", comment: "Close editor tab accessibility hint")
@@ -455,40 +658,43 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let closeWidth: CGFloat = 44
-        let sidePadding: CGFloat = 10
+        if usesCapsuleShape {
+            layer.cornerRadius = bounds.height / 2
+        }
+        // Mac layout: close (or the unsaved dot) at the leading edge and the
+        // title centred in the space between two equal side columns.
+        let sideWidth = closeColumnWidth
         let remoteWidth: CGFloat = snapshot?.isRemote == true ? 43 : 0
-        let lockWidth: CGFloat = snapshot?.isReadOnly == true ? 13 : 0
-        let dirtyWidth: CGFloat = snapshot?.isDirty == true ? 6 : 0
-        let remoteGap: CGFloat = remoteWidth > 0 ? 6 : 0
+        let lockWidth: CGFloat = snapshot?.isReadOnly == true ? 11 : 0
+        let remoteGap: CGFloat = remoteWidth > 0 ? 5 : 0
         let lockGap: CGFloat = lockWidth > 0 ? 4 : 0
-        let dirtyGap: CGFloat = dirtyWidth > 0 ? 5 : 0
 
-        closeButton.frame = CGRect(x: bounds.width - closeWidth, y: 0, width: closeWidth, height: bounds.height)
-        let remoteHeight = min(bounds.height, ceil(remoteLabel.intrinsicContentSize.height) + 4)
-        remoteLabel.frame = CGRect(
-            x: sidePadding,
-            y: max(0, (bounds.height - remoteHeight) / 2),
-            width: remoteWidth,
-            height: remoteHeight
-        )
-        let titleX = sidePadding + remoteWidth + remoteGap
-        let reservedWidth = closeWidth + lockWidth + lockGap + dirtyWidth + dirtyGap + 4
+        closeButton.frame = CGRect(x: 2, y: 0, width: sideWidth, height: bounds.height)
+        dirtyIndicator.frame = CGRect(x: 2 + (sideWidth - 7) / 2, y: bounds.midY - 3.5, width: 7, height: 7)
+
+        let available = max(12, bounds.width - sideWidth * 2 - 4)
         let titleHeight = min(bounds.height, ceil(titleLabel.intrinsicContentSize.height) + 2)
-        titleLabel.frame = CGRect(
-            x: titleX,
-            y: max(0, (bounds.height - titleHeight) / 2),
-            width: max(12, bounds.width - titleX - reservedWidth),
-            height: titleHeight
+        let titleWidth = min(
+            ceil(titleLabel.intrinsicContentSize.width),
+            max(12, available - remoteWidth - remoteGap - lockWidth - lockGap)
         )
-        lockImage.frame = CGRect(
-            x: titleLabel.frame.maxX + lockGap,
-            y: max(0, bounds.midY - 6.5),
-            width: lockWidth,
-            height: 13
+        let groupWidth = remoteWidth + remoteGap + titleWidth + lockGap + lockWidth
+        var x = (bounds.width - groupWidth) / 2
+        let remoteHeight = min(bounds.height, ceil(remoteLabel.intrinsicContentSize.height) + 4)
+        remoteLabel.frame = CGRect(x: x, y: max(0, (bounds.height - remoteHeight) / 2), width: remoteWidth, height: remoteHeight)
+        x += remoteWidth + remoteGap
+        titleLabel.frame = CGRect(x: x, y: max(0, (bounds.height - titleHeight) / 2), width: titleWidth, height: titleHeight)
+        x += titleWidth + lockGap
+        lockImage.frame = CGRect(x: x, y: max(0, bounds.midY - 5.5), width: lockWidth, height: 11)
+
+        let scale = max(1, traitCollection.displayScale)
+        dividerView.frame = CGRect(
+            x: bounds.width - 1 / scale,
+            y: bounds.height * 0.25,
+            width: 1 / scale,
+            height: bounds.height * 0.5
         )
-        dirtyIndicator.frame = CGRect(x: lockImage.frame.maxX + dirtyGap, y: bounds.midY - 3, width: dirtyWidth, height: dirtyWidth)
-        selectionIndicator.frame = CGRect(x: 8, y: bounds.height - 2, width: max(0, bounds.width - 16), height: 2)
+        selectionIndicator.frame = .zero
 
         if let insertionBefore {
             selectionIndicator.frame = CGRect(
@@ -500,13 +706,26 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
         }
     }
 
+    @objc private func handleHover(_ recognizer: UIHoverGestureRecognizer) {
+        let hovering = recognizer.state == .began || recognizer.state == .changed
+        guard hovering != isHovered else { return }
+        isHovered = hovering
+        updateAppearance()
+        setNeedsLayout()
+    }
+
     func apply(
         snapshot: MobileNativeFileTabSnapshot,
         isSelected: Bool,
-        allowsReordering: Bool
+        allowsReordering: Bool,
+        isCompact: Bool = false,
+        usesCapsuleShape: Bool = false
     ) {
         self.snapshot = snapshot
         isCurrentSelection = isSelected
+        self.isCompact = isCompact
+        self.usesCapsuleShape = usesCapsuleShape
+        layer.cornerRadius = isCompact ? 5 : 7
         titleLabel.text = snapshot.title
         titleLabel.font = scaledTitleFont(weight: isSelected ? .semibold : .regular)
         // Secondary-label gray is too faint over the light editor surface.
@@ -515,7 +734,6 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
         titleLabel.textColor = isSelected ? .label : UIColor.label.withAlphaComponent(0.72)
         remoteLabel.isHidden = !snapshot.isRemote
         lockImage.isHidden = !snapshot.isReadOnly
-        dirtyIndicator.isHidden = !snapshot.isDirty
         closeButton.accessibilityLabel = String.localizedStringWithFormat(
             NSLocalizedString("Close %@", comment: "Close editor tab accessibility label"), snapshot.title
         )
@@ -532,7 +750,7 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
 
     private func scaledTitleFont(weight: UIFont.Weight) -> UIFont {
         UIFontMetrics(forTextStyle: .caption1).scaledFont(
-            for: .systemFont(ofSize: 12, weight: weight),
+            for: .systemFont(ofSize: isCompact ? 12 : 13, weight: weight),
             maximumPointSize: 18
         )
     }
@@ -541,24 +759,31 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
         didSet { updateAppearance() }
     }
 
+    /// The current tab is raised above the strip, like the selected macOS tab.
+    private static let selectedFill = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(white: 1, alpha: 0.13)
+            : UIColor(white: 1, alpha: 0.85)
+    }
+
     private func updateAppearance() {
         let fillColor: UIColor
         if isCurrentSelection {
-            fillColor = tintColor.withAlphaComponent(0.14)
+            fillColor = Self.selectedFill
         } else if isHighlighted {
-            fillColor = UIColor.label.withAlphaComponent(0.10)
+            fillColor = UIColor.label.withAlphaComponent(0.08)
+        } else if isHovered {
+            fillColor = UIColor.label.withAlphaComponent(0.05)
         } else {
-            // Keep inactive tabs legible against both light and dark toolbar
-            // materials without introducing the heavy gray slab seen in the
-            // system secondary fill on translucent surfaces.
-            fillColor = UIColor.label.withAlphaComponent(0.055)
+            fillColor = .clear
         }
         backgroundColor = fillColor
-        layer.borderColor = isCurrentSelection
-            ? tintColor.withAlphaComponent(0.28).cgColor
-            : UIColor.separator.withAlphaComponent(0.18).cgColor
-        selectionIndicator.isHidden = insertionBefore == nil && !isCurrentSelection
-        selectionIndicator.backgroundColor = insertionBefore == nil ? tintColor : .systemBlue
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        layer.shadowOpacity = isCurrentSelection ? (isDark ? 0.35 : 0.14) : 0
+        closeButton.isHidden = !showsCloseButton
+        dirtyIndicator.isHidden = !showsDirtyDot
+        selectionIndicator.isHidden = insertionBefore == nil
+        selectionIndicator.backgroundColor = .systemBlue
     }
 
     private func updateAccessibilityActions() {

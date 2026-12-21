@@ -71,8 +71,6 @@ nonisolated private struct MarkdownPreviewLocalImageCache {
 
 extension ContentView {
     nonisolated private static let markdownHeadingRegex = try! NSRegularExpression(pattern: "^(#{1,6})\\s+(.+)$")
-    nonisolated private static let markdownUnorderedListRegex = try! NSRegularExpression(pattern: "^[-*+]\\s+(.+)$")
-    nonisolated private static let markdownOrderedListRegex = try! NSRegularExpression(pattern: "^\\d+[\\.)]\\s+(.+)$")
     nonisolated private static let markdownCodeSpanRegex = try! NSRegularExpression(pattern: "`([^`]+)`")
     nonisolated private static let markdownImageRegex = try! NSRegularExpression(pattern: "!\\[([^\\]]*)\\]\\(([^\\)\\s]+)\\)")
     nonisolated private static let markdownLinkRegex = try! NSRegularExpression(pattern: "\\[([^\\]]+)\\]\\(([^\\)\\s]+)\\)")
@@ -1177,14 +1175,6 @@ extension ContentView {
         MarkdownHTMLRenderer.render(markdown, dialect: dialect)
     }
 
-    nonisolated static func markdownCodeFence(from line: String) -> (marker: Character, length: Int, info: String)? {
-        guard let first = line.first, first == "`" || first == "~" else { return nil }
-        let count = line.prefix(while: { $0 == first }).count
-        guard count >= 3 else { return nil }
-        let info = String(line.dropFirst(count)).trimmingCharacters(in: .whitespaces)
-        return (first, count, info)
-    }
-
     nonisolated static func fencedCodeHTML(
         _ code: String,
         language: String?,
@@ -1500,28 +1490,6 @@ extension ContentView {
         return "<select class=\"code-block-language-picker\" aria-label=\"Code block language\">\(options)</select>"
     }
 
-    nonisolated static func markdownListItemHTML(_ text: String, dialect: MarkdownPreviewDialect) -> String {
-        guard dialect == .gfm,
-              let task = markdownTaskListItem(from: text) else {
-            return "<li>\(inlineMarkdownToHTML(text, dialect: dialect))</li>"
-        }
-        let checked = task.checked ? " checked" : ""
-        return "<li class=\"task-list-item\"><input type=\"checkbox\" disabled\(checked)/> \(inlineMarkdownToHTML(task.text, dialect: dialect))</li>"
-    }
-
-    nonisolated static func markdownTaskListItem(from text: String) -> (checked: Bool, text: String)? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard trimmed.count >= 4,
-              trimmed.hasPrefix("["),
-              let closing = trimmed.firstIndex(of: "]") else {
-            return nil
-        }
-        let marker = trimmed[trimmed.index(after: trimmed.startIndex)..<closing].lowercased()
-        guard marker == "x" || marker == " " else { return nil }
-        let rest = trimmed[trimmed.index(after: closing)...].trimmingCharacters(in: .whitespaces)
-        return (marker == "x", rest)
-    }
-
     nonisolated static func markdownTableHTML(
         headerLine: String,
         separatorLine: String
@@ -1769,31 +1737,6 @@ extension ContentView {
         return (line[hashesRange].count, String(line[textRange]))
     }
 
-    nonisolated static func isMarkdownHorizontalRule(_ line: String) -> Bool {
-        let compact = line.replacingOccurrences(of: " ", with: "")
-        return compact == "***" || compact == "---" || compact == "___"
-    }
-
-    nonisolated static func markdownUnorderedListItem(from line: String) -> String? {
-        let regex = markdownUnorderedListRegex
-        let range = NSRange(line.startIndex..., in: line)
-        guard let match = regex.firstMatch(in: line, options: [], range: range),
-              let textRange = Range(match.range(at: 1), in: line) else {
-            return nil
-        }
-        return String(line[textRange])
-    }
-
-    nonisolated static func markdownOrderedListItem(from line: String) -> String? {
-        let regex = markdownOrderedListRegex
-        let range = NSRange(line.startIndex..., in: line)
-        guard let match = regex.firstMatch(in: line, options: [], range: range),
-              let textRange = Range(match.range(at: 1), in: line) else {
-            return nil
-        }
-        return String(line[textRange])
-    }
-
     nonisolated static func inlineMarkdownToHTML(_ text: String, dialect: MarkdownPreviewDialect = .gfm) -> String {
         let math = MarkdownMathRenderer.protectInline(in: text)
         var html = restoreSafeInlineHTML(in: escapedHTML(math.text))
@@ -1885,19 +1828,10 @@ extension ContentView {
         return output
     }
 
-    nonisolated static func isMarkdownRawHTMLLine(_ line: String) -> Bool {
-        let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.hasPrefix("<") && trimmed.contains(">")
-    }
-
     // WKWebView can reject relative file URLs in HTML strings. Embed only allowlisted
     // local image assets beneath the opened document's folder for offline preview.
     nonisolated static func embeddingLocalImages(in html: String, relativeTo documentURL: URL?) -> String {
         embeddingLocalImages(in: html, relativeTo: documentURL, accessing: nil)
-    }
-
-    nonisolated static func embeddingLocalSVGImages(in html: String, relativeTo documentURL: URL?) -> String {
-        embeddingLocalImages(in: html, relativeTo: documentURL)
     }
 
     nonisolated static func embeddingLocalImages(
@@ -1969,10 +1903,6 @@ extension ContentView {
     nonisolated static func markdownMayReferenceLocalImage(_ markdown: String) -> Bool {
         let pattern = #"(?i)(?:src\s*=\s*[\"']|!\[[^\]]*\]\()(?!(?:https?:)?//|/)[^\"'\s)]+\.(?:svg|png|jpe?g|gif|webp|avif|heic|heif)(?:[?#][^\"'\s)]*)?"#
         return markdownPreviewRegexMatches(markdown, pattern: pattern)
-    }
-
-    nonisolated static func markdownMayReferenceLocalSVG(_ markdown: String) -> Bool {
-        markdownMayReferenceLocalImage(markdown)
     }
 
     nonisolated static func safeMarkdownRawHTML(_ html: String) -> String {

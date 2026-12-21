@@ -325,6 +325,10 @@ extension ContentView {
         case .toggleProjectSidebar: toggleProjectSidebarFromToolbar()
         case .joinLines: joinSelectedLines()
         case .formatJSON: formatJSONDocument()
+        case .newWindow, .openFolder, .reopenClosedTab, .closeWindow, .findNext, .addNextMatch,
+             .toggleComment, .deleteLine, .togglePreview, .toggleSplitEditor, .toggleMinimap,
+             .openAIChat, .suggestCode:
+            break // Mac menu commands; the menu bar runs them.
         }
     }
 
@@ -817,10 +821,6 @@ extension ContentView {
 #else
         startProjectItemCreation(kind: kind, in: preferredDirectory)
 #endif
-    }
-
-    func toggleMarkdownPreviewFromToolbar() {
-        togglePreviewFromToolbar()
     }
 
     func togglePreviewFromToolbar() {
@@ -2284,16 +2284,6 @@ extension ContentView {
             supportedOnly: supportedOnly,
             includeHidden: includeHidden,
             ignoredFolderNames: ignoredFolderNames
-        )
-    }
-
-    func loadProjectTreeChildren(for directory: URL) -> [ProjectTreeNode] {
-        Self.readChildren(
-            of: directory,
-            recursive: false,
-            supportedOnly: showSupportedProjectFilesOnly,
-            includeHidden: showHiddenProjectFiles,
-            ignoredFolderNames: ProjectIgnoredFolders.names(from: projectIgnoredFolderNamesRaw)
         )
     }
 

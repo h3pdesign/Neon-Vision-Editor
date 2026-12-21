@@ -886,6 +886,9 @@ struct ContentView: View {
     @AppStorage("SettingsShowScopeGuides") var showScopeGuides: Bool = false
     @AppStorage("SettingsHighlightScopeBackground") var highlightScopeBackground: Bool = false
     @AppStorage("SettingsShowCodeMinimap") var showCodeMinimap: Bool = false
+#if os(macOS)
+    @AppStorage(EditorPathBarModel.storageKey) var showEditorPathBar: Bool = true
+#endif
     @AppStorage(SettingsPreferenceKey.lineWrapEnabled) var settingsLineWrapEnabled: Bool = true
     // Removed showHorizontalRuler and showVerticalRuler AppStorage properties
     @AppStorage(SettingsPreferenceKey.indentStyle) var indentStyle: String = "spaces"
@@ -1024,6 +1027,9 @@ struct ContentView: View {
     @State var remoteConflictDiff: DocumentDiff?
     @State var showCompareTabsPicker: Bool = false
     @State var editorDiffPresentation: DocumentDiffPresentation?
+#if os(macOS)
+    @State var showFileHistory = false
+#endif
     @State var sidebarCompareDiffPresentation: DocumentDiffPresentation?
     @State var showFolderCompare: Bool = false
     @State var markdownConversionProposal: PlainTextMarkdownProposal? = nil
@@ -1357,6 +1363,15 @@ struct ContentView: View {
     @State var isPhoneEditorFocused: Bool = false
     @State var isPhoneSoftwareKeyboardVisible: Bool = false
     @State var isPhoneBottomToolbarMinimized: Bool = false
+    /// The iPad document tab bar starts collapsed and collapses again on scroll.
+    @State var isIPadTabBarCollapsed: Bool = true
+    @AppStorage(IPadToolbarPlacement.storageKey) var iPadToolbarPlacementRaw: String = IPadToolbarPlacement.top.rawValue
+    /// The top iPad toolbar starts collapsed to Settings and the sidebar buttons.
+    @State var isIPadTopToolbarCollapsed: Bool = true
+    @State var iPadTabBarTrailingEdgeInset: CGFloat = 8
+    /// True while an iPad with a hardware keyboard shows only the slim
+    /// shortcut bar. Its frame must not push the whole layout up.
+    @State var isIPadKeyboardShortcutBarOnly: Bool = false
     @State var isPhoneToolbarExpanded: Bool = false
     @State var isPhoneStatusBarExpanded: Bool = false
     @State var phoneStatusAutoCollapseTask: Task<Void, Never>? = nil
@@ -2116,7 +2131,8 @@ struct ContentView: View {
         let originalAlphaValue = window.alphaValue
         window.alphaValue = 0
         DispatchQueue.main.async {
-            window.setFrame(savedFrame, display: false, animate: false)
+            // Session restoration may already have selected another tab.
+            MacDocumentTabPolicy.restoreFrame(savedFrame, of: window)
             window.alphaValue = originalAlphaValue
         }
     }
@@ -2144,7 +2160,11 @@ struct ContentView: View {
 
     private func persistWindowFrame(for notification: Notification) {
         guard let window = notification.object as? NSWindow,
-              window.windowNumber == hostWindowNumber else { return }
+              let hostWindowNumber,
+              let host = NSApp.window(withWindowNumber: hostWindowNumber),
+              MacDocumentTabPolicy.sharesFrame(window, with: host) else { return }
+        // A resize while another tab is selected changes only that tab's
+        // frame. Saving it here keeps the next launch at the size the user set.
         persistWindowFrame(window)
     }
 
@@ -2903,54 +2923,6 @@ struct ContentView: View {
         }
     }
 
-    func handleDelimitedViewModeChange(_ newValue: DelimitedViewMode) {
-        if let key = selectedDelimitedViewModePersistenceKey {
-            persistDelimitedViewMode(newValue, for: key)
-        }
-        if newValue == .table {
-            refreshSecondaryContentViewsIfNeeded()
-        } else {
-            delimitedParseTask?.cancel()
-            isBuildingDelimitedTable = false
-            delimitedTableSnapshot = nil
-            activeDelimitedCell = nil
-            delimitedTableStatus = ""
-        }
-    }
-
-    func handlePlistViewModeChange(_ newValue: PlistViewMode) {
-        if newValue == .structure {
-            refreshSecondaryContentViewsIfNeeded()
-        } else {
-            plistParseTask?.cancel()
-            isBuildingPlistStructure = false
-            plistStructureNodes = []
-            plistStructureStatus = ""
-        }
-    }
-
-    func handleCrashReportViewModeChange(_ newValue: CrashReportViewMode) {
-        if newValue == .structure {
-            refreshSecondaryContentViewsIfNeeded()
-        } else {
-            crashReportParseTask?.cancel()
-            isBuildingCrashReportStructure = false
-            crashReportSections = []
-            crashReportStatus = ""
-        }
-    }
-
-    func handleLogViewModeChange(_ newValue: LogViewMode) {
-        if newValue == .summary {
-            refreshSecondaryContentViewsIfNeeded()
-        } else {
-            structuredLogParseTask?.cancel()
-            isBuildingStructuredLog = false
-            structuredLogSnapshot = nil
-            structuredLogStatus = ""
-        }
-    }
-
     private func clearSecondaryContentViews() {
         delimitedParseTask?.cancel()
         isBuildingDelimitedTable = false
@@ -3210,7 +3182,17 @@ struct ContentView: View {
                 showSupportPromptSheet = true
             }
 
-        let viewWithSharedImportRequests = viewWithPanelTriggers
+#if os(macOS)
+        let viewWithFileHistory = AnyView(viewWithPanelTriggers
+            .onReceive(NotificationCenter.default.publisher(for: .showFileHistoryRequested)) { notif in
+                guard matchesCurrentWindow(notif), viewModel.selectedTab?.fileURL != nil else { return }
+                showFileHistory = true
+            }
+            .sheet(isPresented: $showFileHistory) { fileHistorySheet })
+#else
+        let viewWithFileHistory = viewWithPanelTriggers
+#endif
+        let viewWithSharedImportRequests = viewWithFileHistory
             .onReceive(NotificationCenter.default.publisher(for: .sharedImportURLRequested)) { notif in
                 guard let url = notif.object as? URL else { return }
                 handleSharedImportURL(url)
@@ -3407,7 +3389,7 @@ struct ContentView: View {
                 if shouldUseSplitView {
                     VStack(spacing: 0) {
                         if usesAppOwnedIOSSplitChromeLayout {
-                            if !usesIOSBottomToolbar {
+                            if showsIOSTopToolbarRow {
                                 iOSUnifiedToolbarHost
                             }
                             iOSUnifiedDocumentChromeHost
@@ -3755,6 +3737,9 @@ struct ContentView: View {
                 // macOS document windows run this from their owner's activation task.
 #if !os(macOS)
                 handleSettingsAndEditorDefaultsOnAppear()
+#endif
+#if os(iOS)
+                applyIPadTopToolbarDefaultsOnce()
 #endif
             }
             .onChange(of: settingsLineWrapEnabled) { _, enabled in
@@ -5236,18 +5221,6 @@ struct ContentView: View {
         )
     }
 
-    func tabLanguageBinding(for tabID: UUID) -> Binding<String> {
-        let owner = editorOwner(for: tabID)
-        return Binding(
-            get: {
-                owner.tabs.first(where: { $0.id == tabID })?.language ?? currentLanguage
-            },
-            set: { newValue in
-                owner.updateTabLanguage(tabID: tabID, language: newValue)
-            }
-        )
-    }
-
     func tabForID(_ tabID: UUID?) -> TabData? {
         guard let tabID else { return nil }
         return editorOwner(for: tabID).tabs.first(where: { $0.id == tabID })
@@ -5460,9 +5433,12 @@ struct ContentView: View {
         ZStack {
             Rectangle()
                 .fill(iOSSurfaceSeparatorFill)
-            Rectangle()
-                .fill(iOSSurfaceSeparatorLine)
-                .frame(width: 1)
+            // iPad hides the line between editor, preview and sidebar panes.
+            if UIDevice.current.userInterfaceIdiom != .pad {
+                Rectangle()
+                    .fill(iOSSurfaceSeparatorLine)
+                    .frame(width: 1)
+            }
         }
         .frame(width: enableTranslucentWindow ? 6 : 10)
     }
@@ -5489,41 +5465,6 @@ struct ContentView: View {
         .frame(width: 10, height: 18)
     }
 #endif
-
-    @MainActor
-    func presentGitDiff(
-        title: String,
-        leftTitle: String,
-        rightTitle: String,
-        leftContent: String,
-        rightContent: String
-    ) {
-        Task { @MainActor in
-            let diff = await Task.detached(priority: .userInitiated) {
-                DocumentDiffBuilder.build(leftContent: leftContent, rightContent: rightContent)
-            }.value
-            await Task.yield()
-#if os(iOS) || os(visionOS)
-            if usesCompactIOSLayout {
-                sidebarCompareDiffPresentation = DocumentDiffPresentation(
-                    title: title,
-                    leftTitle: leftTitle,
-                    rightTitle: rightTitle,
-                    diff: diff
-                )
-                dismissKeyboard()
-                showCompactProjectSidebarSheet = true
-                return
-            }
-#endif
-            editorDiffPresentation = DocumentDiffPresentation(
-                title: title,
-                leftTitle: leftTitle,
-                rightTitle: rightTitle,
-                diff: diff
-            )
-        }
-    }
 
     @ViewBuilder
     private func editorPane(
@@ -6247,9 +6188,11 @@ struct ContentView: View {
             shouldShow: shouldShowMarkdownFormattingControls && showMarkdownFloatingFormattingBarMac,
             overlaysEditor: shouldOverlayMarkdownFormattingControls,
             reservesChromeRow: shouldPlaceMarkdownFormattingBelowTabs)
-        if isConvertingTextToMarkdown || isStructuringTextAsJSON || showBracketHelperBarMac || formatting || structured {
+        let pathBar = showEditorPathBar && !brainDumpLayoutEnabled && viewModel.selectedTab != nil
+        if pathBar || isConvertingTextToMarkdown || isStructuringTextAsJSON || showBracketHelperBarMac || formatting || structured {
             configuration.header = {
                 AnyView(VStack(spacing: 0) {
+                    if pathBar { editorPathBar }
                     if isConvertingTextToMarkdown { markdownConversionProgressBanner }
                     if isStructuringTextAsJSON { jsonStructuringProgressBanner }
                     if showBracketHelperBarMac { bracketHelperBar }
@@ -6622,8 +6565,11 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
 #if os(iOS) || os(visionOS)
-        let bottomUnderlayContent = usesIOSBottomToolbar
-            ? AnyView(content.ignoresSafeArea(.container, edges: .bottom))
+        // iPad runs edge to edge at the bottom whether its toolbar is on top or bottom.
+        let bottomUnderlayContent = (usesIOSBottomToolbar || usesIPadTopToolbar)
+            ? (isIPadKeyboardShortcutBarOnly
+                ? AnyView(content.ignoresSafeArea([.container, .keyboard], edges: .bottom))
+                : AnyView(content.ignoresSafeArea(.container, edges: .bottom)))
             : AnyView(content)
         let contentWithTopChrome = useIOSUnifiedTopHost && !usesAppOwnedIOSSplitChromeLayout
             ? AnyView(
@@ -6751,21 +6697,39 @@ struct ContentView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .editorUserDidScroll)) { notif in
-            guard usesIOSBottomToolbar,
+            guard usesIOSBottomToolbar || usesIPadTopToolbar,
                   let documentID = (notif.userInfo?[EditorCommandUserInfo.documentID] as? String).flatMap(UUID.init(uuidString:)),
                   documentID == viewModel.selectedTab?.id,
                   let scrollingDown = notif.userInfo?[EditorCommandUserInfo.scrollingDown] as? Bool else { return }
+            if usesIPadChrome {
+                if isIPadTabBarCollapsed != scrollingDown {
+                    withAnimation(.snappy(duration: 0.22)) {
+                        isIPadTabBarCollapsed = scrollingDown
+                    }
+                }
+                if usesIPadTopToolbar, scrollingDown, !isIPadTopToolbarCollapsed {
+                    withAnimation(.snappy(duration: 0.22)) {
+                        isIPadTopToolbarCollapsed = true
+                    }
+                }
+                if !usesIPadBottomToolbar { return }
+            }
             isPhoneBottomToolbarMinimized = scrollingDown
             if scrollingDown {
                 cancelPhoneStatusAutoCollapse()
                 isPhoneStatusBarExpanded = false
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notif in
             isPhoneToolbarExpanded = false
+            updateIPadKeyboardShortcutBarState(notif)
             handlePhoneKeyboardVisibilityChange(isVisible: true)
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notif in
+            updateIPadKeyboardShortcutBarState(notif)
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            isIPadKeyboardShortcutBarOnly = false
             handlePhoneKeyboardVisibilityChange(isVisible: false)
         }
         .onChange(of: mobileEditingStatusPresetEnabled) { _, isEnabled in

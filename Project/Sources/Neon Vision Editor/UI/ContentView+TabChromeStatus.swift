@@ -150,8 +150,8 @@ extension ContentView {
                 }
             }
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                // Right-aligned so it ends exactly where the tab row's New Tab
-                // button ends, clear of the window controls on the left.
+                // Right-aligned so it ends exactly where the last tab ends,
+                // clear of the window controls on the left.
                 .padding(.leading, 88)
                 .padding(.trailing, iPadTabBarTrailingEdgeInset)
                 .padding(.top, 2)

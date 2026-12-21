@@ -21,8 +21,8 @@ struct MobileNativeFileTabBar: UIViewRepresentable {
     var trailingAccessoryWidth: CGFloat = 0
     let transitionColor: UIColor
     let transitionOpacity: CGFloat
-    /// Reports the distance from the New Tab button's right edge to the
-    /// bar's right edge, so the toolbar above can end at the same place.
+    /// Reports the distance from the last tab's right edge to the bar's
+    /// right edge, so the toolbar above can end at the same place.
     var onTrailingEdgeInsetChange: ((CGFloat) -> Void)? = nil
     let onSelect: (UUID) -> Void
     let onClose: (UUID) -> Void
@@ -231,11 +231,6 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
             width: buttonSide,
             height: buttonSide
         )
-        let trailingEdgeInset = max(0, (bounds.width - addButton.frame.maxX).rounded())
-        if trailingEdgeInset != lastReportedTrailingEdgeInset, let report = onTrailingEdgeInsetChange {
-            lastReportedTrailingEdgeInset = trailingEdgeInset
-            DispatchQueue.main.async { report(trailingEdgeInset) }
-        }
         scrollView.frame = CGRect(
             x: leadingInset,
             y: 0,
@@ -252,6 +247,12 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
         let trackInset = MobileTabStripMetrics.verticalInset(collapsed: isCollapsed, isPhone: traitCollection.userInterfaceIdiom == .phone)
         trackView.frame = scrollView.frame.insetBy(dx: 0, dy: max(0, trackInset - 2))
         trackView.layer.cornerRadius = isCollapsed ? 7 : 9
+        // The toolbar above ends where the tab strip (the last tab) ends.
+        let trailingEdgeInset = max(0, (bounds.width - trackView.frame.maxX).rounded())
+        if trailingEdgeInset != lastReportedTrailingEdgeInset, let report = onTrailingEdgeInsetChange {
+            lastReportedTrailingEdgeInset = trailingEdgeInset
+            DispatchQueue.main.async { report(trailingEdgeInset) }
+        }
         if usesGlassTrack, let glassTrackView {
             glassTrackView.frame = trackView.frame
             glassTrackView.layer.cornerRadius = trackView.frame.height / 2

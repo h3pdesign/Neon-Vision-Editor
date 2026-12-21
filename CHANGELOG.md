@@ -6,22 +6,37 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
-### Fixed
+### Why Upgrade
 
-- On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
-
-### Maintenance
-
-- Development version 2.5.5 (build 1231): restored tab windows keep their saved size.
+- Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.
+- The Mac keeps earlier versions of each file you save, so you can compare or restore them.
+- A path bar above the Mac editor shows the project folders, the file and the symbol at the caret.
 
 ### Highlights
 
-- Settings > Shortcuts on the Mac covers 13 more menu commands (among them New Window, Toggle Comment, Delete Line, Add Next Match and Toggle Side by Side Editor), and a Record button sets a shortcut by pressing it.
-- A path bar above the Mac editor shows the project folders, the file and the symbol at the caret. Click a folder to open its files, or the symbol to jump to another one. View > Show Path Bar turns it off.
-- The Mac keeps a copy of a file each time you save it. Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab.
-- The Mac Services menu can open selected text from any app in a new Neon Vision Editor tab, and open selected files and folders from Finder.
+- The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder.
+- Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab.
+- Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it.
+- Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab. The Mac keeps up to 50 versions of each file.
+- Click a folder in the path bar to open its files, or the symbol to jump to another one. View > Show Path Bar turns it off.
 - Window > Merge All Windows gathers every editor window into one window with tabs.
-- New actions for the Shortcuts app, Spotlight and Siri: New Tab with Text and Open in Neon Vision Editor on the Mac, and Format JSON on every device.
+- On iPad the tab bar collapses while you scroll, and the toolbar is a Liquid Glass capsule beside the tabs until you expand it.
+- Vibrant color intensity also brightens custom themes and syntax colors that you changed.
+- An unfolded iPhone Duo uses the iPad layout.
+
+### Fixes
+
+- On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
+- On iPad with a hardware keyboard, the editor no longer leaves an empty band at the bottom of the window.
+- iPad tabs and the New Tab button keep clear of the window controls.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- The iPad toolbar now starts at the top. Settings > Toolbar > iPad Toolbar Position puts it back at the bottom.
 
 ## [v2.5.4] - 2026-12-19
 

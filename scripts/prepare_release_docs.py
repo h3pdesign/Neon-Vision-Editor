@@ -302,6 +302,12 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("tabs on iphone and ipad look like the ma",), "Mac-style Tabs"),
+        (("the mac keeps earlier versions of each f",), "File History"),
+        (("a path bar above the mac editor shows th",), "Path Bar"),
+        (("the mac services menu can open selected ",), "Services Menu"),
+        (("shortcuts, spotlight and siri can format",), "Shortcuts Actions"),
+        (("settings > shortcuts on the mac covers 1",), "More Shortcuts"),
         (("changing one color of a custom theme",), "Theme Colors"),
         (("double-click selects the whole word",), "Steady Editing"),
         (("files with one very long line",), "Long Lines"),
@@ -630,6 +636,8 @@ def release_timeline_title(section_body: str) -> str:
         section_body, "Highlights", limit=2
     )
     text = " ".join(title_items or summarize_section(section_body, limit=2)).lower()
+    if "tabs on iphone and ipad look like the mac" in text:
+        return "Mac-style tabs everywhere and file history"
     if "changing one color of a custom theme" in text:
         return "Real theme colors and a steady editor"
     if "project cards no longer slow" in text:
@@ -796,6 +804,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.6.0": ("Mac-Tabs überall und ein Dateiverlauf", "iPhone und iPad erhalten Tabs wie auf dem Mac und eine Liquid-Glass-Symbolleiste oben. Der Mac bekommt einen Dateiverlauf, eine Pfadleiste, das Dienste-Menü und Kurzbefehle-Aktionen.", ["Tabs", "Mac"]),
         "v2.5.4": ("Echte Designfarben und ein ruhiger Editor", "Eigene Designs behalten Hintergrund und Text, und die Farbintensität zeigt Farben gedämpft oder intensiv. Der Mac-Editor erhält die Rechtschreibprüfung, und auf dem iPhone öffnen Dateien mit sehr langen Zeilen wieder.", ["Designs", "Editor"]),
         "v2.5.3": ("Projektkarten ohne Bremse", "Projektkarten bremsen die App nicht mehr, während sie Vorschauen für ein großes Projekt vorbereiten, etwa beim Start. Der Editor bleibt dabei reaktionsschnell.", ["Projekte", "Leistung"]),
         "v2.5.2": ("Groß, klein und ein erreichbares Ende", "Transformieren wandelt in Groß- oder Kleinbuchstaben um. Auf dem Mac bleibt das Dokumentende nach umbrechendem Einfügen erreichbar, und Diktat erscheint an der Einfügemarke.", ["Editor", "Mac"]),
@@ -864,6 +873,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.6.0": ("Mac-faner overalt og filhistorik", "iPhone og iPad får faner som på Mac og en Liquid Glass-værktøjslinje øverst. Mac får filhistorik, en stilinje, menuen Tjenester og Genveje-handlinger.", ["Faner", "Mac"]),
         "v2.5.4": ("Ægte temafarver og en rolig editor", "Egne temaer beholder baggrund og tekst, og farveintensiteten viser farver dæmpet eller levende. Mac-editoren får stavekontrol, og på iPhone åbner filer med meget lange linjer igen.", ["Temaer", "Editor"]),
         "v2.5.3": ("Projektkort uden opbremsning", "Projektkort gør ikke længere appen langsom, mens de forbereder eksempler til et stort projekt, for eksempel ved start. Editoren reagerer hurtigt imens.", ["Projekter", "Ydeevne"]),
         "v2.5.2": ("Store, små bogstaver og en synlig slutning", "Transformér konverterer til store eller små bogstaver. På Mac kan dokumentets slutning nås efter indsat tekst, der ombrydes, og diktat vises ved indsætningspunktet.", ["Editor", "Mac"]),
@@ -932,6 +942,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.6.0": ("Des onglets façon Mac partout et un historique", "iPhone et iPad reçoivent des onglets façon Mac et une barre d’outils Liquid Glass en haut. Le Mac gagne un historique des fichiers, une barre de chemin, le menu Services et des actions Raccourcis.", ["Onglets", "Mac"]),
         "v2.5.4": ("De vraies couleurs de thème et un éditeur stable", "Les thèmes personnalisés gardent leur fond et leur texte, et l’intensité affiche des couleurs atténuées ou vibrantes. L’éditeur Mac gagne la vérification orthographique, et les fichiers aux lignes très longues s’ouvrent de nouveau sur iPhone.", ["Thèmes", "Éditeur"]),
         "v2.5.3": ("Des cartes de projet sans ralentissement", "Les cartes de projet ne ralentissent plus l’app pendant la préparation des aperçus d’un grand projet, par exemple au lancement. L’éditeur reste réactif.", ["Projets", "Performances"]),
         "v2.5.2": ("Majuscules, minuscules et une fin accessible", "Transformer convertit en majuscules ou en minuscules. Sur Mac, la fin du document reste accessible après un collage qui se replie, et la dictée s’affiche au point d’insertion.", ["Éditeur", "Mac"]),
@@ -1000,6 +1011,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.6.0": ("Pestañas como en el Mac y un historial de archivos", "El iPhone y el iPad tienen pestañas como en el Mac y una barra de herramientas Liquid Glass arriba. El Mac suma historial de archivos, una barra de ruta, el menú Servicios y acciones de Atajos.", ["Pestañas", "Mac"]),
         "v2.5.4": ("Colores de tema reales y un editor estable", "Los temas personalizados conservan su fondo y su texto, y la intensidad muestra colores atenuados o vibrantes. El editor del Mac incorpora la revisión ortográfica, y los archivos con líneas muy largas vuelven a abrirse en el iPhone.", ["Temas", "Editor"]),
         "v2.5.3": ("Tarjetas de proyecto sin frenos", "Las tarjetas de proyecto ya no ralentizan la app mientras preparan las vistas previas de un proyecto grande, por ejemplo al abrirla. El editor sigue respondiendo.", ["Proyectos", "Rendimiento"]),
         "v2.5.2": ("Mayúsculas, minúsculas y un final alcanzable", "Transformar convierte a mayúsculas o minúsculas. En Mac, el final del documento sigue accesible tras pegar texto que se ajusta, y el dictado aparece en el punto de inserción.", ["Editor", "Mac"]),
@@ -1068,6 +1080,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.6.0": ("どこでもMac風のタブとファイル履歴", "iPhoneとiPadにMac風のタブと上部のLiquid Glassツールバーが加わりました。Macにはファイル履歴、パスバー、サービスメニュー、ショートカットのアクションが加わります。", ["タブ", "Mac"]),
         "v2.5.4": ("本来のテーマの色と安定したエディタ", "カスタムテーマは背景とテキストの色を保ち、カラーの強さを控えめか鮮やかから選べます。Macのエディタにスペルチェックが加わり、iPhoneで非常に長い行のファイルを再び開けます。", ["テーマ", "エディタ"]),
         "v2.5.3": ("もたつかないプロジェクトカード", "大きなプロジェクトのプレビューを準備している間も、起動時などにプロジェクトカードがアプリを遅くしなくなりました。その間もエディタは快適に反応します。", ["プロジェクト", "パフォーマンス"]),
         "v2.5.2": ("大文字・小文字と届く文書末尾", "変換メニューで大文字・小文字に変換できます。Mac では折り返すテキストを貼り付けても文書の末尾までスクロールでき、音声入力は挿入位置に表示されます。", ["エディタ", "Mac"]),
@@ -1136,6 +1149,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.6.0": ("处处都是 Mac 风格标签页，外加文件历史", "iPhone 和 iPad 拥有 Mac 风格的标签页和顶部的 Liquid Glass 工具栏。Mac 新增文件历史、路径栏、服务菜单和快捷指令操作。", ["标签页", "Mac"]),
         "v2.5.4": ("真实的主题颜色与稳定的编辑器", "自定主题保留背景和文本颜色，颜色强度可选柔和或鲜明。Mac 编辑器新增拼写检查，iPhone 可再次打开包含超长行的文件。", ["主题", "编辑器"]),
         "v2.5.3": ("不再拖慢的项目卡片", "项目卡片在为大型项目准备预览时（例如启动时）不再拖慢应用，编辑器在此期间保持流畅响应。", ["项目", "性能"]),
         "v2.5.2": ("大写、小写与可到达的文档末尾", "转换菜单可转换为大写或小写。在 Mac 上，粘贴会换行的文本后仍可滚动到文档末尾，听写文字显示在插入点。", ["编辑器", "Mac"]),

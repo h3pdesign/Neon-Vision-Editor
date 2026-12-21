@@ -17,6 +17,8 @@ struct MobileNativeFileTabBar: UIViewRepresentable {
     let tabs: [MobileNativeFileTabSnapshot]
     let selectedTabID: UUID?
     var isCollapsed = false
+    /// Room kept free after New Tab for an accessory such as the inline toolbar.
+    var trailingAccessoryWidth: CGFloat = 0
     let transitionColor: UIColor
     let transitionOpacity: CGFloat
     let onSelect: (UUID) -> Void
@@ -43,6 +45,7 @@ struct MobileNativeFileTabBar: UIViewRepresentable {
         view.onRename = onRename
         view.setTrailingTransitionColor(transitionColor, opacity: transitionOpacity)
         view.isCollapsed = isCollapsed
+        view.trailingAccessoryWidth = trailingAccessoryWidth
         view.apply(tabs: tabs, selectedTabID: selectedTabID)
     }
 }
@@ -71,6 +74,13 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
         didSet {
             guard isCollapsed != oldValue else { return }
             updateAddButtonConfiguration()
+            setNeedsLayout()
+        }
+    }
+
+    var trailingAccessoryWidth: CGFloat = 0 {
+        didSet {
+            guard trailingAccessoryWidth != oldValue else { return }
             setNeedsLayout()
         }
     }
@@ -145,11 +155,12 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
     }
 
     private var trailingContentInset: CGFloat {
+        let accessory = max(0, trailingAccessoryWidth)
         if #available(iOS 26.0, *) {
             let insets = directionalEdgeInsets(for: .margins(cornerAdaptation: .horizontal))
-            return max(directionalLayoutMargins.trailing, insets.trailing)
+            return max(directionalLayoutMargins.trailing, insets.trailing) + accessory
         }
-        return directionalLayoutMargins.trailing
+        return directionalLayoutMargins.trailing + accessory
     }
 
     override func safeAreaInsetsDidChange() {

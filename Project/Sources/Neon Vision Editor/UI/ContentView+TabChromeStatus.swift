@@ -18,6 +18,26 @@ private struct FileTabBarScrollFadeMask<Mask: View>: ViewModifier {
 }
 #endif
 
+/// Where the iPad editor toolbar sits. Top is the default.
+enum IPadToolbarPlacement: String, CaseIterable {
+    case top
+    case bottom
+
+    static let storageKey = "SettingsIPadToolbarPlacement"
+}
+
+/// Sizes of the collapsed iPad toolbar that sits in the tab row.
+enum IPadInlineToolbarMetrics {
+    static let buttonWidth: CGFloat = 32
+    static let buttonCount: CGFloat = 4
+    static let horizontalPadding: CGFloat = 4
+    static let trailingPadding: CGFloat = 8
+    static var capsuleWidth: CGFloat { buttonWidth * buttonCount + horizontalPadding * 2 }
+    /// Capsule plus a small gap before New Tab; the bar's own trailing margin
+    /// already matches the capsule's trailing padding.
+    static var reservedWidth: CGFloat { capsuleWidth + 4 }
+}
+
 /// The iPad shortcut bar is well under 120 pt; a software keyboard is taller.
 enum IPadKeyboardShortcutBarPolicy {
     nonisolated static func isShortcutBarOnly(keyboardHeight: CGFloat) -> Bool {
@@ -40,11 +60,30 @@ extension ContentView {
 
     var usesIPadBottomToolbar: Bool {
 #if os(iOS)
-        UIDevice.current.userInterfaceIdiom == .pad ||
+        (UIDevice.current.userInterfaceIdiom == .pad &&
+            IPadToolbarPlacement(rawValue: iPadToolbarPlacementRaw) == .bottom) ||
             (UIDevice.current.userInterfaceIdiom == .phone && usesRegularIOSLayout)
 #else
         false
 #endif
+    }
+
+    /// iPad shows its toolbar at the top unless Settings moves it to the bottom.
+    var usesIPadTopToolbar: Bool {
+#if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .pad && !usesIPadBottomToolbar
+#else
+        false
+#endif
+    }
+
+    /// The collapsed top toolbar sits in the tab row instead of its own row.
+    var showsIPadInlineToolbar: Bool {
+        usesIPadTopToolbar && isIPadTopToolbarCollapsed && isIPadToolbarLayout
+    }
+
+    var showsIOSTopToolbarRow: Bool {
+        !usesIOSBottomToolbar && !showsIPadInlineToolbar
     }
 
     var usesIOSBottomToolbar: Bool {
@@ -114,7 +153,7 @@ extension ContentView {
 
     var iOSUnifiedTopChromeHost: some View {
         VStack(spacing: 0) {
-            if !usesIOSBottomToolbar {
+            if showsIOSTopToolbarRow {
                 iOSUnifiedToolbarHost
             }
             iOSUnifiedDocumentChromeHost
@@ -876,6 +915,7 @@ extension ContentView {
                 },
                 selectedTabID: viewModel.selectedTabID,
                 isCollapsed: usesCollapsibleIPadTabBar && isIPadTabBarCollapsed,
+                trailingAccessoryWidth: showsIPadInlineToolbar ? IPadInlineToolbarMetrics.reservedWidth : 0,
                 transitionColor: UIColor(iOSNonTranslucentSurfaceColor),
                 transitionOpacity: enableTranslucentWindow ? 0.35 : 1,
                 onSelect: { tabID in
@@ -907,6 +947,13 @@ extension ContentView {
                     viewModel.beginRenamingSelectedTab()
                 }
             )
+            .overlay(alignment: .trailing) {
+                if showsIPadInlineToolbar {
+                    iPadInlineToolbarCapsule(height: max(0, iOSTabBarHeight - 6))
+                        .padding(.trailing, IPadInlineToolbarMetrics.trailingPadding)
+                        .transition(.opacity)
+                }
+            }
 #elseif os(visionOS)
             GlassSurface(
                 enabled: visionOSSystemGlassEnabled,

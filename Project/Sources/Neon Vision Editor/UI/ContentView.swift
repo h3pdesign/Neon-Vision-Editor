@@ -1359,6 +1359,9 @@ struct ContentView: View {
     @State var isPhoneBottomToolbarMinimized: Bool = false
     /// The iPad document tab bar starts collapsed and collapses again on scroll.
     @State var isIPadTabBarCollapsed: Bool = true
+    @AppStorage(IPadToolbarPlacement.storageKey) var iPadToolbarPlacementRaw: String = IPadToolbarPlacement.top.rawValue
+    /// The top iPad toolbar starts collapsed to Settings and the sidebar buttons.
+    @State var isIPadTopToolbarCollapsed: Bool = true
     /// True while an iPad with a hardware keyboard shows only the slim
     /// shortcut bar. Its frame must not push the whole layout up.
     @State var isIPadKeyboardShortcutBarOnly: Bool = false
@@ -3364,7 +3367,7 @@ struct ContentView: View {
                 if shouldUseSplitView {
                     VStack(spacing: 0) {
                         if usesAppOwnedIOSSplitChromeLayout {
-                            if !usesIOSBottomToolbar {
+                            if showsIOSTopToolbarRow {
                                 iOSUnifiedToolbarHost
                             }
                             iOSUnifiedDocumentChromeHost
@@ -6535,7 +6538,8 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
 #if os(iOS) || os(visionOS)
-        let bottomUnderlayContent = usesIOSBottomToolbar
+        // iPad runs edge to edge at the bottom whether its toolbar is on top or bottom.
+        let bottomUnderlayContent = (usesIOSBottomToolbar || usesIPadTopToolbar)
             ? (isIPadKeyboardShortcutBarOnly
                 ? AnyView(content.ignoresSafeArea([.container, .keyboard], edges: .bottom))
                 : AnyView(content.ignoresSafeArea(.container, edges: .bottom)))
@@ -6676,7 +6680,12 @@ struct ContentView: View {
                         isIPadTabBarCollapsed = scrollingDown
                     }
                 }
-                return
+                if usesIPadTopToolbar, scrollingDown, !isIPadTopToolbarCollapsed {
+                    withAnimation(.snappy(duration: 0.22)) {
+                        isIPadTopToolbarCollapsed = true
+                    }
+                }
+                if !usesIPadBottomToolbar { return }
             }
             isPhoneBottomToolbarMinimized = scrollingDown
             if scrollingDown {

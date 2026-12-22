@@ -201,4 +201,49 @@ final class ProjectTreePerformanceTests: XCTestCase {
         XCTAssertEqual(entry.relativePath, "Sources/App.swift")
         XCTAssertEqual(entry.standardizedPath, source.standardizedFileURL.path)
     }
+
+    func testReadingSeveralFoldersReplacesTheirChildrenInOnePass() {
+        func folder(_ path: String, _ children: [ProjectTreeNode] = [], loaded: Bool = false) -> ProjectTreeNode {
+            ProjectTreeNode(url: URL(fileURLWithPath: path, isDirectory: true), isDirectory: true,
+                            children: children, childrenLoaded: loaded)
+        }
+        func file(_ path: String) -> ProjectTreeNode {
+            ProjectTreeNode(url: URL(fileURLWithPath: path), isDirectory: false, children: [])
+        }
+        let tree = [
+            folder("/v/A", [folder("/v/A/Inner")], loaded: true),
+            folder("/v/B"),
+            folder("/v/Untouched", [file("/v/Untouched/x.md")], loaded: true)
+        ]
+        let refreshed = ContentView.projectTreeNodesReplacingChildren(
+            [
+                "/v/A/Inner": [file("/v/A/Inner/deep.md")],
+                "/v/B": [folder("/v/B/Sub")],
+                "/v/B/Sub": [file("/v/B/Sub/nested.md")]
+            ],
+            in: tree
+        )
+        XCTAssertEqual(refreshed[0].children[0].children.map(\.url.lastPathComponent), ["deep.md"])
+        XCTAssertTrue(refreshed[0].children[0].childrenLoaded)
+        XCTAssertTrue(refreshed[1].childrenLoaded)
+        XCTAssertEqual(refreshed[1].children.map(\.url.lastPathComponent), ["Sub"])
+        XCTAssertTrue(refreshed[1].children[0].childrenLoaded, "A subfolder read in the same batch as its parent goes in too.")
+        XCTAssertEqual(refreshed[1].children[0].children.map(\.url.lastPathComponent), ["nested.md"])
+        XCTAssertEqual(refreshed[2].children.map(\.id), tree[2].children.map(\.id))
+    }
+
+    func testOnlyVisibleOpenFoldersAreReadNext() {
+        func folder(_ path: String, _ children: [ProjectTreeNode] = [], loaded: Bool = false) -> ProjectTreeNode {
+            ProjectTreeNode(url: URL(fileURLWithPath: path, isDirectory: true), isDirectory: true,
+                            children: children, childrenLoaded: loaded)
+        }
+        let tree = [
+            folder("/v/Open", [folder("/v/Open/Unread"), folder("/v/Open/Closed")], loaded: true),
+            folder("/v/Collapsed", [folder("/v/Collapsed/RememberedOpen")], loaded: true)
+        ]
+        let expanded: Set<String> = ["/v/Open", "/v/Open/Unread", "/v/Collapsed/RememberedOpen"]
+        let next = ProjectStructureSidebarView.visibleUnloadedExpandedDirectories(in: tree, expanded: expanded)
+        XCTAssertEqual(next.map(\.id), ["/v/Open/Unread"],
+                       "A folder left open inside a closed folder waits until its parent opens.")
+    }
 }

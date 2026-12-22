@@ -1052,7 +1052,6 @@ struct ProjectStructureSidebarView: View {
     @State private var loadingDirectoryIDs: Set<String> = []
     @State private var isExpandingAllDirectories = false
     @State private var pendingSubfolderExpansionIDs: Set<String> = []
-    @State private var expandAllContinuationTask: Task<Void, Never>?
     @State private var hoveredNodeID: String? = nil
     @State private var fileIconStyleCache: [String: FileIconStyle] = [:]
     @State private var recentProjectFolders: [RecentProjectFoldersStore.Item] = []
@@ -1140,6 +1139,9 @@ struct ProjectStructureSidebarView: View {
         .onChange(of: nodes.count) { _, _ in
             refreshFileIconStyleCache()
             loadExpandedUnloadedDirectories()
+        }
+        .onChange(of: treeLoadSignature) { _, _ in
+            continueLoadingAfterTreeChange()
         }
         .onChange(of: activateFindInFilesToken) { _, _ in
             activeTab = .search
@@ -1918,8 +1920,6 @@ struct ProjectStructureSidebarView: View {
 
     private func collapseAllDirectories() {
         isExpandingAllDirectories = false
-        expandAllContinuationTask?.cancel()
-        expandAllContinuationTask = nil
         expandedDirectories.removeAll()
         persistExpansionState()
     }
@@ -2554,11 +2554,31 @@ struct ProjectStructureSidebarView: View {
         }
     }
 
+    /// Reads the open folders that show in the list but are not read yet.
+    /// A folder inside a closed one stays unread until its parent opens, so
+    /// folders left open deep in a large vault are not all read at once.
     private func loadExpandedUnloadedDirectories() {
-        for node in directoryNodes(in: nodes)
-        where expandedDirectories.contains(node.id) && !node.childrenLoaded {
+        for node in Self.visibleUnloadedExpandedDirectories(in: nodes, expanded: expandedDirectories) {
             loadDirectoryIfNeeded(node)
         }
+    }
+
+    static func visibleUnloadedExpandedDirectories(
+        in treeNodes: [ProjectTreeNode],
+        expanded: Set<String>
+    ) -> [ProjectTreeNode] {
+        var result: [ProjectTreeNode] = []
+        func visit(_ siblings: [ProjectTreeNode]) {
+            for node in siblings where node.isDirectory && expanded.contains(node.id) {
+                if node.childrenLoaded {
+                    visit(node.children)
+                } else {
+                    result.append(node)
+                }
+            }
+        }
+        visit(treeNodes)
+        return result
     }
 
     private func loadDirectoryIfNeeded(_ node: ProjectTreeNode) {
@@ -2567,35 +2587,36 @@ struct ProjectStructureSidebarView: View {
               loadingDirectoryIDs.insert(node.id).inserted else { return }
         onLoadDirectory?(node.url) {
             loadingDirectoryIDs.remove(node.id)
-            guard isExpandingAllDirectories else {
-                // Subfolders that were left open show up only now that their
-                // parent is read. Read them too, or they appear open but empty.
-                Task { @MainActor in
-                    await Task.yield()
-                    expandPendingSubfolders()
-                    loadExpandedUnloadedDirectories()
-                }
-                return
-            }
-            // The parent updates its tree state immediately before invoking
-            // this completion. Yield once so this child observes the new
-            // subtree, then continue the explicit Expand All session without
-            // adding a global tree observer to every SwiftUI body update.
-            scheduleExpandAllContinuation()
+            // What to read next is decided in `continueLoadingAfterTreeChange`,
+            // once the new tree reaches this view. This completion belongs to
+            // an older copy of the view and still sees the old tree: reading
+            // "open but unread" folders from it requested the same folders
+            // again and again and kept the Mac busy.
         }
     }
 
-    private func scheduleExpandAllContinuation() {
-        expandAllContinuationTask?.cancel()
-        expandAllContinuationTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 50_000_000)
-            guard !Task.isCancelled, isExpandingAllDirectories else { return }
+    /// The open folders still waiting to be read, and the folders whose
+    /// subfolders wait to open. It changes only when the tree or the open
+    /// folders change, which is when there is something new to read.
+    private var treeLoadSignature: [String] {
+        var signature = Self.visibleUnloadedExpandedDirectories(in: nodes, expanded: expandedDirectories).map(\.id)
+        if !pendingSubfolderExpansionIDs.isEmpty {
+            signature.append("|pending")
+            signature += directoryNodes(in: nodes)
+                .filter { $0.childrenLoaded && pendingSubfolderExpansionIDs.contains($0.id) }
+                .map(\.id)
+        }
+        return signature
+    }
+
+    private func continueLoadingAfterTreeChange() {
+        expandPendingSubfolders()
+        if isExpandingAllDirectories {
             expandedDirectories.formUnion(Self.directoryNodeIDs(in: nodes, levels: Self.expandAllLevels))
             persistExpansionState()
-            loadExpandedUnloadedDirectories()
-            expandAllContinuationTask = nil
-            finishExpandAllIfLoaded()
         }
+        loadExpandedUnloadedDirectories()
+        if isExpandingAllDirectories { finishExpandAllIfLoaded() }
     }
 
     private func directoryNodes(in treeNodes: [ProjectTreeNode]) -> [ProjectTreeNode] {

@@ -1538,39 +1538,54 @@ extension ContentView {
             return
         }
 
+        let queue = projectSubtreeLoadQueue
+        queue.pending.append((standardizedDirectory, completion))
+        guard !queue.isFlushScheduled else { return }
+        queue.isFlushScheduled = true
+        Task { @MainActor in
+            // Let the other folders opened in this same moment join the batch.
+            await Task.yield()
+            flushProjectSubtreeLoads(root: standardizedRoot)
+        }
+    }
+
+    private func flushProjectSubtreeLoads(root standardizedRoot: URL) {
+        let queue = projectSubtreeLoadQueue
+        let batch = queue.pending
+        queue.pending.removeAll()
+        queue.isFlushScheduled = false
+        guard !batch.isEmpty else { return }
+        let completions = batch.compactMap(\.completion)
+        var seen: Set<String> = []
+        let directories = batch.map(\.directory).filter { seen.insert($0.path).inserted }
+
         let generation = projectTreeRefreshGeneration
         let supportedOnly = showSupportedProjectFilesOnly
         let includeHidden = showHiddenProjectFiles
         let ignoredFolderNames = ProjectIgnoredFolders.names(from: projectIgnoredFolderNamesRaw)
-        Task.detached(priority: .utility) {
-            let children = Self.readChildren(
-                of: standardizedDirectory,
-                recursive: false,
-                supportedOnly: supportedOnly,
-                includeHidden: includeHidden,
-                ignoredFolderNames: ignoredFolderNames
-            )
-            await MainActor.run {
-                guard generation == projectTreeRefreshGeneration else {
-                    completion?()
-                    return
-                }
-                guard projectRootFolderURL?.standardizedFileURL == standardizedRoot else {
-                    completion?()
-                    return
-                }
-                projectTreeNodes = Self.projectTreeNodesReplacingChildren(
-                    replacingChildrenOf: standardizedDirectory,
-                    with: children,
-                    in: projectTreeNodes
+        Task.detached(priority: .userInitiated) {
+            var childrenByPath: [String: [ProjectTreeNode]] = [:]
+            for directory in directories {
+                childrenByPath[directory.path] = Self.readChildren(
+                    of: directory,
+                    recursive: false,
+                    supportedOnly: supportedOnly,
+                    includeHidden: includeHidden,
+                    ignoredFolderNames: ignoredFolderNames
                 )
+            }
+            let result = childrenByPath
+            await MainActor.run {
+                defer { completions.forEach { $0() } }
+                guard generation == projectTreeRefreshGeneration,
+                      projectRootFolderURL?.standardizedFileURL == standardizedRoot else { return }
+                projectTreeNodes = Self.projectTreeNodesReplacingChildren(result, in: projectTreeNodes)
                 recordProjectWorkspaceTree()
                 scheduleQuickSwitcherProjectFileURLRefresh(
                     for: standardizedRoot,
                     generation: generation,
                     nodes: projectTreeNodes
                 )
-                completion?()
             }
         }
     }
@@ -2507,26 +2522,45 @@ extension ContentView {
         with children: [ProjectTreeNode],
         in nodes: [ProjectTreeNode]
     ) -> [ProjectTreeNode] {
-        let targetPath = directory.standardizedFileURL.path
-        return nodes.map { node in
-            guard node.isDirectory else { return node }
-            if node.url.standardizedFileURL.path == targetPath {
-                return ProjectTreeNode(
-                    url: node.url,
-                    isDirectory: true,
-                    children: children,
-                    childrenLoaded: true,
-                    volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
-                )
-            }
-            return ProjectTreeNode(
-                url: node.url,
-                isDirectory: node.isDirectory,
-                children: projectTreeNodesReplacingChildren(replacingChildrenOf: directory, with: children, in: node.children),
-                childrenLoaded: node.childrenLoaded,
-                volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
-            )
+        projectTreeNodesReplacingChildren(
+            [directory.standardizedFileURL.path: children],
+            in: nodes
+        )
+    }
+
+    /// Puts the read children of several folders into the tree in one pass.
+    /// Only the branches that lead to a changed folder are rebuilt; every
+    /// other node is kept as it is.
+    nonisolated static func projectTreeNodesReplacingChildren(
+        _ childrenByDirectoryPath: [String: [ProjectTreeNode]],
+        in nodes: [ProjectTreeNode]
+    ) -> [ProjectTreeNode] {
+        guard !childrenByDirectoryPath.isEmpty else { return nodes }
+        let targetPaths = Array(childrenByDirectoryPath.keys)
+        func leadsToTarget(_ path: String) -> Bool {
+            let prefix = path.hasSuffix("/") ? path : path + "/"
+            return targetPaths.contains { $0.hasPrefix(prefix) }
         }
+        func replace(in siblings: [ProjectTreeNode]) -> [ProjectTreeNode] {
+            siblings.map { node in
+                guard node.isDirectory else { return node }
+                if let children = childrenByDirectoryPath[node.id] {
+                    return ProjectTreeNode(
+                        url: node.url,
+                        isDirectory: true,
+                        // A subfolder read in the same batch goes in too.
+                        children: leadsToTarget(node.id) ? replace(in: children) : children,
+                        childrenLoaded: true,
+                        volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
+                    )
+                }
+                guard leadsToTarget(node.id) else { return node }
+                var updated = node
+                updated.children = replace(in: node.children)
+                return updated
+            }
+        }
+        return replace(in: nodes)
     }
 
     nonisolated static func findInFiles(
@@ -2831,4 +2865,11 @@ extension ContentView {
         let index = max(0, low - 1)
         return (index + 1, location - lineStarts[index] + 1)
     }
+}
+
+/// Folder reads waiting to be done together.
+@MainActor
+final class ProjectSubtreeLoadQueue {
+    var pending: [(directory: URL, completion: (@MainActor @Sendable () -> Void)?)] = []
+    var isFlushScheduled = false
 }

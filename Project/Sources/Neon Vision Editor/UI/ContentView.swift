@@ -1018,6 +1018,8 @@ struct ContentView: View {
     @State var showGitChangesEditor: Bool = false
     @State var projectTreeNodes: [ProjectTreeNode] = []
     @State var projectTreeRefreshGeneration: Int = 0
+    /// Folder reads asked for in the same moment are read and put into the tree together.
+    @State var projectSubtreeLoadQueue = ProjectSubtreeLoadQueue()
     @State var projectTreeRevealURL: URL? = nil
     @AppStorage("SettingsShowSupportedProjectFilesOnly") var showSupportedProjectFilesOnly: Bool = true
     @AppStorage("SettingsShowHiddenProjectFiles") var showHiddenProjectFiles: Bool = false
@@ -3889,6 +3891,21 @@ struct ContentView: View {
                     projectSidebarFindInFilesRequestToken = 0
                 }
             }
+#if os(iOS)
+            .onChange(of: viewModel.showSidebar) { _, isPresented in
+                if isPresented { keepOnlyPhoneSidePane(.contents) }
+            }
+            .onChange(of: showProjectStructureSidebar) { _, isPresented in
+                if isPresented { keepOnlyPhoneSidePane(.project) }
+            }
+            .onChange(of: isMarkdownProjectPreviewPresented) { _, isPresented in
+                if isPresented { keepOnlyPhoneSidePane(.projectPreviews) }
+            }
+            .onChange(of: usesRegularIOSLayout) { _, _ in
+                keepOnlyPhoneSidePane(nil)
+            }
+            .onAppear { keepOnlyPhoneSidePane(nil) }
+#endif
             .onChange(of: showSupportedProjectFilesOnly) { _, _ in
                 refreshProjectBrowserStateForGroup()
             }
@@ -5098,6 +5115,34 @@ struct ContentView: View {
 #endif
         }
     }
+
+#if os(iOS)
+    enum PhoneSidePane { case contents, project, projectPreviews }
+
+    /// An iPhone in landscape has room for the editor and one side pane.
+    /// With several open, the toolbar toggles scroll out of reach and the
+    /// panes can't be closed or switched, so opening one closes the others.
+    /// `nil` keeps the first open one, in the order contents, project, previews.
+    func keepOnlyPhoneSidePane(_ keep: PhoneSidePane?) {
+        guard UIDevice.current.userInterfaceIdiom == .phone, usesRegularIOSLayout else { return }
+        let open: [PhoneSidePane] = [
+            viewModel.showSidebar ? .contents : nil,
+            showProjectStructureSidebar ? .project : nil,
+            isMarkdownProjectPreviewPresented ? .projectPreviews : nil
+        ].compactMap { $0 }
+        guard open.count > 1, let kept = keep ?? open.first else { return }
+        var transaction = Transaction()
+        transaction.animation = nil
+        withTransaction(transaction) {
+            if kept != .contents, viewModel.showSidebar { viewModel.showSidebar = false }
+            if kept != .project, showProjectStructureSidebar { showProjectStructureSidebar = false }
+            if kept != .projectPreviews, isMarkdownProjectPreviewPresented {
+                hasManuallyHiddenMarkdownProjectPreview = true
+                isMarkdownProjectPreviewPresented = false
+            }
+        }
+    }
+#endif
 
     var shouldUseSplitView: Bool {
 #if os(macOS)
@@ -6559,7 +6604,7 @@ struct ContentView: View {
 
         let content = HStack(spacing: 0) {
 #if !os(macOS)
-            if showProjectStructureSidebar && projectNavigatorPlacement == .leading && !brainDumpLayoutEnabled && !focusModeEnabled {
+            if showProjectStructureSidebar && projectNavigatorPlacement == .leading && !brainDumpLayoutEnabled && !focusModeEnabled && usesRegularIOSLayout {
                 projectStructureSidebarPanel
                 projectSidebarResizeHandle
             }
@@ -6568,7 +6613,7 @@ struct ContentView: View {
             editorAndPreview
 
 #if !os(macOS)
-            if showProjectStructureSidebar && projectNavigatorPlacement == .trailing && !brainDumpLayoutEnabled && !focusModeEnabled {
+            if showProjectStructureSidebar && projectNavigatorPlacement == .trailing && !brainDumpLayoutEnabled && !focusModeEnabled && usesRegularIOSLayout {
                 projectSidebarResizeHandle
                 projectStructureSidebarPanel
             }

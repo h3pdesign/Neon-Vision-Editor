@@ -341,11 +341,15 @@ struct VirtualEditorVisualFragmentCache {
 }
 
 enum VirtualEditorVisualLayout {
+    /// Room above the first line, so it does not sit right under the path bar.
+    /// Line numbers, the caret and clicks all follow the row baselines.
+    static let textTopInset: CGFloat = 10
+
     static func baseline(
         rowOrigin: Int,
         lineHeight: CGFloat,
         fontAscender: CGFloat,
-        topInset: CGFloat = 2
+        topInset: CGFloat = textTopInset
     ) -> CGFloat {
         CGFloat(rowOrigin) * lineHeight + fontAscender + topInset
     }
@@ -1541,7 +1545,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private var visualRowIndex: VirtualEditorVisualRowIndex {
         VirtualEditorVisualRowIndex(logicalLineCount: document?.lineCount ?? 1, estimatedRowsPerLogicalLine: estimatedRowsPerLogicalLine)
     }
-    var logicalHeight: CGFloat { CGFloat(visualRowIndex.estimatedRowCount) * lineHeight + 16 }
+    var logicalHeight: CGFloat { CGFloat(visualRowIndex.estimatedRowCount) * lineHeight + 14 + VirtualEditorVisualLayout.textTopInset }
     private(set) var contentWidth: CGFloat = 1
     var documentIdentifier: String? { documentID?.uuidString }
 
@@ -4708,7 +4712,14 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let laidOutLocal = absoluteCaret - viewportLineOriginStartUTF16
         guard laidOutLocal >= 0, laidOutLocal <= viewportText.utf16.count,
               visualRow(containing: laidOutLocal, in: visualRows()) != nil else { return }
-        scrollToVisible(NSRect(origin: caretPoint(localLocation: laidOutLocal), size: NSSize(width: 4, height: lineHeight)))
+        var caretRect = NSRect(origin: caretPoint(localLocation: laidOutLocal), size: NSSize(width: 4, height: lineHeight))
+        // On the first row, reveal the room above it too, so going to the
+        // start of the document scrolls all the way to the top.
+        if caretRect.minY <= VirtualEditorVisualLayout.textTopInset + lineHeight {
+            caretRect.size.height += caretRect.minY
+            caretRect.origin.y = 0
+        }
+        scrollToVisible(caretRect)
     }
 
     /// The row estimate can place a wrapped line below the rows laid out for

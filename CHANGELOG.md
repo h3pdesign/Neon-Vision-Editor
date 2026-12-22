@@ -26,6 +26,11 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Fixes
 
+- On the Mac, the sidebars stay open when you open a new tab or a file, and a new tab shows the project and its Markdown cards right away instead of a blank window.
+- Opening a folder in the project sidebar also opens its subfolders, so the second level shows at once. Expand All opens two levels.
+- The project sidebar no longer re-reads open folders in a loop, which kept the Mac busy while idle.
+- Stacked Markdown cards start narrower, and the editor's first line sits a little lower under the path bar.
+- On iPhone in landscape, opening a sidebar closes the others, so each one can be closed again and you can switch between them. In portrait the project sidebar no longer covers the editor.
 - On iPhone Duo's outer display the toolbar sits in the right-hand column under the clock, and the tabs keep a gap to the top edge.
 - On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
 - On iPad with a hardware keyboard, the editor no longer leaves an empty band at the bottom of the window.

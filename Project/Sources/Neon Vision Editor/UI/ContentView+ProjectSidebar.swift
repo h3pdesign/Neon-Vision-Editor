@@ -155,7 +155,10 @@ extension ContentView {
     }
 
     func utilitySidebarHeader(integratedIntoProjectCard: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // iPhone landscape has little height: only the Project/AI switch stays.
+        let compact = usesPhoneLandscapeChrome
+        return VStack(alignment: .leading, spacing: 8) {
+            if !compact {
             HStack(spacing: 10) {
                 Image(systemName: utilitySidebarMode.symbolName)
                     .font(.headline.weight(.semibold))
@@ -177,6 +180,7 @@ extension ContentView {
 
                 Spacer(minLength: 8)
             }
+            }
 
             Picker("Sidebar Content", selection: Binding(
                 get: { utilitySidebarMode },
@@ -188,13 +192,13 @@ extension ContentView {
                 }
             }
             .pickerStyle(.segmented)
-            .controlSize(.regular)
+            .controlSize(compact ? .small : .regular)
             .tint(.accentColor)
             .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, integratedIntoProjectCard ? 2 : 10)
+        .padding(.horizontal, compact ? 10 : 16)
+        .padding(.top, compact ? 6 : 10)
+        .padding(.bottom, integratedIntoProjectCard ? 2 : (compact ? 4 : 10))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Sidebar Content")
         .accessibilityHint("Choose Project or AI Assistant")
@@ -345,6 +349,7 @@ extension ContentView {
                     gitFileStatusMap: gitViewModel.fileStatusMap,
                     embeddedHeader: AnyView(utilitySidebarHeader(integratedIntoProjectCard: true)),
                     listBottomContentMargin: projectSidebarListBottomContentMargin,
+                    compactChrome: usesPhoneLandscapeChrome,
                     onLoadDirectory: { directory, completion in
                         refreshProjectTreeSubtree(at: directory, completion: completion)
                     }

@@ -869,6 +869,7 @@ struct ContentView: View {
 #endif
 #if os(iOS) || os(visionOS)
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @Environment(\.verticalSizeClass) var verticalSizeClass
     @ScaledMetric(relativeTo: .caption) var mobileTabBarHeight: CGFloat = 42
 #endif
 #if os(macOS)
@@ -1399,6 +1400,10 @@ struct ContentView: View {
     @State var isPhoneToolbarExpanded: Bool = false
     @State var isPhoneStatusBarExpanded: Bool = false
     @State var phoneStatusAutoCollapseTask: Task<Void, Never>? = nil
+    /// Measured width of the iPhone landscape toolbar in the tab row.
+    @State var phoneLandscapeToolbarWidth: CGFloat = 0
+    /// Width of the editor and sidebar row, for the iPhone landscape sidebar cap.
+    @State var phoneLandscapeLayoutWidth: CGFloat = 0
 #endif
     @AppStorage("HasSeenWelcomeTourV1") var hasSeenWelcomeTourV1: Bool = false
     @AppStorage("WelcomeTourSeenRelease") var welcomeTourSeenRelease: String = ""
@@ -1529,6 +1534,16 @@ struct ContentView: View {
 
     var clampedProjectSidebarWidth: CGFloat {
         let clamped = min(max(projectSidebarWidth, Double(minimumProjectSidebarWidth)), Double(maximumProjectSidebarWidth))
+#if os(iOS)
+        // An iPhone in landscape keeps the sidebar to about a third of the
+        // width so the editor stays the main surface.
+        if usesPhoneLandscapeChrome, phoneLandscapeLayoutWidth > 0 {
+            return PhoneLandscapeChromePolicy.projectSidebarWidth(
+                storedWidth: CGFloat(clamped),
+                containerWidth: phoneLandscapeLayoutWidth
+            )
+        }
+#endif
         return CGFloat(clamped)
     }
 
@@ -6372,7 +6387,7 @@ struct ContentView: View {
 #endif
 
                     if MarkdownFormattingChromePolicy.shouldRenderInEditorStack(
-                        shouldShow: shouldShowMarkdownFormattingControls,
+                        shouldShow: shouldShowMarkdownFormattingControls && !markdownFormattingLivesInTabRow,
                         overlaysEditor: shouldOverlayMarkdownFormattingControls,
                         reservesChromeRow: shouldPlaceMarkdownFormattingBelowTabs
                     ) {
@@ -6619,6 +6634,13 @@ struct ContentView: View {
             }
 #endif
         }
+#if os(iOS)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            if abs(phoneLandscapeLayoutWidth - width) > 0.5 {
+                phoneLandscapeLayoutWidth = width
+            }
+        }
+#endif
         .background(
             Group {
                 if brainDumpLayoutEnabled && enableTranslucentWindow {

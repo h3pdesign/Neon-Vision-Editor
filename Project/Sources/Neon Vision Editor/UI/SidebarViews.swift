@@ -1034,6 +1034,9 @@ struct ProjectStructureSidebarView: View {
     /// Extra scroll space below the file list for chrome that overlaps the
     /// sidebar's bottom edge, such as the iPad floating status pill.
     var listBottomContentMargin: CGFloat = 0
+    /// iPhone in landscape: little height, so the sidebar uses its compact
+    /// layout with slimmer rows and keeps font size in the options menu.
+    var compactChrome: Bool = false
     var onLoadDirectory: ((URL, @escaping @MainActor @Sendable () -> Void) -> Void)? = nil
     @State private var expandedDirectories: Set<String> = []
     @State private var revealedFileID: String?
@@ -1216,8 +1219,8 @@ struct ProjectStructureSidebarView: View {
                 .strokeBorder(sidebarSurfaceStroke.opacity(0.72), lineWidth: 0.75)
         )
         .padding(.horizontal, headerHorizontalPadding)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
+        .padding(.top, compactChrome ? 4 : 10)
+        .padding(.bottom, compactChrome ? 4 : 8)
     }
 
     private func tabButton(title: String, icon: String, tab: ProjectSidebarTab) -> some View {
@@ -1242,7 +1245,7 @@ struct ProjectStructureSidebarView: View {
             }
             .font((isCompactWidth ? Font.caption : Font.subheadline).weight(isSelected ? .semibold : .regular))
             .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-            .frame(maxWidth: .infinity, minHeight: 36)
+            .frame(maxWidth: .infinity, minHeight: compactChrome ? 28 : 36)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1394,6 +1397,20 @@ struct ProjectStructureSidebarView: View {
                                     Text(style.title).tag(style.rawValue)
                                 }
                             }
+                            if compactChrome {
+                                Button {
+                                    adjustSidebarFontSize(by: 1)
+                                } label: {
+                                    Label("Increase Project Sidebar Font Size", systemImage: "textformat.size.larger")
+                                }
+                                .disabled(sidebarFontSize >= maximumSidebarFontSize)
+                                Button {
+                                    adjustSidebarFontSize(by: -1)
+                                } label: {
+                                    Label("Decrease Project Sidebar Font Size", systemImage: "textformat.size.smaller")
+                                }
+                                .disabled(sidebarFontSize <= minimumSidebarFontSize)
+                            }
                             Toggle(NSLocalizedString("Auto-collapse Deep Folders", comment: "Project sidebar auto-collapse deep folders toggle"), isOn: $autoCollapseDeepFolders)
                             Menu(NSLocalizedString("Ignored Folders", comment: "Project sidebar ignored folders menu")) {
                                 ForEach(ProjectIgnoredFolders.knownNames, id: \.self) { name in
@@ -1425,6 +1442,7 @@ struct ProjectStructureSidebarView: View {
                         .padding(2)
                         .background(Color.secondary.opacity(0.07), in: Capsule(style: .continuous))
 
+                        if !compactChrome {
                         HStack(spacing: 2) {
                             Button {
                                 adjustSidebarFontSize(by: -1)
@@ -1455,6 +1473,7 @@ struct ProjectStructureSidebarView: View {
                         }
                         .padding(2)
                         .background(Color.secondary.opacity(0.07), in: Capsule(style: .continuous))
+                        }
                     }
                     .font(.system(size: isCompactDensity ? 13 : 14, weight: .medium))
 
@@ -1759,7 +1778,7 @@ struct ProjectStructureSidebarView: View {
 
     private var isCompactWidth: Bool {
 #if os(iOS)
-        horizontalSizeClass != .regular
+        horizontalSizeClass != .regular || compactChrome
 #else
         false
 #endif

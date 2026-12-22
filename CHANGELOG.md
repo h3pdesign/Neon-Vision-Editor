@@ -26,6 +26,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Fixes
 
+- On iPhone Duo's outer display the toolbar sits in the right-hand column under the clock, and the tabs keep a gap to the top edge.
 - On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
 - On iPad with a hardware keyboard, the editor no longer leaves an empty band at the bottom of the window.
 - iPad tabs and the New Tab button keep clear of the window controls.

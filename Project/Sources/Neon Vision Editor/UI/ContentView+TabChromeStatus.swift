@@ -1058,6 +1058,7 @@ extension ContentView {
 #if os(iOS)
         .frame(height: iOSTabBarHeight, alignment: .center)
         .clipped()
+        .modifier(IOSTopEdgeTabGapModifier())
         .background(
             enableTranslucentWindow
                 ? AnyShapeStyle(.ultraThinMaterial)
@@ -1280,3 +1281,29 @@ extension ContentView {
         return "\(Int(clamped * 100))%"
     }
 }
+
+#if os(iOS)
+/// Where the system puts the status bar on a side edge (iPhone Duo's outer
+/// display) the window has no top safe-area inset and the tabs would touch the
+/// screen edge. Keep a small gap above them there.
+enum IOSTopEdgeTabGapPolicy {
+    nonisolated static let gap: CGFloat = 22
+
+    nonisolated static func topPadding(topSafeAreaInset: CGFloat, isPhone: Bool) -> CGFloat {
+        isPhone && topSafeAreaInset < 1 ? gap : 0
+    }
+}
+
+private struct IOSTopEdgeTabGapModifier: ViewModifier {
+    @State private var topInset: CGFloat = -1
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, topInset < 0 ? 0 : IOSTopEdgeTabGapPolicy.topPadding(
+                topSafeAreaInset: topInset,
+                isPhone: UIDevice.current.userInterfaceIdiom == .phone
+            ))
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
+    }
+}
+#endif

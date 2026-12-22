@@ -3719,6 +3719,7 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
+            "Steady Sidebars", "Quiet Sidebar", "iPhone Sidebars", "Two Folder Levels", "Arrow Keys", "Roomier Layout",
             "Mac-style Tabs", "File History", "Path Bar", "Services Menu", "Shortcuts Actions", "More Shortcuts",
             "Theme Colors", "Steady Editing", "Long Lines",
             "Color Intensity", "Spell Checking", "Installed Fonts",

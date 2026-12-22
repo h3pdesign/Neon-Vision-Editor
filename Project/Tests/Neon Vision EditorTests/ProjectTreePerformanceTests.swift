@@ -79,6 +79,23 @@ final class ProjectTreePerformanceTests: XCTestCase {
         XCTAssertEqual(refreshed[0].children.map(\.url.lastPathComponent), ["Ada"])
     }
 
+    func testReadFolderIsFoundWhenTheTreePathIsNotStandardized() throws {
+        // On CI the project sits under /private/var, and a standardized URL
+        // drops the /private, so the tree's path and the read folder's key differ.
+        let folder = URL(fileURLWithPath: "/private/var/tmp", isDirectory: true)
+        try XCTSkipUnless(folder.standardizedFileURL.path != folder.path, "This Mac standardizes the path unchanged.")
+        let nodes = [ProjectTreeNode(url: folder, isDirectory: true, children: [])]
+        let child = ProjectTreeNode(url: folder.appendingPathComponent("a.txt"), isDirectory: false, children: [])
+
+        let refreshed = ContentView.projectTreeNodesReplacingChildren(
+            replacingChildrenOf: folder,
+            with: [child],
+            in: nodes
+        )
+        XCTAssertTrue(refreshed.first?.childrenLoaded == true)
+        XCTAssertEqual(refreshed.first?.children.map(\.url.lastPathComponent), ["a.txt"])
+    }
+
     func testRefreshingSubtreePreservesFileNodesAsFiles() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("project-tree-file-kind-\(UUID().uuidString)", isDirectory: true)

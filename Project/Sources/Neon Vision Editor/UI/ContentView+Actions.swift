@@ -2544,17 +2544,20 @@ extension ContentView {
         func replace(in siblings: [ProjectTreeNode]) -> [ProjectTreeNode] {
             siblings.map { node in
                 guard node.isDirectory else { return node }
-                if let children = childrenByDirectoryPath[node.id] {
+                // The keys are standardized paths. A node's own path can differ,
+                // for example under /private/var, so compare standardized paths.
+                let path = node.url.standardizedFileURL.path
+                if let children = childrenByDirectoryPath[path] {
                     return ProjectTreeNode(
                         url: node.url,
                         isDirectory: true,
                         // A subfolder read in the same batch goes in too.
-                        children: leadsToTarget(node.id) ? replace(in: children) : children,
+                        children: leadsToTarget(path) ? replace(in: children) : children,
                         childrenLoaded: true,
                         volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
                     )
                 }
-                guard leadsToTarget(node.id) else { return node }
+                guard leadsToTarget(path) else { return node }
                 var updated = node
                 updated.children = replace(in: node.children)
                 return updated

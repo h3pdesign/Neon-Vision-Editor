@@ -26,6 +26,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - Inactive iPhone and iPad tabs are easier to tell apart from the selected tab.
 - On iPhone Duo's outer display the toolbar sits beside the clock, and the tabs keep a gap to the top edge.
 - The iPad project list keeps clear of the status pill.
+- On the Mac, the tab row at the top of Settings keeps a solid background when the window is translucent.
 
 ### Breaking changes
 

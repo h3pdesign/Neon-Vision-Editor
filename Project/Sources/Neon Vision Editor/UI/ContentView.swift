@@ -204,6 +204,10 @@ enum IOSVerticalToolbarPolicy {
     nonisolated static let minimumColumnWidth: CGFloat = 60
     nonisolated static let minimumColumnLength: CGFloat = 160
     nonisolated static let spacing: CGFloat = 8
+    /// Length of the vertical status bar (clock, indicators and camera) on
+    /// iPhone Duo's outer display, for when the system reports the bar's
+    /// column as a safe-area inset but no occlusion region for it.
+    nonisolated static let fallbackStatusBarLength: CGFloat = 174
 
     /// The column for a toolbar on the edge where the system presents vertical
     /// bars, in the coordinates of the safe-area-bounded container. The column
@@ -239,7 +243,14 @@ enum IOSVerticalToolbarPolicy {
         }
         // The system status bar shares this edge. Without its region the
         // column would start at the top and cover the clock and indicators.
-        guard reportsStatusBar, bottom - top >= minimumColumnLength else { return nil }
+        // When the edge has a real bar column (a safe-area inset at least a
+        // toolbar wide) start below the bar's usual length instead, so the
+        // toolbar still joins the other system controls on that edge.
+        if !reportsStatusBar {
+            guard edgeInset >= minimumColumnWidth else { return nil }
+            top = max(top, fallbackStatusBarLength + spacing)
+        }
+        guard bottom - top >= minimumColumnLength else { return nil }
         return CGRect(x: minX, y: top, width: width, height: bottom - top)
     }
 }

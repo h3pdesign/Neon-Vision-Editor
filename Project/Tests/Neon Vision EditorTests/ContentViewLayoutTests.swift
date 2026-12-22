@@ -368,7 +368,8 @@ final class ContentViewLayoutTests: XCTestCase {
     }
 
     // Issue #891: on iPhone Duo's unfolded display the toolbar column started
-    // at the top and covered the vertical status bar.
+    // at the top and covered the vertical status bar. Without a bar column
+    // (no edge inset) the toolbar stays horizontal.
     func testVerticalToolbarFallsBackWhenStatusBarRegionIsUnknown() {
         XCTAssertNil(IOSVerticalToolbarPolicy.columnFrame(
             edge: .trailing,
@@ -376,19 +377,31 @@ final class ContentViewLayoutTests: XCTestCase {
             safeAreaInsets: EdgeInsets(top: 0, leading: 0, bottom: 20, trailing: 0),
             occlusions: [CGRect(x: 100, y: 0, width: 40, height: 40)]
         ))
-        XCTAssertNil(IOSVerticalToolbarPolicy.columnFrame(
+    }
+
+    // The outer display can report its bar column as an inset with no
+    // occlusion regions; the toolbar then starts below the usual bar length.
+    func testVerticalToolbarUsesFallbackStatusBarLengthWhenOnlyTheInsetIsReported() throws {
+        let fallbackTop = IOSVerticalToolbarPolicy.fallbackStatusBarLength + IOSVerticalToolbarPolicy.spacing
+        XCTAssertEqual(try XCTUnwrap(IOSVerticalToolbarPolicy.columnFrame(
             edge: .trailing,
             containerSize: duoOuterSize,
             safeAreaInsets: duoOuterInsets,
-            occlusions: [CGRect(x: 382, y: 560, width: 84, height: 40)]
-        ))
+            occlusions: []
+        )), CGRect(x: 382, y: fallbackTop, width: 84, height: 644 - fallbackTop))
         // A camera cutout alone does not say where the status bar ends.
-        XCTAssertNil(IOSVerticalToolbarPolicy.columnFrame(
+        XCTAssertEqual(try XCTUnwrap(IOSVerticalToolbarPolicy.columnFrame(
             edge: .trailing,
             containerSize: duoOuterSize,
             safeAreaInsets: duoOuterInsets,
             occlusions: [CGRect(x: 399.67, y: 29.33, width: 37, height: 37)]
-        ))
+        )).minY, fallbackTop)
+        XCTAssertEqual(try XCTUnwrap(IOSVerticalToolbarPolicy.columnFrame(
+            edge: .trailing,
+            containerSize: duoOuterSize,
+            safeAreaInsets: duoOuterInsets,
+            occlusions: [CGRect(x: 382, y: 560, width: 84, height: 40)]
+        )), CGRect(x: 382, y: fallbackTop, width: 84, height: 552 - fallbackTop))
     }
 
     func testVerticalToolbarFallsBackWhenColumnIsTooShort() {

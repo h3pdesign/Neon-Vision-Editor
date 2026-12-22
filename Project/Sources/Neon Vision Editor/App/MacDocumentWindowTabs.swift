@@ -25,11 +25,25 @@ enum MacDocumentTabPolicy {
         model.selectedTab?.displayName ?? "Untitled"
     }
 
-    static func configureWindowChrome(_ window: NSWindow) {
+    /// True when editor windows show the translucent backdrop, as
+    /// `ContentView.MacEditorSurfacePolicy.nativeTranslucencyEnabled` decides.
+    static var usesTranslucentChrome: Bool {
+        let defaults = UserDefaults.standard
+        let translucent = defaults.object(forKey: "EnableTranslucentWindow") as? Bool ?? false
+        let opaqueCanvas = defaults.object(forKey: "SettingsOpaqueEditorSurfaceMac") as? Bool ?? true
+        return translucent || !opaqueCanvas
+    }
+
+    static func configureWindowChrome(_ window: NSWindow, translucent: Bool? = nil) {
         // AppKit is the only chrome owner, for the SwiftUI-created primary
         // window and every AppKit-created tab. Do not add scene-only SwiftUI
         // toolbar/container backgrounds: those affect only the first tab.
-        if window.titlebarAppearsTransparent { window.titlebarAppearsTransparent = false }
+        // A translucent window shows its backdrop behind the title bar and
+        // toolbar too, so the top matches the content below it.
+        let transparentTitlebar = translucent ?? usesTranslucentChrome
+        if window.titlebarAppearsTransparent != transparentTitlebar {
+            window.titlebarAppearsTransparent = transparentTitlebar
+        }
         if window.backgroundColor != .windowBackgroundColor { window.backgroundColor = .windowBackgroundColor }
         if window.toolbarStyle != .unified { window.toolbarStyle = .unified }
         if window.titlebarSeparatorStyle != .none { window.titlebarSeparatorStyle = .none }

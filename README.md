@@ -1,5 +1,7 @@
 <p align="center"><a href="https://apps-h3p.com"><img alt="Docs on h3p apps" src="https://img.shields.io/badge/Docs-h3p%20apps-111827?style=for-the-badge"></a><a href="https://buymeacoffee.com/h3pdesign"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a-Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=111827"></a><a href="https://www.patreon.com/h3p"><img alt="Support on Patreon" src="https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white"></a><a href="https://www.paypal.com/paypalme/HilthartPedersen"><img alt="Support via PayPal" src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a></p>
 
+> Prepared release: **v2.6.1** — not published. See [candidate notes](CHANGELOG.md).
+
 <p align="center">
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.6.0-0A84FF"></a>
   <a href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965"><img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-0A84FF"></a>
@@ -587,7 +589,7 @@ The recent release arc turns Neon Vision Editor into a complete Markdown workspa
 
 | Release | The editor change | What it protects or enables |
 |---|---|---|
-| [`v2.6.0`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.6.0) | **Mac-style tabs everywhere and file history** — Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass. | On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328). |
+| [`v2.6.0`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.6.0) | **Mac-style tabs everywhere and file history** — Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass. | On iPhone Duo's outer display the toolbar sits in the right-hand column under the clock, and the tabs keep a gap to the top edge. |
 | [`v2.5.4`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.4) | **Real theme colors and a steady editor** — Changing one color of a custom theme keeps its background and text colors. | Changing one color of a custom theme no longer turns the background and text into dark mode colors. Each color you pick is saved on its own. |
 | [`v2.5.3`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.3) | **Project cards without the slowdown** — Project cards no longer slow the app down while they prepare previews for a large project, for example at launch. | Preparing project card previews no longer re-sorts the whole card list on the main thread and re-renders the editor window every 150 ms. |
 
@@ -719,7 +721,7 @@ Keep it free, sustainable, and improving.
 ## Download Metrics
 
 <p align="center">
-  <img alt="All Downloads" src="https://img.shields.io/static/v1?label=All+Downloads&message=20326&color=0A84FF&style=for-the-badge">
+  <img alt="All Downloads" src="https://img.shields.io/static/v1?label=All+Downloads&message=20302&color=0A84FF&style=for-the-badge">
 </p>
 
 <p align="center"><strong>Release Download + Traffic Trend</strong></p>
@@ -734,8 +736,8 @@ Keep it free, sustainable, and improving.
 
 <p align="center"><em>Styled line chart shows per-release totals with 14-day traffic counters for clones and views.</em></p>
 <p align="center">
-  <img alt="Unique cloners (14d)" src="https://img.shields.io/static/v1?label=Unique+cloners+%2814d%29&message=909&color=7C3AED&style=for-the-badge">
-  <img alt="Unique visitors (14d)" src="https://img.shields.io/static/v1?label=Unique+visitors+%2814d%29&message=158&color=0EA5E9&style=for-the-badge">
+  <img alt="Unique cloners (14d)" src="https://img.shields.io/static/v1?label=Unique+cloners+%2814d%29&message=974&color=7C3AED&style=for-the-badge">
+  <img alt="Unique visitors (14d)" src="https://img.shields.io/static/v1?label=Unique+visitors+%2814d%29&message=161&color=0EA5E9&style=for-the-badge">
 </p>
 <p align="center">
   <img alt="Clone snapshot (UTC)" src="https://img.shields.io/static/v1?label=Clone+snapshot+%28UTC%29&message=2026-12-22&color=334155&style=flat-square">

@@ -630,10 +630,13 @@ final class VirtualEditorLayoutTests: XCTestCase {
             canvas.pasteSelection(from: pasteboard)
         }
 
-        XCTAssertEqual(document.string(), file.path + file.absoluteString + NSTemporaryDirectory())
+        // The first paste goes into an empty document, which puts the caret
+        // back at the top, so the next paste lands in front of it.
+        XCTAssertEqual(document.string(), file.absoluteString + NSTemporaryDirectory() + file.path)
         XCTAssertFalse(openedFile, "Pasted text must not be opened as a file")
         canvas.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
-        XCTAssertTrue(document.string().hasSuffix("x"), "Typing must keep working after the paste")
+        XCTAssertEqual(document.string(), file.absoluteString + NSTemporaryDirectory() + "x" + file.path,
+                       "Typing must keep working after the paste")
     }
 
     /// Release smoke test for everyday editing: typing, Return, Delete,
@@ -693,7 +696,8 @@ final class VirtualEditorLayoutTests: XCTestCase {
 
         event { canvas.paste(nil) }
         event { canvas.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0)) }
-        XCTAssertEqual(document.string(), expected + "x", "Typing keeps working after clipboard edits")
+        XCTAssertEqual(document.string(), "x" + expected,
+                       "Typing keeps working after clipboard edits; a paste into an empty document leaves the caret at the top")
     }
 
     func testResizingTheEditorRepublishesTheViewportForTheMinimap() {
@@ -741,7 +745,8 @@ final class VirtualEditorLayoutTests: XCTestCase {
     }
 
     func testPastingAScriptLongerThanOneViewportShowsTheLinesAtTheCaret() throws {
-        let document = FileBackedTextDocument(content: "")
+        // A document that already has text keeps the caret after the paste.
+        let document = FileBackedTextDocument(content: "\n")
         let documentID = UUID()
         var revision = 0
         let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
@@ -782,7 +787,7 @@ final class VirtualEditorLayoutTests: XCTestCase {
         canvas.pasteSelection(from: pasteboard)
         configure() // SwiftUI configures again after the document revision changes.
 
-        XCTAssertEqual(document.string(), script)
+        XCTAssertEqual(document.string(), script + "\n")
         XCTAssertEqual(canvas.selectedRange(), NSRange(location: (script as NSString).length, length: 0))
         XCTAssertGreaterThan(scrollView.contentView.bounds.minY, 0, "The paste must reveal the caret at its end")
         // The loaded viewport must already cover the visible rows; otherwise
@@ -791,6 +796,37 @@ final class VirtualEditorLayoutTests: XCTestCase {
         canvas.reloadViewportIfNeeded(scrollY: scrollView.contentView.bounds.minY)
         XCTAssertEqual(canvas.viewportLineOrigin, loadedOrigin)
         XCTAssertTrue((canvas.accessibilityValue() as? String)?.contains("print(\"line 2000\")") == true)
+    }
+
+    /// Pasting into a new, empty tab shows the pasted text from its start:
+    /// the caret and the scroll position go to the top, also for a paste
+    /// longer than one viewport. Undo empties the tab again.
+    func testPastingIntoAnEmptyDocumentPutsTheCaretAtTheTop() throws {
+        let (document, canvas, _) = makeCanvas(source: "", language: "plain", caret: 0)
+        let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+        scrollView.documentView = canvas
+        _ = canvas.setViewportSize(scrollView.contentSize)
+        let undoManager = try XCTUnwrap(canvas.undoManager)
+        let script = (1...2_000).map { "print(\"line \($0)\")" }.joined(separator: "\n")
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("nve-paste-top-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.clearContents()
+        pasteboard.setString(script, forType: .string)
+
+        undoManager.groupsByEvent = false
+        undoManager.beginUndoGrouping()
+        canvas.pasteSelection(from: pasteboard)
+        undoManager.endUndoGrouping()
+
+        XCTAssertEqual(document.string(), script)
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 0, length: 0), "The caret goes to the top")
+        XCTAssertEqual(scrollView.contentView.bounds.minY, 0, "The editor shows the start of the pasted text")
+        XCTAssertTrue((canvas.accessibilityValue() as? String)?.contains("print(\"line 1\")") == true)
+
+        undoManager.undo()
+        XCTAssertEqual(document.string(), "", "Undo removes the paste")
+        undoManager.redo()
+        XCTAssertEqual(document.string(), script, "Redo puts it back")
     }
 
     func testVimNormalModeCommandsMutateAndReturnToInsertMode() {

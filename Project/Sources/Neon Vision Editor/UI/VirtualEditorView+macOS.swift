@@ -4395,9 +4395,24 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
            let link = MarkdownEditing.smartLinkPaste(selectedText: selected, pastedText: sanitized) {
             sanitized = link
         }
+        let pastedIntoEmptyDocument = (document?.utf16Length ?? 0) == 0
         guard replaceSelection(with: sanitized) else { return }
-        revealCaretAfterInsertion()
+        if pastedIntoEmptyDocument {
+            // Pasting into a new, empty tab shows the pasted text from its
+            // start: the caret and the scroll position go to the top.
+            moveCaretToDocumentStart()
+        } else {
+            revealCaretAfterInsertion()
+        }
         publishClipboardNotification(.pastedText, value: sanitized)
+    }
+
+    private func moveCaretToDocumentStart() {
+        absoluteCaret = 0
+        selection = NSRange(location: 0, length: 0)
+        selectionAnchor = nil
+        revealCaretAfterInsertion()
+        publishCaret()
     }
 
     private func publishClipboardNotification(_ name: Notification.Name, value: Any) {

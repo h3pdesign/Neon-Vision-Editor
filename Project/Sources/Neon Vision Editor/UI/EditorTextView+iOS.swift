@@ -1359,10 +1359,18 @@ class EditorInputTextView: UITextView {
                let link = MarkdownEditing.smartLinkPaste(selectedText: selected, pastedText: sanitized) {
                 sanitized = link
             }
+            let pastedIntoEmptyDocument = ((text as NSString?)?.length ?? 0) == 0
             if let selection = selectedTextRange {
                 replace(selection, withText: sanitized)
             } else {
                 insertText(sanitized)
+            }
+            if pastedIntoEmptyDocument {
+                // Pasting into a new, empty tab shows the pasted text from its
+                // start: the caret and the scroll position go to the top.
+                selectedRange = NSRange(location: 0, length: 0)
+                setEditorContentOffset(CGPoint(x: 0, y: -adjustedContentInset.top), animated: false)
+                delegate?.textViewDidChangeSelection?(self)
             }
             return
         }

@@ -6,6 +6,35 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Why Upgrade
+
+- On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.
+- The project sidebar no longer keeps the Mac busy while it sits idle.
+- On iPhone in landscape each sidebar can be closed again, and you can switch between them.
+
+### Highlights
+
+- Opening a folder in the project sidebar also opens its subfolders, so the second level shows at once. Expand All opens two levels.
+- With Line Wrap on, Up and Down Arrow move to the next line number instead of the next wrapped row. Settings > Editor > Up/Down Arrow in Wrapped Lines brings back the old behavior.
+- Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower under the path bar.
+
+### Fixes
+
+- On the Mac, opening a new tab or a file no longer hides the sidebars, and a new tab no longer shows a blank window while it rescans the project.
+- The project sidebar no longer re-reads open folders in a loop, which kept the Mac at full load while idle.
+- On iPhone in landscape, opening a sidebar closes the others, so each one can be closed and you can switch between them. In portrait the project sidebar no longer covers the editor.
+- Inactive iPhone and iPad tabs are easier to tell apart from the selected tab.
+- On iPhone Duo's outer display the toolbar sits beside the clock, and the tabs keep a gap to the top edge.
+- The iPad project list keeps clear of the status pill.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
+
 ## [v2.6.0] - 2026-12-22
 
 ### Why Upgrade

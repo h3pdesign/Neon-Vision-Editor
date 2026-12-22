@@ -7900,7 +7900,10 @@ struct SettingsWindowConfigurator: NSViewRepresentable {
             if window.contentView?.layer?.backgroundColor != contentSurfaceColor.cgColor {
                 window.contentView?.layer?.backgroundColor = contentSurfaceColor.cgColor
             }
-            window.titlebarAppearsTransparent = false
+            // An opaque window shows its own surface behind the tab row, so the
+            // header has the pane's color. A translucent one keeps the native
+            // title bar over the blurred surface below.
+            window.titlebarAppearsTransparent = !translucentEnabled
             Self.setTitlebarSurface(visible: translucentEnabled, on: window)
         }
         coordinator.didInitialApply = true

@@ -114,6 +114,7 @@ struct NeonSettingsView: View {
     @AppStorage("SettingsShowScopeGuides") private var showScopeGuides: Bool = false
     @AppStorage("SettingsHighlightScopeBackground") private var highlightScopeBackground: Bool = false
     @AppStorage(SettingsPreferenceKey.lineWrapEnabled) private var lineWrapEnabled: Bool = true
+    @AppStorage(SettingsPreferenceKey.wrappedLineArrowNavigation) private var wrappedLineArrowNavigation: WrappedLineArrowNavigation = WrappedLineArrowNavigation.defaultValue
     @AppStorage(SettingsPreferenceKey.showInvisibleCharacters) private var showInvisibleCharacters: Bool = false
 #if os(macOS)
     @AppStorage("SettingsDelimitedTableViewEnabled") private var delimitedTableViewEnabled: Bool = true
@@ -3372,6 +3373,12 @@ struct NeonSettingsView: View {
                 Toggle("Show Scope Guides (Non-Swift)", isOn: $showScopeGuides)
                 Toggle("Highlight Scoped Region", isOn: $highlightScopeBackground)
                 Toggle("Line Wrap", isOn: $lineWrapEnabled)
+                Picker("Up/Down Arrow in Wrapped Lines", selection: $wrappedLineArrowNavigation) {
+                    ForEach(WrappedLineArrowNavigation.allCases) { choice in
+                        Text(choice.title).tag(choice)
+                    }
+                }
+                .accessibilityHint("Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on.")
                 Toggle("Show Invisible Characters", isOn: $showInvisibleCharacters)
                 Text("When Line Wrap is enabled, scope guides/scoped region are turned off to avoid layout conflicts.")
                     .font(Typography.footnote)
@@ -3480,6 +3487,12 @@ struct NeonSettingsView: View {
                     Toggle("Show Scope Guides (Non-Swift)", isOn: $showScopeGuides)
                     Toggle("Highlight Scoped Region", isOn: $highlightScopeBackground)
                     Toggle("Line Wrap", isOn: $lineWrapEnabled)
+                    Picker("Up/Down Arrow in Wrapped Lines", selection: $wrappedLineArrowNavigation) {
+                        ForEach(WrappedLineArrowNavigation.allCases) { choice in
+                            Text(choice.title).tag(choice)
+                        }
+                    }
+                    .accessibilityHint("Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on.")
                     Toggle("Show Invisible Characters", isOn: $showInvisibleCharacters)
                     Toggle("Show CSV/TSV Table View", isOn: $delimitedTableViewEnabled)
                         .accessibilityHint("Turn off to edit CSV and TSV as text and stop automatic table detection in new notes. This does not change file contents.")

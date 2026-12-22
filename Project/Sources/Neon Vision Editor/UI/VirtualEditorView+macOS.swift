@@ -1384,6 +1384,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private var showsLineNumbers = true
     private var highlightCurrentLine = false
     private var lineWrapEnabled = true
+    /// The last Up/Down move by line number, for its goal column.
+    private var logicalVerticalMove: LogicalLineVerticalMove?
     private var showsInvisibleCharacters = false
     private var showsIndentationGuides = false
     private var showsScopeGuides = false
@@ -4577,6 +4579,13 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     }
 
     private func moveCaretVertically(_ direction: Int, extending: Bool) {
+        // With wrapping off every line is one row, so the visual walk below
+        // already moves by line number.
+        if lineWrapEnabled, WrappedLineArrowNavigation.current() == .lineNumber {
+            moveCaretByLineNumber(direction, extending: extending)
+            return
+        }
+        logicalVerticalMove = nil
         let local = max(0, absoluteCaret - viewportLineOriginStartUTF16)
         let rows = visualRows()
         let currentRowIndex = visualRowIndex(containing: local, in: rows)
@@ -4622,6 +4631,37 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             to: viewportLineOriginStartUTF16 + targetStart + min(column, max(0, targetEnd - targetStart)),
             extending: extending
         )
+    }
+
+    /// Up/Down to the same column of the previous or next numbered line,
+    /// skipping the rows a wrapped line takes on screen.
+    private func moveCaretByLineNumber(_ direction: Int, extending: Bool) {
+        let currentLine = lineForAbsoluteOffset(absoluteCaret)
+        let targetLine = currentLine + direction
+        guard targetLine >= 0, targetLine < (document?.lineCount ?? 1) else { return }
+        // The loaded text holds the caret's line in all but jumps far away;
+        // reading it there avoids a document lookup on every key press.
+        let local = absoluteCaret - viewportLineOriginStartUTF16
+        let column: Int
+        if local >= 0, local <= viewportText.utf16.count {
+            column = local - (viewportText as NSString).lineRange(for: NSRange(location: local, length: 0)).location
+        } else {
+            column = (try? document?.position(atUTF16Offset: absoluteCaret).column) ?? 0
+        }
+        let goal = LogicalLineVerticalMove.goalColumn(after: logicalVerticalMove, caret: absoluteCaret, column: column)
+        if !lineStarts.indices.contains(targetLine - viewportLineOrigin) {
+            reloadViewport(anchorLine: targetLine)
+        }
+        let localLine = targetLine - viewportLineOrigin
+        guard lineStarts.indices.contains(localLine) else { return }
+        let targetStart = lineStarts[localLine]
+        let targetEnd = localLine + 1 < lineStarts.count ? lineStarts[localLine + 1] : viewportText.utf16.count
+        let lineText = (viewportText as NSString).substring(with: NSRange(location: targetStart, length: max(0, targetEnd - targetStart)))
+        let target = viewportLineOriginStartUTF16 + LogicalLineVerticalMove.targetOffset(
+            lineStart: targetStart, lineText: lineText, goalColumn: goal
+        )
+        moveCaret(to: target, extending: extending)
+        logicalVerticalMove = LogicalLineVerticalMove(caret: absoluteCaret, goalColumn: goal)
     }
 
     /// A line and its distance from the top of the visible region.

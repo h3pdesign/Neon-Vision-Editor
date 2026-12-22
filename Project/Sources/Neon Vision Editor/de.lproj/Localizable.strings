@@ -2558,3 +2558,7 @@
 "Restored an earlier version. Save to keep it." = "Frühere Version wiederhergestellt. Sichere, um sie zu behalten.";
 "File history is available for saved files." = "Der Dateiverlauf ist für gesicherte Dateien verfügbar.";
 "Saved %@" = "Gesichert %@";
+"Up/Down Arrow in Wrapped Lines" = "Pfeil hoch/runter bei umbrochenen Zeilen";
+"Next Line Number" = "Nächste Zeilennummer";
+"Next Visual Row" = "Nächste sichtbare Zeile";
+"Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "Nächste Zeilennummer überspringt die Bildschirmzeilen einer umbrochenen Zeile. Nächste sichtbare Zeile hält auf jeder Bildschirmzeile. Gilt, solange der Zeilenumbruch aktiv ist.";

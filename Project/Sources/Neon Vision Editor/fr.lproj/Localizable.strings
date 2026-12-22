@@ -2558,3 +2558,7 @@
 "Restored an earlier version. Save to keep it." = "Version antérieure restaurée. Enregistrez pour la conserver.";
 "File history is available for saved files." = "L’historique est disponible pour les fichiers enregistrés.";
 "Saved %@" = "Enregistré %@";
+"Up/Down Arrow in Wrapped Lines" = "Flèches haut/bas dans les lignes renvoyées";
+"Next Line Number" = "Numéro de ligne suivant";
+"Next Visual Row" = "Rangée visible suivante";
+"Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "Numéro de ligne suivant ignore les rangées qu’occupe une ligne renvoyée à l’écran. Rangée visible suivante s’arrête sur chaque rangée. S’applique quand le retour à la ligne est activé.";

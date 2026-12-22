@@ -75,6 +75,59 @@ enum SettingsPreferenceKey {
     /// Mac only: the floating Markdown formatting bar over the editor. Off by
     /// default; the window toolbar's Markdown Formatting menu is always there.
     static let markdownFloatingFormattingBarMac = "MarkdownFloatingFormattingBarMacV1"
+    /// What Up and Down Arrow do while Line Wrap is on.
+    nonisolated static let wrappedLineArrowNavigation = "SettingsWrappedLineArrowNavigation"
+}
+
+/// Where Up and Down Arrow move the caret while Line Wrap is on. Without
+/// wrapping every line is one row, so both choices behave the same.
+enum WrappedLineArrowNavigation: String, CaseIterable, Identifiable {
+    /// The next numbered line in the file, skipping the wrapped rows.
+    case lineNumber
+    /// The next row on screen, inside the same wrapped line where it continues.
+    case visualRow
+
+    nonisolated static let defaultValue: WrappedLineArrowNavigation = .lineNumber
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .lineNumber: return NSLocalizedString("Next Line Number", comment: "Arrow key movement in wrapped lines")
+        case .visualRow: return NSLocalizedString("Next Visual Row", comment: "Arrow key movement in wrapped lines")
+        }
+    }
+
+    nonisolated static func current(_ defaults: UserDefaults = .standard) -> WrappedLineArrowNavigation {
+        defaults.string(forKey: SettingsPreferenceKey.wrappedLineArrowNavigation)
+            .flatMap(WrappedLineArrowNavigation.init(rawValue:)) ?? defaultValue
+    }
+}
+
+/// A goal column that survives a run of Up/Down presses, so a short line in
+/// between does not pull the caret to the left for the rest of the run.
+struct LogicalLineVerticalMove: Equatable {
+    /// The caret this move produced; a later move from elsewhere starts fresh.
+    var caret: Int
+    var goalColumn: Int
+
+    /// The column to aim for when moving from `caret` that sits at `column`.
+    static func goalColumn(after previous: LogicalLineVerticalMove?, caret: Int, column: Int) -> Int {
+        guard let previous, previous.caret == caret else { return column }
+        return previous.goalColumn
+    }
+
+    /// The offset inside the target line: the goal column, or the line end
+    /// before its line break when the line is shorter.
+    static func targetOffset(lineStart: Int, lineText: String, goalColumn: Int) -> Int {
+        let units = Array(lineText.utf16)
+        var length = units.count
+        while length > 0, units[length - 1] == 10 || units[length - 1] == 13 { length -= 1 }
+        var column = min(max(0, goalColumn), length)
+        // Never land between the halves of a surrogate pair.
+        if column > 0, column < length, UTF16.isTrailSurrogate(units[column]) { column -= 1 }
+        return lineStart + column
+    }
 }
 
 #if os(macOS)

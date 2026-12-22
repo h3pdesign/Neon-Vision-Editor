@@ -10,7 +10,9 @@ For the Mac App Store 2.6.2 version (English U.S.). The Mac skipped 2.6.1: it re
 ```text
 File history, a path bar and sidebars that stay:
 • The sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.
-• With Translucent Window on, the title bar, toolbar and tab row are as see-through as the rest of the window.
+• The title bar, toolbar and tab row match the window below them, translucent or not, and Settings does too.
+• The editor scrolls as far per mouse wheel step as the Markdown preview.
+• Pasting into a new, empty tab keeps the view at the top of the pasted text, and Undo reverts long pastes.
 • The Mac keeps earlier versions of each file you save. Tools > Browse File History… compares one with the current text, restores it, or opens it in a new tab.
 • A path bar above the editor shows the project folders, the file and the symbol at the caret. View > Show Path Bar turns it off.
 • Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.
@@ -20,6 +22,7 @@ File history, a path bar and sidebars that stay:
 • Settings > Shortcuts covers 13 more menu commands, with a Record button.
 • Window > Merge All Windows gathers every editor window into one window with tabs.
 • The project sidebar no longer keeps the Mac busy while it sits idle.
+• Switching Appearance from Dark to System updates every window right away.
 
 Your documents, preferences, and sessions carry over automatically.
 ```

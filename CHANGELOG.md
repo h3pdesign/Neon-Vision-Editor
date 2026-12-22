@@ -14,9 +14,9 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Highlights
 
-- Opening a folder in the project sidebar also opens its subfolders, so the second level shows at once. Expand All opens two levels.
-- With Line Wrap on, Up and Down Arrow move to the next line number instead of the next wrapped row. Settings > Editor > Up/Down Arrow in Wrapped Lines brings back the old behavior.
-- Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower under the path bar.
+- Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.
+- With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back.
+- Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower.
 
 ### Fixes
 

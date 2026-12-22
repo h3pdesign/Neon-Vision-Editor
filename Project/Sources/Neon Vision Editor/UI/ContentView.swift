@@ -1309,7 +1309,9 @@ struct ContentView: View {
     var markdownProjectPreviewWidth: Double {
         get {
 #if os(macOS)
-            markdownProjectPreviewSession.width
+            markdownProjectPreviewSession.isWidthCustomized
+                ? markdownProjectPreviewSession.width
+                : markdownProjectPreviewMode.defaultPaneWidth
 #else
             localMarkdownProjectPreviewWidth
 #endif
@@ -4546,9 +4548,6 @@ struct ContentView: View {
                                     embeddedHeader: AnyView(contentView.utilitySidebarHeader(integratedIntoProjectCard: true)),
                                     onLoadDirectory: { directory, completion in
                                          contentView.refreshProjectTreeSubtree(at: directory, completion: completion)
-                                     },
-                                     onExpandAllDirectories: { completion in
-                                         contentView.expandAllProjectDirectories(completion: completion)
                                      }
                                 )
                             }

@@ -1575,38 +1575,6 @@ extension ContentView {
         }
     }
 
-    func expandAllProjectDirectories(completion: (@MainActor @Sendable () -> Void)? = nil) {
-        guard let root = projectRootFolderURL else {
-            completion?()
-            return
-        }
-        projectTreeRefreshGeneration &+= 1
-        let generation = projectTreeRefreshGeneration
-        let supportedOnly = showSupportedProjectFilesOnly
-        let includeHidden = showHiddenProjectFiles
-        let ignoredFolderNames = ProjectIgnoredFolders.names(from: projectIgnoredFolderNamesRaw)
-        Task.detached(priority: .utility) {
-            let nodes = Self.readChildren(
-                of: root,
-                recursive: true,
-                supportedOnly: supportedOnly,
-                includeHidden: includeHidden,
-                ignoredFolderNames: ignoredFolderNames
-            )
-            await MainActor.run {
-                guard generation == projectTreeRefreshGeneration,
-                      projectRootFolderURL?.standardizedFileURL == root.standardizedFileURL else {
-                    completion?()
-                    return
-                }
-                projectTreeNodes = nodes
-                recordProjectWorkspaceTree()
-                scheduleQuickSwitcherProjectFileURLRefresh(for: root, generation: generation, nodes: nodes)
-                completion?()
-            }
-        }
-    }
-
     private func scheduleQuickSwitcherProjectFileURLRefresh(
         for root: URL,
         generation: Int,

@@ -17,6 +17,9 @@ enum MarkdownProjectPreviewMode: String, CaseIterable, Identifiable {
     case stack
 
     var id: String { rawValue }
+    /// Stacked cards are one column, so they need less room than the grid.
+    var defaultPaneWidth: Double { self == .stack ? 420 : 500 }
+    var minimumPaneWidth: Double { self == .stack ? 400 : 480 }
     var title: String {
         self == .grid
             ? NSLocalizedString("Grid", comment: "Markdown project preview layout")
@@ -184,7 +187,10 @@ struct MarkdownProjectPreviewFolderSection: Identifiable, Hashable, Sendable {
 final class MarkdownProjectPreviewSession {
     let model = MarkdownProjectPreviewModel()
     var isPresented = false
-    var width: Double = 500
+    /// The width the person dragged the cards to. Until then each layout
+    /// uses its own default width.
+    var width: Double = 500 { didSet { isWidthCustomized = true } }
+    private(set) var isWidthCustomized = false
 #if os(macOS)
     @ObservationIgnored let nativePane = MacProjectCardsPane()
 #endif

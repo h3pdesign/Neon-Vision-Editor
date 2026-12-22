@@ -923,6 +923,21 @@ final class VirtualEditorCompletionListView: NSView {
     }
 }
 
+/// A mouse wheel notch arrives as whole lines, which AppKit multiplies by the
+/// scroll view's line scroll. NSScrollView defaults to 10 points, a quarter of
+/// the 40 points WebKit moves the Markdown preview per notch, so the editor felt
+/// four times slower under the same wheel. Trackpad and Magic Mouse deltas are
+/// in points and do not use this value.
+@MainActor
+enum VirtualEditorWheelScrollPolicy {
+    static let pointsPerLine: CGFloat = 40
+
+    static func apply(to scrollView: NSScrollView) {
+        scrollView.verticalLineScroll = pointsPerLine
+        scrollView.horizontalLineScroll = pointsPerLine
+    }
+}
+
 @MainActor
 final class VirtualEditorScrollView: NSScrollView {
     private let canvas = VirtualEditorCanvas()
@@ -953,6 +968,7 @@ final class VirtualEditorScrollView: NSScrollView {
         // clip view paints its default white surface behind the canvas.
         MacOverlayScrollerPolicy.configure(self, clearBackground: true)
         borderType = .noBorder
+        VirtualEditorWheelScrollPolicy.apply(to: self)
         documentView = canvas
         contentView.postsBoundsChangedNotifications = true
         postsFrameChangedNotifications = true

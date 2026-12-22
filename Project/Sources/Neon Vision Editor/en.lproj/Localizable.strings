@@ -2558,3 +2558,7 @@
 "Restored an earlier version. Save to keep it." = "Restored an earlier version. Save to keep it.";
 "File history is available for saved files." = "File history is available for saved files.";
 "Saved %@" = "Saved %@";
+"Up/Down Arrow in Wrapped Lines" = "Up/Down Arrow in Wrapped Lines";
+"Next Line Number" = "Next Line Number";
+"Next Visual Row" = "Next Visual Row";
+"Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on.";

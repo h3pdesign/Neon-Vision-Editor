@@ -1377,6 +1377,71 @@ final class MacDocumentWindowTabsTests: XCTestCase {
         XCTAssertEqual(shared.lastRefreshSignature, "prepared")
     }
 
+    func testNewNativeTabStartsWithTheSourceTabsSidebarsAndProjectState() throws {
+        let store = immediateStore()
+        let source = MacDocumentTabPolicy.makeWindowModel()
+        let first = window()
+        defer { store.unregister(source); first.close() }
+        let root = URL(fileURLWithPath: "/tmp/sidebar-project")
+        let session = store.projectPreviewSession(for: source)
+        session.setProjectRoot(root)
+        session.updateWorkspace(root: root, optionsKey: "options") {
+            $0.treeNodes = [ProjectTreeNode(url: root.appendingPathComponent("Note.md"), isDirectory: false,
+                                            children: [], childrenLoaded: false)]
+            $0.fileIndex = .empty
+        }
+        source.showSidebar = false
+        var request: UUID?
+        store.register(source, window: first) { request = $0 }
+        source.addNewTab()
+        let child = try XCTUnwrap(store.takePendingModel(for: XCTUnwrap(request)))
+        defer { store.unregister(child) }
+
+        XCTAssertFalse(child.showSidebar, "A new tab keeps the table of contents as the source shows it")
+        XCTAssertEqual(store.takeInheritedEditorSidebarVisibility(for: child), false)
+        XCTAssertNil(store.takeInheritedEditorSidebarVisibility(for: child), "Inherited once, at startup")
+        let shared = store.projectPreviewSession(for: child)
+        XCTAssertTrue(shared.gitViewModel === session.gitViewModel, "One Git scan per tab group")
+        let workspace = try XCTUnwrap(shared.workspace(for: root, optionsKey: "options"))
+        XCTAssertEqual(workspace.treeNodes?.count, 1, "The new tab's project sidebar needs no rescan")
+        XCTAssertNotNil(workspace.fileIndex)
+    }
+
+    func testProjectWorkspaceIsDroppedWhenTheProjectOrItsOptionsChange() {
+        let session = MarkdownProjectPreviewSession()
+        let root = URL(fileURLWithPath: "/tmp/workspace-a")
+        session.setProjectRoot(root)
+        session.updateWorkspace(root: URL(fileURLWithPath: "/tmp/elsewhere"), optionsKey: "o") { $0.fileIndex = .empty }
+        XCTAssertNil(session.workspace(for: root, optionsKey: "o"), "Only the session's own project is recorded")
+        let revision = session.workspaceRevision
+        session.updateWorkspace(root: root, optionsKey: "o") { $0.fileIndex = .empty }
+        XCTAssertGreaterThan(session.workspaceRevision, revision)
+        XCTAssertNotNil(session.workspace(for: root, optionsKey: "o"))
+        XCTAssertNil(session.workspace(for: root, optionsKey: "hidden files shown"))
+        session.updateWorkspace(root: root, optionsKey: "o") { $0.quickSwitcherFileURLs = [] }
+        XCTAssertNotNil(session.workspace(for: root, optionsKey: "o")?.fileIndex, "Updates merge")
+        session.setProjectRoot(URL(fileURLWithPath: "/tmp/workspace-b"))
+        XCTAssertNil(session.workspace(for: root, optionsKey: "o"))
+    }
+
+    func testSharedGitModelDoesNotRestartForTheSameProject() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        // GitService recognizes a repository by its .git folder.
+        try FileManager.default.createDirectory(at: root.appendingPathComponent(".git"),
+                                                withIntermediateDirectories: true)
+        let model = GitViewModel()
+        model.setProjectURL(root)
+        let service = try XCTUnwrap(model.gitService)
+        model.setProjectURL(root.appendingPathComponent(".").standardizedFileURL)
+        XCTAssertTrue(model.gitService === service, "A tab joining the group must not restart the Git scan")
+        model.setProjectURL(root, reload: true)
+        XCTAssertFalse(model.gitService === service, "Initializing a repository still reloads")
+        model.setProjectURL(nil)
+        XCTAssertNil(model.gitService)
+    }
+
     func testProjectCardSurfaceAndScrollViewSurviveNativeTabSelection() throws {
         let pane = MacProjectCardsPane()
         let first = window("First cards")

@@ -1031,8 +1031,10 @@ struct ProjectStructureSidebarView: View {
     var activateFilesToken: Int = 0
     let gitFileStatusMap: [String: GitFileStatus]
     let embeddedHeader: AnyView?
+    /// Extra scroll space below the file list for chrome that overlaps the
+    /// sidebar's bottom edge, such as the iPad floating status pill.
+    var listBottomContentMargin: CGFloat = 0
     var onLoadDirectory: ((URL, @escaping @MainActor @Sendable () -> Void) -> Void)? = nil
-    var onExpandAllDirectories: ((@escaping @MainActor @Sendable () -> Void) -> Void)? = nil
     @State private var expandedDirectories: Set<String> = []
     @State private var revealedFileID: String?
     @State private var projectListHasViewport = false
@@ -1049,7 +1051,7 @@ struct ProjectStructureSidebarView: View {
     @State private var expansionPersistenceTask: Task<Void, Never>?
     @State private var loadingDirectoryIDs: Set<String> = []
     @State private var isExpandingAllDirectories = false
-    @State private var expandAllContinuationTask: Task<Void, Never>?
+    @State private var pendingSubfolderExpansionIDs: Set<String> = []
     @State private var hoveredNodeID: String? = nil
     @State private var fileIconStyleCache: [String: FileIconStyle] = [:]
     @State private var recentProjectFolders: [RecentProjectFoldersStore.Item] = []
@@ -1137,6 +1139,9 @@ struct ProjectStructureSidebarView: View {
         .onChange(of: nodes.count) { _, _ in
             refreshFileIconStyleCache()
             loadExpandedUnloadedDirectories()
+        }
+        .onChange(of: treeLoadSignature) { _, _ in
+            continueLoadingAfterTreeChange()
         }
         .onChange(of: activateFindInFilesToken) { _, _ in
             activeTab = .search
@@ -1488,9 +1493,9 @@ struct ProjectStructureSidebarView: View {
                     } else {
                         // Give nested files their own List rows so an offscreen
                         // file can be a scroll target before its row is laid out.
-                        ForEach(visibleRows) { row in
+                        ForEach(visibleRows, id: \.listKey) { row in
                             projectNodeView(row.node, level: row.level)
-                                .id(row.id)
+                                .id(row.listKey)
                         }
                     }
                 }
@@ -1500,6 +1505,7 @@ struct ProjectStructureSidebarView: View {
                 .listStyle(platformListStyle)
 #if os(iOS)
                 .environment(\.defaultMinListRowHeight, isCompactProjectLayout ? 24 : 44)
+                .contentMargins(.bottom, listBottomContentMargin, for: .scrollContent)
 #endif
                 // SwiftUI may repaint an automatic List scroller after the shared
                 // AppKit configurator applies the idle-hidden state. Keep the
@@ -1548,7 +1554,7 @@ struct ProjectStructureSidebarView: View {
                     guard let target = scrollTarget else { return }
                     await Task.yield()
                     guard !Task.isCancelled else { return }
-                    proxy.scrollTo(target, anchor: .center)
+                    proxy.scrollTo(ProjectPathKey(target), anchor: .center)
                 }
             }
         }
@@ -1851,29 +1857,69 @@ struct ProjectStructureSidebarView: View {
 #endif
     }
 
+    /// Expand All opens the project's folders and their subfolders, two
+    /// levels. Deeper folders stay closed, so a large vault is not read and
+    /// listed in full.
     private func expandAllDirectories() {
         isExpandingAllDirectories = true
-        if let onExpandAllDirectories {
-            onExpandAllDirectories {
-                Task { @MainActor in
-                    await Task.yield()
-                    guard isExpandingAllDirectories else { return }
-                    expandedDirectories = allDirectoryNodeIDs(in: nodes)
-                    persistExpansionState()
-                    isExpandingAllDirectories = false
-                }
-            }
+        expandedDirectories.formUnion(Self.directoryNodeIDs(in: nodes, levels: Self.expandAllLevels))
+        persistExpansionState()
+        loadExpandedUnloadedDirectories()
+        finishExpandAllIfLoaded()
+    }
+
+    static let expandAllLevels = 2
+
+    /// The folders of the first `levels` levels of the tree.
+    static func directoryNodeIDs(in treeNodes: [ProjectTreeNode], levels: Int) -> Set<String> {
+        guard levels > 0 else { return [] }
+        var result: Set<String> = []
+        for node in treeNodes where node.isDirectory {
+            result.insert(node.id)
+            result.formUnion(directoryNodeIDs(in: node.children, levels: levels - 1))
+        }
+        return result
+    }
+
+    private func finishExpandAllIfLoaded() {
+        if loadingDirectoryIDs.isEmpty { isExpandingAllDirectories = false }
+    }
+
+    /// Opening a folder also opens its subfolders, one level, so their
+    /// content shows at once. Their own subfolders stay closed.
+    private func expandFolderAndSubfolders(_ node: ProjectTreeNode) {
+        expandedDirectories.insert(node.id)
+        if node.childrenLoaded {
+            expandSubfolders(of: node)
         } else {
-            expandedDirectories = allDirectoryNodeIDs(in: nodes)
+            pendingSubfolderExpansionIDs.insert(node.id)
+        }
+        persistExpansionState()
+        loadDirectoryIfNeeded(node)
+    }
+
+    private func expandSubfolders(of node: ProjectTreeNode) {
+        for child in node.children where child.isDirectory {
+            expandedDirectories.insert(child.id)
+            loadDirectoryIfNeeded(child)
+        }
+    }
+
+    /// Folders opened before their content was read open their subfolders
+    /// once it arrives.
+    private func expandPendingSubfolders() {
+        guard !pendingSubfolderExpansionIDs.isEmpty else { return }
+        for node in directoryNodes(in: nodes)
+        where node.childrenLoaded && pendingSubfolderExpansionIDs.contains(node.id) {
+            pendingSubfolderExpansionIDs.remove(node.id)
+            guard expandedDirectories.contains(node.id) else { continue }
+            expandSubfolders(of: node)
             persistExpansionState()
-            loadExpandedUnloadedDirectories()
         }
     }
 
     private func collapseAllDirectories() {
         isExpandingAllDirectories = false
-        expandAllContinuationTask?.cancel()
-        expandAllContinuationTask = nil
         expandedDirectories.removeAll()
         persistExpansionState()
     }
@@ -1998,15 +2044,6 @@ struct ProjectStructureSidebarView: View {
         }
     }
 
-    private func allDirectoryNodeIDs(in treeNodes: [ProjectTreeNode]) -> Set<String> {
-        var result: Set<String> = []
-        for node in treeNodes where node.isDirectory {
-            result.insert(node.id)
-            result.formUnion(allDirectoryNodeIDs(in: node.children))
-        }
-        return result
-    }
-
     private func projectNodeView(_ node: ProjectTreeNode, level: Int) -> AnyView {
         if node.isDirectory {
             let isHovered = hoveredNodeID == node.id
@@ -2015,9 +2052,7 @@ struct ProjectStructureSidebarView: View {
                     get: { expandedDirectories.contains(node.id) },
                     set: { isExpanded in
                         if isExpanded {
-                            expandedDirectories.insert(node.id)
-                            persistExpansionState()
-                            loadDirectoryIfNeeded(node)
+                            expandFolderAndSubfolders(node)
                         } else {
                             expandedDirectories.remove(node.id)
                             persistExpansionState()
@@ -2519,11 +2554,31 @@ struct ProjectStructureSidebarView: View {
         }
     }
 
+    /// Reads the open folders that show in the list but are not read yet.
+    /// A folder inside a closed one stays unread until its parent opens, so
+    /// folders left open deep in a large vault are not all read at once.
     private func loadExpandedUnloadedDirectories() {
-        for node in directoryNodes(in: nodes)
-        where expandedDirectories.contains(node.id) && !node.childrenLoaded {
+        for node in Self.visibleUnloadedExpandedDirectories(in: nodes, expanded: expandedDirectories) {
             loadDirectoryIfNeeded(node)
         }
+    }
+
+    static func visibleUnloadedExpandedDirectories(
+        in treeNodes: [ProjectTreeNode],
+        expanded: Set<String>
+    ) -> [ProjectTreeNode] {
+        var result: [ProjectTreeNode] = []
+        func visit(_ siblings: [ProjectTreeNode]) {
+            for node in siblings where node.isDirectory && expanded.contains(node.id) {
+                if node.childrenLoaded {
+                    visit(node.children)
+                } else {
+                    result.append(node)
+                }
+            }
+        }
+        visit(treeNodes)
+        return result
     }
 
     private func loadDirectoryIfNeeded(_ node: ProjectTreeNode) {
@@ -2532,25 +2587,36 @@ struct ProjectStructureSidebarView: View {
               loadingDirectoryIDs.insert(node.id).inserted else { return }
         onLoadDirectory?(node.url) {
             loadingDirectoryIDs.remove(node.id)
-            guard isExpandingAllDirectories else { return }
-            // The parent updates its tree state immediately before invoking
-            // this completion. Yield once so this child observes the new
-            // subtree, then continue the explicit Expand All session without
-            // adding a global tree observer to every SwiftUI body update.
-            scheduleExpandAllContinuation()
+            // What to read next is decided in `continueLoadingAfterTreeChange`,
+            // once the new tree reaches this view. This completion belongs to
+            // an older copy of the view and still sees the old tree: reading
+            // "open but unread" folders from it requested the same folders
+            // again and again and kept the Mac busy.
         }
     }
 
-    private func scheduleExpandAllContinuation() {
-        expandAllContinuationTask?.cancel()
-        expandAllContinuationTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 50_000_000)
-            guard !Task.isCancelled, isExpandingAllDirectories else { return }
-            expandedDirectories.formUnion(allDirectoryNodeIDs(in: nodes))
-            persistExpansionState()
-            loadExpandedUnloadedDirectories()
-            expandAllContinuationTask = nil
+    /// The open folders still waiting to be read, and the folders whose
+    /// subfolders wait to open. It changes only when the tree or the open
+    /// folders change, which is when there is something new to read.
+    private var treeLoadSignature: [String] {
+        var signature = Self.visibleUnloadedExpandedDirectories(in: nodes, expanded: expandedDirectories).map(\.id)
+        if !pendingSubfolderExpansionIDs.isEmpty {
+            signature.append("|pending")
+            signature += directoryNodes(in: nodes)
+                .filter { $0.childrenLoaded && pendingSubfolderExpansionIDs.contains($0.id) }
+                .map(\.id)
         }
+        return signature
+    }
+
+    private func continueLoadingAfterTreeChange() {
+        expandPendingSubfolders()
+        if isExpandingAllDirectories {
+            expandedDirectories.formUnion(Self.directoryNodeIDs(in: nodes, levels: Self.expandAllLevels))
+            persistExpansionState()
+        }
+        loadExpandedUnloadedDirectories()
+        if isExpandingAllDirectories { finishExpandAllIfLoaded() }
     }
 
     private func directoryNodes(in treeNodes: [ProjectTreeNode]) -> [ProjectTreeNode] {
@@ -2813,12 +2879,29 @@ struct ProjectTreeNode: Identifiable {
     /// This distinguishes it from an expanded directory that was read and is empty.
     var childrenLoaded: Bool = false
     var volumeSupportsCaseSensitiveNames: Bool? = nil
-    var id: String { url.path }
+    /// The path, read once. `url.path` returned a new bridged string on every
+    /// call, and the sidebar's List hashed it for each row on each update.
+    let id: String
+    /// The row identity the sidebar List diffs, hashed once when the tree is built.
+    let listKey: ProjectPathKey
+
+    nonisolated init(url: URL, isDirectory: Bool, children: [ProjectTreeNode], childrenLoaded: Bool = false,
+         volumeSupportsCaseSensitiveNames: Bool? = nil) {
+        self.url = url
+        self.isDirectory = isDirectory
+        self.children = children
+        self.childrenLoaded = childrenLoaded
+        self.volumeSupportsCaseSensitiveNames = volumeSupportsCaseSensitiveNames
+        let key = ProjectPathKey(url.path)
+        self.id = key.path
+        self.listKey = key
+    }
 
     struct VisibleRow: Identifiable {
         let node: ProjectTreeNode
         let level: Int
         var id: String { node.id }
+        var listKey: ProjectPathKey { node.listKey }
     }
 
     static func visibleRows(in nodes: [Self], expanded: Set<String>) -> [VisibleRow] {
@@ -3022,3 +3105,30 @@ struct TableOfContentsToolbarMenu: View {
     }
 }
 #endif
+
+/// A project path as a List identity. Paths with non-ASCII names, such as
+/// folders with umlauts, made SwiftUI normalize every path's Unicode on each
+/// hash and comparison while diffing the sidebar's rows; a large expanded
+/// project then held the main thread for a second whenever a tab opened.
+/// This hashes the path's UTF-8 bytes once and compares bytes.
+nonisolated struct ProjectPathKey: Hashable, Sendable {
+    let path: String
+    private let hashCode: Int
+
+    init(_ path: String) {
+        var path = path
+        path.makeContiguousUTF8()
+        var hasher = Hasher()
+        path.utf8.withContiguousStorageIfAvailable { hasher.combine(bytes: UnsafeRawBufferPointer($0)) }
+        self.path = path
+        self.hashCode = hasher.finalize()
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.hashCode == rhs.hashCode && lhs.path.utf8.elementsEqual(rhs.path.utf8)
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(hashCode)
+    }
+}

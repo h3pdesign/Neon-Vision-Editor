@@ -341,11 +341,15 @@ struct VirtualEditorVisualFragmentCache {
 }
 
 enum VirtualEditorVisualLayout {
+    /// Room above the first line, so it does not sit right under the path bar.
+    /// Line numbers, the caret and clicks all follow the row baselines.
+    static let textTopInset: CGFloat = 10
+
     static func baseline(
         rowOrigin: Int,
         lineHeight: CGFloat,
         fontAscender: CGFloat,
-        topInset: CGFloat = 2
+        topInset: CGFloat = textTopInset
     ) -> CGFloat {
         CGFloat(rowOrigin) * lineHeight + fontAscender + topInset
     }
@@ -1380,6 +1384,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private var showsLineNumbers = true
     private var highlightCurrentLine = false
     private var lineWrapEnabled = true
+    /// The last Up/Down move by line number, for its goal column.
+    private var logicalVerticalMove: LogicalLineVerticalMove?
     private var showsInvisibleCharacters = false
     private var showsIndentationGuides = false
     private var showsScopeGuides = false
@@ -1541,7 +1547,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     private var visualRowIndex: VirtualEditorVisualRowIndex {
         VirtualEditorVisualRowIndex(logicalLineCount: document?.lineCount ?? 1, estimatedRowsPerLogicalLine: estimatedRowsPerLogicalLine)
     }
-    var logicalHeight: CGFloat { CGFloat(visualRowIndex.estimatedRowCount) * lineHeight + 16 }
+    var logicalHeight: CGFloat { CGFloat(visualRowIndex.estimatedRowCount) * lineHeight + 14 + VirtualEditorVisualLayout.textTopInset }
     private(set) var contentWidth: CGFloat = 1
     var documentIdentifier: String? { documentID?.uuidString }
 
@@ -4573,6 +4579,13 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
     }
 
     private func moveCaretVertically(_ direction: Int, extending: Bool) {
+        // With wrapping off every line is one row, so the visual walk below
+        // already moves by line number.
+        if lineWrapEnabled, WrappedLineArrowNavigation.current() == .lineNumber {
+            moveCaretByLineNumber(direction, extending: extending)
+            return
+        }
+        logicalVerticalMove = nil
         let local = max(0, absoluteCaret - viewportLineOriginStartUTF16)
         let rows = visualRows()
         let currentRowIndex = visualRowIndex(containing: local, in: rows)
@@ -4618,6 +4631,37 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             to: viewportLineOriginStartUTF16 + targetStart + min(column, max(0, targetEnd - targetStart)),
             extending: extending
         )
+    }
+
+    /// Up/Down to the same column of the previous or next numbered line,
+    /// skipping the rows a wrapped line takes on screen.
+    private func moveCaretByLineNumber(_ direction: Int, extending: Bool) {
+        let currentLine = lineForAbsoluteOffset(absoluteCaret)
+        let targetLine = currentLine + direction
+        guard targetLine >= 0, targetLine < (document?.lineCount ?? 1) else { return }
+        // The loaded text holds the caret's line in all but jumps far away;
+        // reading it there avoids a document lookup on every key press.
+        let local = absoluteCaret - viewportLineOriginStartUTF16
+        let column: Int
+        if local >= 0, local <= viewportText.utf16.count {
+            column = local - (viewportText as NSString).lineRange(for: NSRange(location: local, length: 0)).location
+        } else {
+            column = (try? document?.position(atUTF16Offset: absoluteCaret).column) ?? 0
+        }
+        let goal = LogicalLineVerticalMove.goalColumn(after: logicalVerticalMove, caret: absoluteCaret, column: column)
+        if !lineStarts.indices.contains(targetLine - viewportLineOrigin) {
+            reloadViewport(anchorLine: targetLine)
+        }
+        let localLine = targetLine - viewportLineOrigin
+        guard lineStarts.indices.contains(localLine) else { return }
+        let targetStart = lineStarts[localLine]
+        let targetEnd = localLine + 1 < lineStarts.count ? lineStarts[localLine + 1] : viewportText.utf16.count
+        let lineText = (viewportText as NSString).substring(with: NSRange(location: targetStart, length: max(0, targetEnd - targetStart)))
+        let target = viewportLineOriginStartUTF16 + LogicalLineVerticalMove.targetOffset(
+            lineStart: targetStart, lineText: lineText, goalColumn: goal
+        )
+        moveCaret(to: target, extending: extending)
+        logicalVerticalMove = LogicalLineVerticalMove(caret: absoluteCaret, goalColumn: goal)
     }
 
     /// A line and its distance from the top of the visible region.
@@ -4708,7 +4752,14 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let laidOutLocal = absoluteCaret - viewportLineOriginStartUTF16
         guard laidOutLocal >= 0, laidOutLocal <= viewportText.utf16.count,
               visualRow(containing: laidOutLocal, in: visualRows()) != nil else { return }
-        scrollToVisible(NSRect(origin: caretPoint(localLocation: laidOutLocal), size: NSSize(width: 4, height: lineHeight)))
+        var caretRect = NSRect(origin: caretPoint(localLocation: laidOutLocal), size: NSSize(width: 4, height: lineHeight))
+        // On the first row, reveal the room above it too, so going to the
+        // start of the document scrolls all the way to the top.
+        if caretRect.minY <= VirtualEditorVisualLayout.textTopInset + lineHeight {
+            caretRect.size.height += caretRect.minY
+            caretRect.origin.y = 0
+        }
+        scrollToVisible(caretRect)
     }
 
     /// The row estimate can place a wrapped line below the rows laid out for

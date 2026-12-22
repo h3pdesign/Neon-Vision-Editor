@@ -2889,15 +2889,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.6.0",
-            subtitle: "Release highlights for v2.6.0.",
+            title: "What’s New in v2.6.1",
+            subtitle: "Release highlights for v2.6.1.",
             bullets: [
-                "Mac-style Tabs: Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.",
-                "File History: The Mac keeps earlier versions of each file you save, so you can compare or restore them.",
-                "Path Bar: A path bar above the Mac editor shows the project folders, the file and the symbol at the caret.",
-                "Services Menu: The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder.",
-                "Shortcuts Actions: Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab.",
-                "More Shortcuts: Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it."
+                "Steady Sidebars: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.",
+                "Quiet Sidebar: The project sidebar no longer keeps the Mac busy while it sits idle.",
+                "iPhone Sidebars: On iPhone in landscape each sidebar can be closed again, and you can switch between them.",
+                "Two Folder Levels: Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.",
+                "Arrow Keys: With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back.",
+                "Roomier Layout: Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -3719,6 +3719,7 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
+            "Steady Sidebars", "Quiet Sidebar", "iPhone Sidebars", "Two Folder Levels", "Arrow Keys", "Roomier Layout",
             "Mac-style Tabs", "File History", "Path Bar", "Services Menu", "Shortcuts Actions", "More Shortcuts",
             "Theme Colors", "Steady Editing", "Long Lines",
             "Color Intensity", "Spell Checking", "Installed Fonts",
@@ -4812,6 +4813,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.6.1", version: "2.6.1", date: "2026-12-22", highlights: [
+            "On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.",
+            "The project sidebar no longer keeps the Mac busy while it sits idle.",
+            "On iPhone in landscape each sidebar can be closed again, and you can switch between them."
+        ]),
         Release(id: "2.6.0", version: "2.6.0", date: "2026-12-22", highlights: [
             "Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.",
             "The Mac keeps earlier versions of each file you save, so you can compare or restore them.",

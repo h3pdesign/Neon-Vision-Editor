@@ -6,6 +6,38 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.6.1] - 2026-12-22
+
+### Why Upgrade
+
+- On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.
+- The project sidebar no longer keeps the Mac busy while it sits idle.
+- On iPhone in landscape each sidebar can be closed again, and you can switch between them.
+
+### Highlights
+
+- Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.
+- With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back.
+- Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower.
+
+### Fixes
+
+- On the Mac, opening a new tab or a file no longer hides the sidebars, and a new tab no longer shows a blank window while it rescans the project.
+- The project sidebar no longer re-reads open folders in a loop, which kept the Mac at full load while idle.
+- On iPhone in landscape, opening a sidebar closes the others, so each one can be closed and you can switch between them. In portrait the project sidebar no longer covers the editor.
+- Inactive iPhone and iPad tabs are easier to tell apart from the selected tab.
+- On iPhone Duo's outer display the toolbar sits beside the clock, and the tabs keep a gap to the top edge.
+- The iPad project list keeps clear of the status pill.
+- On the Mac, the tab row at the top of Settings keeps a solid background when the window is translucent.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
+
 ## [v2.6.0] - 2026-12-22
 
 ### Why Upgrade
@@ -28,6 +60,7 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Fixes
 
+- On iPhone Duo's outer display the toolbar sits in the right-hand column under the clock, and the tabs keep a gap to the top edge.
 - On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
 - On iPad with a hardware keyboard, the editor no longer leaves an empty band at the bottom of the window.
 - iPad tabs and the New Tab button keep clear of the window controls.

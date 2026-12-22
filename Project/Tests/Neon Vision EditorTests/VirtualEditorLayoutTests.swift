@@ -1764,7 +1764,7 @@ final class VirtualEditorLayoutTests: XCTestCase {
                 wraps: true
             )
             let lineHeight = font.ascender - font.descender + font.leading + 4
-            return CGFloat(document.lineCount * fragments.count) * lineHeight + 16
+            return CGFloat(document.lineCount * fragments.count) * lineHeight + 14 + VirtualEditorVisualLayout.textTopInset
         }
 
         configure(width: 440)
@@ -1841,7 +1841,7 @@ final class VirtualEditorLayoutTests: XCTestCase {
                 lineHeight: 21,
                 fontAscender: 13
             ),
-            15
+            13 + VirtualEditorVisualLayout.textTopInset
         )
     }
 

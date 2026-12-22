@@ -302,6 +302,12 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("on the mac the sidebars stay with every",), "Steady Sidebars"),
+        (("the project sidebar no longer keeps the",), "Quiet Sidebar"),
+        (("on iphone in landscape each sidebar can",), "iPhone Sidebars"),
+        (("opening a folder in the project sidebar",), "Two Folder Levels"),
+        (("with line wrap on, up and down arrow mov",), "Arrow Keys"),
+        (("stacked markdown cards start narrower",), "Roomier Layout"),
         (("tabs on iphone and ipad look like the ma",), "Mac-style Tabs"),
         (("the mac keeps earlier versions of each f",), "File History"),
         (("a path bar above the mac editor shows th",), "Path Bar"),
@@ -636,6 +642,8 @@ def release_timeline_title(section_body: str) -> str:
         section_body, "Highlights", limit=2
     )
     text = " ".join(title_items or summarize_section(section_body, limit=2)).lower()
+    if "on the mac the sidebars stay with every new tab" in text:
+        return "Sidebars that stay and a quieter Mac"
     if "tabs on iphone and ipad look like the mac" in text:
         return "Mac-style tabs everywhere and file history"
     if "changing one color of a custom theme" in text:
@@ -804,6 +812,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.6.1": ("Seitenleisten, die bleiben, und ein ruhiger Mac", "Auf dem Mac bleiben die Seitenleisten bei neuen Tabs und Dateien, und die Projekt-Seitenleiste belastet den Mac im Leerlauf nicht mehr. Auf dem iPhone lassen sich Seitenleisten im Querformat wieder schließen.", ["Seitenleisten", "Mac"]),
         "v2.6.0": ("Mac-Tabs überall und ein Dateiverlauf", "iPhone und iPad erhalten Tabs wie auf dem Mac und eine Liquid-Glass-Symbolleiste oben. Der Mac bekommt einen Dateiverlauf, eine Pfadleiste, das Dienste-Menü und Kurzbefehle-Aktionen.", ["Tabs", "Mac"]),
         "v2.5.4": ("Echte Designfarben und ein ruhiger Editor", "Eigene Designs behalten Hintergrund und Text, und die Farbintensität zeigt Farben gedämpft oder intensiv. Der Mac-Editor erhält die Rechtschreibprüfung, und auf dem iPhone öffnen Dateien mit sehr langen Zeilen wieder.", ["Designs", "Editor"]),
         "v2.5.3": ("Projektkarten ohne Bremse", "Projektkarten bremsen die App nicht mehr, während sie Vorschauen für ein großes Projekt vorbereiten, etwa beim Start. Der Editor bleibt dabei reaktionsschnell.", ["Projekte", "Leistung"]),
@@ -873,6 +882,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.6.1": ("Sidepaneler, der bliver, og en roligere Mac", "På Mac bliver sidepanelerne ved nye faner og filer, og projektsidepanelet belaster ikke længere Mac'en i hvile. På iPhone kan sidepaneler lukkes igen i liggende format.", ["Sidepaneler", "Mac"]),
         "v2.6.0": ("Mac-faner overalt og filhistorik", "iPhone og iPad får faner som på Mac og en Liquid Glass-værktøjslinje øverst. Mac får filhistorik, en stilinje, menuen Tjenester og Genveje-handlinger.", ["Faner", "Mac"]),
         "v2.5.4": ("Ægte temafarver og en rolig editor", "Egne temaer beholder baggrund og tekst, og farveintensiteten viser farver dæmpet eller levende. Mac-editoren får stavekontrol, og på iPhone åbner filer med meget lange linjer igen.", ["Temaer", "Editor"]),
         "v2.5.3": ("Projektkort uden opbremsning", "Projektkort gør ikke længere appen langsom, mens de forbereder eksempler til et stort projekt, for eksempel ved start. Editoren reagerer hurtigt imens.", ["Projekter", "Ydeevne"]),
@@ -942,6 +952,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.6.1": ("Des barres latérales qui restent et un Mac plus calme", "Sur Mac, les barres latérales restent avec les nouveaux onglets et fichiers, et la barre latérale du projet ne sollicite plus le Mac au repos. Sur iPhone, les barres latérales se referment de nouveau en mode paysage.", ["Barres latérales", "Mac"]),
         "v2.6.0": ("Des onglets façon Mac partout et un historique", "iPhone et iPad reçoivent des onglets façon Mac et une barre d’outils Liquid Glass en haut. Le Mac gagne un historique des fichiers, une barre de chemin, le menu Services et des actions Raccourcis.", ["Onglets", "Mac"]),
         "v2.5.4": ("De vraies couleurs de thème et un éditeur stable", "Les thèmes personnalisés gardent leur fond et leur texte, et l’intensité affiche des couleurs atténuées ou vibrantes. L’éditeur Mac gagne la vérification orthographique, et les fichiers aux lignes très longues s’ouvrent de nouveau sur iPhone.", ["Thèmes", "Éditeur"]),
         "v2.5.3": ("Des cartes de projet sans ralentissement", "Les cartes de projet ne ralentissent plus l’app pendant la préparation des aperçus d’un grand projet, par exemple au lancement. L’éditeur reste réactif.", ["Projets", "Performances"]),
@@ -1011,6 +1022,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.6.1": ("Barras laterales que se quedan y un Mac más tranquilo", "En el Mac, las barras laterales se mantienen con pestañas y archivos nuevos, y la barra lateral del proyecto ya no ocupa el Mac en reposo. En el iPhone, las barras laterales se vuelven a cerrar en horizontal.", ["Barras laterales", "Mac"]),
         "v2.6.0": ("Pestañas como en el Mac y un historial de archivos", "El iPhone y el iPad tienen pestañas como en el Mac y una barra de herramientas Liquid Glass arriba. El Mac suma historial de archivos, una barra de ruta, el menú Servicios y acciones de Atajos.", ["Pestañas", "Mac"]),
         "v2.5.4": ("Colores de tema reales y un editor estable", "Los temas personalizados conservan su fondo y su texto, y la intensidad muestra colores atenuados o vibrantes. El editor del Mac incorpora la revisión ortográfica, y los archivos con líneas muy largas vuelven a abrirse en el iPhone.", ["Temas", "Editor"]),
         "v2.5.3": ("Tarjetas de proyecto sin frenos", "Las tarjetas de proyecto ya no ralentizan la app mientras preparan las vistas previas de un proyecto grande, por ejemplo al abrirla. El editor sigue respondiendo.", ["Proyectos", "Rendimiento"]),
@@ -1080,6 +1092,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.6.1": ("残るサイドバーと静かなMac", "Macでは新しいタブやファイルでもサイドバーが残り、プロジェクトサイドバーがアイドル中のMacに負荷をかけなくなりました。iPhoneでは横向きでもサイドバーを閉じられます。", ["サイドバー", "Mac"]),
         "v2.6.0": ("どこでもMac風のタブとファイル履歴", "iPhoneとiPadにMac風のタブと上部のLiquid Glassツールバーが加わりました。Macにはファイル履歴、パスバー、サービスメニュー、ショートカットのアクションが加わります。", ["タブ", "Mac"]),
         "v2.5.4": ("本来のテーマの色と安定したエディタ", "カスタムテーマは背景とテキストの色を保ち、カラーの強さを控えめか鮮やかから選べます。Macのエディタにスペルチェックが加わり、iPhoneで非常に長い行のファイルを再び開けます。", ["テーマ", "エディタ"]),
         "v2.5.3": ("もたつかないプロジェクトカード", "大きなプロジェクトのプレビューを準備している間も、起動時などにプロジェクトカードがアプリを遅くしなくなりました。その間もエディタは快適に反応します。", ["プロジェクト", "パフォーマンス"]),
@@ -1149,6 +1162,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.6.1": ("常驻的侧边栏与更安静的 Mac", "在 Mac 上，新标签页和文件不再收起侧边栏，项目侧边栏也不再让闲置的 Mac 忙碌。在 iPhone 上，横屏时可再次关闭侧边栏。", ["侧边栏", "Mac"]),
         "v2.6.0": ("处处都是 Mac 风格标签页，外加文件历史", "iPhone 和 iPad 拥有 Mac 风格的标签页和顶部的 Liquid Glass 工具栏。Mac 新增文件历史、路径栏、服务菜单和快捷指令操作。", ["标签页", "Mac"]),
         "v2.5.4": ("真实的主题颜色与稳定的编辑器", "自定主题保留背景和文本颜色，颜色强度可选柔和或鲜明。Mac 编辑器新增拼写检查，iPhone 可再次打开包含超长行的文件。", ["主题", "编辑器"]),
         "v2.5.3": ("不再拖慢的项目卡片", "项目卡片在为大型项目准备预览时（例如启动时）不再拖慢应用，编辑器在此期间保持流畅响应。", ["项目", "性能"]),

@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-22 (v2.6.1 release-aligned architecture)
+Last updated: 2026-12-22 (v2.6.2 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -9,14 +9,14 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
 
-### v2.6.1 (2026-12-22)
+### v2.6.2 (2026-12-22)
 
 - Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.
 - With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back.
 - Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower.
-- On the Mac, opening a new tab or a file no longer hides the sidebars, and a new tab no longer shows a blank window while it rescans the project.
-- The project sidebar no longer re-reads open folders in a loop, which kept the Mac at full load while idle.
-- On iPhone in landscape, opening a sidebar closes the others, so each one can be closed and you can switch between them. In portrait the project sidebar no longer covers the editor.
+- Settings > Updates now controls the Mac updater: the automatic check and its interval take effect, and a new option downloads and installs updates automatically.
+- On the Mac, opening a new tab or a file no longer hides the sidebars. A file opened from the project sidebar or a Markdown card shows its tab with toolbar and sidebars at once, instead of a blank window while it loads.
+- The Mac title bar, toolbar and tab row have the same background as the content below them, in the editor and in Settings, with Translucent Window on or off.
 
 ### v2.6.0 (2026-12-22)
 

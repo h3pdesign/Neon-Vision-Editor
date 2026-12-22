@@ -1825,7 +1825,7 @@ struct ContentView: View {
             }
             // Native document chrome has one owner, including when content
             // translucency changes. Do not maintain a second styling policy here.
-            MacDocumentTabPolicy.configureWindowChrome(window)
+            MacDocumentTabPolicy.configureWindowChrome(window, translucent: nativeTranslucencyEnabled)
             if !window.styleMask.contains(.fullSizeContentView) {
                 window.styleMask.insert(.fullSizeContentView)
             }

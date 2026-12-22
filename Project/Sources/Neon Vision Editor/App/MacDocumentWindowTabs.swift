@@ -25,11 +25,25 @@ enum MacDocumentTabPolicy {
         model.selectedTab?.displayName ?? "Untitled"
     }
 
-    static func configureWindowChrome(_ window: NSWindow) {
+    /// True when editor windows show the translucent backdrop, as
+    /// `ContentView.MacEditorSurfacePolicy.nativeTranslucencyEnabled` decides.
+    static var usesTranslucentChrome: Bool {
+        let defaults = UserDefaults.standard
+        let translucent = defaults.object(forKey: "EnableTranslucentWindow") as? Bool ?? false
+        let opaqueCanvas = defaults.object(forKey: "SettingsOpaqueEditorSurfaceMac") as? Bool ?? true
+        return translucent || !opaqueCanvas
+    }
+
+    static func configureWindowChrome(_ window: NSWindow, translucent: Bool? = nil) {
         // AppKit is the only chrome owner, for the SwiftUI-created primary
         // window and every AppKit-created tab. Do not add scene-only SwiftUI
         // toolbar/container backgrounds: those affect only the first tab.
-        if window.titlebarAppearsTransparent { window.titlebarAppearsTransparent = false }
+        // A translucent window shows its backdrop behind the title bar and
+        // toolbar too, so the top matches the content below it.
+        let transparentTitlebar = translucent ?? usesTranslucentChrome
+        if window.titlebarAppearsTransparent != transparentTitlebar {
+            window.titlebarAppearsTransparent = transparentTitlebar
+        }
         if window.backgroundColor != .windowBackgroundColor { window.backgroundColor = .windowBackgroundColor }
         if window.toolbarStyle != .unified { window.toolbarStyle = .unified }
         if window.titlebarSeparatorStyle != .none { window.titlebarSeparatorStyle = .none }
@@ -761,8 +775,6 @@ private final class NativeDocumentContentHost: NSView {
     // The editor host replaces this view as the window's content root, which
     // clears `window`. The tab's selection observers must keep their window.
     private weak var documentWindow: NSWindow?
-    private var isObservingInitialLoad = false
-    private var loadingIndicator: NSProgressIndicator?
     private var selectionObservation: NSKeyValueObservation?
     private var groupObservation: NSKeyValueObservation?
     private var closeObserver: NativeWindowNotification?
@@ -831,38 +843,10 @@ private final class NativeDocumentContentHost: NSView {
         if !isAttaching, let documentWindow { store?.updateInactiveTabContent(around: documentWindow) }
         guard !isAttaching, let window = documentWindow, let makeContent,
               window.tabGroup?.selectedWindow === window || window.isKeyWindow else { return }
-        if let model, model.selectedTab?.isLoadingContent == true {
-            if loadingIndicator == nil {
-                let indicator = NSProgressIndicator()
-                indicator.style = .spinning
-                indicator.controlSize = .small
-                indicator.setAccessibilityLabel(NSLocalizedString("Loading document…", comment: "Editor accessibility help during activation"))
-                indicator.translatesAutoresizingMaskIntoConstraints = false
-                addSubview(indicator)
-                NSLayoutConstraint.activate([
-                    indicator.centerXAnchor.constraint(equalTo: centerXAnchor),
-                    indicator.centerYAnchor.constraint(equalTo: centerYAnchor)
-                ])
-                indicator.startAnimation(nil)
-                loadingIndicator = indicator
-            }
-            guard !isObservingInitialLoad else { return }
-            isObservingInitialLoad = true
-            withObservationTracking {
-                _ = model.selectedTab?.isLoadingContent
-            } onChange: { [weak self] in
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    self.isObservingInitialLoad = false
-                    self.installIfSelected()
-                }
-            }
-            return
-        }
+        // Build the window right away, also while its file is still read.
+        // The editor shows its own loading state; waiting here left the new
+        // tab blank, without toolbar or sidebars, until the file was read.
         self.makeContent = nil
-        loadingIndicator?.stopAnimation(nil)
-        loadingIndicator?.removeFromSuperview()
-        loadingIndicator = nil
         let content = EditorPerformanceMonitor.shared.measureNativeWindowStage("native_content_create", makeContent)
         EditorPerformanceMonitor.shared.measureNativeWindowStage("native_content_size") {
             content.frame = bounds

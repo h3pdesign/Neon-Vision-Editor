@@ -850,7 +850,7 @@ final class MacDocumentWindowTabsTests: XCTestCase {
         }
     }
 
-    func testNewFileBuildsItsEditorOnlyAfterTheInitialLoadCompletes() async throws {
+    func testNewFileShowsItsWindowWhileTheFileLoads() async throws {
         var scheduled: [@MainActor @Sendable () -> Void] = []
         let store = MacDocumentWindowTabs(scheduleSceneOpen: { scheduled.append($0) })
         let source = MacDocumentTabPolicy.makeWindowModel()
@@ -872,29 +872,21 @@ final class MacDocumentWindowTabsTests: XCTestCase {
         store.register(source, window: parent) { id in
             child = store.takePendingModel(for: id)
             candidate = store.presentPendingWindow(for: id) {
-                XCTAssertFalse(child?.selectedTab?.isLoadingContent ?? true,
-                    "Do not build a temporary empty editor and rebuild it for the loaded file")
                 constructions += 1
-                return NSTextField(labelWithString: "Loaded editor")
+                return NSTextField(labelWithString: "Editor")
             }
         }
         XCTAssertTrue(source.openFile(url: file))
         while !scheduled.isEmpty { scheduled.removeFirst()() }
-        XCTAssertNotNil(candidate, "The lightweight native tab must appear immediately")
-        XCTAssertEqual(constructions, 0)
+        XCTAssertNotNil(candidate, "The native tab must appear immediately")
+        // Waiting for the file left the new tab blank, without toolbar or
+        // sidebars, until it was read.
+        XCTAssertEqual(constructions, 1, "The selected tab builds its window while the file loads")
         let deadline = ProcessInfo.processInfo.systemUptime + 5
-        parent.tabGroup?.selectedWindow = parent
-        parent.makeKeyAndOrderFront(nil)
         while child?.selectedTab?.isLoadingContent == true, ProcessInfo.processInfo.systemUptime < deadline {
             try await Task.sleep(for: .milliseconds(5))
         }
-        XCTAssertEqual(constructions, 0, "A completed load must not build a tab the user has since hidden")
-        parent.tabGroup?.selectedWindow = candidate
-        candidate?.makeKeyAndOrderFront(nil)
-        while constructions == 0, ProcessInfo.processInfo.systemUptime < deadline {
-            try await Task.sleep(for: .milliseconds(5))
-        }
-        XCTAssertEqual(constructions, 1)
+        XCTAssertEqual(constructions, 1, "A finished load must not build the window again")
         XCTAssertEqual(child?.selectedTab?.document.string(), "let loadedSnapshot = true\n")
     }
 

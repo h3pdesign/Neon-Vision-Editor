@@ -4257,13 +4257,22 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let length = max(0, min(range.length, document.utf16Length - location))
         let anchor = editAnchor(at: location)
         reloadViewport(anchorLine: lineForAbsoluteOffset(location))
-        guard let viewport,
-              location >= viewport.startUTF16Offset,
-              location + length <= viewport.startUTF16Offset + viewport.text.utf16.count else { return }
-        let localRange = NSRange(location: location - viewport.startUTF16Offset, length: length)
-        guard onTextMutation?(EditorTextMutation(documentID: documentID, range: localRange, replacement: replacement, viewport: viewport)) == true else {
-            reloadViewport(anchorLine: viewportLineOrigin)
-            return
+        if let viewport,
+           location >= viewport.startUTF16Offset,
+           location + length <= viewport.startUTF16Offset + viewport.text.utf16.count {
+            let localRange = NSRange(location: location - viewport.startUTF16Offset, length: length)
+            guard onTextMutation?(EditorTextMutation(documentID: documentID, range: localRange, replacement: replacement, viewport: viewport)) == true else {
+                reloadViewport(anchorLine: viewportLineOrigin)
+                return
+            }
+        } else {
+            // An edit larger than one viewport, such as undoing a long paste,
+            // is applied to the whole document. Ignoring it left Undo doing
+            // nothing after a paste of more than a few hundred lines.
+            guard onTextMutation?(EditorTextMutation(documentID: documentID, range: NSRange(location: location, length: length), replacement: replacement)) == true else {
+                reloadViewport(anchorLine: viewportLineOrigin)
+                return
+            }
         }
         registerUndo(
             replacement: inverseReplacement,

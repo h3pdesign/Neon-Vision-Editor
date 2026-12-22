@@ -746,7 +746,7 @@ final class VirtualEditorLayoutTests: XCTestCase {
 
     func testPastingAScriptLongerThanOneViewportShowsTheLinesAtTheCaret() throws {
         // A document that already has text keeps the caret after the paste.
-        let document = FileBackedTextDocument(content: "\n")
+        let document = FileBackedTextDocument(content: "x")
         let documentID = UUID()
         var revision = 0
         let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
@@ -757,7 +757,7 @@ final class VirtualEditorLayoutTests: XCTestCase {
             canvas.configure(
                 document: document, documentID: documentID, resourceID: documentID.uuidString,
                 displayName: "Untitled", contentRevision: revision, externalContentRevision: 0,
-                caret: 0, language: "meierscript", colorScheme: .dark,
+                caret: 1, language: "meierscript", colorScheme: .dark,
                 fontSize: 14, fontName: "", lineHeightMultiplier: 1, isReadOnly: false,
                 translucentBackgroundEnabled: false, showsLineNumbers: true, highlightCurrentLine: false,
                 lineWrapEnabled: true, showsInvisibleCharacters: false, showsIndentationGuides: false,
@@ -787,8 +787,8 @@ final class VirtualEditorLayoutTests: XCTestCase {
         canvas.pasteSelection(from: pasteboard)
         configure() // SwiftUI configures again after the document revision changes.
 
-        XCTAssertEqual(document.string(), script + "\n")
-        XCTAssertEqual(canvas.selectedRange(), NSRange(location: (script as NSString).length, length: 0))
+        XCTAssertEqual(document.string(), "x" + script)
+        XCTAssertEqual(canvas.selectedRange(), NSRange(location: 1 + (script as NSString).length, length: 0))
         XCTAssertGreaterThan(scrollView.contentView.bounds.minY, 0, "The paste must reveal the caret at its end")
         // The loaded viewport must already cover the visible rows; otherwise
         // they draw empty until a scroll reloads it.

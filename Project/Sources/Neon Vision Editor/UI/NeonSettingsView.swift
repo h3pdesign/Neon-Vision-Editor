@@ -7589,23 +7589,27 @@ private enum DefaultFileAssociation {
 
 // MARK: - macOS Settings Tab Row Surface
 
-/// A solid backing for the Settings tab row. With a translucent Settings window
-/// the native preference toolbar otherwise shows the windows behind it almost
-/// unblurred while Settings is the active window.
-final class SettingsTitlebarSurfaceView: NSView {
-    override var wantsUpdateLayer: Bool { true }
-    override var isOpaque: Bool { false }
+/// The backing for the Settings tab row in a translucent window. It uses the
+/// same behind-window blur as the pane below, so the header matches the rest
+/// of the window, and stays active so the windows behind never show through
+/// unblurred.
+final class SettingsTitlebarSurfaceView: NSVisualEffectView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        material = .underWindowBackground
+        blendingMode = .behindWindow
+        state = .active
+        isEmphasized = false
+    }
 
-    override func updateLayer() {
-        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        material = .underWindowBackground
+        blendingMode = .behindWindow
+        state = .active
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        needsDisplay = true
-    }
 }
 
 // MARK: - macOS Settings Pane Height Limit
@@ -7903,7 +7907,10 @@ struct SettingsWindowConfigurator: NSViewRepresentable {
             if window.contentView?.layer?.backgroundColor != contentSurfaceColor.cgColor {
                 window.contentView?.layer?.backgroundColor = contentSurfaceColor.cgColor
             }
-            window.titlebarAppearsTransparent = false
+            // An opaque window shows its own surface behind the tab row, so the
+            // header has the pane's color. A translucent one keeps the native
+            // title bar over the blurred surface below.
+            window.titlebarAppearsTransparent = !translucentEnabled
             Self.setTitlebarSurface(visible: translucentEnabled, on: window)
         }
         coordinator.didInitialApply = true

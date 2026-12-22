@@ -2889,15 +2889,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.5.4",
-            subtitle: "Release highlights for v2.5.4.",
+            title: "What’s New in v2.6.0",
+            subtitle: "Release highlights for v2.6.0.",
             bullets: [
-                "Theme Colors: Changing one color of a custom theme keeps its background and text colors.",
-                "Steady Editing: Double-click selects the whole word on the Mac, and the text stays in place while you type and delete.",
-                "Long Lines: Files with one very long line open on iPhone and iPad without crashing the app.",
-                "Color Intensity: Theme settings have a Color Intensity option: Dimmed is the familiar look, Vibrant shows colors at full strength.",
-                "Spell Checking: The Mac editor has the Apple spell checker in Edit > Spelling and Grammar.",
-                "Installed Fonts: The system font picker on iPhone and iPad can offer fonts that you installed with other apps."
+                "Mac-style Tabs: Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.",
+                "File History: The Mac keeps earlier versions of each file you save, so you can compare or restore them.",
+                "Path Bar: A path bar above the Mac editor shows the project folders, the file and the symbol at the caret.",
+                "Services Menu: The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder.",
+                "Shortcuts Actions: Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab.",
+                "More Shortcuts: Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4812,6 +4812,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.6.0", version: "2.6.0", date: "2026-12-22", highlights: [
+            "Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.",
+            "The Mac keeps earlier versions of each file you save, so you can compare or restore them.",
+            "A path bar above the Mac editor shows the project folders, the file and the symbol at the caret."
+        ]),
         Release(id: "2.5.4", version: "2.5.4", date: "2026-12-19", highlights: [
             "Changing one color of a custom theme keeps its background and text colors.",
             "Double-click selects the whole word on the Mac, and the text stays in place while you type and delete.",

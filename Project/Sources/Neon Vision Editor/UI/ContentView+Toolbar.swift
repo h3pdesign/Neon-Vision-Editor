@@ -1175,7 +1175,8 @@ extension ContentView {
             }
             .disabled(projectRootFolderURL == nil || !hasMarkdownOrPDFProjectPreviewFiles || isSafeModeActive)
         } label: {
-            Image(systemName: isPreviewVisible ? "eye.fill" : "eye")
+            // Distinct from the Preview button's eye, which often sits next to it.
+            Image(systemName: isPreviewVisible ? "eye.circle.fill" : "eye.circle")
         }
         .help("Preview options")
         .accessibilityLabel("Preview options")

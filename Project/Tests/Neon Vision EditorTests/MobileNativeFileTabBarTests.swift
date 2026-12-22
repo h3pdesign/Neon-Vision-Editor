@@ -230,6 +230,11 @@ final class MobileNativeFileTabBarTests: XCTestCase {
         XCTAssertEqual(view.showsTrailingDividerForTesting(ids[1]), false)
         XCTAssertEqual(view.showsTrailingDividerForTesting(ids[2]), true)
         XCTAssertEqual(view.showsTrailingDividerForTesting(ids[3]), false)
+        // Inactive tabs each get their own chip; the selected tab is raised instead.
+        XCTAssertEqual(view.showsInactiveChipForTesting(ids[0]), true)
+        XCTAssertEqual(view.showsInactiveChipForTesting(ids[2]), true)
+        XCTAssertEqual(view.showsInactiveChipForTesting(ids[3]), true)
+        XCTAssertEqual(view.showsInactiveChipForTesting(ids[1]), false)
     }
 
     func testEqualTabWidthFallsBackToTheMinimumWhenTabsOverflow() {

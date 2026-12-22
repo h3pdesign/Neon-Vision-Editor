@@ -444,6 +444,7 @@ final class MobileNativeFileTabBarView: UIView, UIScrollViewDelegate {
 
     func tabFrameForTesting(_ id: UUID) -> CGRect? { tabViewsByID[id]?.frame }
     func showsTrailingDividerForTesting(_ id: UUID) -> Bool? { tabViewsByID[id]?.showsTrailingDividerForTesting }
+    func showsInactiveChipForTesting(_ id: UUID) -> Bool? { tabViewsByID[id]?.showsInactiveChipForTesting }
     func tabFrameInScrollViewForTesting(_ id: UUID) -> CGRect? {
         guard let tabView = tabViewsByID[id] else { return nil }
         return tabView.convert(tabView.bounds, to: scrollView)
@@ -512,6 +513,9 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
     private let closeButton = UIButton(type: .system)
     private let selectionIndicator = UIView()
     private let dividerView = UIView()
+    /// Inactive tabs sit on their own faint chip, inset from their neighbours,
+    /// so each one reads as a separate tab instead of one continuous strip.
+    private let inactiveChip = CALayer()
     private var isHovered = false
     private lazy var dragInteraction = UIDragInteraction(delegate: self)
     private lazy var dropInteraction = UIDropInteraction(delegate: self)
@@ -548,6 +552,7 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
     }
 
     var showsTrailingDividerForTesting: Bool { showsTrailingDivider }
+    var showsInactiveChipForTesting: Bool { !inactiveChip.isHidden }
 
     init(tabID: UUID) {
         self.tabID = tabID
@@ -559,6 +564,8 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
         layer.shadowOffset = CGSize(width: 0, height: 0.5)
         layer.shadowRadius = 1.5
         clipsToBounds = false
+        inactiveChip.cornerCurve = .continuous
+        layer.insertSublayer(inactiveChip, at: 0)
         dividerView.backgroundColor = UIColor.separator.withAlphaComponent(0.55)
         dividerView.isUserInteractionEnabled = false
         dividerView.isAccessibilityElement = false
@@ -661,6 +668,12 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
         if usesCapsuleShape {
             layer.cornerRadius = bounds.height / 2
         }
+        let chipFrame = bounds.insetBy(dx: Self.inactiveChipInset, dy: 0)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        inactiveChip.frame = chipFrame
+        inactiveChip.cornerRadius = usesCapsuleShape ? chipFrame.height / 2 : layer.cornerRadius
+        CATransaction.commit()
         // Mac layout: close (or the unsaved dot) at the leading edge and the
         // title centred in the space between two equal side columns.
         let sideWidth = closeColumnWidth
@@ -762,23 +775,30 @@ private final class MobileNativeFileTabItemView: UIControl, UIDragInteractionDel
     /// The current tab is raised above the strip, like the selected macOS tab.
     private static let selectedFill = UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(white: 1, alpha: 0.13)
+            ? UIColor(white: 1, alpha: 0.24)
             : UIColor(white: 1, alpha: 0.85)
     }
 
+    /// Gap on each side of an inactive tab's chip (2 pt between neighbours).
+    static let inactiveChipInset: CGFloat = 1
+
+    /// Fill and edge of an inactive tab's chip; pressing or hovering makes it stronger.
+    static func inactiveChipColors(dark: Bool, emphasized: Bool) -> (fill: UIColor, border: UIColor) {
+        let fill: CGFloat = dark ? (emphasized ? 0.10 : 0.04) : (emphasized ? 0.08 : 0.03)
+        let border: CGFloat = dark ? 0.16 : 0.11
+        return (UIColor(white: dark ? 1 : 0, alpha: fill), UIColor(white: dark ? 1 : 0, alpha: border))
+    }
+
     private func updateAppearance() {
-        let fillColor: UIColor
-        if isCurrentSelection {
-            fillColor = Self.selectedFill
-        } else if isHighlighted {
-            fillColor = UIColor.label.withAlphaComponent(0.08)
-        } else if isHovered {
-            fillColor = UIColor.label.withAlphaComponent(0.05)
-        } else {
-            fillColor = .clear
-        }
-        backgroundColor = fillColor
         let isDark = traitCollection.userInterfaceStyle == .dark
+        backgroundColor = isCurrentSelection ? Self.selectedFill : .clear
+        inactiveChip.isHidden = isCurrentSelection
+        let chip = Self.inactiveChipColors(dark: isDark, emphasized: isHighlighted || isHovered)
+        inactiveChip.backgroundColor = chip.fill.cgColor
+        inactiveChip.borderColor = chip.border.cgColor
+        inactiveChip.borderWidth = 1 / max(1, traitCollection.displayScale)
+        // The chips separate the tabs, so the Mac-style divider line is not needed.
+        dividerView.alpha = 0
         layer.shadowOpacity = isCurrentSelection ? (isDark ? 0.35 : 0.14) : 0
         closeButton.isHidden = !showsCloseButton
         dirtyIndicator.isHidden = !showsDirtyDot

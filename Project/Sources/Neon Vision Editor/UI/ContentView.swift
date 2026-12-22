@@ -727,6 +727,9 @@ struct ContentView: View {
         let previewSession = markdownProjectPreviewSession ?? MarkdownProjectPreviewSession()
         self._markdownProjectPreviewSession = State(initialValue: previewSession)
         self._markdownProjectPreviewModel = StateObject(wrappedValue: previewSession.model)
+#if os(macOS)
+        self._gitViewModel = State(initialValue: previewSession.gitViewModel)
+#endif
     }
 
     var isSafeModeActive: Bool {
@@ -1015,6 +1018,8 @@ struct ContentView: View {
     @State var showGitChangesEditor: Bool = false
     @State var projectTreeNodes: [ProjectTreeNode] = []
     @State var projectTreeRefreshGeneration: Int = 0
+    /// Folder reads asked for in the same moment are read and put into the tree together.
+    @State var projectSubtreeLoadQueue = ProjectSubtreeLoadQueue()
     @State var projectTreeRevealURL: URL? = nil
     @AppStorage("SettingsShowSupportedProjectFilesOnly") var showSupportedProjectFilesOnly: Bool = true
     @AppStorage("SettingsShowHiddenProjectFiles") var showHiddenProjectFiles: Bool = false
@@ -1132,6 +1137,12 @@ struct ContentView: View {
     @StateObject var markdownProjectPreviewModel: MarkdownProjectPreviewModel
 #if os(macOS)
     @State private var nativeSecondaryContentReadyResourceID: String?
+    /// The group project state this tab last adopted or recorded.
+    @State var adoptedProjectWorkspaceRevision = 0
+    /// Set when a folder change arrived while this tab was in the background.
+    @State var projectWorkspaceNeedsRefresh = false
+    /// The tab group changed while this tab was in the background.
+    @State var nativeTabGroupRevisionIsStale = false
 #endif
 
     var canInstallMarkdownPreviewWebContent: Bool {
@@ -1300,7 +1311,9 @@ struct ContentView: View {
     var markdownProjectPreviewWidth: Double {
         get {
 #if os(macOS)
-            markdownProjectPreviewSession.width
+            markdownProjectPreviewSession.isWidthCustomized
+                ? markdownProjectPreviewSession.width
+                : markdownProjectPreviewMode.defaultPaneWidth
 #else
             localMarkdownProjectPreviewWidth
 #endif
@@ -3491,6 +3504,11 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { notification in
             guard (notification.object as? NSWindow)?.windowNumber == hostWindowNumber else { return }
             MacDocumentWindowTabs.shared.noteBecameKey(viewModel)
+            catchUpProjectWorkspaceIfNeeded()
+            if nativeTabGroupRevisionIsStale {
+                nativeTabGroupRevisionIsStale = false
+                nativeTabGroupRevision &+= 1
+            }
             presentPendingExternalConflictIfNeeded()
             persistSelectedSessionFileURLImmediately()
             scheduleSessionPersistence(delay: 0)
@@ -3500,7 +3518,14 @@ struct ContentView: View {
             toggleSplitEditorFromToolbar()
         }
         .onReceive(NotificationCenter.default.publisher(for: .nativeDocumentTabGroupDidChange)) { _ in
-            nativeTabGroupRevision &+= 1
+            // Every tab receives this when a tab opens or closes. Hidden tabs
+            // redraw their open-tab markers once they are selected again, so
+            // opening a file no longer re-renders every background tab.
+            if isHostWindowSelectedTab {
+                nativeTabGroupRevision &+= 1
+            } else {
+                nativeTabGroupRevisionIsStale = true
+            }
             // The Side by Side document closed or left this tab group.
             if splitSecondaryTabID != nil, activeSplitSecondaryTabID == nil {
                 splitSecondaryTabID = nil
@@ -3866,14 +3891,29 @@ struct ContentView: View {
                     projectSidebarFindInFilesRequestToken = 0
                 }
             }
+#if os(iOS)
+            .onChange(of: viewModel.showSidebar) { _, isPresented in
+                if isPresented { keepOnlyPhoneSidePane(.contents) }
+            }
+            .onChange(of: showProjectStructureSidebar) { _, isPresented in
+                if isPresented { keepOnlyPhoneSidePane(.project) }
+            }
+            .onChange(of: isMarkdownProjectPreviewPresented) { _, isPresented in
+                if isPresented { keepOnlyPhoneSidePane(.projectPreviews) }
+            }
+            .onChange(of: usesRegularIOSLayout) { _, _ in
+                keepOnlyPhoneSidePane(nil)
+            }
+            .onAppear { keepOnlyPhoneSidePane(nil) }
+#endif
             .onChange(of: showSupportedProjectFilesOnly) { _, _ in
-                refreshProjectBrowserState()
+                refreshProjectBrowserStateForGroup()
             }
             .onChange(of: showHiddenProjectFiles) { _, _ in
-                refreshProjectBrowserState()
+                refreshProjectBrowserStateForGroup()
             }
             .onChange(of: projectIgnoredFolderNamesRaw) { _, _ in
-                refreshProjectBrowserState()
+                refreshProjectBrowserStateForGroup()
             }
             .onChange(of: previewMode) { _, _ in
                 persistSessionIfReady()
@@ -4525,9 +4565,6 @@ struct ContentView: View {
                                     embeddedHeader: AnyView(contentView.utilitySidebarHeader(integratedIntoProjectCard: true)),
                                     onLoadDirectory: { directory, completion in
                                          contentView.refreshProjectTreeSubtree(at: directory, completion: completion)
-                                     },
-                                     onExpandAllDirectories: { completion in
-                                         contentView.expandAllProjectDirectories(completion: completion)
                                      }
                                 )
                             }
@@ -5078,6 +5115,34 @@ struct ContentView: View {
 #endif
         }
     }
+
+#if os(iOS)
+    enum PhoneSidePane { case contents, project, projectPreviews }
+
+    /// An iPhone in landscape has room for the editor and one side pane.
+    /// With several open, the toolbar toggles scroll out of reach and the
+    /// panes can't be closed or switched, so opening one closes the others.
+    /// `nil` keeps the first open one, in the order contents, project, previews.
+    func keepOnlyPhoneSidePane(_ keep: PhoneSidePane?) {
+        guard UIDevice.current.userInterfaceIdiom == .phone, usesRegularIOSLayout else { return }
+        let open: [PhoneSidePane] = [
+            viewModel.showSidebar ? .contents : nil,
+            showProjectStructureSidebar ? .project : nil,
+            isMarkdownProjectPreviewPresented ? .projectPreviews : nil
+        ].compactMap { $0 }
+        guard open.count > 1, let kept = keep ?? open.first else { return }
+        var transaction = Transaction()
+        transaction.animation = nil
+        withTransaction(transaction) {
+            if kept != .contents, viewModel.showSidebar { viewModel.showSidebar = false }
+            if kept != .project, showProjectStructureSidebar { showProjectStructureSidebar = false }
+            if kept != .projectPreviews, isMarkdownProjectPreviewPresented {
+                hasManuallyHiddenMarkdownProjectPreview = true
+                isMarkdownProjectPreviewPresented = false
+            }
+        }
+    }
+#endif
 
     var shouldUseSplitView: Bool {
 #if os(macOS)
@@ -5959,7 +6024,7 @@ struct ContentView: View {
             viewModel.refreshExternalConflictForTab(tabID: selectedID)
         }
         if projectRootFolderURL != nil {
-            refreshProjectBrowserState()
+            refreshProjectBrowserStateForGroup()
         }
         consumePendingSharedImportsIfNeeded()
     }
@@ -6539,7 +6604,7 @@ struct ContentView: View {
 
         let content = HStack(spacing: 0) {
 #if !os(macOS)
-            if showProjectStructureSidebar && projectNavigatorPlacement == .leading && !brainDumpLayoutEnabled && !focusModeEnabled {
+            if showProjectStructureSidebar && projectNavigatorPlacement == .leading && !brainDumpLayoutEnabled && !focusModeEnabled && usesRegularIOSLayout {
                 projectStructureSidebarPanel
                 projectSidebarResizeHandle
             }
@@ -6548,7 +6613,7 @@ struct ContentView: View {
             editorAndPreview
 
 #if !os(macOS)
-            if showProjectStructureSidebar && projectNavigatorPlacement == .trailing && !brainDumpLayoutEnabled && !focusModeEnabled {
+            if showProjectStructureSidebar && projectNavigatorPlacement == .trailing && !brainDumpLayoutEnabled && !focusModeEnabled && usesRegularIOSLayout {
                 projectSidebarResizeHandle
                 projectStructureSidebarPanel
             }

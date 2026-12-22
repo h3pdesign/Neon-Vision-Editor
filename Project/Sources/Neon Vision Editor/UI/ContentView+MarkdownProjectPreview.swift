@@ -259,7 +259,7 @@ extension ContentView {
     // The header contains sort, layout, and file filters. Keeping the whole
     // card surface above this width prevents the title and controls from
     // collapsing into a character-by-character vertical column.
-    var minimumMarkdownProjectPreviewWidth: CGFloat { 480 }
+    var minimumMarkdownProjectPreviewWidth: CGFloat { CGFloat(markdownProjectPreviewMode.minimumPaneWidth) }
     var maximumMarkdownProjectPreviewWidth: CGFloat {
         guard previewPaneAvailableWidth > 0 else { return 520 }
         let previewReservation = (isMarkdownPreviewSplitVisible || isWebPreviewSplitVisible)

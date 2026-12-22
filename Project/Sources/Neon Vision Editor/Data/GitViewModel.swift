@@ -30,7 +30,12 @@ final class GitViewModel {
     private var operationTask: Task<Void, Never>?
     private var projectGeneration = 0
 
-    func setProjectURL(_ url: URL?) {
+    func setProjectURL(_ url: URL?, reload: Bool = false) {
+        // The tabs of one Mac window group share this model. A tab joining the
+        // group, or following its project, must not restart the scan.
+        if !reload, let url, let projectURL, projectURL.standardizedFileURL == url.standardizedFileURL {
+            return
+        }
         projectGeneration += 1
         scanTask?.cancel()
         detailTask?.cancel()
@@ -164,7 +169,7 @@ final class GitViewModel {
             defer { isOperating = false }
             do {
                 try await GitService.initializeRepository(at: projectURL)
-                setProjectURL(projectURL)
+                setProjectURL(projectURL, reload: true)
                 statusMessage = nil
             } catch {
                 statusMessage = error.localizedDescription

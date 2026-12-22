@@ -101,6 +101,8 @@ final class MacDocumentWindowTabs {
     private var lastAttachedChildren: [ObjectIdentifier: Parent] = [:]
     private var order: [ObjectIdentifier] = []
     private var projectPreviewSessions: [ObjectIdentifier: MarkdownProjectPreviewSession] = [:]
+    /// The table-of-contents visibility of the tab a new tab was opened from.
+    private var inheritedEditorSidebarVisibility: [ObjectIdentifier: Bool] = [:]
     private var presentationStates: [ObjectIdentifier: EditorDocumentPresentationState] = [:]
     private var editorSurfaceGroups: [ObjectIdentifier: NativeEditorSurfaceGroup] = [:]
     private var toolbarCoordinators: [ObjectIdentifier: MacDocumentToolbar.ToolbarCoordinator] = [:]
@@ -256,6 +258,19 @@ final class MacDocumentWindowTabs {
         return session
     }
 
+    /// A new tab belongs to its source's group: it shares the project browser
+    /// session and opens with the source's sidebars as they are on screen.
+    private func inheritGroupState(from source: EditorViewModel, into model: EditorViewModel) {
+        projectPreviewSessions[ObjectIdentifier(model)] = projectPreviewSession(for: source)
+        model.showSidebar = source.showSidebar
+        inheritedEditorSidebarVisibility[ObjectIdentifier(model)] = source.showSidebar
+    }
+
+    /// The source tab's table-of-contents visibility, once, for a new tab.
+    func takeInheritedEditorSidebarVisibility(for model: EditorViewModel) -> Bool? {
+        inheritedEditorSidebarVisibility.removeValue(forKey: ObjectIdentifier(model))
+    }
+
     /// Construct a native document window directly. Re-entering SwiftUI's scene
     /// registry for every file rebuilds the scene and orders/layouts its toolbar
     /// before the pending document has even attached.
@@ -392,7 +407,7 @@ final class MacDocumentWindowTabs {
               entries.values.contains(where: { $0.window === parent }) else { return nil }
         let source = entries.values.first { $0.window === parent }?.model
         let model = MacDocumentTabPolicy.makeWindowModel(isSafeMode: source?.isSafeModeRecoveryWindow == true)
-        if let source { projectPreviewSessions[ObjectIdentifier(model)] = projectPreviewSession(for: source) }
+        if let source { inheritGroupState(from: source, into: model) }
         let id = UUID()
         pending[id] = Pending(model: model, parent: parent)
         order.append(ObjectIdentifier(model))
@@ -453,6 +468,7 @@ final class MacDocumentWindowTabs {
         // shared-import observer, which would otherwise outlive the tab.
         surfaceDeactivationActions.removeValue(forKey: ObjectIdentifier(model))?()
         presentationStates.removeValue(forKey: ObjectIdentifier(model))
+        inheritedEditorSidebarVisibility.removeValue(forKey: ObjectIdentifier(model))
         editorSurfaceGroups.removeValue(forKey: ObjectIdentifier(model))
         toolbarCoordinators.removeValue(forKey: ObjectIdentifier(model))?.release()
         metadataObservationGenerations.removeValue(forKey: ObjectIdentifier(model))
@@ -662,7 +678,7 @@ final class MacDocumentWindowTabs {
         guard let entry = entries[ObjectIdentifier(source)] else { return nil }
         if reuseBlank, source.canReuseNativeBlankDocument { return nil }
         let model = MacDocumentTabPolicy.makeWindowModel(isSafeMode: source.isSafeModeRecoveryWindow)
-        projectPreviewSessions[ObjectIdentifier(model)] = projectPreviewSession(for: source)
+        inheritGroupState(from: source, into: model)
         let id = UUID()
         pending[id] = Pending(model: model, parent: entry.window)
         order.append(ObjectIdentifier(model))

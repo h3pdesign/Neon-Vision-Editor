@@ -7580,6 +7580,27 @@ private enum DefaultFileAssociation {
     }
 }
 
+// MARK: - macOS Settings Tab Row Surface
+
+/// A solid backing for the Settings tab row. With a translucent Settings window
+/// the native preference toolbar otherwise shows the windows behind it almost
+/// unblurred while Settings is the active window.
+final class SettingsTitlebarSurfaceView: NSView {
+    override var wantsUpdateLayer: Bool { true }
+    override var isOpaque: Bool { false }
+
+    override func updateLayer() {
+        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+}
+
 // MARK: - macOS Settings Pane Height Limit
 
 // The native Settings window takes the selected pane's full intrinsic height.
@@ -7876,8 +7897,25 @@ struct SettingsWindowConfigurator: NSViewRepresentable {
                 window.contentView?.layer?.backgroundColor = contentSurfaceColor.cgColor
             }
             window.titlebarAppearsTransparent = false
+            Self.setTitlebarSurface(visible: translucentEnabled, on: window)
         }
         coordinator.didInitialApply = true
+    }
+
+    /// Puts a solid surface behind the tab row of a translucent Settings window,
+    /// and removes it when the window is opaque again.
+    static func setTitlebarSurface(visible: Bool, on window: NSWindow) {
+        guard let titlebarView = window.standardWindowButton(.closeButton)?.superview else { return }
+        let existing = titlebarView.subviews.first { $0 is SettingsTitlebarSurfaceView }
+        guard visible else {
+            existing?.removeFromSuperview()
+            return
+        }
+        guard existing == nil else { return }
+        let surface = SettingsTitlebarSurfaceView(frame: titlebarView.bounds)
+        surface.wantsLayer = true
+        surface.autoresizingMask = [.width, .height]
+        titlebarView.addSubview(surface, positioned: .below, relativeTo: nil)
     }
 
     static func restoreNativeTitlebarMaterial(on window: NSWindow) {

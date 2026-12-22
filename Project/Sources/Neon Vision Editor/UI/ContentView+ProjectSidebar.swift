@@ -347,9 +347,6 @@ extension ContentView {
                     listBottomContentMargin: projectSidebarListBottomContentMargin,
                     onLoadDirectory: { directory, completion in
                         refreshProjectTreeSubtree(at: directory, completion: completion)
-                    },
-                    onExpandAllDirectories: { completion in
-                        expandAllProjectDirectories(completion: completion)
                     }
                 )
             }

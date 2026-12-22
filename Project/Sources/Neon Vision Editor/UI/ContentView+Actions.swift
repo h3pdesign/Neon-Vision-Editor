@@ -1511,6 +1511,7 @@ extension ContentView {
                 guard generation == projectTreeRefreshGeneration else { return }
                 guard projectRootFolderURL?.standardizedFileURL == root.standardizedFileURL else { return }
                 projectTreeNodes = nodes
+                recordProjectWorkspaceTree()
                 scheduleQuickSwitcherProjectFileURLRefresh(for: root, generation: generation, nodes: nodes)
             }
         }
@@ -1537,69 +1538,54 @@ extension ContentView {
             return
         }
 
+        let queue = projectSubtreeLoadQueue
+        queue.pending.append((standardizedDirectory, completion))
+        guard !queue.isFlushScheduled else { return }
+        queue.isFlushScheduled = true
+        Task { @MainActor in
+            // Let the other folders opened in this same moment join the batch.
+            await Task.yield()
+            flushProjectSubtreeLoads(root: standardizedRoot)
+        }
+    }
+
+    private func flushProjectSubtreeLoads(root standardizedRoot: URL) {
+        let queue = projectSubtreeLoadQueue
+        let batch = queue.pending
+        queue.pending.removeAll()
+        queue.isFlushScheduled = false
+        guard !batch.isEmpty else { return }
+        let completions = batch.compactMap(\.completion)
+        var seen: Set<String> = []
+        let directories = batch.map(\.directory).filter { seen.insert($0.path).inserted }
+
         let generation = projectTreeRefreshGeneration
         let supportedOnly = showSupportedProjectFilesOnly
         let includeHidden = showHiddenProjectFiles
         let ignoredFolderNames = ProjectIgnoredFolders.names(from: projectIgnoredFolderNamesRaw)
-        Task.detached(priority: .utility) {
-            let children = Self.readChildren(
-                of: standardizedDirectory,
-                recursive: false,
-                supportedOnly: supportedOnly,
-                includeHidden: includeHidden,
-                ignoredFolderNames: ignoredFolderNames
-            )
-            await MainActor.run {
-                guard generation == projectTreeRefreshGeneration else {
-                    completion?()
-                    return
-                }
-                guard projectRootFolderURL?.standardizedFileURL == standardizedRoot else {
-                    completion?()
-                    return
-                }
-                projectTreeNodes = Self.projectTreeNodesReplacingChildren(
-                    replacingChildrenOf: standardizedDirectory,
-                    with: children,
-                    in: projectTreeNodes
+        Task.detached(priority: .userInitiated) {
+            var childrenByPath: [String: [ProjectTreeNode]] = [:]
+            for directory in directories {
+                childrenByPath[directory.path] = Self.readChildren(
+                    of: directory,
+                    recursive: false,
+                    supportedOnly: supportedOnly,
+                    includeHidden: includeHidden,
+                    ignoredFolderNames: ignoredFolderNames
                 )
+            }
+            let result = childrenByPath
+            await MainActor.run {
+                defer { completions.forEach { $0() } }
+                guard generation == projectTreeRefreshGeneration,
+                      projectRootFolderURL?.standardizedFileURL == standardizedRoot else { return }
+                projectTreeNodes = Self.projectTreeNodesReplacingChildren(result, in: projectTreeNodes)
+                recordProjectWorkspaceTree()
                 scheduleQuickSwitcherProjectFileURLRefresh(
                     for: standardizedRoot,
                     generation: generation,
                     nodes: projectTreeNodes
                 )
-                completion?()
-            }
-        }
-    }
-
-    func expandAllProjectDirectories(completion: (@MainActor @Sendable () -> Void)? = nil) {
-        guard let root = projectRootFolderURL else {
-            completion?()
-            return
-        }
-        projectTreeRefreshGeneration &+= 1
-        let generation = projectTreeRefreshGeneration
-        let supportedOnly = showSupportedProjectFilesOnly
-        let includeHidden = showHiddenProjectFiles
-        let ignoredFolderNames = ProjectIgnoredFolders.names(from: projectIgnoredFolderNamesRaw)
-        Task.detached(priority: .utility) {
-            let nodes = Self.readChildren(
-                of: root,
-                recursive: true,
-                supportedOnly: supportedOnly,
-                includeHidden: includeHidden,
-                ignoredFolderNames: ignoredFolderNames
-            )
-            await MainActor.run {
-                guard generation == projectTreeRefreshGeneration,
-                      projectRootFolderURL?.standardizedFileURL == root.standardizedFileURL else {
-                    completion?()
-                    return
-                }
-                projectTreeNodes = nodes
-                scheduleQuickSwitcherProjectFileURLRefresh(for: root, generation: generation, nodes: nodes)
-                completion?()
             }
         }
     }
@@ -1621,6 +1607,9 @@ extension ContentView {
                   projectRootFolderURL?.standardizedFileURL == root.standardizedFileURL else { return }
             quickSwitcherProjectFileURLs = urls
             quickSwitcherProjectFileURLRefreshTask = nil
+#if os(macOS)
+            recordProjectWorkspace { $0.quickSwitcherFileURLs = urls }
+#endif
         }
     }
 
@@ -1642,6 +1631,19 @@ extension ContentView {
             guard let statusGeneration else { return }
             finishProjectRefreshStatus(for: statusGeneration, message: "Project refreshed")
         }
+    }
+
+    /// A refresh every tab of a Mac window group receives at once, such as on
+    /// app activation or a settings change. Only the tab on screen rescans;
+    /// the others take its result when they are selected.
+    func refreshProjectBrowserStateForGroup() {
+#if os(macOS)
+        guard isHostWindowSelectedTab else {
+            if projectRootFolderURL != nil { projectWorkspaceNeedsRefresh = true }
+            return
+        }
+#endif
+        refreshProjectBrowserState()
     }
 
     func refreshProjectFileIndex(onCompletion: (() -> Void)? = nil) {
@@ -1687,6 +1689,9 @@ extension ContentView {
                 isProjectFileIndexing = false
                 projectFileIndexHasCompleted = true
                 projectFileIndexTask = nil
+#if os(macOS)
+                recordProjectWorkspace { $0.fileIndex = snapshot }
+#endif
                 onCompletion?()
                 finishPendingProjectRefreshStatusIfNeeded()
             }
@@ -1721,6 +1726,76 @@ extension ContentView {
     }
 
 #if os(macOS)
+    private var projectWorkspaceOptionsKey: String {
+        "\(showSupportedProjectFilesOnly)|\(showHiddenProjectFiles)|\(projectIgnoredFolderNamesRaw)"
+    }
+
+    /// True when this tab's window is the one its tab group shows.
+    var isHostWindowSelectedTab: Bool {
+        guard let hostWindowNumber, let window = NSApp.window(withWindowNumber: hostWindowNumber) else {
+            return true
+        }
+        return (window.tabGroup?.selectedWindow ?? window) === window
+    }
+
+    func recordProjectWorkspace(_ update: (inout ProjectWorkspaceSnapshot) -> Void) {
+        guard let root = projectRootFolderURL else { return }
+        markdownProjectPreviewSession.updateWorkspace(root: root, optionsKey: projectWorkspaceOptionsKey, update)
+        adoptedProjectWorkspaceRevision = markdownProjectPreviewSession.workspaceRevision
+    }
+
+    private func recordProjectWorkspaceTree() {
+        let nodes = projectTreeNodes
+        recordProjectWorkspace { $0.treeNodes = nodes }
+    }
+
+    /// Starts from the project tree and file index another tab of this group
+    /// already built, and scans only what is missing. A tab opened for a file
+    /// then shows its project sidebar and cards at once.
+    func adoptOrRefreshProjectWorkspace() {
+        guard let root = projectRootFolderURL,
+              let workspace = markdownProjectPreviewSession.workspace(for: root, optionsKey: projectWorkspaceOptionsKey) else {
+            refreshProjectBrowserState()
+            return
+        }
+        projectWorkspaceNeedsRefresh = false
+        adoptedProjectWorkspaceRevision = markdownProjectPreviewSession.workspaceRevision
+        if let nodes = workspace.treeNodes {
+            projectTreeRefreshGeneration &+= 1
+            projectTreeNodes = nodes
+            if let urls = workspace.quickSwitcherFileURLs {
+                quickSwitcherProjectFileURLs = urls
+            } else {
+                scheduleQuickSwitcherProjectFileURLRefresh(
+                    for: root, generation: projectTreeRefreshGeneration, nodes: nodes)
+            }
+        } else {
+            refreshProjectTree()
+        }
+        if let index = workspace.fileIndex {
+            projectFileIndexTask?.cancel()
+            projectFileIndexTask = nil
+            projectFileIndexRefreshGeneration &+= 1
+            projectFileIndexSnapshot = index
+            isProjectFileIndexing = false
+            projectFileIndexHasCompleted = true
+        } else {
+            refreshProjectFileIndex()
+        }
+    }
+
+    /// A background tab skipped folder changes. On selection it takes the
+    /// group's newer state, or rescans when no tab recorded one.
+    func catchUpProjectWorkspaceIfNeeded() {
+        guard projectWorkspaceNeedsRefresh, projectRootFolderURL != nil else { return }
+        projectWorkspaceNeedsRefresh = false
+        if markdownProjectPreviewSession.workspaceRevision != adoptedProjectWorkspaceRevision {
+            adoptOrRefreshProjectWorkspace()
+        } else {
+            refreshProjectBrowserState()
+        }
+    }
+
     func stopProjectFolderObservation() {
         pendingProjectFolderRefreshWorkItem?.cancel()
         pendingProjectFolderRefreshWorkItem = nil
@@ -1745,6 +1820,13 @@ extension ContentView {
             self.pendingProjectFolderRefreshWorkItem?.cancel()
             let workItem = DispatchWorkItem { [root] in
                 guard self.projectRootFolderURL?.standardizedFileURL == root.standardizedFileURL else { return }
+                // Every tab of a group observes the folder. Only the tab on
+                // screen rescans; the others catch up when they are selected,
+                // usually by adopting what that tab built.
+                guard self.isHostWindowSelectedTab else {
+                    self.projectWorkspaceNeedsRefresh = true
+                    return
+                }
                 self.refreshProjectBrowserState()
             }
             self.pendingProjectFolderRefreshWorkItem = workItem
@@ -1759,6 +1841,8 @@ extension ContentView {
         source.resume()
     }
 #else
+    private func recordProjectWorkspaceTree() {}
+
     func stopProjectFolderObservation() {}
 
     func startProjectFolderObservation(for root: URL) {}
@@ -2312,7 +2396,11 @@ extension ContentView {
         safeModeRecoveryPreparedForNextLaunch = false
         applyProjectEditorOverrides(from: folderURL)
         startProjectFolderObservation(for: folderURL)
+#if os(macOS)
+        adoptOrRefreshProjectWorkspace()
+#else
         refreshProjectBrowserState()
+#endif
         persistSessionIfReady()
         gitViewModel.setProjectURL(folderURL)
 #if os(macOS)
@@ -2434,26 +2522,48 @@ extension ContentView {
         with children: [ProjectTreeNode],
         in nodes: [ProjectTreeNode]
     ) -> [ProjectTreeNode] {
-        let targetPath = directory.standardizedFileURL.path
-        return nodes.map { node in
-            guard node.isDirectory else { return node }
-            if node.url.standardizedFileURL.path == targetPath {
-                return ProjectTreeNode(
-                    url: node.url,
-                    isDirectory: true,
-                    children: children,
-                    childrenLoaded: true,
-                    volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
-                )
-            }
-            return ProjectTreeNode(
-                url: node.url,
-                isDirectory: node.isDirectory,
-                children: projectTreeNodesReplacingChildren(replacingChildrenOf: directory, with: children, in: node.children),
-                childrenLoaded: node.childrenLoaded,
-                volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
-            )
+        projectTreeNodesReplacingChildren(
+            [directory.standardizedFileURL.path: children],
+            in: nodes
+        )
+    }
+
+    /// Puts the read children of several folders into the tree in one pass.
+    /// Only the branches that lead to a changed folder are rebuilt; every
+    /// other node is kept as it is.
+    nonisolated static func projectTreeNodesReplacingChildren(
+        _ childrenByDirectoryPath: [String: [ProjectTreeNode]],
+        in nodes: [ProjectTreeNode]
+    ) -> [ProjectTreeNode] {
+        guard !childrenByDirectoryPath.isEmpty else { return nodes }
+        let targetPaths = Array(childrenByDirectoryPath.keys)
+        func leadsToTarget(_ path: String) -> Bool {
+            let prefix = path.hasSuffix("/") ? path : path + "/"
+            return targetPaths.contains { $0.hasPrefix(prefix) }
         }
+        func replace(in siblings: [ProjectTreeNode]) -> [ProjectTreeNode] {
+            siblings.map { node in
+                guard node.isDirectory else { return node }
+                // The keys are standardized paths. A node's own path can differ,
+                // for example under /private/var, so compare standardized paths.
+                let path = node.url.standardizedFileURL.path
+                if let children = childrenByDirectoryPath[path] {
+                    return ProjectTreeNode(
+                        url: node.url,
+                        isDirectory: true,
+                        // A subfolder read in the same batch goes in too.
+                        children: leadsToTarget(path) ? replace(in: children) : children,
+                        childrenLoaded: true,
+                        volumeSupportsCaseSensitiveNames: node.volumeSupportsCaseSensitiveNames
+                    )
+                }
+                guard leadsToTarget(path) else { return node }
+                var updated = node
+                updated.children = replace(in: node.children)
+                return updated
+            }
+        }
+        return replace(in: nodes)
     }
 
     nonisolated static func findInFiles(
@@ -2758,4 +2868,11 @@ extension ContentView {
         let index = max(0, low - 1)
         return (index + 1, location - lineStarts[index] + 1)
     }
+}
+
+/// Folder reads waiting to be done together.
+@MainActor
+final class ProjectSubtreeLoadQueue {
+    var pending: [(directory: URL, completion: (@MainActor @Sendable () -> Void)?)] = []
+    var isFlushScheduled = false
 }

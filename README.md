@@ -1,9 +1,7 @@
 <p align="center"><a href="https://apps-h3p.com"><img alt="Docs on h3p apps" src="https://img.shields.io/badge/Docs-h3p%20apps-111827?style=for-the-badge"></a><a href="https://buymeacoffee.com/h3pdesign"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a-Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=111827"></a><a href="https://www.patreon.com/h3p"><img alt="Support on Patreon" src="https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white"></a><a href="https://www.paypal.com/paypalme/HilthartPedersen"><img alt="Support via PayPal" src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a></p>
 
-> Prepared release: **v2.6.1** — not published. See [candidate notes](CHANGELOG.md).
-
 <p align="center">
-  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.6.0-0A84FF"></a>
+  <a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases"><img alt="Latest Release" src="https://img.shields.io/badge/release-v2.6.2-0A84FF"></a>
   <a href="https://apps.apple.com/de/app/neon-vision-editor/id6758950965"><img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20iOS%20%7C%20iPadOS%20%7C%20visionOS-0A84FF"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/actions/workflows/release-github-only.yml"><img alt="Primary Release" src="https://img.shields.io/github/actions/workflow/status/h3pdesign/Neon-Vision-Editor/release-github-only.yml?branch=main&label=Primary%20Release"></a>
   <a href="https://github.com/h3pdesign/Neon-Vision-Editor/blob/main/SECURITY.md"><img alt="Security Policy" src="https://img.shields.io/badge/security-policy-22C55E"></a>
@@ -54,28 +52,28 @@
 </p>
 
 > Status: **active release**  
-> Latest release: **v2.6.0**
-> Next release target: **v2.6.1**
+> Latest release: **v2.6.2**
+> Next release target: **v2.6.3**
 > Platforms: **macOS 14.6+**, **iOS / iPadOS 18.6+**, **visionOS 26.5+**, with a Neon Pulse companion for **watchOS 11+**
 > Mac hardware: Apple Silicon only (Intel Macs are not supported since v1.8.3)
-> Direct GitHub release: **v2.6.0** / App Store and TestFlight availability varies by platform and review status
-> Last updated (README): **2026-12-22** for latest release **v2.6.0**
+> Direct GitHub release: **v2.6.2** / App Store and TestFlight availability varies by platform and review status
+> Last updated (README): **2026-12-22** for latest release **v2.6.2**
 
-## What's New Since v2.5.4
+## What's New Since v2.6.0
 
 ### Why Upgrade
 
-- v2.6.0: Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.
-- v2.6.0: The Mac keeps earlier versions of each file you save, so you can compare or restore them.
-- v2.6.0: A path bar above the Mac editor shows the project folders, the file and the symbol at the caret.
+- v2.6.2: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.
+- v2.6.2: The project sidebar no longer keeps the Mac busy while it sits idle.
+- v2.6.2: On iPhone in landscape each sidebar can be closed again, and you can switch between them.
 
-### v2.6.0 Highlights
+### v2.6.2 Highlights
 
-- The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder.
-- Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab.
-- Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it.
-- Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab. The Mac keeps up to 50 versions of each file.
-- Click a folder in the path bar to open its files, or the symbol to jump to another one. View > Show Path Bar turns it off.
+- Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.
+- With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back.
+- Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower.
+- Settings > Updates now controls the Mac updater: the automatic check and its interval take effect, and a new option downloads and installs updates automatically.
+- The Mac editor scrolls as far per mouse wheel step as the Markdown preview.
 
 ## Start Here
 
@@ -129,7 +127,7 @@
         <td><img alt="Stable" src="https://img.shields.io/badge/Stable-22C55E?style=flat-square"></td>
         <td>Direct notarized builds and fastest stable updates</td>
         <td><a href="https://github.com/h3pdesign/Neon-Vision-Editor/releases">GitHub Releases</a></td>
-        <td>v2.6.0 release docs current; v2.6.0 direct download current</td>
+        <td>v2.6.2 release docs current; v2.6.2 direct download current</td>
       </tr>
       <tr>
         <td><img alt="Store" src="https://img.shields.io/badge/Store-0A84FF?style=flat-square"></td>
@@ -155,7 +153,7 @@ The direct GitHub release is currently ahead of the iOS/iPadOS App Store version
 
 | Channel | Platform | Best For | Download | Release Track | Notes |
 |---|---|---|---|---|---|
-| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.6.0** | Current direct download |
+| **Stable** | macOS | Direct notarized builds and fastest stable updates | [GitHub Releases](https://github.com/h3pdesign/Neon-Vision-Editor/releases) | **v2.6.2** | Current direct download |
 | **Store** | iOS / iPadOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.4** | Current public App Store listing |
 | **Store status** | macOS | Apple-managed installs and updates | [Neon Vision Editor on the Mac App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.4.2** | The Mac App Store version can trail the GitHub release while App Review is pending. It has no `nve` helper or Sparkle updater |
 | **Store** | visionOS | Apple-managed installs and updates | [Neon Vision Editor on the App Store](https://apps.apple.com/de/app/neon-vision-editor/id6758950965) | **v2.5.1** | Updates after its own App Review |
@@ -301,7 +299,7 @@ The [User Guide](docs/USER_GUIDE.md#features) describes every feature in detail.
 - **Languages and structured documents:** Swift 6-ready highlighting includes TeX/LaTeX and Typst/CeTZ-aware editing; CSV/TSV, property lists, Apple crash reports, and recognized logs can switch between structured and raw-text views, and plain text can be transformed into validated JSON through an explicit AI-assisted action.
 - **Project and preview workflows:** project-level Markdown/PDF cards reuse the project index for bounded excerpts and thumbnails, while Markdown, HTML, SVG, PDF, and PNG previews remain integrated with the editor.
 - **macOS integration:** the embedded Quick Look extension previews supported Markdown and source files in Finder, and detached Markdown previews can use the same glass treatment without changing editor content.
-- **Latest stable additions (v2.6.0):** The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder; Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab; Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it; Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab. The Mac keeps up to 50 versions of each file; Click a folder in the path bar to open its files, or the symbol to jump to another one. View > Show Path Bar turns it off; Window > Merge All Windows gathers every editor window into one window with tabs.
+- **Latest stable additions (v2.6.2):** Opening a folder in the project sidebar also opens its subfolders, so two levels show at once; With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back; Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower; Settings > Updates now controls the Mac updater: the automatic check and its interval take effect, and a new option downloads and installs updates automatically; The Mac editor scrolls as far per mouse wheel step as the Markdown preview; Pasting into a new, empty tab leaves the cursor and the view at the top of the pasted text.
 <!-- FEATURE_COVERAGE:END -->
 
 Full feature reference: [User Guide > Features](docs/USER_GUIDE.md#features).
@@ -526,7 +524,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 | Track | Current Focus | Status |
 |---|---|---|
-| Stable direct download | `v2.6.0` notarized GitHub release | Current |
+| Stable direct download | `v2.6.2` notarized GitHub release | Current |
 | App Store rollout | Platform releases are published independently after App Review | Check the relevant App Store listing |
 | Patch train | Reviewed fixes from the `Unreleased` section of `CHANGELOG.md`, crash triage, platform polish | Next patch release |
 | Larger workflow work | Native Mac window structure ([ADR-0001](docs/ADR-0001-Native-macOS-Document-Windows.md)), remote workflow hardening, end-to-end UI tests | Later, not scheduled |
@@ -540,19 +538,19 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 ## Roadmap (Near Term)
 
 <p align="center">
-  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.6.0-22C55E?style=for-the-badge">
-  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.6.1-F59E0B?style=for-the-badge">
+  <img alt="Now" src="https://img.shields.io/badge/NOW-v2.6.2-22C55E?style=for-the-badge">
+  <img alt="Next" src="https://img.shields.io/badge/NEXT-v2.6.3-F59E0B?style=for-the-badge">
   <img alt="Later" src="https://img.shields.io/badge/LATER-Unscheduled-0A84FF?style=for-the-badge">
 </p>
 
-### Now (v2.6.0)
+### Now (v2.6.2)
 
-- ![v2.6.0](https://img.shields.io/badge/v2.6.0-22C55E?style=flat-square) Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.
-  Tracking: [Release v2.6.0](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.6.0)
+- ![v2.6.2](https://img.shields.io/badge/v2.6.2-22C55E?style=flat-square) On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.
+  Tracking: [Release v2.6.2](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.6.2)
 
-### Next (v2.6.1)
+### Next (v2.6.3)
 
-- ![v2.6.1](https://img.shields.io/badge/v2.6.1-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
+- ![v2.6.3](https://img.shields.io/badge/v2.6.3-F59E0B?style=flat-square) targets the reviewed changes listed under Unreleased in CHANGELOG.md; scope is not final until release preparation.
   Tracking: [Milestones](https://github.com/h3pdesign/Neon-Vision-Editor/milestones)
 
 ### Later
@@ -562,7 +560,7 @@ Implementation entry points: [tab/document orchestration](Project/Sources/Neon%2
 
 ## Changelog
 
-Latest stable: **v2.6.0** (2026-12-22)
+Latest stable: **v2.6.2** (2026-12-22)
 
 ### Editor Evolution
 
@@ -570,8 +568,6 @@ Latest stable: **v2.6.0** (2026-12-22)
 ```mermaid
 timeline
     title Neon Vision Editor — recent release story
-    17 December 2026 : v2.5.1 · Markdown that renders like GitHub
-                : The Markdown preview uses Apple's swift-markdown parser, so nested lists, quotes and code render like on GitHub.
     18 December 2026 : v2.5.2 · Uppercase, lowercase and a reachable end
                 : On the Mac, Editor > Transform has Convert to Uppercase and Convert to Lowercase, for the selection or the caret line.
     18 December 2026 : v2.5.3 · Project cards without the slowdown
@@ -580,6 +576,8 @@ timeline
                 : Changing one color of a custom theme keeps its background and text colors.
     22 December 2026 : v2.6.0 · Mac-style tabs everywhere and file history
                 : Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass.
+    22 December 2026 : v2.6.2 · Sidebars that stay and a quieter Mac
+                : On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.
 ```
 <!-- RELEASE_TIMELINE:END -->
 
@@ -589,13 +587,13 @@ The recent release arc turns Neon Vision Editor into a complete Markdown workspa
 
 | Release | The editor change | What it protects or enables |
 |---|---|---|
+| [`v2.6.2`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.6.2) | **Sidebars that stay and a quieter Mac** — On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once. | On the Mac, opening a new tab or a file no longer hides the sidebars. A file opened from the project sidebar or a Markdown card shows its tab with toolbar and sidebars at once, instead of a blank window while it loads. |
 | [`v2.6.0`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.6.0) | **Mac-style tabs everywhere and file history** — Tabs on iPhone and iPad look like the Mac's, and the iPad toolbar sits at the top in Liquid Glass. | On iPhone Duo's outer display the toolbar sits in the right-hand column under the clock, and the tabs keep a gap to the top edge. |
 | [`v2.5.4`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.4) | **Real theme colors and a steady editor** — Changing one color of a custom theme keeps its background and text colors. | Changing one color of a custom theme no longer turns the background and text into dark mode colors. Each color you pick is saved on its own. |
-| [`v2.5.3`](https://github.com/h3pdesign/Neon-Vision-Editor/releases/tag/v2.5.3) | **Project cards without the slowdown** — Project cards no longer slow the app down while they prepare previews for a large project, for example at launch. | Preparing project card previews no longer re-sorts the whole card list on the main thread and re-renders the editor window every 150 ms. |
 
 - Full release history: [`CHANGELOG.md`](CHANGELOG.md)
-- Latest release: **v2.6.0**
-- Compare recent changes: [v2.5.4...v2.6.0](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.5.4...v2.6.0)
+- Latest release: **v2.6.2**
+- Compare recent changes: [v2.6.0...v2.6.2](https://github.com/h3pdesign/Neon-Vision-Editor/compare/v2.6.0...v2.6.2)
 
 ## Privacy & Security
 
@@ -721,7 +719,7 @@ Keep it free, sustainable, and improving.
 ## Download Metrics
 
 <p align="center">
-  <img alt="All Downloads" src="https://img.shields.io/static/v1?label=All+Downloads&message=20302&color=0A84FF&style=for-the-badge">
+  <img alt="All Downloads" src="https://img.shields.io/static/v1?label=All+Downloads&message=20328&color=0A84FF&style=for-the-badge">
 </p>
 
 <p align="center"><strong>Release Download + Traffic Trend</strong></p>
@@ -746,11 +744,11 @@ Keep it free, sustainable, and improving.
 
 ## Release Integrity
 
-- Tag: `v2.6.0`
+- Tag: `v2.6.2`
 - Verify local tag target:
 
 ```bash
-git rev-parse --verify v2.6.0
+git rev-parse --verify v2.6.2
 ```
 
 - Verify downloaded artifact checksum locally:

@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.6.2] - 2026-12-22
+
 ### Why Upgrade
 
 - On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.

@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "自动启用Markdown和纯文本的写作辅助，并在代码中禁用。";
 "Automatically Open Shared Imports" = "自动打开共享导入";
 "Automatically check for updates" = "自动检查更新";
+"Automatically download and install updates" = "自动下载并安装更新";
 "Automatically install updates when available" = "有可用更新时自动安装";
 "Back" = "返回";
 "Background" = "背景";

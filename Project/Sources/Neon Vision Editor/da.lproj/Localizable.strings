@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "Automatisk aktiverer skrivehjælp til Markdown og almindelig tekst og deaktiverer den for kode.";
 "Automatically Open Shared Imports" = "Automatisk åbn delte importer";
 "Automatically check for updates" = "Automatisk tjek for opdateringer";
+"Automatically download and install updates" = "Download og installer opdateringer automatisk";
 "Automatically install updates when available" = "Automatisk installer opdateringer, når tilgængelige";
 "Back" = "Tilbage";
 "Background" = "Baggrund";

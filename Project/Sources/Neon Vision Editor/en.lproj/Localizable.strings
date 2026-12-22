@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "Automatic enables writing assistance for Markdown and plain text, and disables it for code.";
 "Automatically Open Shared Imports" = "Automatically Open Shared Imports";
 "Automatically check for updates" = "Automatically check for updates";
+"Automatically download and install updates" = "Automatically download and install updates";
 "Automatically install updates when available" = "Automatically install updates when available";
 "Back" = "Back";
 "Background" = "Background";

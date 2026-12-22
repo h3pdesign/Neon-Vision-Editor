@@ -105,6 +105,7 @@ struct NeonSettingsView: View {
     @AppStorage("SettingsRemotePreparedTarget") private var remotePreparedTarget: String = ""
     @AppStorage(AppUpdateManager.autoCheckEnabledKey) private var autoCheckForUpdates: Bool = true
     @AppStorage(AppUpdateManager.updateIntervalKey) private var updateCheckIntervalRaw: String = AppUpdateCheckInterval.daily.rawValue
+    @AppStorage(AppUpdateManager.autoInstallEnabledKey) private var autoInstallUpdates: Bool = false
 
     @AppStorage(SettingsPreferenceKey.showLineNumbers) private var showLineNumbers: Bool = true
     @AppStorage("SettingsHighlightCurrentLine") private var highlightCurrentLine: Bool = false
@@ -1319,6 +1320,9 @@ struct NeonSettingsView: View {
         }
         .onChange(of: updateCheckIntervalRaw) { _, _ in
             appUpdateManager.setUpdateInterval(selectedUpdateInterval)
+        }
+        .onChange(of: autoInstallUpdates) { _, enabled in
+            appUpdateManager.setAutoInstallEnabled(enabled)
         }
         .onChange(of: settingsActiveTab) { _, newValue in
 #if os(macOS)
@@ -6535,6 +6539,9 @@ struct NeonSettingsView: View {
                         .accessibilityLabel("Check Interval")
                     }
                     .disabled(!autoCheckForUpdates)
+
+                    Toggle("Automatically download and install updates", isOn: $autoInstallUpdates)
+                        .disabled(!autoCheckForUpdates)
 
                     HStack(spacing: UI.space8) {
                         Button("Check Now") {

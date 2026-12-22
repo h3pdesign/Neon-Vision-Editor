@@ -223,17 +223,20 @@ final class WindowTranslucencyTests: XCTestCase {
         let owner = MacDocumentTabPolicy.makeWindowModel()
         candidate.titlebarAppearsTransparent = true
         candidate.backgroundColor = .clear
-        MacDocumentTabPolicy.configureWindowChrome(candidate)
-        XCTAssertFalse(candidate.titlebarAppearsTransparent, "Chrome must not wait for an editor frame or tab selection")
+        candidate.titlebarAppearsTransparent = false
+        MacDocumentTabPolicy.configureWindowChrome(candidate, translucent: false)
+        // The title bar always shows the window's own surface, so the top
+        // matches the content below it in an opaque window too.
+        XCTAssertTrue(candidate.titlebarAppearsTransparent, "Chrome must not wait for an editor frame or tab selection")
         XCTAssertEqual(candidate.backgroundColor, .windowBackgroundColor)
         WindowViewModelRegistry.shared.register(owner, for: candidate.windowNumber)
         defer { WindowViewModelRegistry.shared.unregister(windowNumber: candidate.windowNumber); candidate.close() }
         applyTranslucency(true)
-        XCTAssertFalse(candidate.titlebarAppearsTransparent)
+        XCTAssertTrue(candidate.titlebarAppearsTransparent)
         XCTAssertEqual(candidate.backgroundColor, .windowBackgroundColor,
             "Native toolbar in-window blending must never sample a clear window backing")
         applyTranslucency(false)
-        XCTAssertFalse(candidate.titlebarAppearsTransparent)
+        XCTAssertTrue(candidate.titlebarAppearsTransparent)
     }
 
     func testNativePrimaryAndChildChromeKeepTheSameBackingAcrossAppearanceChanges() {
@@ -260,12 +263,12 @@ final class WindowTranslucencyTests: XCTestCase {
                     ContentView.MacEditorSurfacePolicy.configureRegisteredWindowTranslucency(enabled,
                         opaqueEditorCanvas: true, modeRaw: mode, isDarkMode: dark)
                     // Registration/activation and preference updates must commute.
-                    MacDocumentTabPolicy.configureWindowChrome(child)
+                    MacDocumentTabPolicy.configureWindowChrome(child, translucent: enabled)
                     XCTAssertEqual(primary.backgroundColor, child.backgroundColor)
                     XCTAssertEqual(primary.backgroundColor, .windowBackgroundColor)
                     XCTAssertEqual(primary.isOpaque, child.isOpaque)
-                    XCTAssertFalse(primary.titlebarAppearsTransparent)
-                    XCTAssertFalse(child.titlebarAppearsTransparent)
+                    XCTAssertTrue(primary.titlebarAppearsTransparent)
+                    XCTAssertEqual(child.titlebarAppearsTransparent, primary.titlebarAppearsTransparent)
                 }
             }
         }
@@ -414,16 +417,16 @@ final class WindowTranslucencyTests: XCTestCase {
             testWindow.close()
         }
 
-        // Every macOS editor window is a native document tab: translucency
-        // changes opacity only, while AppKit keeps the native titlebar chrome.
+        // Every macOS editor window is a native document tab. Its title bar
+        // and toolbar show the window's own surface, translucent or opaque.
         applyTranslucency(true)
         XCTAssertFalse(testWindow.isOpaque)
-        XCTAssertFalse(testWindow.titlebarAppearsTransparent)
+        XCTAssertTrue(testWindow.titlebarAppearsTransparent)
         XCTAssertEqual(testWindow.backgroundColor, .windowBackgroundColor)
 
         applyTranslucency(false)
         XCTAssertTrue(testWindow.isOpaque)
-        XCTAssertFalse(testWindow.titlebarAppearsTransparent)
+        XCTAssertTrue(testWindow.titlebarAppearsTransparent)
         XCTAssertEqual(testWindow.backgroundColor, .windowBackgroundColor)
     }
 

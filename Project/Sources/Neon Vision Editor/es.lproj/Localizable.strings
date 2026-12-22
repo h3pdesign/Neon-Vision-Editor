@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "Automática habilita la asistencia de escritura para Markdown y texto plano, y la desactiva para código.";
 "Automatically Open Shared Imports" = "Abrir automáticamente importaciones compartidas";
 "Automatically check for updates" = "Verificar automáticamente actualizaciones";
+"Automatically download and install updates" = "Descargar e instalar actualizaciones automáticamente";
 "Automatically install updates when available" = "Instalar automáticamente actualizaciones cuando estén disponibles";
 "Back" = "Volver";
 "Background" = "Fondo";
@@ -2415,8 +2416,8 @@
 "Floating Bar" = "Barra flotante";
 "On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings." = "En Mac, la barra flotante de formato Markdown está desactivada por omisión; actívala desde el menú de la barra de herramientas o en Ajustes.";
 "Floating Bar: On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings." = "Barra flotante: En Mac, la barra flotante de formato Markdown está desactivada por omisión; actívala desde el menú de la barra de herramientas o en Ajustes.";
-"What’s New in v2.6.1" = "Novedades de v2.6.1";
-"Release highlights for v2.6.1." = "Lo más destacado de v2.6.1.";
+"What’s New in v2.6.2" = "Novedades de v2.6.2";
+"Release highlights for v2.6.2." = "Lo más destacado de v2.6.2.";
 "Steady Sidebars" = "Barras laterales estables";
 "On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once." = "En el Mac, las barras laterales se mantienen con cada pestaña y archivo nuevos, y una pestaña nueva muestra al instante el proyecto y sus tarjetas Markdown.";
 "Steady Sidebars: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once." = "Barras laterales estables: En el Mac, las barras laterales se mantienen con cada pestaña y archivo nuevos, y una pestaña nueva muestra al instante el proyecto y sus tarjetas Markdown.";

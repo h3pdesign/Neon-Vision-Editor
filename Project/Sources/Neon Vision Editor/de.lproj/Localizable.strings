@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "Automatische Aktivierung der Schreibhilfe für Markdown und Text ohne Formatierung und Deaktivierung für Code";
 "Automatically Open Shared Imports" = "Geteilte Importe automatisch öffnen";
 "Automatically check for updates" = "Automatisch nach Updates suchen";
+"Automatically download and install updates" = "Updates automatisch laden und installieren";
 "Automatically install updates when available" = "Updates automatisch installieren, wenn verfügbar";
 "Back" = "Zurück";
 "Background" = "Hintergrund";
@@ -2415,8 +2416,8 @@
 "Floating Bar" = "Schwebende Leiste";
 "On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings." = "Auf dem Mac ist die schwebende Markdown-Formatierungsleiste standardmäßig aus; schalte sie im Symbolleistenmenü oder in den Einstellungen ein.";
 "Floating Bar: On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings." = "Schwebende Leiste: Auf dem Mac ist die schwebende Markdown-Formatierungsleiste standardmäßig aus; schalte sie im Symbolleistenmenü oder in den Einstellungen ein.";
-"What’s New in v2.6.1" = "Neu in v2.6.1";
-"Release highlights for v2.6.1." = "Release-Highlights für v2.6.1.";
+"What’s New in v2.6.2" = "Neu in v2.6.2";
+"Release highlights for v2.6.2." = "Release-Highlights für v2.6.2.";
 "Steady Sidebars" = "Beständige Seitenleisten";
 "On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once." = "Auf dem Mac bleiben die Seitenleisten bei jedem neuen Tab und jeder Datei, und ein neuer Tab zeigt sofort das Projekt und seine Markdown-Karten.";
 "Steady Sidebars: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once." = "Beständige Seitenleisten: Auf dem Mac bleiben die Seitenleisten bei jedem neuen Tab und jeder Datei, und ein neuer Tab zeigt sofort das Projekt und seine Markdown-Karten.";

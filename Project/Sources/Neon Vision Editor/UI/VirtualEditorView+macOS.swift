@@ -923,6 +923,21 @@ final class VirtualEditorCompletionListView: NSView {
     }
 }
 
+/// A mouse wheel notch arrives as whole lines, which AppKit multiplies by the
+/// scroll view's line scroll. NSScrollView defaults to 10 points, a quarter of
+/// the 40 points WebKit moves the Markdown preview per notch, so the editor felt
+/// four times slower under the same wheel. Trackpad and Magic Mouse deltas are
+/// in points and do not use this value.
+@MainActor
+enum VirtualEditorWheelScrollPolicy {
+    static let pointsPerLine: CGFloat = 40
+
+    static func apply(to scrollView: NSScrollView) {
+        scrollView.verticalLineScroll = pointsPerLine
+        scrollView.horizontalLineScroll = pointsPerLine
+    }
+}
+
 @MainActor
 final class VirtualEditorScrollView: NSScrollView {
     private let canvas = VirtualEditorCanvas()
@@ -953,6 +968,7 @@ final class VirtualEditorScrollView: NSScrollView {
         // clip view paints its default white surface behind the canvas.
         MacOverlayScrollerPolicy.configure(self, clearBackground: true)
         borderType = .noBorder
+        VirtualEditorWheelScrollPolicy.apply(to: self)
         documentView = canvas
         contentView.postsBoundsChangedNotifications = true
         postsFrameChangedNotifications = true
@@ -4257,13 +4273,22 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         let length = max(0, min(range.length, document.utf16Length - location))
         let anchor = editAnchor(at: location)
         reloadViewport(anchorLine: lineForAbsoluteOffset(location))
-        guard let viewport,
-              location >= viewport.startUTF16Offset,
-              location + length <= viewport.startUTF16Offset + viewport.text.utf16.count else { return }
-        let localRange = NSRange(location: location - viewport.startUTF16Offset, length: length)
-        guard onTextMutation?(EditorTextMutation(documentID: documentID, range: localRange, replacement: replacement, viewport: viewport)) == true else {
-            reloadViewport(anchorLine: viewportLineOrigin)
-            return
+        if let viewport,
+           location >= viewport.startUTF16Offset,
+           location + length <= viewport.startUTF16Offset + viewport.text.utf16.count {
+            let localRange = NSRange(location: location - viewport.startUTF16Offset, length: length)
+            guard onTextMutation?(EditorTextMutation(documentID: documentID, range: localRange, replacement: replacement, viewport: viewport)) == true else {
+                reloadViewport(anchorLine: viewportLineOrigin)
+                return
+            }
+        } else {
+            // An edit larger than one viewport, such as undoing a long paste,
+            // is applied to the whole document. Ignoring it left Undo doing
+            // nothing after a paste of more than a few hundred lines.
+            guard onTextMutation?(EditorTextMutation(documentID: documentID, range: NSRange(location: location, length: length), replacement: replacement)) == true else {
+                reloadViewport(anchorLine: viewportLineOrigin)
+                return
+            }
         }
         registerUndo(
             replacement: inverseReplacement,
@@ -4395,9 +4420,24 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
            let link = MarkdownEditing.smartLinkPaste(selectedText: selected, pastedText: sanitized) {
             sanitized = link
         }
+        let pastedIntoEmptyDocument = (document?.utf16Length ?? 0) == 0
         guard replaceSelection(with: sanitized) else { return }
-        revealCaretAfterInsertion()
+        if pastedIntoEmptyDocument {
+            // Pasting into a new, empty tab shows the pasted text from its
+            // start: the caret and the scroll position go to the top.
+            moveCaretToDocumentStart()
+        } else {
+            revealCaretAfterInsertion()
+        }
         publishClipboardNotification(.pastedText, value: sanitized)
+    }
+
+    private func moveCaretToDocumentStart() {
+        absoluteCaret = 0
+        selection = NSRange(location: 0, length: 0)
+        selectionAnchor = nil
+        revealCaretAfterInsertion()
+        publishCaret()
     }
 
     private func publishClipboardNotification(_ name: Notification.Name, value: Any) {

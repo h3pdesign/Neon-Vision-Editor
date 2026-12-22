@@ -186,4 +186,14 @@ final class AppUpdateManagerTests: XCTestCase {
         XCTAssertFalse(redacted.localizedCaseInsensitiveContains("swordfish"))
         XCTAssertTrue(redacted.contains("token=[redacted]"))
     }
+
+    @MainActor
+    func testSparkleCheckIntervalMapsToNearestSettingsChoice() {
+        XCTAssertEqual(AppUpdateCheckInterval.closest(toSeconds: 3600), .hourly)
+        XCTAssertEqual(AppUpdateCheckInterval.closest(toSeconds: 86400), .daily)
+        XCTAssertEqual(AppUpdateCheckInterval.closest(toSeconds: 604800), .weekly)
+        XCTAssertEqual(AppUpdateCheckInterval.closest(toSeconds: 2 * 86400), .daily)
+        XCTAssertEqual(AppUpdateCheckInterval.closest(toSeconds: 30 * 86400), .weekly)
+        XCTAssertEqual(AppUpdateCheckInterval.closest(toSeconds: 60), .hourly)
+    }
 }

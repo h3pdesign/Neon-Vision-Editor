@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "自动启用Markdown和纯文本的写作辅助，并在代码中禁用。";
 "Automatically Open Shared Imports" = "自动打开共享导入";
 "Automatically check for updates" = "自动检查更新";
+"Automatically download and install updates" = "自动下载并安装更新";
 "Automatically install updates when available" = "有可用更新时自动安装";
 "Back" = "返回";
 "Background" = "背景";
@@ -2415,8 +2416,8 @@
 "Floating Bar" = "浮动栏";
 "On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings." = "在 Mac 上，浮动 Markdown 格式栏默认关闭；可在工具栏菜单或设置中打开。";
 "Floating Bar: On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings." = "浮动栏: 在 Mac 上，浮动 Markdown 格式栏默认关闭；可在工具栏菜单或设置中打开。";
-"What’s New in v2.6.1" = "v2.6.1 新功能";
-"Release highlights for v2.6.1." = "v2.6.1 版本亮点。";
+"What’s New in v2.6.2" = "v2.6.2 新功能";
+"Release highlights for v2.6.2." = "v2.6.2 版本亮点。";
 "Steady Sidebars" = "常驻侧边栏";
 "On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once." = "在 Mac 上，打开新标签页和文件时侧边栏都会保留，新标签页会立即显示项目及其 Markdown 卡片。";
 "Steady Sidebars: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once." = "常驻侧边栏: 在 Mac 上，打开新标签页和文件时侧边栏都会保留，新标签页会立即显示项目及其 Markdown 卡片。";

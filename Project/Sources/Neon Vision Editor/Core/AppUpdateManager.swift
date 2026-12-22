@@ -37,6 +37,11 @@ enum AppUpdateCheckInterval: String, CaseIterable, Identifiable {
         case .weekly: return 604800
         }
     }
+
+    /// Maps a check interval stored by Sparkle onto the nearest choice Settings offers.
+    static func closest(toSeconds seconds: TimeInterval) -> AppUpdateCheckInterval {
+        allCases.min { abs($0.seconds - seconds) < abs($1.seconds - seconds) } ?? .daily
+    }
 }
 
 @MainActor
@@ -129,6 +134,7 @@ final class AppUpdateManager: ObservableObject {
 
     static let autoCheckEnabledKey = "SettingsAutoCheckForUpdates"
     static let updateIntervalKey = "SettingsUpdateCheckInterval"
+    static let autoInstallEnabledKey = "SettingsAutomaticallyInstallUpdates"
     static let skippedVersionKey = "SettingsSkippedUpdateVersion"
     static let lastCheckedAtKey = "SettingsLastUpdateCheckAt"
     static let remindUntilKey = "SettingsUpdateRemindUntil"
@@ -188,14 +194,38 @@ final class AppUpdateManager: ObservableObject {
         defaults.object(forKey: Self.consecutiveFailuresKey) as? Int ?? 0
     }
 
+    var autoInstallEnabled: Bool {
+        defaults.object(forKey: Self.autoInstallEnabledKey) as? Bool ?? false
+    }
+
     func setAutoCheckEnabled(_ enabled: Bool) {
         defaults.set(enabled, forKey: Self.autoCheckEnabledKey)
+#if os(macOS)
+        // Sparkle schedules its own background checks; hand it the choice.
+        guard ReleaseRuntimePolicy.isUpdaterEnabledForCurrentDistribution else { return }
+        SparkleUpdateController.shared.setAutomaticallyChecksForUpdates(enabled)
+#else
         rescheduleAutomaticChecks()
+#endif
     }
 
     func setUpdateInterval(_ interval: AppUpdateCheckInterval) {
         defaults.set(interval.rawValue, forKey: Self.updateIntervalKey)
+#if os(macOS)
+        guard ReleaseRuntimePolicy.isUpdaterEnabledForCurrentDistribution else { return }
+        SparkleUpdateController.shared.setUpdateCheckInterval(interval)
+#else
         rescheduleAutomaticChecks()
+#endif
+    }
+
+    /// Lets Sparkle download and install updates without asking (direct Mac build only).
+    func setAutoInstallEnabled(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Self.autoInstallEnabledKey)
+#if os(macOS)
+        guard ReleaseRuntimePolicy.isUpdaterEnabledForCurrentDistribution else { return }
+        SparkleUpdateController.shared.setAutomaticallyDownloadsUpdates(enabled)
+#endif
     }
 
     // MARK: - Checking Releases

@@ -489,8 +489,8 @@ struct NeonVisionEditorApp: App {
 
     // MARK: - Appearance and Startup Helpers
 
-    private var preferredAppearance: ColorScheme? {
-        ReleaseRuntimePolicy.preferredColorScheme(for: appearance)
+    private var sceneAppearance: ColorScheme? {
+        ReleaseRuntimePolicy.sceneColorScheme(for: appearance)
     }
 
     private var preferredLocale: Locale {
@@ -832,7 +832,7 @@ struct NeonVisionEditorApp: App {
                 .environment(\.grokErrorMessage, $grokErrorMessage)
                 .environment(\.locale, preferredLocale)
                 .tint(.blue)
-                .preferredColorScheme(preferredAppearance)
+                .preferredColorScheme(sceneAppearance)
                 .onChange(of: scenePhase) { _, newPhase in
                     guard newPhase == .active else { return }
                     Task {
@@ -870,7 +870,7 @@ struct NeonVisionEditorApp: App {
                 .onChange(of: appLanguageCode) { _, _ in applyRuntimeLanguageOverride() }
                 .environment(\.locale, preferredLocale)
                 .tint(.blue)
-                .preferredColorScheme(preferredAppearance)
+                .preferredColorScheme(sceneAppearance)
             } else {
                 NativeTabSceneBootstrapper(windowID: $windowID)
             }
@@ -890,7 +890,7 @@ struct NeonVisionEditorApp: App {
                 .onChange(of: appLanguageCode) { _, _ in applyRuntimeLanguageOverride() }
                 .environment(\.locale, preferredLocale)
                 .tint(.blue)
-                .preferredColorScheme(preferredAppearance)
+                .preferredColorScheme(sceneAppearance)
         }
 
         Window("AI Activity Log", id: "ai-logs") {
@@ -899,7 +899,7 @@ struct NeonVisionEditorApp: App {
                 .onAppear { applyRuntimeLanguageOverride() }
                 .onChange(of: appLanguageCode) { _, _ in applyRuntimeLanguageOverride() }
                 .environment(\.locale, preferredLocale)
-                .preferredColorScheme(preferredAppearance)
+                .preferredColorScheme(sceneAppearance)
                 .tint(.blue)
         }
         .defaultSize(width: 860, height: 520)
@@ -1107,7 +1107,7 @@ struct NeonVisionEditorApp: App {
                     RuntimeReliabilityMonitor.shared.markGracefulTermination()
                 }
                 .onChange(of: appearance) { _, _ in applyIOSAppearanceOverride() }
-                .preferredColorScheme(preferredAppearance)
+                .preferredColorScheme(sceneAppearance)
                 .task {
                     await markLaunchCompletedAfterStableWindowDelay()
                 }

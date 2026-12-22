@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "Automatic enables writing assistance for Markdown and plain text, and disables it for code.";
 "Automatically Open Shared Imports" = "Automatically Open Shared Imports";
 "Automatically check for updates" = "Automatically check for updates";
+"Automatically download and install updates" = "Automatically download and install updates";
 "Automatically install updates when available" = "Automatically install updates when available";
 "Back" = "Back";
 "Background" = "Background";
@@ -2415,8 +2416,8 @@
 "Floating Bar" = "Floating Bar";
 "On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings." = "On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings.";
 "Floating Bar: On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings." = "Floating Bar: On the Mac, the floating Markdown formatting bar is off by default; turn it on from the toolbar menu or in Settings.";
-"What’s New in v2.6.1" = "What’s New in v2.6.1";
-"Release highlights for v2.6.1." = "Release highlights for v2.6.1.";
+"What’s New in v2.6.2" = "What’s New in v2.6.2";
+"Release highlights for v2.6.2." = "Release highlights for v2.6.2.";
 "Steady Sidebars" = "Steady Sidebars";
 "On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once." = "On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.";
 "Steady Sidebars: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once." = "Steady Sidebars: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.";

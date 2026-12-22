@@ -3,13 +3,13 @@
     <channel>
         <title>Neon Vision Editor</title>
         <item>
-            <title>2.5.4</title>
-            <pubDate>Sat, 19 Dec 2026 14:47:18 +0000</pubDate>
-            <sparkle:version>1227</sparkle:version>
-            <sparkle:shortVersionString>2.5.4</sparkle:shortVersionString>
+            <title>2.6.0</title>
+            <pubDate>Mon, 21 Dec 2026 23:31:08 +0000</pubDate>
+            <sparkle:version>1239</sparkle:version>
+            <sparkle:shortVersionString>2.6.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/h3pdesign/Neon-Vision-Editor/releases/download/v2.5.4/Neon.Vision.Editor.app.zip" length="10059128" type="application/octet-stream" sparkle:edSignature="lB+w6cFoQ1PrHm9+77itVG3kE036APyt3vlJFdQzY54rtdvW75LeUKxwiqI0JHhBnKHpbxwxB371Q8TbouRaAg=="/>
+            <enclosure url="https://github.com/h3pdesign/Neon-Vision-Editor/releases/download/v2.6.0/Neon.Vision.Editor.app.zip" length="10176661" type="application/octet-stream" sparkle:edSignature="vVm33cq5svPS+rS98DUfIQXYs+sMmJ3f6qjkq2Nzqhkz+uARCh5YHORwsjBvh76iva9JYzY1AOi6lTHmRzanAA=="/>
         </item>
     </channel>
 </rss>

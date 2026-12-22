@@ -6,6 +6,14 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Improved
+
+- iPhone in landscape uses its height better: tabs and toolbar share one row (Markdown preview, Undo, both sidebars, More, and the Aa formatting control), the gap above the tabs is gone, the project sidebar takes about a third of the width with a shorter header, and the status shows line and column until you tap it. Portrait, iPad and the unfolded iPhone Duo are unchanged.
+
+### Maintenance
+
+- Development version 2.6.2 (build 1245): iPhone landscape layout for the App Store resubmission of iOS 2.6.2.
+
 ## [v2.6.2] - 2026-12-22
 
 ### Why Upgrade

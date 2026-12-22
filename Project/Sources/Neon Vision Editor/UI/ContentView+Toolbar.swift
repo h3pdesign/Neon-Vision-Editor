@@ -2877,6 +2877,63 @@ extension ContentView {
         .accessibilityLabel("Editor toolbar")
     }
 
+    /// iPhone landscape: the most used actions, in the tab row.
+    private var phoneLandscapePrimaryActions: [IPadToolbarAction] {
+        var actions: [IPadToolbarAction] = []
+        if isMarkdownPreviewDocument {
+            actions.append(.markdownPreview)
+        }
+        actions.append(contentsOf: [.undo, .toggleSidebar, .toggleProjectSidebar])
+        return actions
+    }
+
+    /// Everything else, Settings included, is one tap away in More.
+    private var phoneLandscapeOverflowActions: [IPadToolbarAction] {
+        let shown = Set(phoneLandscapePrimaryActions)
+        var actions = enabledIPadActionPriority.filter { !shown.contains($0) }
+        if !actions.contains(.settings) {
+            actions.append(.settings)
+        }
+        return actions
+    }
+
+    /// The iPhone landscape toolbar: Markdown formatting (collapsed), the
+    /// most used actions, More, and Show Toolbar for the full row, in one
+    /// Liquid Glass capsule at the end of the tab row.
+    func phoneLandscapeToolbarCapsule(height: CGFloat) -> some View {
+        let buttonSize = PhoneLandscapeChromePolicy.toolbarButtonSize
+        return HStack(spacing: 0) {
+            if shouldShowMarkdownFormattingControls && markdownFormattingToolbarCollapsed {
+                markdownFormattingToolbar
+                    .font(.system(size: 15, weight: .regular))
+                    .padding(.horizontal, 4)
+                    .frame(height: height)
+                Divider()
+                    .frame(height: max(0, height - 14))
+            }
+            Group {
+                ForEach(phoneLandscapePrimaryActions, id: \.self) { action in
+                    iPadToolbarActionControl(action)
+                }
+                iPadOverflowMenuControl(actions: phoneLandscapeOverflowActions)
+                iPadTopToolbarCollapseToggle
+            }
+            .font(.system(size: 17, weight: .regular))
+            .frame(width: buttonSize, height: height)
+            .contentShape(Rectangle())
+        }
+        .padding(.horizontal, IPadTopToolbarMetrics.horizontalPadding)
+        .frame(height: height + 2)
+        .background {
+            IOSAdaptiveChromeBackground(enabled: shouldUseLiquidGlass)
+                .clipShape(Capsule())
+        }
+        .tint(iOSToolbarTintColor)
+        .foregroundStyle(iOSToolbarTintColor)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Editor toolbar")
+    }
+
     private var iPadBottomToolbarContentWidth: CGFloat {
         let itemWidth = toolbarButtonLabelsIOS ? MobileToolbarPresentationPolicy.labeledItemWidth : 44
         let scrollingCount = visibleIPadToolbarActions.count + 2 // Preset and language.

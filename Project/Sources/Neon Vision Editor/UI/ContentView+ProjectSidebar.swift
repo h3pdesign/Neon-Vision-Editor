@@ -271,6 +271,20 @@ extension ContentView {
 #endif
     }
 
+    /// iPad lays its content out under the bottom safe area, where the
+    /// floating status pill (and the bottom toolbar, when enabled) also sits.
+    /// Reserve that space so the last project rows can scroll into view.
+    private var projectSidebarListBottomContentMargin: CGFloat {
+#if os(iOS)
+        if usesIOSBottomToolbar {
+            return MobileToolbarPresentationPolicy.standardHeight + 96
+        }
+        return usesIPadTopToolbar ? 80 : 0
+#else
+        0
+#endif
+    }
+
     var projectStructureSidebarBody: some View {
         VStack(spacing: 0) {
             if utilitySidebarMode == .assistant {
@@ -330,6 +344,7 @@ extension ContentView {
                     activateFilesToken: projectSidebarRevealRequestToken,
                     gitFileStatusMap: gitViewModel.fileStatusMap,
                     embeddedHeader: AnyView(utilitySidebarHeader(integratedIntoProjectCard: true)),
+                    listBottomContentMargin: projectSidebarListBottomContentMargin,
                     onLoadDirectory: { directory, completion in
                         refreshProjectTreeSubtree(at: directory, completion: completion)
                     },

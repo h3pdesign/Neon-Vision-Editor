@@ -17,17 +17,22 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.
 - With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back.
 - Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower.
+- Settings > Updates now controls the Mac updater: the automatic check and its interval take effect, and a new option downloads and installs updates automatically.
+- The Mac editor scrolls as far per mouse wheel step as the Markdown preview.
+- Pasting into a new, empty tab leaves the cursor and the view at the top of the pasted text.
 
 ### Fixes
 
 - On the Mac, opening a new tab or a file no longer hides the sidebars. A file opened from the project sidebar or a Markdown card shows its tab with toolbar and sidebars at once, instead of a blank window while it loads.
-- With Translucent Window on, the Mac title bar, toolbar and tab row have the same see-through background as the rest of the window.
+- The Mac title bar, toolbar and tab row have the same background as the content below them, in the editor and in Settings, with Translucent Window on or off.
+- Switching Appearance on the Mac from Dark straight to System no longer leaves windows dark.
+- Undo on the Mac reverts a paste longer than a few hundred lines.
 - The project sidebar no longer re-reads open folders in a loop, which kept the Mac at full load while idle.
 - On iPhone in landscape, opening a sidebar closes the others, so each one can be closed and you can switch between them. In portrait the project sidebar no longer covers the editor.
 - Inactive iPhone and iPad tabs are easier to tell apart from the selected tab.
 - On iPhone Duo's outer display the toolbar sits beside the clock, and the tabs keep a gap to the top edge.
 - The iPad project list keeps clear of the status pill.
-- On the Mac, the tab row at the top of Settings keeps a solid background when the window is translucent.
+- On the Mac, the tab row at the top of Settings is no longer see-through when the window is translucent.
 
 ### Breaking changes
 

@@ -2558,3 +2558,7 @@
 "Restored an earlier version. Save to keep it." = "En tidligere version er gendannet. Gem for at beholde den.";
 "File history is available for saved files." = "Filhistorik findes for gemte filer.";
 "Saved %@" = "Gemt %@";
+"Up/Down Arrow in Wrapped Lines" = "Pil op/ned i ombrudte linjer";
+"Next Line Number" = "Næste linjenummer";
+"Next Visual Row" = "Næste synlige række";
+"Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "Næste linjenummer springer over de rækker, en ombrudt linje fylder på skærmen. Næste synlige række stopper på hver række. Gælder, når linjeombrydning er slået til.";

@@ -176,6 +176,10 @@ class EditorInputTextView: UITextView {
     private var isVimInsertMode: Bool = true
     private var pendingDeleteCurrentLineCommand = false
     private var preferredShouldWrapText: Bool = true
+    /// The last Up/Down move by line number, for its goal column.
+    private var lineNumberArrowMove: LogicalLineVerticalMove?
+    /// The fixed end of a selection that Shift-Up/Down is growing.
+    private var lineNumberArrowSelectionAnchor: Int?
     private var preferredLineBreakMode: NSLineBreakMode = .byWordWrapping
     weak var editorContainer: LineNumberedTextViewContainer?
     private var preferredTextContainerWidth: CGFloat = 0
@@ -964,13 +968,15 @@ class EditorInputTextView: UITextView {
         let baseCommands = markdownTableKeyCommands() +
             hardwareKeyboardEditingCommands(merging: super.keyCommands) +
             KeyboardCommandView.configuredAppCommands(action: #selector(handleConfiguredAppShortcut(_:)))
+        let arrowCommands = lineNumberArrowKeyCommands()
         guard UserDefaults.standard.bool(forKey: vimInterceptionDefaultsKey),
               UserDefaults.standard.bool(forKey: vimModeDefaultsKey) else {
-            return baseCommands
+            return baseCommands + arrowCommands
         }
 
         var commands = baseCommands
         if isVimInsertMode {
+            commands.append(contentsOf: arrowCommands)
             commands.append(vimCommand(input: UIKeyCommand.inputEscape, action: #selector(vimEscapeToNormalMode), title: "Vim: Normal Mode"))
             return commands
         }
@@ -1191,6 +1197,90 @@ class EditorInputTextView: UITextView {
 
     @objc private func redoFromHardwareKeyboard() {
         undoManager?.redo()
+    }
+
+    /// Up and Down Arrow, with and without Shift, that skip the wrapped rows
+    /// of a line. Empty when the text does not wrap or the person chose to
+    /// move by visual row, so UIKit's own row movement runs.
+    private func lineNumberArrowKeyCommands() -> [UIKeyCommand] {
+        guard preferredShouldWrapText, WrappedLineArrowNavigation.current() == .lineNumber else { return [] }
+        let specs: [(String, UIKeyModifierFlags, Selector)] = [
+            (UIKeyCommand.inputUpArrow, [], #selector(moveUpByLineNumber)),
+            (UIKeyCommand.inputDownArrow, [], #selector(moveDownByLineNumber)),
+            (UIKeyCommand.inputUpArrow, .shift, #selector(moveUpByLineNumberExtending)),
+            (UIKeyCommand.inputDownArrow, .shift, #selector(moveDownByLineNumberExtending))
+        ]
+        return specs.map { input, modifiers, action in
+            let command = UIKeyCommand(input: input, modifierFlags: modifiers, action: action)
+            if #available(iOS 15.0, *) {
+                command.wantsPriorityOverSystemBehavior = true
+            }
+            return command
+        }
+    }
+
+    @objc private func moveUpByLineNumber() { moveByLineNumber(-1, extending: false) }
+    @objc private func moveDownByLineNumber() { moveByLineNumber(1, extending: false) }
+    @objc private func moveUpByLineNumberExtending() { moveByLineNumber(-1, extending: true) }
+    @objc private func moveDownByLineNumberExtending() { moveByLineNumber(1, extending: true) }
+
+    private func moveByLineNumber(_ direction: Int, extending: Bool) {
+        guard markedTextRange == nil else { return }
+        let source = vimText()
+        let selection = selectedRange
+        // The end that moves: the caret of the last move, else the edge the
+        // arrow points at, as in other Mac and iPad text views.
+        let anchor: Int
+        let caret: Int
+        if let last = lineNumberArrowMove, let fixed = lineNumberArrowSelectionAnchor, extending,
+           NSRange(location: min(fixed, last.caret), length: abs(fixed - last.caret)) == selection {
+            anchor = fixed
+            caret = last.caret
+        } else if extending, selection.length > 0, let last = lineNumberArrowMove,
+                  last.caret == selection.location || last.caret == NSMaxRange(selection) {
+            caret = last.caret
+            anchor = caret == selection.location ? NSMaxRange(selection) : selection.location
+        } else {
+            caret = direction < 0 ? selection.location : NSMaxRange(selection)
+            anchor = direction < 0 ? NSMaxRange(selection) : selection.location
+        }
+        let currentLine = source.lineRange(for: NSRange(location: min(caret, source.length), length: 0))
+        let goal = LogicalLineVerticalMove.goalColumn(
+            after: lineNumberArrowMove, caret: caret, column: caret - currentLine.location
+        )
+        let target: Int
+        if direction < 0 {
+            if currentLine.location == 0 {
+                target = 0
+            } else {
+                let previous = source.lineRange(for: NSRange(location: currentLine.location - 1, length: 0))
+                target = LogicalLineVerticalMove.targetOffset(
+                    lineStart: previous.location, lineText: source.substring(with: previous), goalColumn: goal
+                )
+            }
+        } else {
+            let nextStart = NSMaxRange(currentLine)
+            let endsWithBreak = currentLine.length > 0
+                && [10, 13].contains(source.character(at: NSMaxRange(currentLine) - 1))
+            if nextStart >= source.length && !endsWithBreak {
+                target = source.length
+            } else {
+                let next = source.lineRange(for: NSRange(location: nextStart, length: 0))
+                target = LogicalLineVerticalMove.targetOffset(
+                    lineStart: next.location, lineText: source.substring(with: next), goalColumn: goal
+                )
+            }
+        }
+        if extending {
+            selectedRange = NSRange(location: min(anchor, target), length: abs(anchor - target))
+            lineNumberArrowSelectionAnchor = anchor
+        } else {
+            selectedRange = NSRange(location: target, length: 0)
+            lineNumberArrowSelectionAnchor = nil
+        }
+        scrollRangeToVisible(NSRange(location: target, length: 0))
+        delegate?.textViewDidChangeSelection?(self)
+        lineNumberArrowMove = LogicalLineVerticalMove(caret: target, goalColumn: goal)
     }
 
     @objc private func moveLineUpFromHardwareKeyboard() {

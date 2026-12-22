@@ -2558,3 +2558,7 @@
 "Restored an earlier version. Save to keep it." = "以前のバージョンを復元しました。保持するには保存してください。";
 "File history is available for saved files." = "ファイルの履歴は保存済みのファイルで使用できます。";
 "Saved %@" = "保存日時 %@";
+"Up/Down Arrow in Wrapped Lines" = "折り返し行での上下矢印キー";
+"Next Line Number" = "次の行番号";
+"Next Visual Row" = "次の表示行";
+"Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "「次の行番号」は折り返し行の画面上の行を飛ばします。「次の表示行」は画面上の各行で止まります。行の折り返しがオンのときに適用されます。";

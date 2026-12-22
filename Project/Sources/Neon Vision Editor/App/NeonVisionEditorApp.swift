@@ -627,6 +627,7 @@ struct NeonVisionEditorApp: App {
             "SettingsHighlightScopeBackground": false,
             "SettingsShowCodeMinimap": false,
             "SettingsLineWrapEnabled": defaultLineWrapEnabled,
+            "SettingsWrappedLineArrowNavigation": "lineNumber",
             "SettingsShowInvisibleCharacters": false,
             "SettingsUseSystemFont": false,
             "SettingsIndentStyle": "spaces",

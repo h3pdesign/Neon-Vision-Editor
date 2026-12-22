@@ -2558,3 +2558,7 @@
 "Restored an earlier version. Save to keep it." = "已恢复较早的版本。存储以保留它。";
 "File history is available for saved files." = "文件历史记录适用于已存储的文件。";
 "Saved %@" = "存储于 %@";
+"Up/Down Arrow in Wrapped Lines" = "自动换行时的上下箭头键";
+"Next Line Number" = "下一个行号";
+"Next Visual Row" = "下一可见行";
+"Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "“下一个行号”会跳过自动换行行在屏幕上占用的各行。“下一可见行”会在每一行停下。仅在开启自动换行时生效。";

@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "自動は、Markdownとプレーンテキストの書き込み支援を有効にし、コードでは無効にします。";
 "Automatically Open Shared Imports" = "共有インポートの自動開錠";
 "Automatically check for updates" = "更新の自動チェック";
+"Automatically download and install updates" = "アップデートを自動的にダウンロードしてインストール";
 "Automatically install updates when available" = "利用可能なときに更新を自動インストール";
 "Back" = "戻る";
 "Background" = "バックグラウンド";

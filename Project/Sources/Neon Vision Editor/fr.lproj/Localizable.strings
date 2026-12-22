@@ -251,6 +251,7 @@
 "Automatic enables writing assistance for Markdown and plain text, and disables it for code." = "Automatique active l'assistance à la rédaction pour Markdown et le texte brut, et la désactive pour le code.";
 "Automatically Open Shared Imports" = "Ouvrir automatiquement les importations partagées";
 "Automatically check for updates" = "Vérifier automatiquement les mises à jour";
+"Automatically download and install updates" = "Télécharger et installer automatiquement les mises à jour";
 "Automatically install updates when available" = "Installer automatiquement les mises à jour lorsqu'elles sont disponibles";
 "Back" = "Retour";
 "Background" = "Arrière-plan";

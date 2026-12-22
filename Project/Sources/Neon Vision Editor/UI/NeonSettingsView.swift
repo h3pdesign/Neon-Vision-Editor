@@ -1215,7 +1215,7 @@ struct NeonSettingsView: View {
             )
         )
 #endif
-        .preferredColorScheme(preferredColorSchemeOverride)
+        .preferredColorScheme(ReleaseRuntimePolicy.sceneColorScheme(for: appearance))
 #if os(iOS) || os(visionOS)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)

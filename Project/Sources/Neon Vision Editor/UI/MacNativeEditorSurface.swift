@@ -83,7 +83,7 @@ private struct NativeEditorSurfaceRoot: View {
             .environment(\.nativeEditorWindowActions, configuration.actions)
             .environment(\.locale, languageCode == "system" ? .autoupdatingCurrent : Locale(identifier: languageCode))
             .navigationTitle(MacDocumentTabPolicy.windowTitle(for: configuration.model))
-            .preferredColorScheme(ReleaseRuntimePolicy.preferredColorScheme(for: appearance))
+            .preferredColorScheme(ReleaseRuntimePolicy.sceneColorScheme(for: appearance))
             .tint(.blue)
     }
 }

@@ -78,6 +78,18 @@ enum ReleaseRuntimePolicy {
         }
     }
 
+    /// The color scheme a SwiftUI scene forces. On the Mac NSApplication owns
+    /// the appearance (`applyMacApplicationAppearance`), so scenes force none:
+    /// SwiftUI does not undo a forced Dark when the value goes back to nil, and
+    /// left windows dark after switching from Dark to System.
+    static func sceneColorScheme(for appearance: String) -> ColorScheme? {
+#if os(macOS)
+        return nil
+#else
+        return preferredColorScheme(for: appearance)
+#endif
+    }
+
 #if os(macOS)
     static func appKitAppearance(for appearance: String) -> NSAppearance? {
         switch appearance {

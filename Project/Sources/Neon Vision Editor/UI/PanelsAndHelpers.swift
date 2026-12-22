@@ -2889,8 +2889,8 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.6.1",
-            subtitle: "Release highlights for v2.6.1.",
+            title: "What’s New in v2.6.2",
+            subtitle: "Release highlights for v2.6.2.",
             bullets: [
                 "Steady Sidebars: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.",
                 "Quiet Sidebar: The project sidebar no longer keeps the Mac busy while it sits idle.",
@@ -4813,7 +4813,7 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
-        Release(id: "2.6.1", version: "2.6.1", date: "2026-12-22", highlights: [
+        Release(id: "2.6.2", version: "2.6.2", date: "2026-12-22", highlights: [
             "On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.",
             "The project sidebar no longer keeps the Mac busy while it sits idle.",
             "On iPhone in landscape each sidebar can be closed again, and you can switch between them."

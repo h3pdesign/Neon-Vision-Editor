@@ -20,7 +20,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ### Fixes
 
-- On the Mac, opening a new tab or a file no longer hides the sidebars, and a new tab no longer shows a blank window while it rescans the project.
+- On the Mac, opening a new tab or a file no longer hides the sidebars. A file opened from the project sidebar or a Markdown card shows its tab with toolbar and sidebars at once, instead of a blank window while it loads.
+- With Translucent Window on, the Mac title bar, toolbar and tab row have the same see-through background as the rest of the window.
 - The project sidebar no longer re-reads open folders in a loop, which kept the Mac at full load while idle.
 - On iPhone in landscape, opening a sidebar closes the others, so each one can be closed and you can switch between them. In portrait the project sidebar no longer covers the editor.
 - Inactive iPhone and iPad tabs are easier to tell apart from the selected tab.

@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-22 (v2.6.0 release-aligned architecture)
+Last updated: 2026-12-22 (v2.6.1 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -9,23 +9,23 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
 
+### v2.6.1 (2026-12-22)
+
+- Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.
+- With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back.
+- Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower.
+- On the Mac, opening a new tab or a file no longer hides the sidebars, and a new tab no longer shows a blank window while it rescans the project.
+- The project sidebar no longer re-reads open folders in a loop, which kept the Mac at full load while idle.
+- On iPhone in landscape, opening a sidebar closes the others, so each one can be closed and you can switch between them. In portrait the project sidebar no longer covers the editor.
+
 ### v2.6.0 (2026-12-22)
 
 - The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder.
 - Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab.
 - Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it.
 - Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab. The Mac keeps up to 50 versions of each file.
+- On iPhone Duo's outer display the toolbar sits in the right-hand column under the clock, and the tabs keep a gap to the top edge.
 - On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
-- On iPad with a hardware keyboard, the editor no longer leaves an empty band at the bottom of the window.
-
-### v2.5.4 (2026-12-19)
-
-- Theme settings have a Color Intensity option: Dimmed is the familiar look, Vibrant shows colors at full strength.
-- The Mac editor has the Apple spell checker in Edit > Spelling and Grammar.
-- The system font picker on iPhone and iPad can offer fonts that you installed with other apps.
-- Changing one color of a custom theme no longer turns the background and text into dark mode colors. Each color you pick is saved on its own.
-- Colors you pick yourself appear as picked in the editor, and the color settings show the colors the editor really uses.
-- Double-clicking a word in the Mac editor selects the whole word, also when the pointer moves a little or sits near the edge of the line. Dragging after a double click extends the selection word by word (#1312).
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

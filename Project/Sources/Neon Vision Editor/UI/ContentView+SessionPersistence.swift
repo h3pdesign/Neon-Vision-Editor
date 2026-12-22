@@ -138,7 +138,11 @@ extension ContentView {
                 // sidebar, each one carries the last table-of-contents state;
                 // otherwise every restored document reopens it collapsed and
                 // persists that collapsed state over the user's choice.
-                restoreLastSessionEditorSidebarVisibility()
+                if let inherited = MacDocumentWindowTabs.shared.takeInheritedEditorSidebarVisibility(for: viewModel) {
+                    viewModel.showSidebar = inherited
+                } else {
+                    restoreLastSessionEditorSidebarVisibility()
+                }
                 if let folder = markdownProjectPreviewSession.projectRoot ?? restoredLastSessionProjectFolderURL() {
                     setProjectFolder(folder, synchronizeNativeTabs: false)
                 }
@@ -150,6 +154,8 @@ extension ContentView {
         if startupBehavior == .standard {
             let shouldOpenBlank = openWithBlankDocument && !reopenLastSession
             if !shouldOpenBlank {
+                // Restored tabs open from this window and take its sidebars.
+                restoreLastSessionEditorSidebarVisibility()
                 if let folder = restoredLastSessionProjectFolderURL() {
                     setProjectFolder(folder, synchronizeNativeTabs: false)
                 }
@@ -622,6 +628,11 @@ extension ContentView {
     }
 
     func makeSecurityScopedBookmarkDataMac(for url: URL) -> Data? {
+        // Every native tab persists the whole group's session, so opening one
+        // more tab asked the file system for a bookmark of every open file on
+        // the main thread. A file's bookmark does not change while it is open.
+        let key = url.standardizedFileURL.path
+        if let cached = SessionBookmarkCacheMac.shared.data(for: key) { return cached }
         let didStartScopedAccess = url.startAccessingSecurityScopedResource()
         defer {
             if didStartScopedAccess {
@@ -629,11 +640,13 @@ extension ContentView {
             }
         }
         do {
-            return try url.bookmarkData(
+            let data = try url.bookmarkData(
                 options: [.withSecurityScope],
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
+            SessionBookmarkCacheMac.shared.store(data, for: key)
+            return data
         } catch {
             return nil
         }
@@ -906,3 +919,22 @@ extension ContentView {
     }
 #endif
 }
+
+#if os(macOS)
+/// Security-scoped bookmarks of the files and folders in the saved session,
+/// by path. Bounded, so a long session does not keep every file it touched.
+@MainActor
+final class SessionBookmarkCacheMac {
+    static let shared = SessionBookmarkCacheMac()
+    private var entries: [String: Data] = [:]
+    private var order: [String] = []
+    private let limit = 512
+
+    func data(for path: String) -> Data? { entries[path] }
+
+    func store(_ data: Data, for path: String) {
+        if entries.updateValue(data, forKey: path) == nil { order.append(path) }
+        while order.count > limit { entries.removeValue(forKey: order.removeFirst()) }
+    }
+}
+#endif

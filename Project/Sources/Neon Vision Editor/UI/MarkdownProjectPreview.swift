@@ -192,6 +192,36 @@ final class MarkdownProjectPreviewSession {
     var indexedFileCount = 0
     var isIndexReady = false
     @ObservationIgnored var lastRefreshSignature: String?
+#if os(macOS)
+    /// The project browser state the group's tabs last finished building. A
+    /// new native tab is a new window with its own sidebar; it starts from this
+    /// instead of rescanning the folder, so its sidebars and cards appear at
+    /// once and no second tree, index and Git scan competes with the editor.
+    @ObservationIgnored private(set) var workspace: ProjectWorkspaceSnapshot?
+    /// Increases with every recorded change, so a tab can tell whether the
+    /// group's state is newer than its own.
+    @ObservationIgnored private(set) var workspaceRevision = 0
+    /// One Git model per tab group: each tab shows the same repository.
+    @ObservationIgnored let gitViewModel = GitViewModel()
+
+    func workspace(for root: URL, optionsKey: String) -> ProjectWorkspaceSnapshot? {
+        guard let workspace, workspace.root == root.standardizedFileURL,
+              workspace.optionsKey == optionsKey else { return nil }
+        return workspace
+    }
+
+    /// Records what one tab finished building, for the tabs opened after it.
+    func updateWorkspace(root: URL, optionsKey: String,
+                         _ update: (inout ProjectWorkspaceSnapshot) -> Void) {
+        let root = root.standardizedFileURL
+        guard root == projectRoot?.standardizedFileURL else { return }
+        var snapshot = workspace(for: root, optionsKey: optionsKey)
+            ?? ProjectWorkspaceSnapshot(root: root, optionsKey: optionsKey)
+        update(&snapshot)
+        workspace = snapshot
+        workspaceRevision &+= 1
+    }
+#endif
 
     func setProjectRoot(_ root: URL?) {
         guard projectRoot?.standardizedFileURL != root?.standardizedFileURL else { return }
@@ -199,10 +229,25 @@ final class MarkdownProjectPreviewSession {
         lastRefreshSignature = nil
         indexedFileCount = 0
         isIndexReady = false
+#if os(macOS)
+        workspace = nil
+#endif
         model.cancel()
         if root == nil { isPresented = false }
     }
 }
+
+#if os(macOS)
+/// A finished project tree and file index, shared by the tabs of one group.
+struct ProjectWorkspaceSnapshot {
+    let root: URL
+    /// Settings the tree and index were built with; a change rebuilds.
+    let optionsKey: String
+    var treeNodes: [ProjectTreeNode]?
+    var quickSwitcherFileURLs: [URL]?
+    var fileIndex: ProjectFileIndex.Snapshot?
+}
+#endif
 
 @MainActor
 final class MarkdownProjectPreviewModel: ObservableObject {

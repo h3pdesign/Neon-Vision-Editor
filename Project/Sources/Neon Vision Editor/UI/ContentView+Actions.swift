@@ -1511,6 +1511,7 @@ extension ContentView {
                 guard generation == projectTreeRefreshGeneration else { return }
                 guard projectRootFolderURL?.standardizedFileURL == root.standardizedFileURL else { return }
                 projectTreeNodes = nodes
+                recordProjectWorkspaceTree()
                 scheduleQuickSwitcherProjectFileURLRefresh(for: root, generation: generation, nodes: nodes)
             }
         }
@@ -1563,6 +1564,7 @@ extension ContentView {
                     with: children,
                     in: projectTreeNodes
                 )
+                recordProjectWorkspaceTree()
                 scheduleQuickSwitcherProjectFileURLRefresh(
                     for: standardizedRoot,
                     generation: generation,
@@ -1598,6 +1600,7 @@ extension ContentView {
                     return
                 }
                 projectTreeNodes = nodes
+                recordProjectWorkspaceTree()
                 scheduleQuickSwitcherProjectFileURLRefresh(for: root, generation: generation, nodes: nodes)
                 completion?()
             }
@@ -1621,6 +1624,9 @@ extension ContentView {
                   projectRootFolderURL?.standardizedFileURL == root.standardizedFileURL else { return }
             quickSwitcherProjectFileURLs = urls
             quickSwitcherProjectFileURLRefreshTask = nil
+#if os(macOS)
+            recordProjectWorkspace { $0.quickSwitcherFileURLs = urls }
+#endif
         }
     }
 
@@ -1642,6 +1648,19 @@ extension ContentView {
             guard let statusGeneration else { return }
             finishProjectRefreshStatus(for: statusGeneration, message: "Project refreshed")
         }
+    }
+
+    /// A refresh every tab of a Mac window group receives at once, such as on
+    /// app activation or a settings change. Only the tab on screen rescans;
+    /// the others take its result when they are selected.
+    func refreshProjectBrowserStateForGroup() {
+#if os(macOS)
+        guard isHostWindowSelectedTab else {
+            if projectRootFolderURL != nil { projectWorkspaceNeedsRefresh = true }
+            return
+        }
+#endif
+        refreshProjectBrowserState()
     }
 
     func refreshProjectFileIndex(onCompletion: (() -> Void)? = nil) {
@@ -1687,6 +1706,9 @@ extension ContentView {
                 isProjectFileIndexing = false
                 projectFileIndexHasCompleted = true
                 projectFileIndexTask = nil
+#if os(macOS)
+                recordProjectWorkspace { $0.fileIndex = snapshot }
+#endif
                 onCompletion?()
                 finishPendingProjectRefreshStatusIfNeeded()
             }
@@ -1721,6 +1743,76 @@ extension ContentView {
     }
 
 #if os(macOS)
+    private var projectWorkspaceOptionsKey: String {
+        "\(showSupportedProjectFilesOnly)|\(showHiddenProjectFiles)|\(projectIgnoredFolderNamesRaw)"
+    }
+
+    /// True when this tab's window is the one its tab group shows.
+    var isHostWindowSelectedTab: Bool {
+        guard let hostWindowNumber, let window = NSApp.window(withWindowNumber: hostWindowNumber) else {
+            return true
+        }
+        return (window.tabGroup?.selectedWindow ?? window) === window
+    }
+
+    func recordProjectWorkspace(_ update: (inout ProjectWorkspaceSnapshot) -> Void) {
+        guard let root = projectRootFolderURL else { return }
+        markdownProjectPreviewSession.updateWorkspace(root: root, optionsKey: projectWorkspaceOptionsKey, update)
+        adoptedProjectWorkspaceRevision = markdownProjectPreviewSession.workspaceRevision
+    }
+
+    private func recordProjectWorkspaceTree() {
+        let nodes = projectTreeNodes
+        recordProjectWorkspace { $0.treeNodes = nodes }
+    }
+
+    /// Starts from the project tree and file index another tab of this group
+    /// already built, and scans only what is missing. A tab opened for a file
+    /// then shows its project sidebar and cards at once.
+    func adoptOrRefreshProjectWorkspace() {
+        guard let root = projectRootFolderURL,
+              let workspace = markdownProjectPreviewSession.workspace(for: root, optionsKey: projectWorkspaceOptionsKey) else {
+            refreshProjectBrowserState()
+            return
+        }
+        projectWorkspaceNeedsRefresh = false
+        adoptedProjectWorkspaceRevision = markdownProjectPreviewSession.workspaceRevision
+        if let nodes = workspace.treeNodes {
+            projectTreeRefreshGeneration &+= 1
+            projectTreeNodes = nodes
+            if let urls = workspace.quickSwitcherFileURLs {
+                quickSwitcherProjectFileURLs = urls
+            } else {
+                scheduleQuickSwitcherProjectFileURLRefresh(
+                    for: root, generation: projectTreeRefreshGeneration, nodes: nodes)
+            }
+        } else {
+            refreshProjectTree()
+        }
+        if let index = workspace.fileIndex {
+            projectFileIndexTask?.cancel()
+            projectFileIndexTask = nil
+            projectFileIndexRefreshGeneration &+= 1
+            projectFileIndexSnapshot = index
+            isProjectFileIndexing = false
+            projectFileIndexHasCompleted = true
+        } else {
+            refreshProjectFileIndex()
+        }
+    }
+
+    /// A background tab skipped folder changes. On selection it takes the
+    /// group's newer state, or rescans when no tab recorded one.
+    func catchUpProjectWorkspaceIfNeeded() {
+        guard projectWorkspaceNeedsRefresh, projectRootFolderURL != nil else { return }
+        projectWorkspaceNeedsRefresh = false
+        if markdownProjectPreviewSession.workspaceRevision != adoptedProjectWorkspaceRevision {
+            adoptOrRefreshProjectWorkspace()
+        } else {
+            refreshProjectBrowserState()
+        }
+    }
+
     func stopProjectFolderObservation() {
         pendingProjectFolderRefreshWorkItem?.cancel()
         pendingProjectFolderRefreshWorkItem = nil
@@ -1745,6 +1837,13 @@ extension ContentView {
             self.pendingProjectFolderRefreshWorkItem?.cancel()
             let workItem = DispatchWorkItem { [root] in
                 guard self.projectRootFolderURL?.standardizedFileURL == root.standardizedFileURL else { return }
+                // Every tab of a group observes the folder. Only the tab on
+                // screen rescans; the others catch up when they are selected,
+                // usually by adopting what that tab built.
+                guard self.isHostWindowSelectedTab else {
+                    self.projectWorkspaceNeedsRefresh = true
+                    return
+                }
                 self.refreshProjectBrowserState()
             }
             self.pendingProjectFolderRefreshWorkItem = workItem
@@ -1759,6 +1858,8 @@ extension ContentView {
         source.resume()
     }
 #else
+    private func recordProjectWorkspaceTree() {}
+
     func stopProjectFolderObservation() {}
 
     func startProjectFolderObservation(for root: URL) {}
@@ -2312,7 +2413,11 @@ extension ContentView {
         safeModeRecoveryPreparedForNextLaunch = false
         applyProjectEditorOverrides(from: folderURL)
         startProjectFolderObservation(for: folderURL)
+#if os(macOS)
+        adoptOrRefreshProjectWorkspace()
+#else
         refreshProjectBrowserState()
+#endif
         persistSessionIfReady()
         gitViewModel.setProjectURL(folderURL)
 #if os(macOS)

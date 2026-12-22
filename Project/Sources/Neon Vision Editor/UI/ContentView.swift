@@ -727,6 +727,9 @@ struct ContentView: View {
         let previewSession = markdownProjectPreviewSession ?? MarkdownProjectPreviewSession()
         self._markdownProjectPreviewSession = State(initialValue: previewSession)
         self._markdownProjectPreviewModel = StateObject(wrappedValue: previewSession.model)
+#if os(macOS)
+        self._gitViewModel = State(initialValue: previewSession.gitViewModel)
+#endif
     }
 
     var isSafeModeActive: Bool {
@@ -1132,6 +1135,12 @@ struct ContentView: View {
     @StateObject var markdownProjectPreviewModel: MarkdownProjectPreviewModel
 #if os(macOS)
     @State private var nativeSecondaryContentReadyResourceID: String?
+    /// The group project state this tab last adopted or recorded.
+    @State var adoptedProjectWorkspaceRevision = 0
+    /// Set when a folder change arrived while this tab was in the background.
+    @State var projectWorkspaceNeedsRefresh = false
+    /// The tab group changed while this tab was in the background.
+    @State var nativeTabGroupRevisionIsStale = false
 #endif
 
     var canInstallMarkdownPreviewWebContent: Bool {
@@ -3491,6 +3500,11 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { notification in
             guard (notification.object as? NSWindow)?.windowNumber == hostWindowNumber else { return }
             MacDocumentWindowTabs.shared.noteBecameKey(viewModel)
+            catchUpProjectWorkspaceIfNeeded()
+            if nativeTabGroupRevisionIsStale {
+                nativeTabGroupRevisionIsStale = false
+                nativeTabGroupRevision &+= 1
+            }
             presentPendingExternalConflictIfNeeded()
             persistSelectedSessionFileURLImmediately()
             scheduleSessionPersistence(delay: 0)
@@ -3500,7 +3514,14 @@ struct ContentView: View {
             toggleSplitEditorFromToolbar()
         }
         .onReceive(NotificationCenter.default.publisher(for: .nativeDocumentTabGroupDidChange)) { _ in
-            nativeTabGroupRevision &+= 1
+            // Every tab receives this when a tab opens or closes. Hidden tabs
+            // redraw their open-tab markers once they are selected again, so
+            // opening a file no longer re-renders every background tab.
+            if isHostWindowSelectedTab {
+                nativeTabGroupRevision &+= 1
+            } else {
+                nativeTabGroupRevisionIsStale = true
+            }
             // The Side by Side document closed or left this tab group.
             if splitSecondaryTabID != nil, activeSplitSecondaryTabID == nil {
                 splitSecondaryTabID = nil
@@ -3867,13 +3888,13 @@ struct ContentView: View {
                 }
             }
             .onChange(of: showSupportedProjectFilesOnly) { _, _ in
-                refreshProjectBrowserState()
+                refreshProjectBrowserStateForGroup()
             }
             .onChange(of: showHiddenProjectFiles) { _, _ in
-                refreshProjectBrowserState()
+                refreshProjectBrowserStateForGroup()
             }
             .onChange(of: projectIgnoredFolderNamesRaw) { _, _ in
-                refreshProjectBrowserState()
+                refreshProjectBrowserStateForGroup()
             }
             .onChange(of: previewMode) { _, _ in
                 persistSessionIfReady()
@@ -5959,7 +5980,7 @@ struct ContentView: View {
             viewModel.refreshExternalConflictForTab(tabID: selectedID)
         }
         if projectRootFolderURL != nil {
-            refreshProjectBrowserState()
+            refreshProjectBrowserStateForGroup()
         }
         consumePendingSharedImportsIfNeeded()
     }

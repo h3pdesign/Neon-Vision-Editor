@@ -174,6 +174,58 @@ final class MacDocumentWindowTabsTests: XCTestCase {
         XCTAssertTrue(candidate.firstResponder === fieldResponder, "Activation must preserve an existing text field focus")
     }
 
+    /// Pasting a large source file into a new tab goes through the whole app
+    /// path: language detection, large file mode and SwiftUI reconfiguring the
+    /// editor. The caret and the scroll position must still end at the top,
+    /// also when the paste comes before the new tab has finished setting up.
+    func testPastingALargeSwiftFileIntoANewNativeTabEndsAtTheTop() async throws {
+        for settleSteps in [20, 3, 1, 0] {
+            try await assertLargePasteEndsAtTheTop(settleSteps: settleSteps)
+        }
+    }
+
+    private func assertLargePasteEndsAtTheTop(settleSteps: Int) async throws {
+        let owner = MacDocumentTabPolicy.makeWindowModel()
+        let candidate = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 500),
+                                 styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
+                                 backing: .buffered, defer: false)
+        candidate.isReleasedWhenClosed = false
+        candidate.tabbingMode = .disallowed
+        let support = SupportPurchaseManager(loadProducts: { [] }, canMakePayments: { false })
+        let updates = AppUpdateManager(defaults: try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString)))
+        updates.setAutoCheckEnabled(false)
+        defer { MacDocumentWindowTabs.shared.unregister(owner); candidate.close() }
+        candidate.contentView = NSHostingView(rootView: NativeSurfaceFixture(model: owner, support: support, updates: updates))
+        candidate.makeKeyAndOrderFront(nil)
+        candidate.displayIfNeeded()
+        for _ in 0..<settleSteps { await Task.yield(); candidate.displayIfNeeded() }
+        let host = try XCTUnwrap(MacDocumentWindowTabs.shared.editorSurfaceGroup(for: owner, window: candidate).hostedView)
+        let canvas = try XCTUnwrap(nativeEditorCanvas(in: host), "settle \(settleSteps)")
+
+        // A real 5,700-line Swift file from this repository, like the one in the bug report.
+        let source = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Neon Vision Editor/UI/EditorTextView+iOS.swift")
+        let text = try String(contentsOf: source, encoding: .utf8)
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("nve-large-paste-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.setString(text, forType: .string)
+        canvas.pasteSelection(from: pasteboard)
+        for _ in 0..<40 {
+            await Task.yield()
+            try await Task.sleep(nanoseconds: 20_000_000)
+            candidate.displayIfNeeded()
+        }
+
+        XCTAssertEqual(owner.selectedTab?.document.utf16Length, (text as NSString).length, "settle \(settleSteps)")
+        XCTAssertEqual(owner.selectedTab?.language, "swift", "settle \(settleSteps)")
+        let current = try XCTUnwrap(nativeEditorCanvas(in: host))
+        XCTAssertEqual(current.selectedRange(), NSRange(location: 0, length: 0),
+                       "The caret must be at the top (settle \(settleSteps))")
+        XCTAssertEqual(try XCTUnwrap(current.enclosingScrollView).contentView.bounds.minY, 0, accuracy: 1,
+                       "The editor must show the start of the pasted file (settle \(settleSteps))")
+    }
+
     /// AppKit tabs replace their loading root with the editor host. Selecting
     /// them again must still reveal their content, also once the first window
     /// of the group (the only scene-hosted surface) has closed.

@@ -2663,6 +2663,8 @@ extension ContentView {
         limit: Int
     ) -> [FindInFilesMatch] {
         guard let data = try? Data(contentsOf: fileURL, options: [.mappedIfSafe]) else { return [] }
+        // The folder listing can return /private/var for a project in /var.
+        let fileURL = fileURL.standardizedFileURL
         return ProjectTextSearch.matches(in: data, fileURL: fileURL, query: query, options: options, limit: limit).map {
             FindInFilesMatch(
                 id: "\(fileURL.path)#\($0.range.location)",

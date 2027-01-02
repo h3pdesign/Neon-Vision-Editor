@@ -302,6 +302,12 @@ def shorten_for_welcome_tour_card(text: str, limit: int = WELCOME_TOUR_CARD_TEXT
 def welcome_feature_title(description: str, index: int) -> str:
     lowered = description.lower()
     rules = (
+        (("trim trailing whitespace on save no long",), "Safe Saving"),
+        (("find in files can match whole words and",), "Better File Search"),
+        (("type 12:5 in go to line to reach a line",), "Jump to a Place"),
+        (("replace in find in files keeps each file",), "Exact Replace"),
+        (("convert indentation to spaces or tabs ch",), "Indentation"),
+        (("on the mac, the git panel compares a cha",), "Git Comparison"),
         (("on the mac the sidebars stay with every",), "Steady Sidebars"),
         (("the project sidebar no longer keeps the",), "Quiet Sidebar"),
         (("on iphone in landscape each sidebar can",), "iPhone Sidebars"),
@@ -812,6 +818,7 @@ def rebuild_changelog_page(page: str, changelog: str, current_tag: str) -> str:
 
 LOCALIZED_TIMELINE_COPY = {
     "de": {
+        "v2.7.0": ("Sicheres Speichern und Suche mit Regex", "Beim Speichern bleibt die Einrückung erhalten, wenn Leerzeichen am Zeilenende entfernt werden. „In Dateien suchen“ findet ganze Wörter und reguläre Ausdrücke, und mit 12:5 springen Sie direkt zu Zeile und Spalte.", ["Suche", "Editor"]),
         "v2.6.2": ("Seitenleisten, die bleiben, und ein ruhiger Mac", "Auf dem Mac bleiben die Seitenleisten bei neuen Tabs und Dateien, und die Projekt-Seitenleiste belastet den Mac im Leerlauf nicht mehr. Auf dem iPhone lassen sich Seitenleisten im Querformat wieder schließen.", ["Seitenleisten", "Mac"]),
         "v2.6.0": ("Mac-Tabs überall und ein Dateiverlauf", "iPhone und iPad erhalten Tabs wie auf dem Mac und eine Liquid-Glass-Symbolleiste oben. Der Mac bekommt einen Dateiverlauf, eine Pfadleiste, das Dienste-Menü und Kurzbefehle-Aktionen.", ["Tabs", "Mac"]),
         "v2.5.4": ("Echte Designfarben und ein ruhiger Editor", "Eigene Designs behalten Hintergrund und Text, und die Farbintensität zeigt Farben gedämpft oder intensiv. Der Mac-Editor erhält die Rechtschreibprüfung, und auf dem iPhone öffnen Dateien mit sehr langen Zeilen wieder.", ["Designs", "Editor"]),
@@ -882,6 +889,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor und Snapshots werden verlässlicher", "Verbessert Auswahl, Tastaturnavigation und Themes im macOS-Editor und erweitert den Code-Snapshot-Export.", ["Editor", "Themes", "Snapshots"]),
     },
     "da": {
+        "v2.7.0": ("Sikker lagring og søgning med regex", "Indrykningen bevares, når mellemrum sidst på linjen fjernes ved lagring. Find i filer finder hele ord og regulære udtryk, og med 12:5 springer du direkte til linje og kolonne.", ["Søgning", "Editor"]),
         "v2.6.2": ("Sidepaneler, der bliver, og en roligere Mac", "På Mac bliver sidepanelerne ved nye faner og filer, og projektsidepanelet belaster ikke længere Mac'en i hvile. På iPhone kan sidepaneler lukkes igen i liggende format.", ["Sidepaneler", "Mac"]),
         "v2.6.0": ("Mac-faner overalt og filhistorik", "iPhone og iPad får faner som på Mac og en Liquid Glass-værktøjslinje øverst. Mac får filhistorik, en stilinje, menuen Tjenester og Genveje-handlinger.", ["Faner", "Mac"]),
         "v2.5.4": ("Ægte temafarver og en rolig editor", "Egne temaer beholder baggrund og tekst, og farveintensiteten viser farver dæmpet eller levende. Mac-editoren får stavekontrol, og på iPhone åbner filer med meget lange linjer igen.", ["Temaer", "Editor"]),
@@ -952,6 +960,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor og snapshots bliver mere pålidelige", "Forbedrer markering, tastaturnavigation og temaer i macOS-editoren og udvider eksporten af kodesnapshots.", ["Editor", "Temaer", "Snapshots"]),
     },
     "fr": {
+        "v2.7.0": ("Un enregistrement sûr et la recherche par regex", "L’indentation est conservée lorsque les espaces en fin de ligne sont supprimés à l’enregistrement. La recherche dans les fichiers trouve les mots entiers et les expressions régulières, et 12:5 mène directement à la ligne et à la colonne.", ["Recherche", "Éditeur"]),
         "v2.6.2": ("Des barres latérales qui restent et un Mac plus calme", "Sur Mac, les barres latérales restent avec les nouveaux onglets et fichiers, et la barre latérale du projet ne sollicite plus le Mac au repos. Sur iPhone, les barres latérales se referment de nouveau en mode paysage.", ["Barres latérales", "Mac"]),
         "v2.6.0": ("Des onglets façon Mac partout et un historique", "iPhone et iPad reçoivent des onglets façon Mac et une barre d’outils Liquid Glass en haut. Le Mac gagne un historique des fichiers, une barre de chemin, le menu Services et des actions Raccourcis.", ["Onglets", "Mac"]),
         "v2.5.4": ("De vraies couleurs de thème et un éditeur stable", "Les thèmes personnalisés gardent leur fond et leur texte, et l’intensité affiche des couleurs atténuées ou vibrantes. L’éditeur Mac gagne la vérification orthographique, et les fichiers aux lignes très longues s’ouvrent de nouveau sur iPhone.", ["Thèmes", "Éditeur"]),
@@ -1022,6 +1031,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Éditeur et instantanés plus fiables", "Améliore la sélection, la navigation au clavier et les thèmes dans l’éditeur macOS, tout en enrichissant l’export d’instantanés de code.", ["Éditeur", "Thèmes", "Instantanés"]),
     },
     "es": {
+        "v2.7.0": ("Guardado seguro y búsqueda con regex", "La sangría se conserva al quitar los espacios del final de línea al guardar. La búsqueda en archivos encuentra palabras completas y expresiones regulares, y con 12:5 se salta directamente a la línea y la columna.", ["Búsqueda", "Editor"]),
         "v2.6.2": ("Barras laterales que se quedan y un Mac más tranquilo", "En el Mac, las barras laterales se mantienen con pestañas y archivos nuevos, y la barra lateral del proyecto ya no ocupa el Mac en reposo. En el iPhone, las barras laterales se vuelven a cerrar en horizontal.", ["Barras laterales", "Mac"]),
         "v2.6.0": ("Pestañas como en el Mac y un historial de archivos", "El iPhone y el iPad tienen pestañas como en el Mac y una barra de herramientas Liquid Glass arriba. El Mac suma historial de archivos, una barra de ruta, el menú Servicios y acciones de Atajos.", ["Pestañas", "Mac"]),
         "v2.5.4": ("Colores de tema reales y un editor estable", "Los temas personalizados conservan su fondo y su texto, y la intensidad muestra colores atenuados o vibrantes. El editor del Mac incorpora la revisión ortográfica, y los archivos con líneas muy largas vuelven a abrirse en el iPhone.", ["Temas", "Editor"]),
@@ -1092,6 +1102,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("Editor y capturas más fiables", "Mejora la selección, la navegación por teclado y los temas del editor de macOS, y amplía la exportación de capturas de código.", ["Editor", "Temas", "Capturas"]),
     },
     "ja": {
+        "v2.7.0": ("安全な保存と正規表現の検索", "保存時に行末の空白を削除しても、インデントが残るようになりました。ファイル内検索は単語単位と正規表現に対応し、12:5のように入力すると行と列へ直接移動できます。", ["検索", "エディタ"]),
         "v2.6.2": ("残るサイドバーと静かなMac", "Macでは新しいタブやファイルでもサイドバーが残り、プロジェクトサイドバーがアイドル中のMacに負荷をかけなくなりました。iPhoneでは横向きでもサイドバーを閉じられます。", ["サイドバー", "Mac"]),
         "v2.6.0": ("どこでもMac風のタブとファイル履歴", "iPhoneとiPadにMac風のタブと上部のLiquid Glassツールバーが加わりました。Macにはファイル履歴、パスバー、サービスメニュー、ショートカットのアクションが加わります。", ["タブ", "Mac"]),
         "v2.5.4": ("本来のテーマの色と安定したエディタ", "カスタムテーマは背景とテキストの色を保ち、カラーの強さを控えめか鮮やかから選べます。Macのエディタにスペルチェックが加わり、iPhoneで非常に長い行のファイルを再び開けます。", ["テーマ", "エディタ"]),
@@ -1162,6 +1173,7 @@ LOCALIZED_TIMELINE_COPY = {
         "v1.5.0": ("エディタとスナップショットをさらに信頼性向上", "macOS エディタの選択、キーボード操作、テーマを改善し、コードスナップショットの書き出しを拡充します。", ["エディタ", "テーマ", "スナップショット"]),
     },
     "zh-Hans": {
+        "v2.7.0": ("安全保存与正则搜索", "保存时删除行尾空白不再影响缩进。“在文件中查找”支持全词和正则表达式，输入 12:5 即可直接跳转到对应的行和列。", ["搜索", "编辑器"]),
         "v2.6.2": ("常驻的侧边栏与更安静的 Mac", "在 Mac 上，新标签页和文件不再收起侧边栏，项目侧边栏也不再让闲置的 Mac 忙碌。在 iPhone 上，横屏时可再次关闭侧边栏。", ["侧边栏", "Mac"]),
         "v2.6.0": ("处处都是 Mac 风格标签页，外加文件历史", "iPhone 和 iPad 拥有 Mac 风格的标签页和顶部的 Liquid Glass 工具栏。Mac 新增文件历史、路径栏、服务菜单和快捷指令操作。", ["标签页", "Mac"]),
         "v2.5.4": ("真实的主题颜色与稳定的编辑器", "自定主题保留背景和文本颜色，颜色强度可选柔和或鲜明。Mac 编辑器新增拼写检查，iPhone 可再次打开包含超长行的文件。", ["主题", "编辑器"]),

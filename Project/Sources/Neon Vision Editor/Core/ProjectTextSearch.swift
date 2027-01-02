@@ -4,6 +4,8 @@ nonisolated struct ProjectSearchOptions: Equatable, Sendable {
     var caseSensitive = false
     var wholeWord = false
     var useRegex = false
+    /// Files to search, such as "*.swift, !Tests". Empty searches every file.
+    var filePatterns = ""
 }
 
 /// Searches and replaces text in project files. Positions count UTF-16 units in
@@ -34,7 +36,8 @@ enum ProjectTextSearch {
         options: ProjectSearchOptions,
         limit: Int
     ) -> [FileMatch] {
-        guard limit > 0, !isBinary(data) else { return [] }
+        guard limit > 0, !isBinary(data),
+              options.useRegex || mayContain(query, in: data) else { return [] }
         let text = EditorLoadHelper.sanitizeTextForFileLoad(decoded(data, fileURL: fileURL).text, useFastPath: true)
         let ranges = ReleaseRuntimePolicy.findMatches(
             in: text,
@@ -134,6 +137,30 @@ enum ProjectTextSearch {
 
     nonisolated private static func decoded(_ data: Data, fileURL: URL) -> DecodedFileText {
         EditorLoadHelper.decodeFileText(data, fileURL: fileURL, preferredLanguageHint: nil, isLargeCandidate: false)
+    }
+
+    /// False only when the query can't be in the file, which saves decoding it.
+    /// A file or query with anything but plain ASCII always returns true,
+    /// because encodings and Unicode case folding can still match there.
+    nonisolated static func mayContain(_ query: String, in data: Data) -> Bool {
+        func isPlain(_ byte: UInt8) -> Bool {
+            (byte >= 0x20 && byte < 0x7F) || byte == 9 || byte == 10 || byte == 13
+        }
+        func folded(_ byte: UInt8) -> UInt8 { byte >= 65 && byte <= 90 ? byte | 0x20 : byte }
+        let needle = query.utf8.map(folded)
+        guard let first = needle.first, needle.allSatisfy(isPlain) else { return true }
+        return data.withUnsafeBytes { bytes in
+            var found = false
+            for index in bytes.indices {
+                let byte = bytes[index]
+                guard isPlain(byte) else { return true }
+                if !found, folded(byte) == first, bytes.count - index >= needle.count {
+                    found = needle.indices.allSatisfy { folded(bytes[index + $0]) == needle[$0] }
+                }
+                if found { return true }
+            }
+            return false
+        }
     }
 
     nonisolated private static func isBinary(_ data: Data) -> Bool {

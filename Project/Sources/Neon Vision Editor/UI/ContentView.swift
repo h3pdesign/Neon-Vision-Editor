@@ -617,6 +617,16 @@ struct ContentView: View {
         case battery
 
         var id: String { rawValue }
+
+        /// The chosen preset, or Battery while the device saves power.
+        static func effective(
+            rawValue: String,
+            followsLowPowerMode: Bool,
+            lowPowerModeEnabled: Bool
+        ) -> PerformancePreset {
+            if followsLowPowerMode, lowPowerModeEnabled { return .battery }
+            return PerformancePreset(rawValue: rawValue) ?? .balanced
+        }
     }
 
     enum DelimitedViewMode: String, CaseIterable, Identifiable {
@@ -1359,6 +1369,8 @@ struct ContentView: View {
     @AppStorage("SettingsProjectNavigatorPlacement") var projectNavigatorPlacementRaw: String = ProjectNavigatorPlacement.trailing.rawValue
     @AppStorage("SettingsTOCSidebarPlacement") var tocSidebarPlacementRaw: String = ProjectNavigatorPlacement.leading.rawValue
     @AppStorage("SettingsPerformancePreset") var performancePresetRaw: String = PerformancePreset.balanced.rawValue
+    @AppStorage("SettingsBatteryPresetInLowPowerMode") private var usesBatteryPresetInLowPowerMode: Bool = true
+    @State private var lowPowerModeEnabled: Bool = ProcessInfo.processInfo.isLowPowerModeEnabled
     @AppStorage("SettingsLargeFileOpenMode") var largeFileOpenModeRaw: String = "deferred"
     @AppStorage("SettingsRemoteSessionsEnabled") private var remoteSessionsEnabled: Bool = false
     @AppStorage("SettingsRemotePreparedTarget") private var remotePreparedTarget: String = ""
@@ -1504,8 +1516,12 @@ struct ContentView: View {
         ProjectNavigatorPlacement(rawValue: projectNavigatorPlacementRaw) ?? .trailing
     }
 
-    private var performancePreset: PerformancePreset {
-        PerformancePreset(rawValue: performancePresetRaw) ?? .balanced
+    var performancePreset: PerformancePreset {
+        .effective(
+            rawValue: performancePresetRaw,
+            followsLowPowerMode: usesBatteryPresetInLowPowerMode,
+            lowPowerModeEnabled: lowPowerModeEnabled
+        )
     }
 
     var minimumProjectSidebarWidth: CGFloat { 300 }
@@ -3943,6 +3959,15 @@ struct ContentView: View {
                     refreshMarkdownProjectPreview()
                 }
             }
+            .onReceive(
+                NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)
+                    .receive(on: DispatchQueue.main)
+            ) { _ in
+                lowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
+            }
+            .onChange(of: performancePreset) { _, _ in
+                updateLargeFileModeForCurrentContext()
+            }
     }
 
     private func applyUpdateVisibilityObservers<Content: View>(to view: Content) -> some View {
@@ -5604,6 +5629,7 @@ struct ContentView: View {
                 language: language,
             colorScheme: effectiveEditorColorScheme,
                     isLargeFileMode: effectiveLargeFileModeEnabled || isLoading,
+                    refreshDelay: performancePreset == .battery ? .seconds(1) : .milliseconds(200),
                     onSelectLine: { line in
                         moveEditorFromMinimap(to: line, tabID: tabID)
                     },
@@ -5611,7 +5637,7 @@ struct ContentView: View {
                         moveEditorViewportFromMinimap(to: topFraction, tabID: tabID)
                     }
                 )
-                .id("code-minimap-\(minimapSnapshotCacheKey(tabID: tabID, language: language))")
+                .id("code-minimap-\(tabID?.uuidString ?? "single")")
             }
         }
         .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
@@ -6209,9 +6235,10 @@ struct ContentView: View {
                     text: tabForID(tabID)?.document.string() ?? "",
                     language: language, colorScheme: effectiveEditorColorScheme,
                     isLargeFileMode: effectiveLargeFileModeEnabled || isLoading,
+                    refreshDelay: performancePreset == .battery ? .seconds(1) : .milliseconds(200),
                     onSelectLine: { moveEditorFromMinimap(to: $0, tabID: tabID) },
                     onMoveViewport: { moveEditorViewportFromMinimap(to: $0, tabID: tabID) })
-                    .id("code-minimap-\(minimapSnapshotCacheKey(tabID: tabID, language: language))"))
+                    .id("code-minimap-\(tabID?.uuidString ?? "single")"))
             }
         }
         return pane

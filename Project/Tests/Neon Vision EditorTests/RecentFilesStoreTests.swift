@@ -226,4 +226,23 @@ private nonisolated final class PreferenceWriteCounter: @unchecked Sendable {
         defer { lock.unlock() }
         return value
     }
+
+    func testFilesOnDisconnectedDisksAreRecognized() {
+        XCTAssertTrue(RecentFilesStore.isOnDisconnectedVolume("/Volumes/Backup/notes.txt") { _ in false })
+        XCTAssertFalse(RecentFilesStore.isOnDisconnectedVolume("/Volumes/Backup/notes.txt") { $0 == "/Volumes/Backup" })
+        XCTAssertFalse(RecentFilesStore.isOnDisconnectedVolume("/Users/me/notes.txt") { _ in false })
+    }
+
+    @MainActor
+    func testPinnedFileOnDisconnectedDiskIsKeptButNotListed() async throws {
+        let offline = "/Volumes/\(UUID().uuidString)/notes.txt"
+        defaults.set([offline], forKey: "PinnedRecentFilesPathsV1")
+        RecentFilesStore.remember(try makeFile(named: "other.txt"), defaults: defaults)
+        XCTAssertEqual(RecentFilesStore.items(defaults: defaults).map(\.title), ["other.txt"])
+        XCTAssertEqual(
+            EditorPreferenceWriter.shared.object(forKey: "PinnedRecentFilesPathsV1", defaults: defaults) as? [String],
+            [offline]
+        )
+        await EditorPreferenceWriter.shared.flush()
+    }
 }

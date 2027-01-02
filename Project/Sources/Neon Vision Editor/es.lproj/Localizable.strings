@@ -256,7 +256,7 @@
 "Back" = "Volver";
 "Background" = "Fondo";
 "Balanced" = "Equilibrado";
-"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier." = "El equilibrio mantiene el comportamiento predeterminado. Archivos grandes y batería entran en modo de rendimiento antes.";
+"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type." = "El equilibrio mantiene el comportamiento predeterminado. Archivos grandes y batería entran en modo de rendimiento antes. Batería también actualiza con menos frecuencia la vista previa, el minimapa y el recuento de palabras mientras escribe.";
 "Base" = "Base";
 "Basics" = "Fundamentos";
 "Battery" = "Batería";
@@ -784,7 +784,6 @@
 "Increase Project Sidebar Font Size" = "Aumentar el tamaño de la fuente del panel de proyectos";
 "Indent Style" = "Estilo de sangría";
 "Indent Width: %lld" = "Ancho de la sangría: %lld";
-"Indentation" = "Sangría";
 "Indentation Guides" = "Guías de Alineación";
 "Indexing project files for Quick Open…" = "Indexar archivos de proyecto para Apertura Rápida…";
 "Individual" = "Individual";
@@ -2600,8 +2599,13 @@
 "Exact Replace" = "Reemplazo exacto";
 "Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "El reemplazo en archivos conserva la codificación y los finales de línea de cada archivo, y $1 inserta un grupo capturado.";
 "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Reemplazo exacto: El reemplazo en archivos conserva la codificación y los finales de línea de cada archivo, y $1 inserta un grupo capturado.";
-"Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Convertir la sangría en espacios o tabuladores cambia las líneas seleccionadas o todo el documento.";
-"Indentation: Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Sangría: Convertir la sangría en espacios o tabuladores cambia las líneas seleccionadas o todo el documento.";
-"Git Comparison" = "Comparación de Git";
-"On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "En el Mac, el panel Git compara un archivo modificado con su versión preparada o con la última confirmación.";
-"Git Comparison: On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Comparación de Git: En el Mac, el panel Git compara un archivo modificado con su versión preparada o con la última confirmación.";
+"Faster Search" = "Búsqueda más rápida";
+"Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Archivos para incluir limita la búsqueda en archivos a patrones como *.swift y omite los demás archivos.";
+"Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Búsqueda más rápida: Archivos para incluir limita la búsqueda en archivos a patrones como *.swift y omite los demás archivos.";
+"Saves Battery" = "Ahorra batería";
+"In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "En el modo de bajo consumo, el editor actualiza con menos frecuencia la vista previa, el minimapa y el recuento de palabras mientras escribe.";
+"Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "Ahorra batería: En el modo de bajo consumo, el editor actualiza con menos frecuencia la vista previa, el minimapa y el recuento de palabras mientras escribe.";
+"Use Battery in Low Power Mode" = "Usar Batería en el modo de bajo consumo";
+"Files to include, such as *.swift, !Tests" = "Archivos para incluir, como *.swift, !Tests";
+"Files to Include" = "Archivos para incluir";
+"Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out." = "Separe los patrones con comas. Un patrón que empieza con un signo de exclamación excluye archivos o carpetas.";

@@ -352,4 +352,33 @@ final class ReleaseRuntimePolicyTests: XCTestCase {
         XCTAssertEqual(EditorLineReference(line: 1, column: 9).offset(inLineOfLength: 4), 4)
         XCTAssertEqual(EditorLineReference(line: 1).offset(inLineOfLength: 4), 0)
     }
+
+    @MainActor
+    func testLowPowerModeUsesTheBatteryPreset() {
+        func preset(_ raw: String, follows: Bool, lowPower: Bool) -> ContentView.PerformancePreset {
+            .effective(rawValue: raw, followsLowPowerMode: follows, lowPowerModeEnabled: lowPower)
+        }
+        XCTAssertEqual(preset("largeFiles", follows: true, lowPower: true), .battery)
+        XCTAssertEqual(preset("largeFiles", follows: true, lowPower: false), .largeFiles)
+        XCTAssertEqual(preset("balanced", follows: false, lowPower: true), .balanced)
+        XCTAssertEqual(preset("unknown", follows: true, lowPower: false), .balanced)
+    }
+
+    func testQuickOpenByteCheckNeverRulesOutAMatch() {
+        XCTAssertTrue(ContentView.mayFuzzyMatch("cvs", "ContentView+Search.swift"))
+        XCTAssertFalse(ContentView.mayFuzzyMatch("svc", "Content"))
+        XCTAssertTrue(ContentView.mayFuzzyMatch("", "a"))
+        XCTAssertTrue(ContentView.mayFuzzyMatch("e\u{301}", "a"))
+        XCTAssertTrue(ContentView.mayFuzzyMatch("x", "é"))
+    }
+
+    @MainActor
+    func testMinimapFindsTheFirstVisibleMarker() {
+        let markers = [2, 5, 9].map {
+            CodeMinimapMarker(id: $0, line: $0, startFraction: 0, widthFraction: 1, kind: .code)
+        }
+        XCTAssertEqual(codeMinimapFirstMarkerIndex(in: markers, fromLine: -1), 0)
+        XCTAssertEqual(codeMinimapFirstMarkerIndex(in: markers, fromLine: 5), 1)
+        XCTAssertEqual(codeMinimapFirstMarkerIndex(in: markers, fromLine: 10), 3)
+    }
 }

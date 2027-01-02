@@ -2574,13 +2574,15 @@ extension ContentView {
         maxResults: Int,
         ignoredFolderNames: Set<String> = Set(ProjectIgnoredFolders.defaultNames),
         wholeWord: Bool = false,
-        useRegex: Bool = false
+        useRegex: Bool = false,
+        filePatterns: String = ""
     ) async -> [FindInFilesMatch] {
         let options = ProjectSearchOptions(caseSensitive: caseSensitive, wholeWord: wholeWord, useRegex: useRegex)
         let search = Task.detached(priority: .userInitiated) { () -> [FindInFilesMatch] in
             guard maxResults > 0, !query.isEmpty else { return [] }
             let rules = ProjectSearchIgnoreRules(root: root, excludedFolders: ignoredFolderNames)
-            let searchFiles = searchCandidateFiles(root: root, candidateFiles: candidateFiles, rules: rules)
+            let filter = ProjectSearchFileFilter(root: root, patterns: filePatterns)
+            let searchFiles = searchCandidateFiles(root: root, candidateFiles: candidateFiles, rules: rules, filter: filter)
 
             var results: [FindInFilesMatch] = []
             // Several files at a time; the results keep the order of the files.
@@ -2615,20 +2617,30 @@ extension ContentView {
         }
     }
 
-    private nonisolated static func searchCandidateFiles(root: URL, candidateFiles: [URL]?, rules: ProjectSearchIgnoreRules) -> [URL] {
+    private nonisolated static func searchCandidateFiles(
+        root: URL,
+        candidateFiles: [URL]?,
+        rules: ProjectSearchIgnoreRules,
+        filter: ProjectSearchFileFilter?
+    ) -> [URL] {
         if let candidateFiles {
             return candidateFiles.filter {
                 guard !rules.excludes($0, isDirectory: false),
+                      filter?.allows($0, isDirectory: false) != false,
                       let values = try? $0.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
                       values.isRegularFile == true, values.isSymbolicLink != true,
                       let size = values.fileSize, size > 0, size <= 2_000_000 else { return false }
                 return true
             }
         }
-        return searchableProjectFiles(at: root, rules: rules)
+        return searchableProjectFiles(at: root, rules: rules, filter: filter)
     }
 
-    private nonisolated static func searchableProjectFiles(at root: URL, rules: ProjectSearchIgnoreRules) -> [URL] {
+    private nonisolated static func searchableProjectFiles(
+        at root: URL,
+        rules: ProjectSearchIgnoreRules,
+        filter: ProjectSearchFileFilter?
+    ) -> [URL] {
         let fm = FileManager.default
         let keys: Set<URLResourceKey> = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .isHiddenKey, .fileSizeKey]
         guard let enumerator = fm.enumerator(
@@ -2644,8 +2656,10 @@ extension ContentView {
         for case let url as URL in enumerator {
             if Task.isCancelled { break }
             guard let values = try? url.resourceValues(forKeys: keys) else { continue }
-            if values.isSymbolicLink == true || rules.excludes(url, isDirectory: values.isDirectory == true) {
-                if values.isDirectory == true { enumerator.skipDescendants() }
+            let isDirectory = values.isDirectory == true
+            if values.isSymbolicLink == true || rules.excludes(url, isDirectory: isDirectory)
+                || filter?.allows(url, isDirectory: isDirectory) == false {
+                if isDirectory { enumerator.skipDescendants() }
                 continue
             }
             guard values.isHidden != true, values.isRegularFile == true else { continue }

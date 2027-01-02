@@ -20,8 +20,8 @@ struct RecentFilesStore {
         limit: Int = maximumItemCount,
         defaults: UserDefaults = .standard
     ) -> [Item] {
-        let recentPaths = sanitizedPaths(from: (EditorPreferenceWriter.shared.object(forKey: recentPathsKey, defaults: defaults) as? [String]) ?? [])
-        let pinnedPaths = sanitizedPaths(from: (EditorPreferenceWriter.shared.object(forKey: pinnedPathsKey, defaults: defaults) as? [String]) ?? [])
+        let recentPaths = sanitizedPaths(from: (EditorPreferenceWriter.shared.object(forKey: recentPathsKey, defaults: defaults) as? [String]) ?? [], keepsDisconnected: false)
+        let pinnedPaths = sanitizedPaths(from: (EditorPreferenceWriter.shared.object(forKey: pinnedPathsKey, defaults: defaults) as? [String]) ?? [], keepsDisconnected: false)
         let pinnedSet = Set(pinnedPaths)
         let bookmarkMap = loadBookmarkMap(from: defaults)
 
@@ -104,12 +104,24 @@ struct RecentFilesStore {
         }
     }
 
-    private static func sanitizedPaths(from rawPaths: [String]) -> [String] {
+    /// True when the file is on a disk that isn't connected. Its entry is kept,
+    /// but not listed, so a pinned file returns together with the disk.
+    nonisolated static func isOnDisconnectedVolume(
+        _ path: String,
+        fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }
+    ) -> Bool {
+        let components = path.split(separator: "/")
+        guard components.count > 2, components[0] == "Volumes" else { return false }
+        return !fileExists("/Volumes/\(components[1])")
+    }
+
+    private static func sanitizedPaths(from rawPaths: [String], keepsDisconnected: Bool = true) -> [String] {
         var seen: Set<String> = []
         return rawPaths.compactMap { rawPath in
             let path = URL(fileURLWithPath: rawPath).standardizedFileURL.path
             guard !path.isEmpty else { return nil }
-            guard FileManager.default.fileExists(atPath: path) else { return nil }
+            guard FileManager.default.fileExists(atPath: path)
+                || (keepsDisconnected && isOnDisconnectedVolume(path)) else { return nil }
             guard !seen.contains(path) else { return nil }
             seen.insert(path)
             return path

@@ -256,7 +256,7 @@
 "Back" = "戻る";
 "Background" = "バックグラウンド";
 "Balanced" = "バランス";
-"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier." = "バランスはデフォルトの動作を維持します。大きなファイルとバッテリーはより早くパフォーマンスモードに入ります。";
+"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type." = "バランスはデフォルトの動作を維持します。大きなファイルとバッテリーはより早くパフォーマンスモードに入ります。「バッテリー」では、入力中のプレビュー、ミニマップ、単語数の更新も減ります。";
 "Base" = "ベース";
 "Basics" = "基本";
 "Battery" = "バッテリー";
@@ -784,7 +784,6 @@
 "Increase Project Sidebar Font Size" = "プロジェクトサイドバーのフォントサイズを大きくする";
 "Indent Style" = "インデントスタイル";
 "Indent Width: %lld" = "インデント幅: %lld";
-"Indentation" = "インデント";
 "Indentation Guides" = "インデントガイド";
 "Indexing project files for Quick Open…" = "Quick Openでプロジェクトファイル索引…";
 "Individual" = "個別";
@@ -2600,8 +2599,13 @@
 "Exact Replace" = "正確な置換";
 "Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "ファイル内検索の置換は各ファイルの文字コードと改行を保ち、$1でキャプチャした正規表現グループを挿入します。";
 "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "正確な置換: ファイル内検索の置換は各ファイルの文字コードと改行を保ち、$1でキャプチャした正規表現グループを挿入します。";
-"Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "インデントをスペースまたはタブに変換すると、選択した行または書類全体が変わります。";
-"Indentation: Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "インデント: インデントをスペースまたはタブに変換すると、選択した行または書類全体が変わります。";
-"Git Comparison" = "Gitの比較";
-"On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Macでは、Gitパネルが変更したファイルをステージ済みの版または最後のコミットと比較します。";
-"Git Comparison: On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Gitの比較: Macでは、Gitパネルが変更したファイルをステージ済みの版または最後のコミットと比較します。";
+"Faster Search" = "検索の高速化";
+"Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "ファイル内検索の「含めるファイル」で*.swiftなどのパターンに絞り込み、ほかのファイルを省けます。";
+"Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "検索の高速化: ファイル内検索の「含めるファイル」で*.swiftなどのパターンに絞り込み、ほかのファイルを省けます。";
+"Saves Battery" = "バッテリーを節約";
+"In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "低電力モードでは、入力中のプレビュー、ミニマップ、単語数の更新を減らします。";
+"Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "バッテリーを節約: 低電力モードでは、入力中のプレビュー、ミニマップ、単語数の更新を減らします。";
+"Use Battery in Low Power Mode" = "低電力モードで「バッテリー」を使用";
+"Files to include, such as *.swift, !Tests" = "含めるファイル（例: *.swift, !Tests）";
+"Files to Include" = "含めるファイル";
+"Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out." = "パターンはコンマで区切ります。感嘆符で始まるパターンはファイルやフォルダを除外します。";

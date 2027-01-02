@@ -2344,6 +2344,19 @@ struct FindInFilesPanel: View {
         return "…/\(suffix)"
     }
 
+    /// Limits the search to some files, which also makes it faster.
+    private var filePatternsField: some View {
+        TextField(NSLocalizedString("Files to include, such as *.swift, !Tests", comment: "Find in Files file filter"), text: $options.filePatterns)
+            .textFieldStyle(.roundedBorder)
+            .onSubmit { search() }
+#if os(iOS) || os(visionOS)
+            .textInputAutocapitalization(.never)
+#endif
+            .autocorrectionDisabled()
+            .accessibilityLabel(NSLocalizedString("Files to Include", comment: "Find in Files file filter"))
+            .accessibilityHint(NSLocalizedString("Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out.", comment: "Find in Files file filter"))
+    }
+
     @ViewBuilder
     private var searchOptionToggles: some View {
         Toggle(NSLocalizedString("Case Sensitive", comment: ""), isOn: $options.caseSensitive)
@@ -2367,6 +2380,8 @@ struct FindInFilesPanel: View {
                 .textFieldStyle(.roundedBorder)
                 .accessibilityLabel(NSLocalizedString("Find in Files Replacement", comment: ""))
                 .accessibilityHint(NSLocalizedString("Enter replacement text to apply to selected project matches.", comment: ""))
+
+            filePatternsField
 
             searchOptionToggles
         }
@@ -2446,6 +2461,8 @@ struct FindInFilesPanel: View {
                 .textFieldStyle(.roundedBorder)
                 .accessibilityLabel(NSLocalizedString("Find in Files Replacement", comment: ""))
                 .accessibilityHint(NSLocalizedString("Enter replacement text to apply to selected project matches.", comment: ""))
+
+            filePatternsField
 
             searchOptionToggles
         }
@@ -2540,6 +2557,8 @@ struct FindInFilesPanel: View {
                         .textFieldStyle(.roundedBorder)
                         .accessibilityLabel(NSLocalizedString("Find in Files Replacement", comment: ""))
                         .accessibilityHint(NSLocalizedString("Enter replacement text to apply to selected project matches.", comment: ""))
+
+                    filePatternsField
 
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 14) { searchOptionToggles }
@@ -3742,7 +3761,7 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
-            "Safe Saving", "Better File Search", "Jump to a Place", "Exact Replace", "Indentation", "Git Comparison",
+            "Safe Saving", "Better File Search", "Jump to a Place", "Exact Replace", "Faster Search", "Saves Battery",
             "Steady Sidebars", "Quiet Sidebar", "iPhone Sidebars", "Two Folder Levels", "Arrow Keys", "Roomier Layout",
             "Mac-style Tabs", "File History", "Path Bar", "Services Menu", "Shortcuts Actions", "More Shortcuts",
             "Theme Colors", "Steady Editing", "Long Lines",

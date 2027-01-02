@@ -103,4 +103,26 @@ final class ProjectSearchIgnoreTests: XCTestCase {
         let rules = ProjectSearchIgnoreRules(root: root, excludedFolders: [])
         XCTAssertFalse(rules.excludes(root.appendingPathComponent("keep.txt"), isDirectory: false))
     }
+
+    func testFilePatternsLimitTheSearch() async throws {
+        let root = try fixture([
+            "App.swift": "needle", "notes.md": "needle", "Tests/AppTests.swift": "needle",
+            "Sources/UI/View.SWIFT": "needle", "Sources/UI/style.css": "needle"
+        ])
+        func names(_ patterns: String) async -> Set<String> {
+            let results = await ContentView.findInFiles(root: root, candidateFiles: nil, query: "needle", caseSensitive: true, maxResults: 100, filePatterns: patterns)
+            return Set(results.map(\.fileURL.lastPathComponent))
+        }
+        let all: Set<String> = ["App.swift", "notes.md", "AppTests.swift", "View.SWIFT", "style.css"]
+        var found = await names(" , ")
+        XCTAssertEqual(found, all)
+        found = await names("*.swift, !tests")
+        XCTAssertEqual(found, ["App.swift", "View.SWIFT"])
+        found = await names("!Tests/")
+        XCTAssertEqual(found, all.subtracting(["AppTests.swift"]))
+        found = await names("Sources/UI")
+        XCTAssertEqual(found, ["View.SWIFT", "style.css"])
+        found = await names("*.md,*.css")
+        XCTAssertEqual(found, ["notes.md", "style.css"])
+    }
 }

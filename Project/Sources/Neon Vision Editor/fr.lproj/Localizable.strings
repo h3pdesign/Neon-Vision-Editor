@@ -256,7 +256,7 @@
 "Back" = "Retour";
 "Background" = "Arrière-plan";
 "Balanced" = "Équilibré";
-"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier." = "Équilibré maintient le comportement par défaut. Les fichiers volumineux et la batterie entrent en mode de performance plus tôt.";
+"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type." = "Équilibré maintient le comportement par défaut. Les fichiers volumineux et la batterie entrent en mode de performance plus tôt. Batterie actualise aussi moins souvent l’aperçu, la mini-carte et le nombre de mots pendant la saisie.";
 "Base" = "Base";
 "Basics" = "Basiques";
 "Battery" = "Batterie";
@@ -784,7 +784,6 @@
 "Increase Project Sidebar Font Size" = "Augmenter la taille de la police de la barre latérale du projet";
 "Indent Style" = "Style d'indentation";
 "Indent Width: %lld" = "Largeur d'indentation: %lld";
-"Indentation" = "Indentation";
 "Indentation Guides" = "Guides d'indentation";
 "Indexing project files for Quick Open…" = "Indexation des fichiers de projet pour l'ouverture rapide…";
 "Individual" = "Individuel";
@@ -2600,8 +2599,13 @@
 "Exact Replace" = "Remplacement exact";
 "Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Le remplacement dans les fichiers conserve l’encodage et les fins de ligne de chaque fichier, et $1 insère un groupe capturé.";
 "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Remplacement exact: Le remplacement dans les fichiers conserve l’encodage et les fins de ligne de chaque fichier, et $1 insère un groupe capturé.";
-"Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "La conversion de l’indentation en espaces ou en tabulations modifie les lignes sélectionnées ou tout le document.";
-"Indentation: Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Indentation: La conversion de l’indentation en espaces ou en tabulations modifie les lignes sélectionnées ou tout le document.";
-"Git Comparison" = "Comparaison Git";
-"On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Sur Mac, le panneau Git compare un fichier modifié à sa version indexée ou au dernier commit.";
-"Git Comparison: On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Comparaison Git: Sur Mac, le panneau Git compare un fichier modifié à sa version indexée ou au dernier commit.";
+"Faster Search" = "Recherche plus rapide";
+"Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Fichiers à inclure limite la recherche dans les fichiers à des motifs tels que *.swift et ignore les autres fichiers.";
+"Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Recherche plus rapide: Fichiers à inclure limite la recherche dans les fichiers à des motifs tels que *.swift et ignore les autres fichiers.";
+"Saves Battery" = "Économise la batterie";
+"In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "En mode économie d’énergie, l’éditeur actualise moins souvent l’aperçu, la mini-carte et le nombre de mots pendant la saisie.";
+"Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "Économise la batterie: En mode économie d’énergie, l’éditeur actualise moins souvent l’aperçu, la mini-carte et le nombre de mots pendant la saisie.";
+"Use Battery in Low Power Mode" = "Utiliser Batterie en mode économie d’énergie";
+"Files to include, such as *.swift, !Tests" = "Fichiers à inclure, par exemple *.swift, !Tests";
+"Files to Include" = "Fichiers à inclure";
+"Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out." = "Séparez les motifs par des virgules. Un motif qui commence par un point d’exclamation exclut des fichiers ou des dossiers.";

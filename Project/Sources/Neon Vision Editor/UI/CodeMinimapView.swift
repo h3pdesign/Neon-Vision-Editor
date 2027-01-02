@@ -169,6 +169,17 @@ nonisolated func codeMinimapViewportMarker(
     return CodeMinimapViewportMarker(yFraction: y, heightFraction: markerHeight)
 }
 
+/// The position of the first marker at or after `line`; markers ascend by line.
+nonisolated func codeMinimapFirstMarkerIndex(in markers: [CodeMinimapMarker], fromLine line: Int) -> Int {
+    var low = 0
+    var high = markers.count
+    while low < high {
+        let middle = (low + high) / 2
+        if markers[middle].line < line { low = middle + 1 } else { high = middle }
+    }
+    return low
+}
+
 nonisolated func supportsCodeMinimap(language: String) -> Bool {
     let lang = language.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     let nonCodeLanguages: Set<String> = [
@@ -364,23 +375,23 @@ private nonisolated func codeMinimapMarkerKind(
     if commentPrefixes.contains(where: { trimmedLine.hasPrefix($0) }) {
         return .comment
     }
-    if isCodeMinimapImportLine(trimmedLine) {
+    let lower = trimmedLine.lowercased()
+    if isCodeMinimapImportLine(lower) {
         return .importLine
     }
-    if isCodeMinimapDeclarationLine(trimmedLine) {
+    if isCodeMinimapDeclarationLine(lower) {
         return .declaration
     }
-    if isCodeMinimapPropertyLine(trimmedLine) {
+    if isCodeMinimapPropertyLine(lower) {
         return .property
     }
-    if isCodeMinimapControlFlowLine(trimmedLine) {
+    if isCodeMinimapControlFlowLine(lower) {
         return .controlFlow
     }
     return .code
 }
 
-private nonisolated func isCodeMinimapImportLine(_ trimmedLine: String) -> Bool {
-    let lower = trimmedLine.lowercased()
+private nonisolated func isCodeMinimapImportLine(_ lower: String) -> Bool {
     let prefixes = [
         "import ",
         "#include ",
@@ -392,8 +403,7 @@ private nonisolated func isCodeMinimapImportLine(_ trimmedLine: String) -> Bool 
     return prefixes.contains { lower.hasPrefix($0) }
 }
 
-private nonisolated func isCodeMinimapDeclarationLine(_ trimmedLine: String) -> Bool {
-    let lower = trimmedLine.lowercased()
+private nonisolated func isCodeMinimapDeclarationLine(_ lower: String) -> Bool {
     let declarationPrefixes = [
         "func ",
         "private func ",
@@ -415,8 +425,7 @@ private nonisolated func isCodeMinimapDeclarationLine(_ trimmedLine: String) -> 
     return declarationPrefixes.contains { lower.hasPrefix($0) }
 }
 
-private nonisolated func isCodeMinimapPropertyLine(_ trimmedLine: String) -> Bool {
-    let lower = trimmedLine.lowercased()
+private nonisolated func isCodeMinimapPropertyLine(_ lower: String) -> Bool {
     let prefixes = [
         "let ",
         "var ",
@@ -433,8 +442,7 @@ private nonisolated func isCodeMinimapPropertyLine(_ trimmedLine: String) -> Boo
     return prefixes.contains { lower.hasPrefix($0) }
 }
 
-private nonisolated func isCodeMinimapControlFlowLine(_ trimmedLine: String) -> Bool {
-    let lower = trimmedLine.lowercased()
+private nonisolated func isCodeMinimapControlFlowLine(_ lower: String) -> Bool {
     let prefixes = [
         "if ",
         "else ",
@@ -461,6 +469,8 @@ struct CodeMinimapView: View {
     let language: String
     let colorScheme: ColorScheme
     let isLargeFileMode: Bool
+    /// How long typing has to pause before the minimap is rebuilt.
+    var refreshDelay: Duration = .milliseconds(200)
     let onSelectLine: (Int) -> Void
     let onMoveViewport: (Double) -> Void
 
@@ -501,9 +511,11 @@ struct CodeMinimapView: View {
                     let scrollOffset = minimapScrollOffset(contentHeight: contentHeight, visibleHeight: size.height)
                     let totalLines = max(1, snapshot.totalLines)
                     let lineHeight = max(1.0, contentHeight / CGFloat(totalLines))
-                    for marker in snapshot.markers {
+                    let firstLine = Int((scrollOffset - 3) / lineHeight)
+                    for marker in snapshot.markers[codeMinimapFirstMarkerIndex(in: snapshot.markers, fromLine: firstLine)...] {
                         let y = CGFloat(marker.line - 1) * lineHeight - scrollOffset
-                        guard y >= -3, y <= size.height + 3 else { continue }
+                        guard y >= -3 else { continue }
+                        guard y <= size.height + 3 else { break }
                         let x = 4 + CGFloat(marker.startFraction) * (size.width - 10)
                         let width = max(5, CGFloat(marker.widthFraction) * (size.width - x - 4))
                         let rect = CGRect(x: x, y: y, width: width, height: max(1, min(3, lineHeight)))
@@ -572,9 +584,16 @@ struct CodeMinimapView: View {
                 snapshot = .empty
                 return
             }
-            if let cached = CodeMinimapSnapshotCache.shared.snapshot(for: snapshotCacheKey) {
+            let cacheKey = snapshotTaskID
+            if let cached = CodeMinimapSnapshotCache.shared.snapshot(for: cacheKey) {
                 snapshot = cached
                 return
+            }
+            // The first minimap of a document appears at once. Later ones wait
+            // for a pause in typing, and the shown one stays until then.
+            if snapshot != .empty {
+                try? await Task.sleep(for: refreshDelay)
+                guard !Task.isCancelled else { return }
             }
             let textSnapshot = text
             let languageSnapshot = language
@@ -589,7 +608,8 @@ struct CodeMinimapView: View {
             }.value
             guard !Task.isCancelled else { return }
             snapshot = nextSnapshot
-            CodeMinimapSnapshotCache.shared.insert(nextSnapshot, for: snapshotCacheKey)
+            CodeMinimapSnapshotCache.shared.insert(nextSnapshot, for: cacheKey)
+            requestCurrentViewport()
         }
     }
 

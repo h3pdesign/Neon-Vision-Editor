@@ -213,12 +213,21 @@ extension ContentView {
             )
         }
 
-        let ranked = items.compactMap { item -> (QuickFileSwitcherPanel.Item, Int)? in
+        // One word matches only where its letters appear in order, so most
+        // files of a large project are ruled out without scoring them.
+        let word = quickSwitcherQueryTokens(for: query).count == 1 ? query.lowercased() : nil
+        var matches = items.compactMap { item -> (QuickFileSwitcherPanel.Item, Int)? in
+            if let word, !Self.mayFuzzyMatch(word, item.title), !Self.mayFuzzyMatch(word, item.subtitle) { return nil }
             guard let score = quickSwitcherMatchScore(for: item, query: query) else { return nil }
             let pinBoost = item.isPinned ? 400 : 0
             return (item, score + recencyScores[item.id, default: 0] + pinBoost)
         }
-        .sorted {
+        // Names are compared only for the matches that can still be shown.
+        if matches.count > 300 {
+            let cutoff = matches.map(\.1).sorted(by: >)[299]
+            matches.removeAll { $0.1 < cutoff }
+        }
+        let ranked = matches.sorted {
             if $0.1 == $1.1 {
                 return $0.0.title.localizedCaseInsensitiveCompare($1.0.title) == .orderedAscending
             }
@@ -689,6 +698,22 @@ extension ContentView {
         return nil
     }
 
+    /// A quick byte check before `isFuzzyMatch`: false only when the letters of
+    /// the lowercase `needle` can't appear in order in `haystack`. Anything but
+    /// ASCII returns true, because it needs the full comparison.
+    nonisolated static func mayFuzzyMatch(_ needle: String, _ haystack: String) -> Bool {
+        var remaining = needle.utf8.makeIterator()
+        guard var wanted = remaining.next() else { return true }
+        guard needle.utf8.allSatisfy({ $0 < 0x80 }) else { return true }
+        for byte in haystack.utf8 {
+            if byte >= 0x80 { return true }
+            guard (byte >= 65 && byte <= 90 ? byte | 0x20 : byte) == wanted else { continue }
+            guard let next = remaining.next() else { return true }
+            wanted = next
+        }
+        return false
+    }
+
     func isFuzzyMatch(needle: String, haystack: String) -> Bool {
         if needle.isEmpty { return true }
         var cursor = haystack.startIndex
@@ -760,7 +785,8 @@ extension ContentView {
                 maxResults: 500,
                 ignoredFolderNames: ignoredFolderNames,
                 wholeWord: options.wholeWord,
-                useRegex: options.useRegex
+                useRegex: options.useRegex,
+                filePatterns: options.filePatterns
             )
             guard !Task.isCancelled else { return }
             findInFilesResults = results
@@ -1228,9 +1254,10 @@ extension ContentView {
         let shouldSkipWordCount = effectiveLargeFileModeEnabled || currentDocumentUTF16Length >= 300_000
         let expectedTabID = viewModel.selectedTabID
         let expectedContentRevision = viewModel.selectedTab?.contentRevision
+        let delay: UInt64 = performancePreset == .battery ? 800_000_000 : 80_000_000
         wordCountTask?.cancel()
         wordCountTask = Task(priority: .utility) {
-            try? await Task.sleep(nanoseconds: 80_000_000)
+            try? await Task.sleep(nanoseconds: delay)
             guard !Task.isCancelled else { return }
             // Count off the main actor; documents here can reach 280K UTF-16 units.
             let (lineCount, wordCount) = await Task.detached(priority: .utility) {

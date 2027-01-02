@@ -106,4 +106,18 @@ final class ProjectTextSearchTests: XCTestCase {
         XCTAssertEqual(result.data, Data("bar 1\nx 2\nfoo 4".utf8))
         XCTAssertEqual(result.skippedMatches, 2)
     }
+
+    func testByteCheckRulesOutOnlyPlainFilesWithoutTheText() {
+        func mayContain(_ query: String, _ text: String) -> Bool {
+            ProjectTextSearch.mayContain(query, in: Data(text.utf8))
+        }
+        XCTAssertTrue(mayContain("Needle", "a\r\n\tneedle"))
+        XCTAssertTrue(mayContain("aab", "aaab"))
+        XCTAssertFalse(mayContain("needles", "a needle"))
+        XCTAssertFalse(mayContain("needle", ""))
+        // Anything but plain ASCII is left to the full search.
+        XCTAssertTrue(mayContain("k", "\u{212A}"))
+        XCTAssertTrue(mayContain("é", "e"))
+        XCTAssertTrue(mayContain("needle", "\u{1B}$B"))
+    }
 }

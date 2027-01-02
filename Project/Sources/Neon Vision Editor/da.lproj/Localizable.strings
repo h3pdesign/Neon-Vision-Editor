@@ -256,7 +256,7 @@
 "Back" = "Tilbage";
 "Background" = "Baggrund";
 "Balanced" = "Afbalanceret";
-"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier." = "Afbalanceret opretholder standardadfærd. Store filer og batteri går ind i ydelsesmodus tidligere.";
+"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type." = "Afbalanceret opretholder standardadfærd. Store filer og batteri går ind i ydelsesmodus tidligere. Batteri opdaterer også eksempel, minikort og ordtælling sjældnere, mens du skriver.";
 "Base" = "Basis";
 "Basics" = "Grundlæggende";
 "Battery" = "Batteri";
@@ -784,7 +784,6 @@
 "Increase Project Sidebar Font Size" = "Øg Projekt Sidebar Font Størrelse";
 "Indent Style" = "Indryk Stil";
 "Indent Width: %lld" = "Indryk Bredde: %lld";
-"Indentation" = "Indrykning";
 "Indentation Guides" = "Indryk-vejledninger";
 "Indexing project files for Quick Open…" = "Indeksering af projektfiler til Hurtig åbning…";
 "Individual" = "Individuel";
@@ -2600,8 +2599,13 @@
 "Exact Replace" = "Præcis erstatning";
 "Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Erstat i Find i filer bevarer hver fils tekstkodning og linjeafslutninger, og $1 indsætter en fanget regex-gruppe.";
 "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Præcis erstatning: Erstat i Find i filer bevarer hver fils tekstkodning og linjeafslutninger, og $1 indsætter en fanget regex-gruppe.";
-"Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Konverter indrykning til mellemrum eller tabulatorer ændrer de markerede linjer eller hele dokumentet.";
-"Indentation: Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Indrykning: Konverter indrykning til mellemrum eller tabulatorer ændrer de markerede linjer eller hele dokumentet.";
-"Git Comparison" = "Git-sammenligning";
-"On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "På Mac sammenligner Git-panelet en ændret fil med dens klargjorte version eller det seneste commit.";
-"Git Comparison: On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Git-sammenligning: På Mac sammenligner Git-panelet en ændret fil med dens klargjorte version eller det seneste commit.";
+"Faster Search" = "Hurtigere søgning";
+"Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Filer, der skal medtages, begrænser Find i filer til mønstre som *.swift og springer de andre filer over.";
+"Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Hurtigere søgning: Filer, der skal medtages, begrænser Find i filer til mønstre som *.swift og springer de andre filer over.";
+"Saves Battery" = "Sparer på batteriet";
+"In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "I strømbesparende tilstand opdaterer editoren eksempel, minikort og ordtælling sjældnere, mens du skriver.";
+"Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "Sparer på batteriet: I strømbesparende tilstand opdaterer editoren eksempel, minikort og ordtælling sjældnere, mens du skriver.";
+"Use Battery in Low Power Mode" = "Brug Batteri i strømbesparende tilstand";
+"Files to include, such as *.swift, !Tests" = "Filer, der skal medtages, f.eks. *.swift, !Tests";
+"Files to Include" = "Filer, der skal medtages";
+"Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out." = "Adskil mønstre med kommaer. Et mønster, der begynder med et udråbstegn, udelader filer eller mapper.";

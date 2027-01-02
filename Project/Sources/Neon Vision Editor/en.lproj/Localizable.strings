@@ -256,7 +256,7 @@
 "Back" = "Back";
 "Background" = "Background";
 "Balanced" = "Balanced";
-"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier." = "Balanced keeps default behavior. Large Files and Battery enter performance mode earlier.";
+"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type." = "Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type.";
 "Base" = "Base";
 "Basics" = "Basics";
 "Battery" = "Battery";
@@ -784,7 +784,6 @@
 "Increase Project Sidebar Font Size" = "Increase Project Sidebar Font Size";
 "Indent Style" = "Indent Style";
 "Indent Width: %lld" = "Indent Width: %lld";
-"Indentation" = "Indentation";
 "Indentation Guides" = "Indentation Guides";
 "Indexing project files for Quick Open…" = "Indexing project files for Quick Open…";
 "Individual" = "Individual";
@@ -2600,8 +2599,13 @@
 "Exact Replace" = "Exact Replace";
 "Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group.";
 "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group.";
-"Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Convert Indentation to Spaces or Tabs changes the selected lines or the whole document.";
-"Indentation: Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Indentation: Convert Indentation to Spaces or Tabs changes the selected lines or the whole document.";
-"Git Comparison" = "Git Comparison";
-"On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "On the Mac, the Git panel compares a changed file with its staged version or the last commit.";
-"Git Comparison: On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Git Comparison: On the Mac, the Git panel compares a changed file with its staged version or the last commit.";
+"Faster Search" = "Faster Search";
+"Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files.";
+"Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files.";
+"Saves Battery" = "Saves Battery";
+"In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "In Low Power Mode the editor updates the preview, minimap and word count less often while you type.";
+"Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type.";
+"Use Battery in Low Power Mode" = "Use Battery in Low Power Mode";
+"Files to include, such as *.swift, !Tests" = "Files to include, such as *.swift, !Tests";
+"Files to Include" = "Files to Include";
+"Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out." = "Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out.";

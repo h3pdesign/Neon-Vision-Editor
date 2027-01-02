@@ -15,11 +15,15 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 ### Highlights
 
 - Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group.
+- Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files.
+- In Low Power Mode the editor updates the preview, minimap and word count less often while you type.
 - Convert Indentation to Spaces or Tabs changes the selected lines or the whole document.
 - On the Mac, the Git panel compares a changed file with its staged version or the last commit.
 - The Mac's Find in Files has the Replace with field it was missing.
 - Go to Line accepts a line and a column, such as 12:5.
 - Quick Open accepts a place after the name, such as Editor.swift:12 or Editor.swift:12:5, and :12 for the current document.
+- Files to include takes several patterns separated by commas, and !Tests leaves a folder out.
+- The Battery preset updates the preview, minimap and word count less often. Settings > Editor > Use Battery in Low Power Mode turns the automatic switch off.
 - Convert Indentation is in the Editor > Transform menu and in the command palette.
 
 ### Fixes
@@ -33,9 +37,15 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 - Replace and Replace All handle regular expressions that look at the text around a match, such as (?<=a)b.
 - Comparisons show files with Windows line endings line by line, and files in other text encodings are no longer empty.
 - The Git panel no longer compares changed files with an empty file, and handles renamed files and names with accented letters.
+- The minimap no longer disappears for a moment with each typed character.
+- Pinned and recent files on a disk that isn't connected return when you connect it, instead of being forgotten.
 
 ### Performance
 
+- The minimap waits for a pause in typing before it is rebuilt, and draws only its visible lines while you scroll.
+- Quick Open rules out files that can't match before ranking them, so typing stays fast in large projects.
+- Find in Files skips plain text files that can't contain the text without decoding them.
+- Pasting very long text checks only its start to recognize Markdown.
 - Find in Files reads several files at a time, stops a search you replaced with a new one, and checks each folder's .gitignore rules once.
 - Find in Files shortens very long lines in its results, as in minified files.
 - Comparing large files with many changes no longer rescans the whole file for each line.

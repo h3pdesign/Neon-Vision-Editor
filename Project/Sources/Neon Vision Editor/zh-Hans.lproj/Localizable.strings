@@ -256,7 +256,7 @@
 "Back" = "返回";
 "Background" = "背景";
 "Balanced" = "平衡";
-"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier." = "平衡保持默认行为。大型文件和电池更早进入性能模式。";
+"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type." = "平衡保持默认行为。大型文件和电池更早进入性能模式。“电池”还会在您输入时减少更新预览、小地图和字数的频率。";
 "Base" = "基础";
 "Basics" = "基础";
 "Battery" = "电量";
@@ -784,7 +784,6 @@
 "Increase Project Sidebar Font Size" = "增加项目侧边栏字体大小";
 "Indent Style" = "缩进样式";
 "Indent Width: %lld" = "缩进宽度：%lld";
-"Indentation" = "缩进";
 "Indentation Guides" = "缩进引导";
 "Indexing project files for Quick Open…" = "为快速打开项目文件索引…";
 "Individual" = "个人";
@@ -2600,8 +2599,13 @@
 "Exact Replace" = "精确替换";
 "Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "“在文件中查找”的替换会保留每个文件的文本编码和换行符，$1 可插入捕获的正则组。";
 "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "精确替换: “在文件中查找”的替换会保留每个文件的文本编码和换行符，$1 可插入捕获的正则组。";
-"Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "将缩进转换为空格或制表符会更改所选行或整个文档。";
-"Indentation: Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "缩进: 将缩进转换为空格或制表符会更改所选行或整个文档。";
-"Git Comparison" = "Git 比较";
-"On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "在 Mac 上，Git 面板会将已更改的文件与其暂存版本或上次提交进行比较。";
-"Git Comparison: On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Git 比较: 在 Mac 上，Git 面板会将已更改的文件与其暂存版本或上次提交进行比较。";
+"Faster Search" = "更快的搜索";
+"Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "“要包含的文件”可将“在文件中查找”限定为 *.swift 等模式，并跳过其他文件。";
+"Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "更快的搜索: “要包含的文件”可将“在文件中查找”限定为 *.swift 等模式，并跳过其他文件。";
+"Saves Battery" = "节省电量";
+"In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "在低电量模式下，编辑器会在您输入时减少更新预览、小地图和字数的频率。";
+"Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "节省电量: 在低电量模式下，编辑器会在您输入时减少更新预览、小地图和字数的频率。";
+"Use Battery in Low Power Mode" = "在低电量模式下使用“电池”";
+"Files to include, such as *.swift, !Tests" = "要包含的文件，例如 *.swift, !Tests";
+"Files to Include" = "要包含的文件";
+"Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out." = "用逗号分隔多个模式。以感叹号开头的模式会排除文件或文件夹。";

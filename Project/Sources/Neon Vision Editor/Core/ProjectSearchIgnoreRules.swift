@@ -15,7 +15,7 @@ nonisolated final class ProjectSearchIgnoreRules {
         let rules: [(depth: Int, rules: [Rule])]
     }
 
-    private struct Rule {
+    fileprivate struct Rule {
         let pattern: String
         let patternComponents: [String]
         let negated: Bool
@@ -131,5 +131,40 @@ nonisolated final class ProjectSearchIgnoreRules {
         guard values?.isSymbolicLink != true,
               let source = try? String(contentsOf: ignoreURL, encoding: .utf8) else { return [] }
         return source.components(separatedBy: .newlines).compactMap(Rule.init)
+    }
+}
+
+/// The "Files to include" field of Find in Files: patterns as in .gitignore,
+/// separated by commas. A file has to match one of them, and a pattern that
+/// starts with "!" leaves files or folders out. Letter case doesn't matter.
+nonisolated struct ProjectSearchFileFilter {
+    private let rootPrefix: String
+    private let included: [ProjectSearchIgnoreRules.Rule]
+    private let excluded: [ProjectSearchIgnoreRules.Rule]
+
+    /// Nil when the patterns don't limit the search.
+    init?(root: URL, patterns: String) {
+        let rules = patterns.lowercased()
+            .split(separator: ",")
+            .compactMap { ProjectSearchIgnoreRules.Rule($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        guard !rules.isEmpty else { return nil }
+        let path = root.standardizedFileURL.path
+        rootPrefix = path.hasSuffix("/") ? path : path + "/"
+        included = rules.filter { !$0.negated }
+        excluded = rules.filter(\.negated)
+    }
+
+    func allows(_ url: URL, isDirectory: Bool) -> Bool {
+        let path = url.standardizedFileURL.path
+        guard path.hasPrefix(rootPrefix) else { return false }
+        let components = path.dropFirst(rootPrefix.count).lowercased().split(separator: "/").map(String.init)
+        // A pattern that names a folder covers everything inside it.
+        func matches(_ rule: ProjectSearchIgnoreRules.Rule) -> Bool {
+            components.indices.contains { index in
+                rule.matches(Array(components[...index]), isDirectory: isDirectory || index < components.count - 1)
+            }
+        }
+        if excluded.contains(where: matches) { return false }
+        return isDirectory || included.isEmpty || included.contains(where: matches)
     }
 }

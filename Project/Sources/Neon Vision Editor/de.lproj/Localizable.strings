@@ -256,7 +256,7 @@
 "Back" = "Zurück";
 "Background" = "Hintergrund";
 "Balanced" = "Ausgewogen";
-"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier." = "Ausgewogen behält das Standardverhalten bei. Große Dateien und Batterie wechseln früher in den Performance-Modus.";
+"Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type." = "Ausgewogen behält das Standardverhalten bei. Große Dateien und Batterie wechseln früher in den Performance-Modus. Batterie aktualisiert außerdem Vorschau, Minimap und Wortzahl beim Tippen seltener.";
 "Base" = "Basis";
 "Basics" = "Grundlagen";
 "Battery" = "Batterie";
@@ -784,7 +784,6 @@
 "Increase Project Sidebar Font Size" = "Größe des Projekt-Sidebar-Textes erhöhen";
 "Indent Style" = "Einrückungsstil";
 "Indent Width: %lld" = "Einrückungsbreite: %lld";
-"Indentation" = "Einrückung";
 "Indentation Guides" = "Einrückungsanleitungen";
 "Indexing project files for Quick Open…" = "Indexierung von Projektdateien für schnellen Zugriff…";
 "Individual" = "Einzeln";
@@ -2600,8 +2599,13 @@
 "Exact Replace" = "Genaues Ersetzen";
 "Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Ersetzen in Dateien behält Textkodierung und Zeilenenden jeder Datei bei, und $1 fügt eine erfasste Regex-Gruppe ein.";
 "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group." = "Genaues Ersetzen: Ersetzen in Dateien behält Textkodierung und Zeilenenden jeder Datei bei, und $1 fügt eine erfasste Regex-Gruppe ein.";
-"Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Einrückung in Leerzeichen oder Tabs umwandeln ändert die ausgewählten Zeilen oder das ganze Dokument.";
-"Indentation: Convert Indentation to Spaces or Tabs changes the selected lines or the whole document." = "Einrückung: Einrückung in Leerzeichen oder Tabs umwandeln ändert die ausgewählten Zeilen oder das ganze Dokument.";
-"Git Comparison" = "Git-Vergleich";
-"On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Auf dem Mac vergleicht der Git-Bereich eine geänderte Datei mit ihrer bereitgestellten Version oder dem letzten Commit.";
-"Git Comparison: On the Mac, the Git panel compares a changed file with its staged version or the last commit." = "Git-Vergleich: Auf dem Mac vergleicht der Git-Bereich eine geänderte Datei mit ihrer bereitgestellten Version oder dem letzten Commit.";
+"Faster Search" = "Schnellere Suche";
+"Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "„Einzuschließende Dateien“ begrenzt „In Dateien suchen“ auf Muster wie *.swift und überspringt die anderen Dateien.";
+"Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files." = "Schnellere Suche: „Einzuschließende Dateien“ begrenzt „In Dateien suchen“ auf Muster wie *.swift und überspringt die anderen Dateien.";
+"Saves Battery" = "Schont die Batterie";
+"In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "Im Stromsparmodus aktualisiert der Editor Vorschau, Minimap und Wortzahl beim Tippen seltener.";
+"Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type." = "Schont die Batterie: Im Stromsparmodus aktualisiert der Editor Vorschau, Minimap und Wortzahl beim Tippen seltener.";
+"Use Battery in Low Power Mode" = "Batterie im Stromsparmodus verwenden";
+"Files to include, such as *.swift, !Tests" = "Einzuschließende Dateien, z. B. *.swift, !Tests";
+"Files to Include" = "Einzuschließende Dateien";
+"Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out." = "Trennen Sie Muster mit Kommas. Ein Muster, das mit einem Ausrufezeichen beginnt, schließt Dateien oder Ordner aus.";

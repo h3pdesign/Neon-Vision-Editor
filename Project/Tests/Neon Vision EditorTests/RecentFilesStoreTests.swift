@@ -206,6 +206,25 @@ final class RecentFilesStoreTests: XCTestCase {
         XCTAssertEqual(counter.count, 0)
     }
 
+    func testFilesOnDisconnectedDisksAreRecognized() {
+        XCTAssertTrue(RecentFilesStore.isOnDisconnectedVolume("/Volumes/Backup/notes.txt") { _ in false })
+        XCTAssertFalse(RecentFilesStore.isOnDisconnectedVolume("/Volumes/Backup/notes.txt") { $0 == "/Volumes/Backup" })
+        XCTAssertFalse(RecentFilesStore.isOnDisconnectedVolume("/Users/me/notes.txt") { _ in false })
+    }
+
+    @MainActor
+    func testPinnedFileOnDisconnectedDiskIsKeptButNotListed() async throws {
+        let offline = "/Volumes/\(UUID().uuidString)/notes.txt"
+        defaults.set([offline], forKey: "PinnedRecentFilesPathsV1")
+        RecentFilesStore.remember(try makeFile(named: "other.txt"), defaults: defaults)
+        XCTAssertEqual(RecentFilesStore.items(defaults: defaults).map(\.title), ["other.txt"])
+        XCTAssertEqual(
+            EditorPreferenceWriter.shared.object(forKey: "PinnedRecentFilesPathsV1", defaults: defaults) as? [String],
+            [offline]
+        )
+        await EditorPreferenceWriter.shared.flush()
+    }
+
     private func makeFile(named name: String) throws -> URL {
         let url = temporaryDirectoryURL.appendingPathComponent(name)
         try "sample".write(to: url, atomically: true, encoding: .utf8)
@@ -225,24 +244,5 @@ private nonisolated final class PreferenceWriteCounter: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return value
-    }
-
-    func testFilesOnDisconnectedDisksAreRecognized() {
-        XCTAssertTrue(RecentFilesStore.isOnDisconnectedVolume("/Volumes/Backup/notes.txt") { _ in false })
-        XCTAssertFalse(RecentFilesStore.isOnDisconnectedVolume("/Volumes/Backup/notes.txt") { $0 == "/Volumes/Backup" })
-        XCTAssertFalse(RecentFilesStore.isOnDisconnectedVolume("/Users/me/notes.txt") { _ in false })
-    }
-
-    @MainActor
-    func testPinnedFileOnDisconnectedDiskIsKeptButNotListed() async throws {
-        let offline = "/Volumes/\(UUID().uuidString)/notes.txt"
-        defaults.set([offline], forKey: "PinnedRecentFilesPathsV1")
-        RecentFilesStore.remember(try makeFile(named: "other.txt"), defaults: defaults)
-        XCTAssertEqual(RecentFilesStore.items(defaults: defaults).map(\.title), ["other.txt"])
-        XCTAssertEqual(
-            EditorPreferenceWriter.shared.object(forKey: "PinnedRecentFilesPathsV1", defaults: defaults) as? [String],
-            [offline]
-        )
-        await EditorPreferenceWriter.shared.flush()
     }
 }

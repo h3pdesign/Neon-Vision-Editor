@@ -4,6 +4,7 @@
 
 // MARK: - Imports
 import SwiftUI
+import Combine
 import Foundation
 import Observation
 import UniformTypeIdentifiers

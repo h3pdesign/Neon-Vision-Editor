@@ -1865,7 +1865,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             }
         }
         applyViewportLineEdit(selection: editSelection) { text, localSelection in
-            editorLineTransform(in: text, selectedRange: localSelection, transform: transform, language: language)
+            editorLineTransform(in: text, selectedRange: localSelection, transform: transform, language: language, indentWidth: indentWidth)
         }
     }
 
@@ -1878,7 +1878,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             in: text,
             selectedRange: NSRange(location: 0, length: (text as NSString).length),
             transform: transform,
-            language: language
+            language: language,
+            indentWidth: indentWidth
         ) else { return }
         replaceDocumentRange(result.replacementRange, with: result.replacement)
     }

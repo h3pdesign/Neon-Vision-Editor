@@ -103,8 +103,8 @@ extension ContentView {
             .init(id: "cmd:base64_decode", title: "Base64 Decode", subtitle: "Decode Base64 in the selection or the current line", isPinned: false, canTogglePin: false),
             .init(id: "cmd:url_encode", title: "URL Encode", subtitle: "Percent-encode the selection or the current line", isPinned: false, canTogglePin: false),
             .init(id: "cmd:url_decode", title: "URL Decode", subtitle: "Decode percent-encoding in the selection or the current line", isPinned: false, canTogglePin: false),
-            .init(id: "cmd:indent_spaces", title: "Convert Indentation to Spaces", subtitle: "Replace leading tabs, using the indent width from Settings", isPinned: false, canTogglePin: false),
-            .init(id: "cmd:indent_tabs", title: "Convert Indentation to Tabs", subtitle: "Replace leading spaces, using the indent width from Settings", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:indent_spaces", title: "Convert Indentation to Spaces", subtitle: "Replace leading tabs, using the indent width", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:indent_tabs", title: "Convert Indentation to Tabs", subtitle: "Replace leading spaces, using the indent width", isPinned: false, canTogglePin: false),
             .init(id: "cmd:trim_whitespace", title: "Trim Trailing Whitespace", subtitle: "Remove trailing whitespace from all lines", isPinned: false, canTogglePin: false),
             .init(id: "cmd:join_lines", title: "Join Lines", subtitle: "Join selected lines into a single line", isPinned: false, canTogglePin: false),
             .init(id: "cmd:folder_compare", title: "Folder Compare…", subtitle: "Compare two folders and review changes", isPinned: false, canTogglePin: false),
@@ -764,6 +764,7 @@ extension ContentView {
             )
             guard !Task.isCancelled else { return }
             findInFilesResults = results
+            findInFilesResultsSearch = (query, options)
             findInFilesSelectedMatchIDs = []
             guard !keepsStatus else { return }
             if results.isEmpty {
@@ -781,6 +782,7 @@ extension ContentView {
     func clearFindInFiles() {
         findInFilesTask?.cancel()
         findInFilesReplaceTask?.cancel()
+        findInFilesReplaceRunID = nil
         isApplyingFindInFilesReplace = false
         findInFilesQuery = ""
         findInFilesReplaceQuery = ""
@@ -860,7 +862,14 @@ extension ContentView {
                 }
                 guard let data = try? Data(contentsOf: fileURL),
                       let result = ProjectTextSearch.replacing(
-                        fileMatches.map { NSRange(location: $0.rangeLocation, length: $0.rangeLength) },
+                        fileMatches.map {
+                            ProjectTextSearch.FileMatch(
+                                line: $0.line,
+                                column: $0.column,
+                                snippet: $0.snippet,
+                                range: NSRange(location: $0.rangeLocation, length: $0.rangeLength)
+                            )
+                        },
                         in: data,
                         fileURL: fileURL,
                         query: query,
@@ -943,6 +952,13 @@ extension ContentView {
             return
         }
 
+        // The matches belong to the search that found them.
+        guard let search = findInFilesResultsSearch,
+              search.query == query, search.options == findInFilesOptions else {
+            startFindInFiles()
+            return
+        }
+
         let selectedMatches = findInFilesResults.filter { findInFilesSelectedMatchIDs.contains($0.id) }
         guard !selectedMatches.isEmpty else {
             findInFilesStatusMessage = NSLocalizedString("Select at least one match to replace.", comment: "Find in Files status")
@@ -962,8 +978,13 @@ extension ContentView {
         isApplyingFindInFilesReplace = true
         findInFilesStatusMessage = NSLocalizedString("Applying replace to selected matches…", comment: "Find in Files status")
 
-        findInFilesReplaceTask?.cancel()
+        let runID = UUID()
+        findInFilesReplaceRunID = runID
+        let previousReplace = findInFilesReplaceTask
+        previousReplace?.cancel()
         findInFilesReplaceTask = Task {
+            // A canceled replace can still be writing its last file.
+            await previousReplace?.value
             let outcome = await Self.applySelectedFindInFilesReplacements(
                 selectedMatches: preview.matches,
                 query: preview.query,
@@ -973,8 +994,8 @@ extension ContentView {
             // Files that changed before a cancel need the refresh as well.
             refreshProjectBrowserState()
             refreshOpenTabsAfterProjectReplace(changedFiles: outcome.changedFiles)
-            // Clear resets the flag; it has nothing left to report.
-            guard isApplyingFindInFilesReplace else { return }
+            // Clear ends the run; it has nothing left to report.
+            guard findInFilesReplaceRunID == runID else { return }
             isApplyingFindInFilesReplace = false
 
             if outcome.canceled {
@@ -1024,7 +1045,8 @@ extension ContentView {
         guard openProjectFile(url: url) else { return }
         let path = url.resolvingSymlinksInPath().path
         fileNavigationTask = Task { @MainActor in
-            for _ in 0..<200 {
+            // Up to a minute, for large files and files that download first.
+            for _ in 0..<1_200 {
 #if os(macOS)
                 let documents = MacDocumentWindowTabs.shared.openDocuments(inGroupOf: viewModel)
 #else

@@ -63,11 +63,10 @@ enum ProjectTextSearch {
                 line += 1
                 lineStart = lineBreak.location + 1
             }
-            let text = snippet(for: range, in: nsText)
             output.append(FileMatch(
                 line: line,
                 column: range.location - lineStart + 1,
-                snippet: text.isEmpty ? "(empty line)" : text,
+                snippet: snippet(for: range, in: nsText),
                 range: range
             ))
         }
@@ -75,10 +74,11 @@ enum ProjectTextSearch {
     }
 
     /// Replaces the given matches and keeps the file's encoding and line
-    /// endings. Returns nil when the file can't be written back unchanged
-    /// apart from the replacements.
+    /// endings. Skips a match whose line changed since the search. Returns nil
+    /// when the file can't be written back unchanged apart from the
+    /// replacements.
     nonisolated static func replacing(
-        _ ranges: [NSRange],
+        _ matches: [FileMatch],
         in data: Data,
         fileURL: URL,
         query: String,
@@ -88,13 +88,16 @@ enum ProjectTextSearch {
         let file = decoded(data, fileURL: fileURL)
         guard file.encoding.encodedData(for: file.text) == data else { return nil }
         let text = EditorLoadHelper.sanitizeTextForFileLoad(file.text, useFastPath: true)
+        let nsText = text as NSString
         let collapsedBreaks = collapsedLineBreaks(in: file.text)
 
         let output = NSMutableString(string: file.text)
         var applied = 0
         var followingStart = Int.max
-        for range in ranges.sorted(by: { $0.location > $1.location }) {
-            guard NSMaxRange(range) <= followingStart,
+        for match in matches.sorted(by: { $0.range.location > $1.range.location }) {
+            let range = match.range
+            guard NSMaxRange(range) <= min(followingStart, nsText.length),
+                  snippet(for: range, in: nsText) == match.snippet,
                   let replacementText = ReleaseRuntimePolicy.replacementForFindMatch(
                     in: text,
                     range: range,
@@ -111,7 +114,7 @@ enum ProjectTextSearch {
             applied += 1
         }
         guard let updated = file.encoding.encodedData(for: output as String) else { return nil }
-        return Replacement(data: updated, appliedMatches: applied, skippedMatches: ranges.count - applied)
+        return Replacement(data: updated, appliedMatches: applied, skippedMatches: matches.count - applied)
     }
 
     /// The match's line, shortened around the match when the line is very long,
@@ -119,7 +122,8 @@ enum ProjectTextSearch {
     nonisolated private static func snippet(for range: NSRange, in text: NSString) -> String {
         let line = text.lineRange(for: NSRange(location: range.location, length: 0))
         guard line.length > 500 else {
-            return text.substring(with: line).trimmingCharacters(in: .newlines)
+            let shown = text.substring(with: line).trimmingCharacters(in: .newlines)
+            return shown.isEmpty ? "(empty line)" : shown
         }
         let start = max(line.location, range.location - 80)
         let end = min(NSMaxRange(line), start + 400)

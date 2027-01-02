@@ -3739,7 +3739,8 @@ struct CustomTextEditor: UIViewRepresentable {
                 in: text,
                 selectedRange: selectedRange,
                 transform: transform,
-                language: language
+                language: language,
+                indentWidth: parent.indentWidth
             ) else {
                 return
             }

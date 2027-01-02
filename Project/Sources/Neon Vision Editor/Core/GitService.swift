@@ -480,13 +480,20 @@ actor GitService {
         if entry.staged {
             return (
                 entry.status == .added ? "" : blobContent(revision: "HEAD", path: entry.previousPath ?? entry.path),
-                entry.status == .deleted ? "" : blobContent(revision: "", path: entry.path)
+                entry.status == .deleted ? "" : indexContent(path: entry.path)
             )
         }
         return (
-            entry.status == .untracked ? "" : blobContent(revision: "", path: entry.path),
+            entry.status == .untracked ? "" : indexContent(path: entry.path),
             entry.status == .deleted ? "" : EditorLoadHelper.readText(at: repoURL.appendingPathComponent(entry.path))
         )
+    }
+
+    /// A file with merge conflicts has no staged version, only the stages of
+    /// the merge. Stage 2 is the version of the current branch.
+    private func indexContent(path: String) -> String {
+        let isStaged = (try? blobSize(spec: ":\(path)")) != nil
+        return blobContent(revision: isStaged ? "" : ":2", path: path)
     }
 
     func stage(_ path: String) throws {

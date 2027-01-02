@@ -1204,6 +1204,8 @@ struct ContentView: View {
     @State var findInFilesTask: Task<Void, Never>?
     @State var findInFilesReplaceTask: Task<Void, Never>?
     @State var isApplyingFindInFilesReplace: Bool = false
+    @State var findInFilesReplaceRunID: UUID?
+    @State var findInFilesResultsSearch: (query: String, options: ProjectSearchOptions)?
     @State var fileNavigationTask: Task<Void, Never>?
     @State var projectSidebarFindInFilesRequestToken: Int = 0
     @State var projectSidebarRevealRequestToken: Int = 0

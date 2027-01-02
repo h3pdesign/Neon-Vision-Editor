@@ -154,7 +154,8 @@ enum ReleaseRuntimePolicy {
         "(?<![\\p{L}\\p{N}_])\(NSRegularExpression.escapedPattern(for: query))(?![\\p{L}\\p{N}_])"
     }
 
-    /// With a `limit`, the search stops there and leaves out empty matches.
+    /// With a `limit`, the search stops there, or when its task is canceled,
+    /// and leaves out empty matches.
     nonisolated static func findMatches(
         in source: String,
         query: String,
@@ -194,7 +195,9 @@ enum ReleaseRuntimePolicy {
             )
             if let limit {
                 var ranges: [NSRange] = []
-                expression.enumerateMatches(in: source, options: [], range: sourceRange) { match, _, stop in
+                // Progress reports let a slow pattern be canceled between matches.
+                expression.enumerateMatches(in: source, options: .reportProgress, range: sourceRange) { match, _, stop in
+                    if Task.isCancelled { stop.pointee = true }
                     guard let range = match?.range, range.length > 0 else { return }
                     ranges.append(range)
                     if ranges.count >= limit { stop.pointee = true }

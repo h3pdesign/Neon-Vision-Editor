@@ -243,7 +243,7 @@ func editorLineTransform(
     selectedRange rawSelection: NSRange,
     transform: EditorLineTransform,
     language: String = "",
-    indentWidth: Int = UserDefaults.standard.object(forKey: "SettingsIndentWidth") as? Int ?? 4
+    indentWidth: Int = 4
 ) -> EditorLineMoveResult? {
     let nsText = text as NSString
     guard rawSelection.location != NSNotFound else { return nil }

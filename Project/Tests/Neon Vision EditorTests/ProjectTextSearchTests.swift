@@ -20,11 +20,11 @@ final class ProjectTextSearchTests: XCTestCase {
         in data: Data,
         options: ProjectSearchOptions = .init()
     ) throws -> Data {
-        let ranges = matches(query, in: data, options: options).map(\.range)
+        let found = matches(query, in: data, options: options)
         let result = try XCTUnwrap(ProjectTextSearch.replacing(
-            ranges, in: data, fileURL: url, query: query, replacement: replacement, options: options
+            found, in: data, fileURL: url, query: query, replacement: replacement, options: options
         ))
-        XCTAssertEqual(result.appliedMatches, ranges.count)
+        XCTAssertEqual(result.appliedMatches, found.count)
         return result.data
     }
 
@@ -72,7 +72,7 @@ final class ProjectTextSearchTests: XCTestCase {
         )
         // The Cyrillic text has no form in this file's encoding.
         XCTAssertNil(ProjectTextSearch.replacing(
-            matches("alle", in: latin).map(\.range), in: latin, fileURL: url,
+            matches("alle", in: latin), in: latin, fileURL: url,
             query: "alle", replacement: "все", options: .init()
         ))
     }
@@ -86,9 +86,9 @@ final class ProjectTextSearchTests: XCTestCase {
 
     func testReplaceChecksWholeWordsInTheCurrentText() throws {
         let data = Data("concat cat".utf8)
-        let ranges = matches("cat", in: data).map(\.range)
+        let found = matches("cat", in: data)
         let result = try XCTUnwrap(ProjectTextSearch.replacing(
-            ranges, in: data, fileURL: url, query: "cat", replacement: "$0", options: .init(wholeWord: true)
+            found, in: data, fileURL: url, query: "cat", replacement: "$0", options: .init(wholeWord: true)
         ))
         XCTAssertEqual(result.data, Data("concat $0".utf8))
         XCTAssertEqual(result.skippedMatches, 1)
@@ -99,11 +99,11 @@ final class ProjectTextSearchTests: XCTestCase {
     }
 
     func testReplaceSkipsTextThatChangedSinceTheSearch() throws {
-        let ranges = matches("foo", in: Data("foo foo".utf8)).map(\.range)
+        let found = matches("foo", in: Data("foo 1\nfoo 2\nfoo 3".utf8))
         let result = try XCTUnwrap(ProjectTextSearch.replacing(
-            ranges, in: Data("bar foo".utf8), fileURL: url, query: "foo", replacement: "x", options: .init()
+            found, in: Data("bar 1\nfoo 2\nfoo 4".utf8), fileURL: url, query: "foo", replacement: "x", options: .init()
         ))
-        XCTAssertEqual(result.data, Data("bar x".utf8))
-        XCTAssertEqual(result.skippedMatches, 1)
+        XCTAssertEqual(result.data, Data("bar 1\nx 2\nfoo 4".utf8))
+        XCTAssertEqual(result.skippedMatches, 2)
     }
 }

@@ -22,6 +22,8 @@ struct GitChangesEditorView: View {
     @State private var commitMessage: String = ""
     @State private var selectedSection: GitTabSection = .changes
     @State private var inlineDiff: DocumentDiffPresentation?
+    /// Loads the diff opened last; opening another one cancels it.
+    @State private var diffTask: Task<Void, Never>?
     @State private var selectedHistoryHash: String?
     @State private var pendingCommit: GitCommitPreview?
     @AppStorage(DocumentDiffPresentation.ignoresWhitespaceDefaultsKey) private var ignoresWhitespace = false
@@ -915,13 +917,14 @@ struct GitChangesEditorView: View {
 
     private func loadAndShowDiff(for entry: GitFileEntry) {
         guard let fileURL = gitViewModel.fileURL(for: entry.path) else { return }
-        Task { @MainActor in
+        diffTask?.cancel()
+        diffTask = Task { @MainActor in
             guard let contents = await gitViewModel.prepareFileDiff(for: entry) else { return }
             let leftTitle = entry.status == .untracked || (entry.staged && entry.status == .added)
                 ? "Empty" : (entry.staged ? "Last Commit" : "Staged")
             let language = LanguageDetector.shared.preferredLanguage(for: fileURL)
             let ignoresWhitespace = self.ignoresWhitespace
-            inlineDiff = await Task.detached(priority: .userInitiated) {
+            let presentation = await Task.detached(priority: .userInitiated) {
                 DocumentDiffPresentation.make(
                     title: entry.path,
                     leftTitle: leftTitle,
@@ -932,16 +935,19 @@ struct GitChangesEditorView: View {
                     ignoresWhitespace: ignoresWhitespace
                 )
             }.value
+            guard !Task.isCancelled else { return }
+            inlineDiff = presentation
         }
     }
 
     private func openCommitDiff(_ entry: GitHistoryEntry) {
         selectedHistoryHash = entry.hash
-        Task { @MainActor in
+        diffTask?.cancel()
+        diffTask = Task { @MainActor in
             guard let diff = await gitViewModel.prepareCommitDiff(for: entry) else { return }
             let language = languageForCommitDiff(diff.rightContent)
             let ignoresWhitespace = self.ignoresWhitespace
-            inlineDiff = await Task.detached(priority: .userInitiated) {
+            let presentation = await Task.detached(priority: .userInitiated) {
                 DocumentDiffPresentation.make(
                     title: diff.title,
                     leftTitle: diff.leftTitle,
@@ -952,6 +958,8 @@ struct GitChangesEditorView: View {
                     ignoresWhitespace: ignoresWhitespace
                 )
             }.value
+            guard !Task.isCancelled else { return }
+            inlineDiff = presentation
         }
     }
 

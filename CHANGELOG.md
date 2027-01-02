@@ -6,6 +6,8 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.7.0] - 2027-01-02
+
 ### Why Upgrade
 
 - Trim Trailing Whitespace on save no longer removes the indentation of your lines.

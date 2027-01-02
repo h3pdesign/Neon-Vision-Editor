@@ -150,12 +150,18 @@ enum ReleaseRuntimePolicy {
         return (range: found, nextCursorLocation: nextLocation)
     }
 
+    nonisolated private static func wholeWordPattern(for query: String) -> String {
+        "(?<![\\p{L}\\p{N}_])\(NSRegularExpression.escapedPattern(for: query))(?![\\p{L}\\p{N}_])"
+    }
+
+    /// With a `limit`, the search stops there and leaves out empty matches.
     nonisolated static func findMatches(
         in source: String,
         query: String,
         useRegex: Bool,
         caseSensitive: Bool,
-        wholeWord: Bool = false
+        wholeWord: Bool = false,
+        limit: Int? = nil
     ) -> FindSearchResult {
         guard !query.isEmpty else { return FindSearchResult(ranges: [], errorMessage: nil) }
         let sourceRange = NSRange(location: 0, length: (source as NSString).length)
@@ -163,7 +169,7 @@ enum ReleaseRuntimePolicy {
         if useRegex {
             pattern = query
         } else if wholeWord {
-            pattern = "(?<![\\p{L}\\p{N}_])\(NSRegularExpression.escapedPattern(for: query))(?![\\p{L}\\p{N}_])"
+            pattern = wholeWordPattern(for: query)
         } else {
             let nsSource = source as NSString
             let options: NSString.CompareOptions = caseSensitive ? [] : [.caseInsensitive]
@@ -173,6 +179,7 @@ enum ReleaseRuntimePolicy {
                 let found = nsSource.range(of: query, options: options, range: searchRange)
                 guard found.location != NSNotFound else { break }
                 ranges.append(found)
+                if ranges.count == limit { break }
                 let nextLocation = found.location + max(found.length, 1)
                 guard nextLocation < nsSource.length else { break }
                 searchRange = NSRange(location: nextLocation, length: nsSource.length - nextLocation)
@@ -185,6 +192,15 @@ enum ReleaseRuntimePolicy {
                 pattern: pattern,
                 options: caseSensitive ? [] : [.caseInsensitive]
             )
+            if let limit {
+                var ranges: [NSRange] = []
+                expression.enumerateMatches(in: source, options: [], range: sourceRange) { match, _, stop in
+                    guard let range = match?.range, range.length > 0 else { return }
+                    ranges.append(range)
+                    if ranges.count >= limit { stop.pointee = true }
+                }
+                return FindSearchResult(ranges: ranges, errorMessage: nil)
+            }
             return FindSearchResult(
                 ranges: expression.matches(in: source, options: [], range: sourceRange).map(\.range),
                 errorMessage: nil
@@ -220,9 +236,9 @@ enum ReleaseRuntimePolicy {
     ) -> String? {
         let nsSource = source as NSString
         guard range.location >= 0, range.length >= 0, NSMaxRange(range) <= nsSource.length else { return nil }
-        if useRegex {
+        if useRegex || wholeWord {
             guard let expression = try? NSRegularExpression(
-                pattern: query,
+                pattern: useRegex ? query : wholeWordPattern(for: query),
                 options: caseSensitive ? [] : [.caseInsensitive]
             ) else { return nil }
             // Match inside the whole text, so lookaround, ^, $ and \b see the
@@ -232,15 +248,16 @@ enum ReleaseRuntimePolicy {
                 options: [.anchored, .withTransparentBounds, .withoutAnchoringBounds],
                 range: NSRange(location: range.location, length: nsSource.length - range.location)
             ), match.range == range else { return nil }
-            return expression.replacementString(for: match, in: source, offset: 0, template: replacement)
+            return useRegex
+                ? expression.replacementString(for: match, in: source, offset: 0, template: replacement)
+                : replacement
         }
         let selectedText = nsSource.substring(with: range)
         let result = findMatches(
             in: selectedText,
             query: query,
             useRegex: false,
-            caseSensitive: caseSensitive,
-            wholeWord: wholeWord
+            caseSensitive: caseSensitive
         )
         guard result.ranges == [NSRange(location: 0, length: range.length)] else { return nil }
         return replacement

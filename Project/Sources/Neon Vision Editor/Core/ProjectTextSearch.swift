@@ -41,8 +41,9 @@ enum ProjectTextSearch {
             query: query,
             useRegex: options.useRegex,
             caseSensitive: options.caseSensitive,
-            wholeWord: options.wholeWord
-        ).ranges.filter { $0.length > 0 }.prefix(limit)
+            wholeWord: options.wholeWord,
+            limit: limit
+        ).ranges
         guard !ranges.isEmpty else { return [] }
 
         let nsText = text as NSString

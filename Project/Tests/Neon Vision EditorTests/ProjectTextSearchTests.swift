@@ -84,6 +84,20 @@ final class ProjectTextSearchTests: XCTestCase {
         )
     }
 
+    func testReplaceChecksWholeWordsInTheCurrentText() throws {
+        let data = Data("concat cat".utf8)
+        let ranges = matches("cat", in: data).map(\.range)
+        let result = try XCTUnwrap(ProjectTextSearch.replacing(
+            ranges, in: data, fileURL: url, query: "cat", replacement: "$0", options: .init(wholeWord: true)
+        ))
+        XCTAssertEqual(result.data, Data("concat $0".utf8))
+        XCTAssertEqual(result.skippedMatches, 1)
+    }
+
+    func testLimitIgnoresEmptyRegexMatches() {
+        XCTAssertEqual(matches("a*", in: Data("bbbaab a".utf8), options: .init(useRegex: true), limit: 2).map(\.range.location), [3, 7])
+    }
+
     func testReplaceSkipsTextThatChangedSinceTheSearch() throws {
         let ranges = matches("foo", in: Data("foo foo".utf8)).map(\.range)
         let result = try XCTUnwrap(ProjectTextSearch.replacing(

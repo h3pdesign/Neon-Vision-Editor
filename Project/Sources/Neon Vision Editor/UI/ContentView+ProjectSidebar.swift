@@ -325,7 +325,7 @@ extension ContentView {
                     onDuplicateProjectItem: { duplicateProjectItem($0) },
                     onDeleteProjectItem: { requestDeleteProjectItem($0) },
                     findInFilesQuery: $findInFilesQuery,
-                    findInFilesCaseSensitive: $findInFilesCaseSensitive,
+                    findInFilesOptions: $findInFilesOptions,
                     findInFilesReplaceQuery: $findInFilesReplaceQuery,
                     findInFilesSelectedMatchIDs: $findInFilesSelectedMatchIDs,
                     findInFilesResults: findInFilesResults,

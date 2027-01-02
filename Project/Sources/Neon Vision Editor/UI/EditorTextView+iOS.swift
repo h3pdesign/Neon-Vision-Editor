@@ -3739,7 +3739,8 @@ struct CustomTextEditor: UIViewRepresentable {
                 in: text,
                 selectedRange: selectedRange,
                 transform: transform,
-                language: language
+                language: language,
+                indentWidth: parent.indentWidth
             ) else {
                 return
             }
@@ -3993,6 +3994,13 @@ struct CustomTextEditor: UIViewRepresentable {
                 }
             }
             location = max(0, min(location, nsText.length))
+            let column = notification.userInfo?[EditorCommandUserInfo.column] as? Int
+            if column != nil {
+                var lineEnd = 0
+                nsText.getLineStart(nil, end: nil, contentsEnd: &lineEnd, for: NSRange(location: location, length: 0))
+                location += EditorLineReference(line: targetLine, column: column)
+                    .offset(inLineOfLength: lineEnd - location)
+            }
             let target = NSRange(location: location, length: 0)
             let shouldFocusEditor = EditorNavigationFocusPolicy.shouldFocusEditor(
                 explicitValue: notification.userInfo?[EditorCommandUserInfo.focusEditor] as? Bool
@@ -4014,6 +4022,8 @@ struct CustomTextEditor: UIViewRepresentable {
                 guard let self, let textView, self.textView === textView,
                       textView.selectedRange == target else { return }
                 self.centerEditorLine(at: target, in: textView)
+                // A column can be past the right edge of an unwrapped line.
+                if column != nil { textView.scrollRangeToVisible(target) }
             }
         }
 

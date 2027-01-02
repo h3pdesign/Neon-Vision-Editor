@@ -1027,6 +1027,13 @@ struct MacEditorMenuItems: View {
             Button("Remove Blank Lines") {
                 send(.transformSelectedLinesRequested, object: EditorLineTransform.removeBlankLines.rawValue)
             }
+            Divider()
+            Button("Convert Indentation to Spaces") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.indentWithSpaces.rawValue)
+            }
+            Button("Convert Indentation to Tabs") {
+                send(.transformSelectedLinesRequested, object: EditorLineTransform.indentWithTabs.rawValue)
+            }
         }
         .disabled(!hasSavableSelectedTab)
 

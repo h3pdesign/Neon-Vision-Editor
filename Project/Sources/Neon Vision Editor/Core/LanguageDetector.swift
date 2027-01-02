@@ -206,7 +206,8 @@ public struct LanguageDetector: Sendable {
     /// Returns true only when Markdown has structure beyond lines that could be
     /// ordinary `#` comments in Python, Shell, or YAML.
     public func isStrongMarkdown(text: String) -> Bool {
-        let lines = text.split(whereSeparator: \.isNewline).map(String.init)
+        // The start of the text is enough, as in `detect`.
+        let lines = text.prefix(120_000).split(whereSeparator: \.isNewline).map(String.init)
         let hasHeading = lines.contains { line in
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             return trimmed.range(of: #"^#{1,6}\s+\S+"#, options: .regularExpression) != nil

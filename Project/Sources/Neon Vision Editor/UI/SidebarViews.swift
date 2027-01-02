@@ -1007,7 +1007,7 @@ struct ProjectStructureSidebarView: View {
     let onDuplicateProjectItem: (URL) -> Void
     let onDeleteProjectItem: (URL) -> Void
     let findInFilesQuery: Binding<String>
-    let findInFilesCaseSensitive: Binding<Bool>
+    let findInFilesOptions: Binding<ProjectSearchOptions>
     let findInFilesReplaceQuery: Binding<String>
     let findInFilesSelectedMatchIDs: Binding<Set<String>>
     let findInFilesResults: [FindInFilesMatch]
@@ -1719,7 +1719,7 @@ struct ProjectStructureSidebarView: View {
     private var findInFilesContent: some View {
         FindInFilesPanel(
             query: findInFilesQuery,
-            caseSensitive: findInFilesCaseSensitive,
+            options: findInFilesOptions,
             replaceQuery: findInFilesReplaceQuery,
             selectedMatchIDs: findInFilesSelectedMatchIDs,
             results: findInFilesResults,

@@ -144,6 +144,11 @@ final class GitViewModel {
         performOperation { try await $0.push() }
     }
 
+    func prepareFileDiff(for entry: GitFileEntry) async -> (left: String, right: String)? {
+        guard let git = gitService else { return nil }
+        return await git.fileDiff(for: entry)
+    }
+
     func prepareCommitDiff(for entry: GitHistoryEntry) async -> GitCommitDiff? {
         guard let git = gitService else { return nil }
         isLoadingCommitDetail = true

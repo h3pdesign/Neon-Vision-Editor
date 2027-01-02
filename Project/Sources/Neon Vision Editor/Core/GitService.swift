@@ -30,6 +30,8 @@ struct GitFileEntry: Sendable, Equatable, Identifiable {
     let path: String
     let status: GitFileStatus
     let staged: Bool
+    /// The path before a staged rename or copy.
+    var previousPath: String? = nil
     var id: String { path + (staged ? "-staged" : "-unstaged") }
 }
 
@@ -170,18 +172,20 @@ actor GitService {
             let xChar = record[record.startIndex]
             let yChar = record[record.index(after: record.startIndex)]
             let pathStart = record.index(record.startIndex, offsetBy: 3)
-            var path = String(record[pathStart...])
+            let path = String(record[pathStart...])
 
-            // Porcelain v1 -z emits a second path record for renames/copies.
-            if xChar == "R" || xChar == "C" {
+            // Porcelain v1 -z emits a second path record for renames/copies:
+            // the new path comes first, then the one it came from.
+            var previousPath: String?
+            if "RC".contains(xChar) || "RC".contains(yChar) {
                 guard index < records.count else { continue }
-                path = String(records[index])
+                previousPath = String(records[index])
                 index += 1
             }
 
             let stagedStatus = mapStatusChar(xChar)
             if stagedStatus != .clean {
-                entries.append(GitFileEntry(path: path, status: stagedStatus, staged: true))
+                entries.append(GitFileEntry(path: path, status: stagedStatus, staged: true, previousPath: previousPath))
             }
 
             let unstagedStatus = mapStatusChar(yChar)
@@ -470,6 +474,28 @@ actor GitService {
 
     // MARK: - Git Mutations and Process Execution
 
+    /// Both sides of a changed file: staged changes against the last commit,
+    /// other changes against the staged version.
+    func fileDiff(for entry: GitFileEntry) -> (left: String, right: String) {
+        if entry.staged {
+            return (
+                entry.status == .added ? "" : blobContent(revision: "HEAD", path: entry.previousPath ?? entry.path),
+                entry.status == .deleted ? "" : indexContent(path: entry.path)
+            )
+        }
+        return (
+            entry.status == .untracked ? "" : indexContent(path: entry.path),
+            entry.status == .deleted ? "" : EditorLoadHelper.readText(at: repoURL.appendingPathComponent(entry.path))
+        )
+    }
+
+    /// A file with merge conflicts has no staged version, only the stages of
+    /// the merge. Stage 2 is the version of the current branch.
+    private func indexContent(path: String) -> String {
+        let isStaged = (try? blobSize(spec: ":\(path)")) != nil
+        return blobContent(revision: isStaged ? "" : ":2", path: path)
+    }
+
     func stage(_ path: String) throws {
         _ = try runGit(["add", "--", path])
     }
@@ -517,7 +543,8 @@ actor GitService {
     private static func runGitCommand(_ args: [String], in directoryURL: URL) throws -> String {
         let process = Process()
         process.executableURL = try gitExecutableURL()
-        process.arguments = args
+        // Without this, names with non-ASCII letters arrive quoted and escaped.
+        process.arguments = ["-c", "core.quotePath=false"] + args
         process.currentDirectoryURL = directoryURL
         let outPipe = Pipe()
         let errPipe = Pipe()
@@ -525,11 +552,18 @@ actor GitService {
         process.standardError = errPipe
         let outputCollector = GitProcessOutputCollector()
         let errorCollector = GitProcessOutputCollector()
-        outPipe.fileHandleForReading.readabilityHandler = { handle in
-            outputCollector.append(handle.availableData)
-        }
-        errPipe.fileHandleForReading.readabilityHandler = { handle in
-            errorCollector.append(handle.availableData)
+        let drained = DispatchGroup()
+        for (pipe, collector) in [(outPipe, outputCollector), (errPipe, errorCollector)] {
+            drained.enter()
+            pipe.fileHandleForReading.readabilityHandler = { handle in
+                let data = handle.availableData
+                if data.isEmpty {
+                    handle.readabilityHandler = nil
+                    drained.leave()
+                } else {
+                    collector.append(data)
+                }
+            }
         }
         defer {
             outPipe.fileHandleForReading.readabilityHandler = nil
@@ -539,6 +573,9 @@ actor GitService {
         do {
             try process.run()
             process.waitUntilExit()
+            // Git can exit before its last output was read. The limit covers a
+            // background child that keeps the pipe open.
+            _ = drained.wait(timeout: .now() + 2)
         } catch {
             throw GitError.commandFailed("Cannot run git: \(error.localizedDescription). Install Xcode Command Line Tools.")
         }
@@ -553,7 +590,10 @@ actor GitService {
         }
 
         let outputResult = outputCollector.result()
-        var output = String(data: outputResult.data, encoding: .utf8) ?? ""
+        // A blob can hold any encoding; show what the editor would show.
+        var output = String(data: outputResult.data, encoding: .utf8)
+            ?? (outputResult.wasTruncated ? nil : TextEncodingDescriptor.detected(in: outputResult.data)?.decode(outputResult.data))
+            ?? String(decoding: outputResult.data, as: UTF8.self)
         if outputResult.wasTruncated {
             output += "\n[Git output truncated]"
         }

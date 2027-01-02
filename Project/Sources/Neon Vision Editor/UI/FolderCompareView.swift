@@ -527,7 +527,7 @@ struct FolderCompareView: View {
     }
 
     private nonisolated static func compareFileText(from url: URL) -> String {
-        (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        EditorLoadHelper.readText(at: url)
     }
 
     private func openFile(_ url: URL) {

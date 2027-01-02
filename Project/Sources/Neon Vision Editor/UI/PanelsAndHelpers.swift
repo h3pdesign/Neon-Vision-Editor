@@ -1545,12 +1545,8 @@ struct QuickFileSwitcherPanel: View {
         selectedItemID = items[nextIndex].id
     }
 
-    private var normalizedQuery: String {
-        query.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
     private func highlightedText(_ text: String, useSecondaryTone: Bool) -> Text {
-        let searchTerm = normalizedQuery
+        let searchTerm = EditorLineReference.split(query: query).query
         let baseColor: Color = useSecondaryTone
             ? Color.primary.opacity(colorScheme == .dark ? 0.82 : 0.72)
             : .primary
@@ -1923,7 +1919,7 @@ enum DocumentSymbolNavigator {
 struct GoToLinePanel: View {
     @Binding var lineInput: String
     let currentLineCount: Int
-    let onGoToLine: (Int) -> Void
+    let onGoToLine: (EditorLineReference) -> Void
     let onClose: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -1931,13 +1927,12 @@ struct GoToLinePanel: View {
     @State private var validationMessage: String = ""
 
     private func submit() {
-        let trimmed = lineInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let line = Int(trimmed), line > 0 else {
+        guard let reference = EditorLineReference(lineInput) else {
             validationMessage = NSLocalizedString("Enter a line number greater than 0.", comment: "Go to Line validation")
             return
         }
         validationMessage = ""
-        onGoToLine(line)
+        onGoToLine(reference)
         dismiss()
     }
 
@@ -1946,15 +1941,15 @@ struct GoToLinePanel: View {
             Text(NSLocalizedString("Go to Line", comment: "Go to Line panel title"))
                 .font(.headline)
 
-            TextField(NSLocalizedString("Line number", comment: "Go to Line input placeholder"), text: $lineInput)
+            TextField(NSLocalizedString("Line or line:column", comment: "Go to Line input placeholder"), text: $lineInput)
 #if os(iOS) || os(visionOS)
-                .keyboardType(.numberPad)
+                .keyboardType(.numbersAndPunctuation)
 #endif
                 .textFieldStyle(.roundedBorder)
                 .focused($lineFieldFocused)
                 .onSubmit { submit() }
                 .accessibilityLabel(NSLocalizedString("Line Number", comment: "Go to Line accessibility label"))
-                .accessibilityHint(NSLocalizedString("Enter a line number and jump to that location in the current document.", comment: "Go to Line accessibility hint"))
+                .accessibilityHint(NSLocalizedString("Enter a line number, or a line and a column such as 12:5, and jump to that location in the current document.", comment: "Go to Line accessibility hint"))
 
             Text(String.localizedStringWithFormat(NSLocalizedString("Current document has %lld lines.", comment: "Go to Line helper"), Int64(max(1, currentLineCount))))
                 .font(.caption)
@@ -2142,7 +2137,7 @@ struct FindInFilesMatch: Identifiable, Hashable {
 
 struct FindInFilesPanel: View {
     @Binding var query: String
-    @Binding var caseSensitive: Bool
+    @Binding var options: ProjectSearchOptions
     @Binding var replaceQuery: String
     @Binding var selectedMatchIDs: Set<String>
     let results: [FindInFilesMatch]
@@ -2167,6 +2162,8 @@ struct FindInFilesPanel: View {
 #endif
     @FocusState private var queryFieldFocused: Bool
     @State private var selectedMatchID: FindInFilesMatch.ID?
+    /// The query or options changed after the shown results were found.
+    @State private var resultsAreOutdated = false
 
     private var usesCompactPhoneLayout: Bool {
 #if os(iOS) || os(visionOS)
@@ -2196,14 +2193,19 @@ struct FindInFilesPanel: View {
     }
 
     private func submitPrimaryAction() {
-        guard let match = selectedMatch else {
-            onSearch()
+        guard !resultsAreOutdated, let match = selectedMatch else {
+            search()
             return
         }
         onSelect(match)
         if closesOnSelect {
             onClose()
         }
+    }
+
+    private func search() {
+        resultsAreOutdated = false
+        onSearch()
     }
 
     private var selectedMatch: FindInFilesMatch? {
@@ -2302,28 +2304,32 @@ struct FindInFilesPanel: View {
         let baseColor = Color.primary.opacity(colorScheme == .dark ? 0.88 : 0.78)
         guard !searchTerm.isEmpty else { return Text(text).foregroundColor(baseColor) }
 
-        let compareOptions: String.CompareOptions = caseSensitive ? [] : [.caseInsensitive]
+        let nsText = text as NSString
+        let matches = ReleaseRuntimePolicy.findMatches(
+            in: text,
+            query: searchTerm,
+            useRegex: options.useRegex,
+            caseSensitive: options.caseSensitive,
+            wholeWord: options.wholeWord
+        ).ranges
         var rendered = AttributedString()
-        var remaining = text[...]
-
-        while let range = remaining.range(of: searchTerm, options: compareOptions) {
-            let prefix = String(remaining[..<range.lowerBound])
-            let match = String(remaining[range])
-            if !prefix.isEmpty {
-                var prefixText = AttributedString(prefix)
+        var location = 0
+        for range in matches where range.length > 0 {
+            if range.location > location {
+                var prefixText = AttributedString(nsText.substring(with: NSRange(location: location, length: range.location - location)))
                 prefixText.foregroundColor = baseColor
                 rendered += prefixText
             }
-            var matchText = AttributedString(match)
+            var matchText = AttributedString(nsText.substring(with: range))
             matchText.foregroundColor = NeonUIStyle.accentBlueStrong
             matchText.inlinePresentationIntent = .stronglyEmphasized
             matchText.underlineStyle = .single
             rendered += matchText
-            remaining = remaining[range.upperBound...]
+            location = NSMaxRange(range)
         }
 
-        if !remaining.isEmpty {
-            var remainingText = AttributedString(String(remaining))
+        if location < nsText.length {
+            var remainingText = AttributedString(nsText.substring(from: location))
             remainingText.foregroundColor = baseColor
             rendered += remainingText
         }
@@ -2336,6 +2342,28 @@ struct FindInFilesPanel: View {
         guard components.count > 4 else { return directoryPath.path }
         let suffix = components.suffix(4).joined(separator: "/")
         return "…/\(suffix)"
+    }
+
+    /// Limits the search to some files, which also makes it faster.
+    private var filePatternsField: some View {
+        TextField(NSLocalizedString("Files to include, such as *.swift, !Tests", comment: "Find in Files file filter"), text: $options.filePatterns)
+            .textFieldStyle(.roundedBorder)
+            .onSubmit { search() }
+#if os(iOS) || os(visionOS)
+            .textInputAutocapitalization(.never)
+#endif
+            .autocorrectionDisabled()
+            .accessibilityLabel(NSLocalizedString("Files to Include", comment: "Find in Files file filter"))
+            .accessibilityHint(NSLocalizedString("Separate patterns with commas. A pattern that starts with an exclamation mark leaves files or folders out.", comment: "Find in Files file filter"))
+    }
+
+    @ViewBuilder
+    private var searchOptionToggles: some View {
+        Toggle(NSLocalizedString("Case Sensitive", comment: ""), isOn: $options.caseSensitive)
+            .accessibilityLabel(NSLocalizedString("Case Sensitive Search", comment: ""))
+        Toggle(NSLocalizedString("Whole Words", comment: ""), isOn: $options.wholeWord)
+            .disabled(options.useRegex)
+        Toggle(NSLocalizedString("Use Regex", comment: ""), isOn: $options.useRegex)
     }
 
     @ViewBuilder
@@ -2353,8 +2381,9 @@ struct FindInFilesPanel: View {
                 .accessibilityLabel(NSLocalizedString("Find in Files Replacement", comment: ""))
                 .accessibilityHint(NSLocalizedString("Enter replacement text to apply to selected project matches.", comment: ""))
 
-            Toggle(NSLocalizedString("Case Sensitive", comment: ""), isOn: $caseSensitive)
-                .accessibilityLabel(NSLocalizedString("Case Sensitive Search", comment: ""))
+            filePatternsField
+
+            searchOptionToggles
         }
         .padding(14)
         .subtleSearchSectionCard()
@@ -2382,7 +2411,7 @@ struct FindInFilesPanel: View {
     @ViewBuilder
     private var phoneActionSection: some View {
         HStack(spacing: 10) {
-            Button(NSLocalizedString("Search", comment: "")) { onSearch() }
+            Button(NSLocalizedString("Search", comment: "")) { search() }
                 .buttonStyle(.plain)
                 .font(.caption.weight(.semibold))
                 .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -2415,7 +2444,7 @@ struct FindInFilesPanel: View {
                     .accessibilityHint(NSLocalizedString("Enter text to search across project files. Use Up and Down Arrow to move through results. Press Return to open the selected result.", comment: ""))
                     .focused($queryFieldFocused)
 
-                Button(NSLocalizedString("Search", comment: "")) { onSearch() }
+                Button(NSLocalizedString("Search", comment: "")) { search() }
                     .buttonStyle(.plain)
                     .font(.caption.weight(.semibold))
                     .searchPanelActionButton(prominent: true)
@@ -2433,8 +2462,9 @@ struct FindInFilesPanel: View {
                 .accessibilityLabel(NSLocalizedString("Find in Files Replacement", comment: ""))
                 .accessibilityHint(NSLocalizedString("Enter replacement text to apply to selected project matches.", comment: ""))
 
-            Toggle(NSLocalizedString("Case Sensitive", comment: ""), isOn: $caseSensitive)
-                .accessibilityLabel(NSLocalizedString("Case Sensitive Search", comment: ""))
+            filePatternsField
+
+            searchOptionToggles
         }
         .padding(18)
         .subtleSearchSectionCard()
@@ -2509,7 +2539,7 @@ struct FindInFilesPanel: View {
                             .accessibilityHint(NSLocalizedString("Enter text to search across project files. Use Up and Down Arrow to move through results. Press Return to open the selected result.", comment: ""))
                             .focused($queryFieldFocused)
 
-                        Button(NSLocalizedString("Search", comment: "")) { onSearch() }
+                        Button(NSLocalizedString("Search", comment: "")) { search() }
                             .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                             .accessibilityLabel(NSLocalizedString("Search Files", comment: ""))
                             .buttonStyle(.plain)
@@ -2523,8 +2553,18 @@ struct FindInFilesPanel: View {
                             .searchPanelActionButton()
                     }
 
-                    Toggle(NSLocalizedString("Case Sensitive", comment: ""), isOn: $caseSensitive)
-                        .accessibilityLabel(NSLocalizedString("Case Sensitive Search", comment: ""))
+                    TextField(NSLocalizedString("Replace with", comment: ""), text: $replaceQuery)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityLabel(NSLocalizedString("Find in Files Replacement", comment: ""))
+                        .accessibilityHint(NSLocalizedString("Enter replacement text to apply to selected project matches.", comment: ""))
+
+                    filePatternsField
+
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 14) { searchOptionToggles }
+                            .fixedSize()
+                        VStack(alignment: .leading, spacing: 6) { searchOptionToggles }
+                    }
                 }
 
                 List {
@@ -2717,6 +2757,8 @@ struct FindInFilesPanel: View {
                 queryFieldFocused = true
                 syncSelectionToVisibleResults()
             }
+            .onChange(of: query) { _, _ in resultsAreOutdated = true }
+            .onChange(of: options) { _, _ in resultsAreOutdated = true }
             .onChange(of: results.map(\.id)) { _, _ in
                 syncSelectionToVisibleResults()
                 selectedMatchIDs = selectedMatchIDs.intersection(Set(results.map(\.id)))
@@ -3719,6 +3761,7 @@ struct WelcomeTourView: View {
         let cleaned = bullet.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowercased = cleaned.lowercased()
         let releaseCardTitles: Set<String> = [
+            "Safe Saving", "Better File Search", "Jump to a Place", "Exact Replace", "Faster Search", "Saves Battery",
             "Steady Sidebars", "Quiet Sidebar", "iPhone Sidebars", "Two Folder Levels", "Arrow Keys", "Roomier Layout",
             "Mac-style Tabs", "File History", "Path Bar", "Services Menu", "Shortcuts Actions", "More Shortcuts",
             "Theme Colors", "Steady Editing", "Long Lines",
@@ -5091,6 +5134,7 @@ enum EditorCommandUserInfo {
     nonisolated static let documentID = "documentID"
     nonisolated static let fileURL = "fileURL"
     nonisolated static let lineNumber = "lineNumber"
+    nonisolated static let column = "column"
     nonisolated static let inspectionMessage = "inspectionMessage"
     nonisolated static let rangeLocation = "rangeLocation"
     nonisolated static let rangeLength = "rangeLength"

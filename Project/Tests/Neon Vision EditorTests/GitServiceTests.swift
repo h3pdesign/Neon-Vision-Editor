@@ -58,6 +58,35 @@ final class GitServiceTests: XCTestCase {
         XCTAssertTrue(unstagedDiff.contains("second"))
     }
 
+    func testStatusAndFileDiffFollowRenamesAndStaging() async throws {
+        let original = repositoryURL.appendingPathComponent("Übersicht.md")
+        let renamed = repositoryURL.appendingPathComponent("café.md")
+        let lines = (1...20).map { "line \($0)\n" }.joined()
+        try lines.write(to: original, atomically: true, encoding: .utf8)
+        try runGit(["add", "."])
+        try runGit(["commit", "-m", "Initial"])
+        try runGit(["mv", "Übersicht.md", "café.md"])
+        try (lines + "working\n").write(to: renamed, atomically: true, encoding: .utf8)
+
+        let service = try XCTUnwrap(GitService(projectURL: repositoryURL))
+        let entries = await service.status()
+        let (staged, unstaged) = try await MainActor.run {
+            (try XCTUnwrap(entries.first { $0.staged }), try XCTUnwrap(entries.first { !$0.staged }))
+        }
+        let stagedDiff = await service.fileDiff(for: staged)
+        let unstagedDiff = await service.fileDiff(for: unstaged)
+
+        await MainActor.run {
+            XCTAssertEqual(staged.path.precomposedStringWithCanonicalMapping, "café.md")
+            XCTAssertEqual(staged.previousPath?.precomposedStringWithCanonicalMapping, "Übersicht.md")
+            XCTAssertEqual(unstaged.path.precomposedStringWithCanonicalMapping, "café.md")
+        }
+        XCTAssertEqual(stagedDiff.left, lines)
+        XCTAssertEqual(stagedDiff.right, lines)
+        XCTAssertEqual(unstagedDiff.left, lines)
+        XCTAssertEqual(unstagedDiff.right, lines + "working\n")
+    }
+
     private func runGit(_ arguments: [String]) throws {
         let process = Process()
         let errorPipe = Pipe()

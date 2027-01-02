@@ -4,6 +4,7 @@
 
 // MARK: - Imports
 import SwiftUI
+import Combine
 import Foundation
 import Observation
 import UniformTypeIdentifiers
@@ -617,6 +618,16 @@ struct ContentView: View {
         case battery
 
         var id: String { rawValue }
+
+        /// The chosen preset, or Battery while the device saves power.
+        static func effective(
+            rawValue: String,
+            followsLowPowerMode: Bool,
+            lowPowerModeEnabled: Bool
+        ) -> PerformancePreset {
+            if followsLowPowerMode, lowPowerModeEnabled { return .battery }
+            return PerformancePreset(rawValue: rawValue) ?? .balanced
+        }
     }
 
     enum DelimitedViewMode: String, CaseIterable, Identifiable {
@@ -1195,7 +1206,7 @@ struct ContentView: View {
     @State var codeSnapshotPayload: CodeSnapshotPayload?
     @State var showFindInFiles: Bool = false
     @State var findInFilesQuery: String = ""
-    @State var findInFilesCaseSensitive: Bool = false
+    @State var findInFilesOptions = ProjectSearchOptions()
     @State var findInFilesReplaceQuery: String = ""
     @State var findInFilesResults: [FindInFilesMatch] = []
     @State var findInFilesSelectedMatchIDs: Set<String> = []
@@ -1204,6 +1215,9 @@ struct ContentView: View {
     @State var findInFilesTask: Task<Void, Never>?
     @State var findInFilesReplaceTask: Task<Void, Never>?
     @State var isApplyingFindInFilesReplace: Bool = false
+    @State var findInFilesReplaceRunID: UUID?
+    @State var findInFilesResultsSearch: (query: String, options: ProjectSearchOptions)?
+    @State var fileNavigationTask: Task<Void, Never>?
     @State var projectSidebarFindInFilesRequestToken: Int = 0
     @State var projectSidebarRevealRequestToken: Int = 0
     @State var projectSidebarTerminalRequestToken: Int = 0
@@ -1356,6 +1370,8 @@ struct ContentView: View {
     @AppStorage("SettingsProjectNavigatorPlacement") var projectNavigatorPlacementRaw: String = ProjectNavigatorPlacement.trailing.rawValue
     @AppStorage("SettingsTOCSidebarPlacement") var tocSidebarPlacementRaw: String = ProjectNavigatorPlacement.leading.rawValue
     @AppStorage("SettingsPerformancePreset") var performancePresetRaw: String = PerformancePreset.balanced.rawValue
+    @AppStorage("SettingsBatteryPresetInLowPowerMode") private var usesBatteryPresetInLowPowerMode: Bool = true
+    @State private var lowPowerModeEnabled: Bool = ProcessInfo.processInfo.isLowPowerModeEnabled
     @AppStorage("SettingsLargeFileOpenMode") var largeFileOpenModeRaw: String = "deferred"
     @AppStorage("SettingsRemoteSessionsEnabled") private var remoteSessionsEnabled: Bool = false
     @AppStorage("SettingsRemotePreparedTarget") private var remotePreparedTarget: String = ""
@@ -1501,8 +1517,12 @@ struct ContentView: View {
         ProjectNavigatorPlacement(rawValue: projectNavigatorPlacementRaw) ?? .trailing
     }
 
-    private var performancePreset: PerformancePreset {
-        PerformancePreset(rawValue: performancePresetRaw) ?? .balanced
+    var performancePreset: PerformancePreset {
+        .effective(
+            rawValue: performancePresetRaw,
+            followsLowPowerMode: usesBatteryPresetInLowPowerMode,
+            lowPowerModeEnabled: lowPowerModeEnabled
+        )
     }
 
     var minimumProjectSidebarWidth: CGFloat { 300 }
@@ -3940,6 +3960,15 @@ struct ContentView: View {
                     refreshMarkdownProjectPreview()
                 }
             }
+            .onReceive(
+                NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)
+                    .receive(on: DispatchQueue.main)
+            ) { _ in
+                lowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
+            }
+            .onChange(of: performancePreset) { _, _ in
+                updateLargeFileModeForCurrentContext()
+            }
     }
 
     private func applyUpdateVisibilityObservers<Content: View>(to view: Content) -> some View {
@@ -4231,7 +4260,7 @@ struct ContentView: View {
         private var findInFilesSheetContent: some View {
             FindInFilesPanel(
                 query: contentView.$findInFilesQuery,
-                caseSensitive: contentView.$findInFilesCaseSensitive,
+                options: contentView.$findInFilesOptions,
                 replaceQuery: contentView.$findInFilesReplaceQuery,
                 selectedMatchIDs: contentView.$findInFilesSelectedMatchIDs,
                 results: contentView.findInFilesResults,
@@ -4356,7 +4385,7 @@ struct ContentView: View {
                 GoToLinePanel(
                     lineInput: contentView.$goToLineInput,
                     currentLineCount: contentView.currentDocumentLineCount,
-                    onGoToLine: { contentView.submitGoToLine($0) },
+                    onGoToLine: { contentView.submitGoToLine($0.line, column: $0.column) },
                     onClose: { contentView.showGoToLine = false }
                 )
             })
@@ -4550,7 +4579,7 @@ struct ContentView: View {
                                     onDuplicateProjectItem: { contentView.duplicateProjectItem($0) },
                                     onDeleteProjectItem: { contentView.requestDeleteProjectItem($0) },
                                     findInFilesQuery: contentView.$findInFilesQuery,
-                                    findInFilesCaseSensitive: contentView.$findInFilesCaseSensitive,
+                                    findInFilesOptions: contentView.$findInFilesOptions,
                                     findInFilesReplaceQuery: contentView.$findInFilesReplaceQuery,
                                     findInFilesSelectedMatchIDs: contentView.$findInFilesSelectedMatchIDs,
                                     findInFilesResults: contentView.findInFilesResults,
@@ -5601,6 +5630,7 @@ struct ContentView: View {
                 language: language,
             colorScheme: effectiveEditorColorScheme,
                     isLargeFileMode: effectiveLargeFileModeEnabled || isLoading,
+                    refreshDelay: performancePreset == .battery ? .seconds(1) : .milliseconds(200),
                     onSelectLine: { line in
                         moveEditorFromMinimap(to: line, tabID: tabID)
                     },
@@ -5608,7 +5638,7 @@ struct ContentView: View {
                         moveEditorViewportFromMinimap(to: topFraction, tabID: tabID)
                     }
                 )
-                .id("code-minimap-\(minimapSnapshotCacheKey(tabID: tabID, language: language))")
+                .id("code-minimap-\(tabID?.uuidString ?? "single")")
             }
         }
         .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
@@ -6206,9 +6236,10 @@ struct ContentView: View {
                     text: tabForID(tabID)?.document.string() ?? "",
                     language: language, colorScheme: effectiveEditorColorScheme,
                     isLargeFileMode: effectiveLargeFileModeEnabled || isLoading,
+                    refreshDelay: performancePreset == .battery ? .seconds(1) : .milliseconds(200),
                     onSelectLine: { moveEditorFromMinimap(to: $0, tabID: tabID) },
                     onMoveViewport: { moveEditorViewportFromMinimap(to: $0, tabID: tabID) })
-                    .id("code-minimap-\(minimapSnapshotCacheKey(tabID: tabID, language: language))"))
+                    .id("code-minimap-\(tabID?.uuidString ?? "single")"))
             }
         }
         return pane

@@ -158,17 +158,20 @@ enum EditorLineTransform: String {
     case base64Decode
     case urlEncode
     case urlDecode
+    case indentWithSpaces
+    case indentWithTabs
 }
 
-/// Reverse Lines, Remove Duplicate Lines and Remove Blank Lines change the
-/// whole document when nothing is selected or the whole document is selected.
+/// Reverse Lines, Remove Duplicate Lines, Remove Blank Lines and the
+/// indentation conversions change the whole document when nothing is selected or the whole document is selected.
 func editorLineTransformTargetsDocument(
     _ transform: EditorLineTransform,
     selection: NSRange,
     documentLength: Int
 ) -> Bool {
-    guard transform == .reverse || transform == .removeDuplicates || transform == .removeBlankLines else {
-        return false
+    switch transform {
+    case .reverse, .removeDuplicates, .removeBlankLines, .indentWithSpaces, .indentWithTabs: break
+    default: return false
     }
     return selection.length == 0 || (selection.location == 0 && selection.length >= documentLength)
 }
@@ -239,7 +242,8 @@ func editorLineTransform(
     in text: String,
     selectedRange rawSelection: NSRange,
     transform: EditorLineTransform,
-    language: String = ""
+    language: String = "",
+    indentWidth: Int = 4
 ) -> EditorLineMoveResult? {
     let nsText = text as NSString
     guard rawSelection.location != NSNotFound else { return nil }
@@ -368,6 +372,23 @@ func editorLineTransform(
         let replacement = bodies.enumerated().map { index, body in
             body + (index == bodies.count - 1 ? lineEnds[lineEnds.count - 1] : lineEnds[index])
         }.joined(separator: "\n")
+        result = EditorLineMoveResult(
+            replacementRange: block,
+            replacement: replacement,
+            selectedRange: NSRange(location: block.location, length: (replacement as NSString).length)
+        )
+
+    case .indentWithSpaces, .indentWithTabs:
+        let width = max(1, indentWidth)
+        let replacement = lines.map { line in
+            let indentation = line.prefix { $0 == " " || $0 == "\t" }
+            let columns = indentation.reduce(0) { $1 == "\t" ? ($0 / width + 1) * width : $0 + 1 }
+            let converted = transform == .indentWithSpaces
+                ? String(repeating: " ", count: columns)
+                : String(repeating: "\t", count: columns / width) + String(repeating: " ", count: columns % width)
+            return converted + line.dropFirst(indentation.count)
+        }.joined(separator: "\n")
+        guard replacement != blockText else { return nil }
         result = EditorLineMoveResult(
             replacementRange: block,
             replacement: replacement,

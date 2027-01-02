@@ -61,7 +61,39 @@ enum IPadKeyboardShortcutBarPolicy {
     }
 }
 
+/// An iPhone held in landscape has little height, so its chrome is compact:
+/// the toolbar shares the tab row, the status shows only the caret, and the
+/// project sidebar takes about a third of the width.
+enum PhoneLandscapeChromePolicy {
+    nonisolated static let sidebarWidthFraction: CGFloat = 0.34
+    nonisolated static let minimumSidebarWidth: CGFloat = 240
+    nonisolated static let toolbarButtonSize: CGFloat = 40
+
+    nonisolated static func isActive(isPhone: Bool, compactHeight: Bool) -> Bool {
+        isPhone && compactHeight
+    }
+
+    nonisolated static func projectSidebarWidth(storedWidth: CGFloat, containerWidth: CGFloat) -> CGFloat {
+        guard containerWidth > 0 else { return storedWidth }
+        let cap = max(minimumSidebarWidth, (containerWidth * sidebarWidthFraction).rounded())
+        return min(storedWidth, cap)
+    }
+}
+
 extension ContentView {
+    /// iPhone in landscape (compact height). iPad, the unfolded iPhone Duo
+    /// and iPhone portrait report a regular height and keep their layout.
+    var usesPhoneLandscapeChrome: Bool {
+#if os(iOS)
+        PhoneLandscapeChromePolicy.isActive(
+            isPhone: UIDevice.current.userInterfaceIdiom == .phone,
+            compactHeight: verticalSizeClass == .compact
+        )
+#else
+        false
+#endif
+    }
+
 #if os(iOS) || os(visionOS)
     var usesIPhoneBottomToolbar: Bool {
 #if os(iOS)
@@ -118,12 +150,18 @@ extension ContentView {
 
     /// The iPad top toolbar always has its own row above the tabs, so no
     /// toolbar buttons sit inside the tab row any more.
+    /// Exception: an iPhone in landscape puts the collapsed toolbar in the
+    /// tab row, so tabs and toolbar take one row instead of two.
     var showsIPadInlineToolbar: Bool {
+#if os(iOS)
+        usesPhoneLandscapeChrome && usesIPadTopToolbar && isIPadTopToolbarCollapsed
+#else
         false
+#endif
     }
 
     var showsIOSTopToolbarRow: Bool {
-        !usesIOSBottomToolbar
+        !usesIOSBottomToolbar && !showsIPadInlineToolbar
     }
 
     var usesIOSBottomToolbar: Bool {
@@ -299,7 +337,8 @@ extension ContentView {
             return statusBarText(for: items, maxItemCount: maxItemCount)
         }
         let maxItemCount = IOSFloatingStatusPolicy.itemLimit(
-            isPhoneBottomToolbar: usesIOSBottomToolbar,
+            // iPhone landscape shows only line and column until tapped.
+            isPhoneBottomToolbar: usesIOSBottomToolbar || usesPhoneLandscapeChrome,
             compactEditing: isPhoneCompactStatusMode,
             expanded: isPhoneStatusBarExpanded,
             regularLimit: mobileStatusBarMaxItemCount
@@ -319,7 +358,7 @@ extension ContentView {
         floatingStatusPillSurface
             .contentShape(Rectangle())
             .onTapGesture {
-                guard usesIOSBottomToolbar || isPhoneCompactStatusMode else { return }
+                guard usesIOSBottomToolbar || isPhoneCompactStatusMode || usesPhoneLandscapeChrome else { return }
                 isPhoneStatusBarExpanded.toggle()
                 if isPhoneStatusBarExpanded {
                     schedulePhoneStatusAutoCollapse()
@@ -329,7 +368,7 @@ extension ContentView {
             }
             .accessibilityLabel("Editor status")
             .accessibilityValue(floatingStatusPillText)
-            .accessibilityHint(usesIOSBottomToolbar || isPhoneCompactStatusMode ? "Double tap to expand or collapse editor status details" : "")
+            .accessibilityHint(usesIOSBottomToolbar || isPhoneCompactStatusMode || usesPhoneLandscapeChrome ? "Double tap to expand or collapse editor status details" : "")
     }
 
     @ViewBuilder
@@ -446,7 +485,7 @@ extension ContentView {
     @MainActor
     func schedulePhoneStatusAutoCollapse() {
         cancelPhoneStatusAutoCollapse()
-        guard usesIOSBottomToolbar || isPhoneCompactStatusMode else { return }
+        guard usesIOSBottomToolbar || isPhoneCompactStatusMode || usesPhoneLandscapeChrome else { return }
         phoneStatusAutoCollapseTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             guard !Task.isCancelled else { return }
@@ -997,7 +1036,7 @@ extension ContentView {
                 },
                 selectedTabID: viewModel.selectedTabID,
                 isCollapsed: usesCollapsibleIPadTabBar && isIPadTabBarCollapsed,
-                trailingAccessoryWidth: showsIPadInlineToolbar ? IPadInlineToolbarMetrics.reservedWidth : 0,
+                trailingAccessoryWidth: showsIPadInlineToolbar ? inlineTabRowToolbarReservedWidth : 0,
                 transitionColor: UIColor(iOSNonTranslucentSurfaceColor),
                 transitionOpacity: enableTranslucentWindow ? 0.35 : 1,
                 onTrailingEdgeInsetChange: { inset in
@@ -1036,9 +1075,20 @@ extension ContentView {
             )
             .overlay(alignment: .trailing) {
                 if showsIPadInlineToolbar {
-                    iPadInlineToolbarCapsule(height: max(0, iOSTabBarHeight - 4))
-                        .padding(.trailing, IPadInlineToolbarMetrics.trailingPadding)
-                        .transition(.opacity)
+                    Group {
+                        if usesPhoneLandscapeChrome {
+                            phoneLandscapeToolbarCapsule(height: max(0, iOSTabBarHeight - 8))
+                                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                                    if abs(phoneLandscapeToolbarWidth - width) > 0.5 {
+                                        phoneLandscapeToolbarWidth = width
+                                    }
+                                }
+                        } else {
+                            iPadInlineToolbarCapsule(height: max(0, iOSTabBarHeight - 4))
+                        }
+                    }
+                    .padding(.trailing, IPadInlineToolbarMetrics.trailingPadding)
+                    .transition(.opacity)
                 }
             }
 #elseif os(visionOS)
@@ -1081,6 +1131,15 @@ extension ContentView {
     /// iPad collapses its tab bar to a slim strip; iPhone keeps a fixed bar.
     var usesCollapsibleIPadTabBar: Bool {
         usesIPadChrome
+    }
+
+    /// Room the tab strip leaves for the toolbar in the tab row. The iPhone
+    /// landscape toolbar changes with the document, so it is measured.
+    private var inlineTabRowToolbarReservedWidth: CGFloat {
+        guard usesPhoneLandscapeChrome else { return IPadInlineToolbarMetrics.reservedWidth }
+        let estimate = PhoneLandscapeChromePolicy.toolbarButtonSize * 5 + IPadTopToolbarMetrics.horizontalPadding * 2
+        let width = phoneLandscapeToolbarWidth > 0 ? phoneLandscapeToolbarWidth : estimate
+        return width + 4
     }
 
     private var iOSTabBarHeight: CGFloat {
@@ -1270,6 +1329,7 @@ extension ContentView {
         return vimInsertMode ? " • Vim: INSERT" : " • Vim: NORMAL"
 #else
         guard usesRegularIOSLayout else { return "" }
+        guard !usesPhoneLandscapeChrome || isPhoneStatusBarExpanded else { return "" }
         guard vimModeEnabled else { return " • Vim: OFF" }
         return vimInsertMode ? " • Vim: INSERT" : " • Vim: NORMAL"
 #endif
@@ -1289,19 +1349,23 @@ extension ContentView {
 enum IOSTopEdgeTabGapPolicy {
     nonisolated static let gap: CGFloat = 22
 
-    nonisolated static func topPadding(topSafeAreaInset: CGFloat, isPhone: Bool) -> CGFloat {
-        isPhone && topSafeAreaInset < 1 ? gap : 0
+    /// An iPhone in landscape (compact height) has no status bar at the top
+    /// either, but nothing to clear there, so it gets no gap.
+    nonisolated static func topPadding(topSafeAreaInset: CGFloat, isPhone: Bool, compactHeight: Bool = false) -> CGFloat {
+        isPhone && !compactHeight && topSafeAreaInset < 1 ? gap : 0
     }
 }
 
 private struct IOSTopEdgeTabGapModifier: ViewModifier {
     @State private var topInset: CGFloat = -1
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     func body(content: Content) -> some View {
         content
             .padding(.top, topInset < 0 ? 0 : IOSTopEdgeTabGapPolicy.topPadding(
                 topSafeAreaInset: topInset,
-                isPhone: UIDevice.current.userInterfaceIdiom == .phone
+                isPhone: UIDevice.current.userInterfaceIdiom == .phone,
+                compactHeight: verticalSizeClass == .compact
             ))
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
     }

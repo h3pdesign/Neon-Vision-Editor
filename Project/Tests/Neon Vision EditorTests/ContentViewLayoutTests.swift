@@ -9,6 +9,29 @@ import UIKit
 @testable import Neon_Vision_Editor
 
 final class ContentViewLayoutTests: XCTestCase {
+    func testPhoneLandscapeChromeOnlyAppliesToPhonesWithCompactHeight() {
+        XCTAssertTrue(PhoneLandscapeChromePolicy.isActive(isPhone: true, compactHeight: true))
+        XCTAssertFalse(PhoneLandscapeChromePolicy.isActive(isPhone: true, compactHeight: false))
+        XCTAssertFalse(PhoneLandscapeChromePolicy.isActive(isPhone: false, compactHeight: true))
+    }
+
+    func testPhoneLandscapeSidebarTakesAboutAThirdOfTheWidth() {
+        // iPhone Pro Max in landscape: 956 pt wide.
+        XCTAssertEqual(PhoneLandscapeChromePolicy.projectSidebarWidth(storedWidth: 450, containerWidth: 956), 325)
+        // A narrower stored width is kept.
+        XCTAssertEqual(PhoneLandscapeChromePolicy.projectSidebarWidth(storedWidth: 300, containerWidth: 956), 300)
+        // Never below the minimum on small widths.
+        XCTAssertEqual(PhoneLandscapeChromePolicy.projectSidebarWidth(storedWidth: 450, containerWidth: 600), 240)
+        XCTAssertEqual(PhoneLandscapeChromePolicy.projectSidebarWidth(storedWidth: 450, containerWidth: 0), 450)
+    }
+
+#if os(iOS)
+    func testPhoneLandscapeHasNoGapAboveTabs() {
+        XCTAssertEqual(IOSTopEdgeTabGapPolicy.topPadding(topSafeAreaInset: 0, isPhone: true), IOSTopEdgeTabGapPolicy.gap)
+        XCTAssertEqual(IOSTopEdgeTabGapPolicy.topPadding(topSafeAreaInset: 0, isPhone: true, compactHeight: true), 0)
+        XCTAssertEqual(IOSTopEdgeTabGapPolicy.topPadding(topSafeAreaInset: 0, isPhone: false), 0)
+    }
+#endif
 #if os(macOS) || os(iOS)
     @MainActor
     func testSettingsFontDropdownKeepsLongNamesInsideItsAllocatedWidth() async {

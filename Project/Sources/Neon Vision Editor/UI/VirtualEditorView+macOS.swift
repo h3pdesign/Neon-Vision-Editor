@@ -1782,7 +1782,12 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         reloadViewport(anchorLine: targetLine)
         let localLine = targetLine - viewportLineOrigin
         guard lineStarts.indices.contains(localLine) else { return }
+        let column = notification.userInfo?[EditorCommandUserInfo.column] as? Int
+        let lineEnd = lineStarts.indices.contains(localLine + 1)
+            ? lineStarts[localLine + 1] - 1
+            : viewportText.utf16.count
         absoluteCaret = viewportLineOriginStartUTF16 + lineStarts[localLine]
+            + EditorLineReference(line: line, column: column).offset(inLineOfLength: lineEnd - lineStarts[localLine])
         selection = NSRange(location: absoluteCaret, length: 0)
         selectionAnchor = nil
         recalculateVisualMetrics()
@@ -1792,6 +1797,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
         // intentionally falls back to the top when the row is not rendered,
         // which would undo this exact-line scroll and spring back to line 1.
         ensureLineVisible(targetLine)
+        // A column can be past the right edge, or on a later wrapped row.
+        if column != nil { ensureCaretVisible() }
         publishCaret()
         needsDisplay = true
     }
@@ -1858,7 +1865,7 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             }
         }
         applyViewportLineEdit(selection: editSelection) { text, localSelection in
-            editorLineTransform(in: text, selectedRange: localSelection, transform: transform, language: language)
+            editorLineTransform(in: text, selectedRange: localSelection, transform: transform, language: language, indentWidth: indentWidth)
         }
     }
 
@@ -1871,7 +1878,8 @@ final class VirtualEditorCanvas: NSView, NSTextInputClient {
             in: text,
             selectedRange: NSRange(location: 0, length: (text as NSString).length),
             transform: transform,
-            language: language
+            language: language,
+            indentWidth: indentWidth
         ) else { return }
         replaceDocumentRange(result.replacementRange, with: result.replacement)
     }

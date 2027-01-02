@@ -18,6 +18,29 @@ final class DocumentDiffTests: XCTestCase {
         XCTAssertEqual(diff.rows[1].rightText, "TWO")
     }
 
+    func testBuildSplitsCRLFTextIntoLines() {
+        let diff = DocumentDiffBuilder.build(leftContent: "one\r\ntwo\r\nthree", rightContent: "one\nTWO\nthree")
+
+        XCTAssertEqual(diff.rows.count, 3)
+        XCTAssertTrue(isEqual(diff.rows[0].kind))
+        XCTAssertTrue(isChanged(diff.rows[1].kind))
+        XCTAssertTrue(isEqual(diff.rows[2].kind))
+    }
+
+    func testLargeDiffKeepsUnchangedLinesAligned() {
+        let left = (0..<6_000).map { "line \($0)" }
+        var right = left
+        right.insert("new", at: 10)
+        right.remove(at: 5_000)
+        let diff = DocumentDiffBuilder.build(
+            leftContent: left.joined(separator: "\n"),
+            rightContent: right.joined(separator: "\n")
+        )
+
+        XCTAssertEqual(diff.rows.filter { isEqual($0.kind) }.count, 5_999)
+        XCTAssertEqual(diff.hunks.count, 2)
+    }
+
     func testBuildKeepsInsertionsNavigable() {
         let diff = DocumentDiffBuilder.build(
             leftContent: "one\nthree",

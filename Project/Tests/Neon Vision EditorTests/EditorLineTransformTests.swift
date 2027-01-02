@@ -66,6 +66,26 @@ final class EditorLineTransformTests: XCTestCase {
         XCTAssertNil(editorLineTransform(in: "", selectedRange: NSRange(location: 0, length: 0), transform: .delete))
     }
 
+    // MARK: Indentation
+
+    private func converted(_ text: String, _ transform: EditorLineTransform, width: Int) -> String? {
+        let range = NSRange(location: 0, length: (text as NSString).length)
+        return editorLineTransform(in: text, selectedRange: range, transform: transform, indentWidth: width)?.replacement
+    }
+
+    func testConvertIndentationChangesOnlyLeadingWhitespace() {
+        XCTAssertEqual(converted("\ta\tb\n  \tc\r\nd", .indentWithSpaces, width: 4), "    a\tb\n    c\r\nd")
+        XCTAssertEqual(converted("    a  b\n      c\r\nd", .indentWithTabs, width: 4), "\ta  b\n\t  c\r\nd")
+        XCTAssertEqual(converted("  a", .indentWithTabs, width: 2), "\ta")
+        XCTAssertNil(converted("a\n    b", .indentWithSpaces, width: 4))
+    }
+
+    func testConvertIndentationTargetsDocumentWithoutSelection() {
+        let caret = NSRange(location: 3, length: 0)
+        XCTAssertTrue(editorLineTransformTargetsDocument(.indentWithTabs, selection: caret, documentLength: 10))
+        XCTAssertFalse(editorLineTransformTargetsDocument(.indentWithTabs, selection: NSRange(location: 1, length: 4), documentLength: 10))
+    }
+
     // MARK: Toggle comment
 
     func testToggleCommentCommentsCaretLineAtItsIndentation() throws {

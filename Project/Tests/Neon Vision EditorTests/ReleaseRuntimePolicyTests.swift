@@ -326,4 +326,59 @@ final class ReleaseRuntimePolicyTests: XCTestCase {
             "Safe Mode is active for this launch. Session restore, startup diagnostics, Markdown preview, and code minimap are paused."
         )
     }
+
+    func testRegexReplacementSeesTextAroundTheMatch() {
+        func replacement(_ query: String, in source: String, at range: NSRange) -> String? {
+            ReleaseRuntimePolicy.replacementForFindMatch(
+                in: source, range: range, query: query, replacement: "[$0]", useRegex: true, caseSensitive: true
+            )
+        }
+        XCTAssertEqual(replacement("(?<=a)b(?=c)", in: "xabc", at: NSRange(location: 2, length: 1)), "[b]")
+        XCTAssertNil(replacement("(?<=a)b", in: "xbbc", at: NSRange(location: 2, length: 1)))
+        XCTAssertNil(replacement("^b", in: "ab", at: NSRange(location: 1, length: 1)))
+    }
+
+    func testLineReferenceParsing() {
+        XCTAssertEqual(EditorLineReference("12"), EditorLineReference(line: 12))
+        XCTAssertEqual(EditorLineReference(" :12:5 "), EditorLineReference(line: 12, column: 5))
+        XCTAssertEqual(EditorLineReference("12:"), EditorLineReference(line: 12))
+        for invalid in ["", "0", "a", "1:0", "1:x", "1:2:3", "-4"] {
+            XCTAssertNil(EditorLineReference(invalid), invalid)
+        }
+        let split = EditorLineReference.split(query: "Editor.swift:12:5")
+        XCTAssertEqual(split.query, "Editor.swift")
+        XCTAssertEqual(split.reference, EditorLineReference(line: 12, column: 5))
+        XCTAssertNil(EditorLineReference.split(query: "a:b").reference)
+        XCTAssertEqual(EditorLineReference(line: 1, column: 9).offset(inLineOfLength: 4), 4)
+        XCTAssertEqual(EditorLineReference(line: 1).offset(inLineOfLength: 4), 0)
+    }
+
+    @MainActor
+    func testLowPowerModeUsesTheBatteryPreset() {
+        func preset(_ raw: String, follows: Bool, lowPower: Bool) -> ContentView.PerformancePreset {
+            .effective(rawValue: raw, followsLowPowerMode: follows, lowPowerModeEnabled: lowPower)
+        }
+        XCTAssertEqual(preset("largeFiles", follows: true, lowPower: true), .battery)
+        XCTAssertEqual(preset("largeFiles", follows: true, lowPower: false), .largeFiles)
+        XCTAssertEqual(preset("balanced", follows: false, lowPower: true), .balanced)
+        XCTAssertEqual(preset("unknown", follows: true, lowPower: false), .balanced)
+    }
+
+    func testQuickOpenByteCheckNeverRulesOutAMatch() {
+        XCTAssertTrue(ContentView.mayFuzzyMatch("cvs", "ContentView+Search.swift"))
+        XCTAssertFalse(ContentView.mayFuzzyMatch("svc", "Content"))
+        XCTAssertTrue(ContentView.mayFuzzyMatch("", "a"))
+        XCTAssertTrue(ContentView.mayFuzzyMatch("e\u{301}", "a"))
+        XCTAssertTrue(ContentView.mayFuzzyMatch("x", "é"))
+    }
+
+    @MainActor
+    func testMinimapFindsTheFirstVisibleMarker() {
+        let markers = [2, 5, 9].map {
+            CodeMinimapMarker(id: $0, line: $0, startFraction: 0, widthFraction: 1, kind: .code)
+        }
+        XCTAssertEqual(codeMinimapFirstMarkerIndex(in: markers, fromLine: -1), 0)
+        XCTAssertEqual(codeMinimapFirstMarkerIndex(in: markers, fromLine: 5), 1)
+        XCTAssertEqual(codeMinimapFirstMarkerIndex(in: markers, fromLine: 10), 3)
+    }
 }

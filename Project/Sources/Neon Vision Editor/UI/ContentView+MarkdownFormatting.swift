@@ -204,6 +204,16 @@ extension ContentView {
     }
 #endif
 
+    /// iPhone landscape keeps the collapsed Aa control in the tab row, so it
+    /// no longer covers the first lines; expanded, it overlays as before.
+    var markdownFormattingLivesInTabRow: Bool {
+#if os(iOS)
+        showsIPadInlineToolbar && usesPhoneLandscapeChrome && markdownFormattingToolbarCollapsed
+#else
+        false
+#endif
+    }
+
     var shouldOverlayMarkdownFormattingControls: Bool {
 #if os(iOS) || os(visionOS)
         if usesCompactIOSLayout {
@@ -211,7 +221,7 @@ extension ContentView {
                 && shouldShowMarkdownFormattingControls
                 && !shouldEmbedMarkdownFormattingInMobileStatusRow
         }
-        return shouldShowMarkdownFormattingControls
+        return shouldShowMarkdownFormattingControls && !markdownFormattingLivesInTabRow
 #else
         // The window toolbar always offers the commands; the floating bar is opt-in.
         return shouldShowMarkdownFormattingControls && showMarkdownFloatingFormattingBarMac

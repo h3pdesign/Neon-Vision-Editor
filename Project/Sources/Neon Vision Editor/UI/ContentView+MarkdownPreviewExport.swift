@@ -656,6 +656,7 @@ extension ContentView {
 
     private var markdownPreviewRenderDebounceNanoseconds: UInt64 {
         let contentLength = currentDocumentUTF16Length
+        if performancePreset == .battery { return 900_000_000 }
         if contentLength >= 250_000 { return 360_000_000 }
         if contentLength >= 80_000 { return 240_000_000 }
         return 220_000_000

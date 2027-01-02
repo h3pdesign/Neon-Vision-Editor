@@ -146,6 +146,7 @@ struct NeonSettingsView: View {
     @AppStorage("SettingsTOCSidebarPlacement") private var tocSidebarPlacementRaw: String = ContentView.ProjectNavigatorPlacement.leading.rawValue
     @AppStorage(SidebarView.fontSizePreferenceKey) private var tocSidebarFontSize: Double = SidebarView.defaultFontSize
     @AppStorage("SettingsProjectSidebarDisclosureSymbolStyle") private var projectSidebarDisclosureSymbolStyleRaw: String = "chevron"
+    @AppStorage("SettingsBatteryPresetInLowPowerMode") private var usesBatteryPresetInLowPowerMode: Bool = true
     @AppStorage("SettingsPerformancePreset") private var performancePresetRaw: String = ContentView.PerformancePreset.balanced.rawValue
     @AppStorage("SettingsLargeFileSyntaxHighlighting") private var largeFileSyntaxHighlightingRaw: String = "minimal"
     @AppStorage("SettingsLargeFileOpenMode") private var largeFileOpenModeRaw: String = "deferred"
@@ -3648,7 +3649,8 @@ struct NeonSettingsView: View {
                     Text("Battery").tag(ContentView.PerformancePreset.battery.rawValue)
                 }
                 .pickerStyle(.segmented)
-                Text("Balanced keeps default behavior. Large Files and Battery enter performance mode earlier.")
+                Toggle("Use Battery in Low Power Mode", isOn: $usesBatteryPresetInLowPowerMode)
+                Text("Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type.")
                     .font(Typography.footnote)
                     .foregroundStyle(.secondary)
 
@@ -3760,7 +3762,8 @@ struct NeonSettingsView: View {
                         Text("Battery").tag(ContentView.PerformancePreset.battery.rawValue)
                     }
                     .pickerStyle(.segmented)
-                    Text("Balanced keeps default behavior. Large Files and Battery enter performance mode earlier.")
+                    Toggle("Use Battery in Low Power Mode", isOn: $usesBatteryPresetInLowPowerMode)
+                    Text("Balanced keeps default behavior. Large Files and Battery enter performance mode earlier. Battery also updates the preview, minimap and word count less often while you type.")
                         .font(Typography.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

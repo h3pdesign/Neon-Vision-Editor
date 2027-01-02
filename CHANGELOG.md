@@ -6,6 +6,68 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+## [v2.7.0] - 2027-01-02
+
+### Why Upgrade
+
+- Trim Trailing Whitespace on save no longer removes the indentation of your lines.
+- Find in Files can match whole words and regular expressions, and Replace is available on the Mac.
+- Type 12:5 in Go to Line to reach a line and column, or add :12 to a file name in Quick Open.
+
+### Highlights
+
+- Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group.
+- Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files.
+- In Low Power Mode the editor updates the preview, minimap and word count less often while you type.
+- Convert Indentation to Spaces or Tabs changes the selected lines or the whole document.
+- On the Mac, the Git panel compares a changed file with its staged version or the last commit.
+- The Mac's Find in Files has the Replace with field it was missing.
+- Go to Line accepts a line and a column, such as 12:5.
+- Quick Open accepts a place after the name, such as Editor.swift:12 or Editor.swift:12:5, and :12 for the current document.
+- Files to include takes several patterns separated by commas, and !Tests leaves a folder out.
+- The Battery preset updates the preview, minimap and word count less often. Settings > Editor > Use Battery in Low Power Mode turns the automatic switch off.
+- Convert Indentation is in the Editor > Transform menu and in the command palette.
+
+### Fixes
+
+- Saving with Trim Trailing Whitespace on removes spaces and tabs only at the end of each line. It used to remove the indentation too.
+- Replace in Find in Files skips a file it can't write back exactly, and a match whose line changed since the search.
+- Replace in Find in Files changes the right text in files with accented letters, emoji or Windows line endings, and finds every match in a line.
+- Opening a match from Find in Files on the Mac selects it in the file's own tab, also when the file wasn't open yet.
+- Canceling a replace in Find in Files no longer leaves the Replace button blocked, and the result of a replace stays visible.
+- Return in Find in Files searches again after you change the text or an option, instead of opening an old result.
+- Replace and Replace All handle regular expressions that look at the text around a match, such as (?<=a)b.
+- Comparisons show files with Windows line endings line by line, and files in other text encodings are no longer empty.
+- The Git panel no longer compares changed files with an empty file, and handles renamed files and names with accented letters.
+- The minimap no longer disappears for a moment with each typed character.
+- Pinned and recent files on a disk that isn't connected return when you connect it, instead of being forgotten.
+
+### Performance
+
+- The minimap waits for a pause in typing before it is rebuilt, and draws only its visible lines while you scroll.
+- Quick Open rules out files that can't match before ranking them, so typing stays fast in large projects.
+- Find in Files skips plain text files that can't contain the text without decoding them.
+- Pasting very long text checks only its start to recognize Markdown.
+- Find in Files reads several files at a time, stops a search you replaced with a new one, and checks each folder's .gitignore rules once.
+- Find in Files shortens very long lines in its results, as in minified files.
+- Comparing large files with many changes no longer rescans the whole file for each line.
+
+### Breaking changes
+
+- None.
+
+### Migration
+
+- None.
+
+### Improved
+
+- iPhone in landscape uses its height better: tabs and toolbar share one row (Markdown preview, Undo, both sidebars, More, and the Aa formatting control), the gap above the tabs is gone, the project sidebar takes about a third of the width with a shorter header, and the status shows line and column until you tap it. Portrait, iPad and the unfolded iPhone Duo are unchanged.
+
+### Maintenance
+
+- Development version 2.6.2 (build 1245): iPhone landscape layout for the App Store resubmission of iOS 2.6.2.
+
 ## [v2.6.2] - 2026-12-22
 
 ### Why Upgrade

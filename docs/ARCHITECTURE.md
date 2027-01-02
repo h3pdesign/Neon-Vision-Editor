@@ -1,6 +1,6 @@
 # Neon Vision Editor Architecture
 
-Last updated: 2026-12-22 (v2.6.2 release-aligned architecture)
+Last updated: 2027-01-02 (v2.7.0 release-aligned architecture)
 
 Neon Vision Editor is a native Swift 6 editor for macOS, iOS, iPadOS, and visionOS. The app favors a small editor-first surface: fast file access, lightweight project navigation, native text editing, syntax highlighting, structured document inspection, Markdown/HTML/SVG/PDF/PNG preview, project-level Markdown/PDF cards, Finder Quick Look previews, PDF highlights and attached Markdown notes, Git and terminal helpers on macOS, remote-session clients on supported Apple platforms, and optional contextual AI assistance.
 
@@ -8,6 +8,15 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:START -->
 ## Current Release Alignment
+
+### v2.7.0 (2027-01-02)
+
+- Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group.
+- Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files.
+- In Low Power Mode the editor updates the preview, minimap and word count less often while you type.
+- Convert Indentation to Spaces or Tabs changes the selected lines or the whole document.
+- Saving with Trim Trailing Whitespace on removes spaces and tabs only at the end of each line. It used to remove the indentation too.
+- Replace in Find in Files skips a file it can't write back exactly, and a match whose line changed since the search.
 
 ### v2.6.2 (2026-12-22)
 
@@ -17,15 +26,6 @@ The visual summary in [`images/architecture-at-a-glance.svg`](images/architectur
 - Settings > Updates now controls the Mac updater: the automatic check and its interval take effect, and a new option downloads and installs updates automatically.
 - On the Mac, opening a new tab or a file no longer hides the sidebars. A file opened from the project sidebar or a Markdown card shows its tab with toolbar and sidebars at once, instead of a blank window while it loads.
 - The Mac title bar, toolbar and tab row have the same background as the content below them, in the editor and in Settings, with Translucent Window on or off.
-
-### v2.6.0 (2026-12-22)
-
-- The Mac Services menu can open selected text from any app in a new tab, and open selected files and folders from Finder.
-- Shortcuts, Spotlight and Siri can format JSON, and on the Mac open files or text in a new tab.
-- Settings > Shortcuts on the Mac covers 13 more menu commands, and a Record button sets a shortcut by pressing it.
-- Tools > Browse File History… compares an earlier version with the current text, restores it, or opens it in a new tab. The Mac keeps up to 50 versions of each file.
-- On iPhone Duo's outer display the toolbar sits in the right-hand column under the clock, and the tabs keep a gap to the top edge.
-- On the Mac, an editor window with several tabs opens at the size you last gave it, so its toolbar no longer collapses into the overflow menu after a restart (#1328).
 
 This block is regenerated from `CHANGELOG.md` after each stable release. The sections below remain the authoritative description of ownership and runtime boundaries.
 <!-- RELEASE_ARCHITECTURE_ALIGNMENT:END -->

@@ -2931,15 +2931,15 @@ struct WelcomeTourView: View {
 
     private let standardPages: [TourPage] = [
         TourPage(
-            title: "What’s New in v2.6.2",
-            subtitle: "Release highlights for v2.6.2.",
+            title: "What’s New in v2.7.0",
+            subtitle: "Release highlights for v2.7.0.",
             bullets: [
-                "Steady Sidebars: On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.",
-                "Quiet Sidebar: The project sidebar no longer keeps the Mac busy while it sits idle.",
-                "iPhone Sidebars: On iPhone in landscape each sidebar can be closed again, and you can switch between them.",
-                "Two Folder Levels: Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.",
-                "Arrow Keys: With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings > Editor can change it back.",
-                "Roomier Layout: Stacked Markdown cards start narrower, and the Mac editor's first line sits a little lower."
+                "Safe Saving: Trim Trailing Whitespace on save no longer removes the indentation of your lines.",
+                "Better File Search: Find in Files can match whole words and regular expressions, and Replace is available on the Mac.",
+                "Jump to a Place: Type 12:5 in Go to Line to reach a line and column, or add :12 to a file name in Quick Open.",
+                "Exact Replace: Replace in Find in Files keeps each file's text encoding and line endings, and $1 inserts a captured regex group.",
+                "Faster Search: Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files.",
+                "Saves Battery: In Low Power Mode the editor updates the preview, minimap and word count less often while you type."
             ],
             iconName: "sparkles.rectangle.stack",
             colors: [Color(red: 0.40, green: 0.28, blue: 0.90), Color(red: 0.96, green: 0.46, blue: 0.55)],
@@ -4856,6 +4856,11 @@ struct InAppChangelogView: View {
     }
 
     private let releases: [Release] = [
+        Release(id: "2.7.0", version: "2.7.0", date: "2027-01-02", highlights: [
+            "Trim Trailing Whitespace on save no longer removes the indentation of your lines.",
+            "Find in Files can match whole words and regular expressions, and Replace is available on the Mac.",
+            "Type 12:5 in Go to Line to reach a line and column, or add :12 to a file name in Quick Open."
+        ]),
         Release(id: "2.6.2", version: "2.6.2", date: "2026-12-22", highlights: [
             "On the Mac the sidebars stay with every new tab and file, and a new tab shows the project and its Markdown cards at once.",
             "The project sidebar no longer keeps the Mac busy while it sits idle.",

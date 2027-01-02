@@ -120,7 +120,35 @@
     <section class="timeline" aria-label="Neon Vision Editor changelog">
     <!-- CHANGELOG_ENTRIES:START -->
       <article class="release current">
-        <div class="release-header"><h2>v2.6.2</h2><span class="date">22 December 2026</span><span class="latest">Latest</span></div>
+        <div class="release-header"><h2>v2.7.0</h2><span class="date">2 January 2027</span><span class="latest">Latest</span></div>
+        <div class="items">
+          <div class="item"><span class="badge new">New</span><p>Replace in Find in Files keeps each file&#x27;s text encoding and line endings, and $1 inserts a captured regex group.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Files to include in Find in Files limits a search to patterns such as *.swift, and skips the other files.</p></div>
+          <div class="item"><span class="badge new">New</span><p>In Low Power Mode the editor updates the preview, minimap and word count less often while you type.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Convert Indentation to Spaces or Tabs changes the selected lines or the whole document.</p></div>
+          <div class="item"><span class="badge new">New</span><p>On the Mac, the Git panel compares a changed file with its staged version or the last commit.</p></div>
+          <div class="item"><span class="badge new">New</span><p>The Mac&#x27;s Find in Files has the Replace with field it was missing.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Go to Line accepts a line and a column, such as 12:5.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Quick Open accepts a place after the name, such as Editor.swift:12 or Editor.swift:12:5, and :12 for the current document.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Files to include takes several patterns separated by commas, and !Tests leaves a folder out.</p></div>
+          <div class="item"><span class="badge new">New</span><p>The Battery preset updates the preview, minimap and word count less often. Settings &gt; Editor &gt; Use Battery in Low Power Mode turns the automatic switch off.</p></div>
+          <div class="item"><span class="badge new">New</span><p>Convert Indentation is in the Editor &gt; Transform menu and in the command palette.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Saving with Trim Trailing Whitespace on removes spaces and tabs only at the end of each line. It used to remove the indentation too.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Replace in Find in Files skips a file it can&#x27;t write back exactly, and a match whose line changed since the search.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Replace in Find in Files changes the right text in files with accented letters, emoji or Windows line endings, and finds every match in a line.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Opening a match from Find in Files on the Mac selects it in the file&#x27;s own tab, also when the file wasn&#x27;t open yet.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Canceling a replace in Find in Files no longer leaves the Replace button blocked, and the result of a replace stays visible.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Return in Find in Files searches again after you change the text or an option, instead of opening an old result.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Replace and Replace All handle regular expressions that look at the text around a match, such as (?&lt;=a)b.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Comparisons show files with Windows line endings line by line, and files in other text encodings are no longer empty.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>The Git panel no longer compares changed files with an empty file, and handles renamed files and names with accented letters.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>The minimap no longer disappears for a moment with each typed character.</p></div>
+          <div class="item"><span class="badge fixed">Fixed</span><p>Pinned and recent files on a disk that isn&#x27;t connected return when you connect it, instead of being forgotten.</p></div>
+          <div class="item"><span class="badge breaking">Breaking</span><p>None.</p></div>
+        </div>
+      </article>
+      <article class="release">
+        <div class="release-header"><h2>v2.6.2</h2><span class="date">22 December 2026</span></div>
         <div class="items">
           <div class="item"><span class="badge new">New</span><p>Opening a folder in the project sidebar also opens its subfolders, so two levels show at once.</p></div>
           <div class="item"><span class="badge new">New</span><p>With Line Wrap on, Up and Down Arrow move to the next numbered line. Settings &gt; Editor can change it back.</p></div>

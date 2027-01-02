@@ -2583,3 +2583,8 @@
 "Next Line Number" = "Next Line Number";
 "Next Visual Row" = "Next Visual Row";
 "Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on.";
+"Line or line:column" = "Line or line:column";
+"Enter a line number, or a line and a column such as 12:5, and jump to that location in the current document." = "Enter a line number, or a line and a column such as 12:5, and jump to that location in the current document.";
+"Convert Indentation to Spaces" = "Convert Indentation to Spaces";
+"Convert Indentation to Tabs" = "Convert Indentation to Tabs";
+"Invalid regular expression" = "Invalid regular expression";

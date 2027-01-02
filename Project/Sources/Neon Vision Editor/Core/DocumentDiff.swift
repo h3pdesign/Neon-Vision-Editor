@@ -295,7 +295,11 @@ enum DocumentDiffBuilder {
 
     nonisolated private static func splitLines(_ content: String) -> [String] {
         if content.isEmpty { return [] }
-        return content.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        // "\r\n" is a single Character, so splitting on "\n" alone turns a CRLF
+        // file into one line.
+        return content
+            .split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" || $0 == "\r" }
+            .map(String.init)
     }
 
     nonisolated private static func diffOperations(leftLines: [String], rightLines: [String]) -> [Operation] {
@@ -383,9 +387,13 @@ enum DocumentDiffBuilder {
     nonisolated private static func largeRegionOperations(leftLines: [String], rightLines: [String]) -> [Operation] {
         let leftCounts = lineCounts(leftLines)
         let rightCounts = lineCounts(rightLines)
+        let rightIndexes = Dictionary(
+            rightLines.enumerated().map { ($0.element, $0.offset) },
+            uniquingKeysWith: { first, _ in first }
+        )
         let candidates = leftLines.enumerated().compactMap { leftIndex, line -> (Int, Int)? in
             guard leftCounts[line] == 1, rightCounts[line] == 1,
-                  let rightIndex = rightLines.firstIndex(of: line) else { return nil }
+                  let rightIndex = rightIndexes[line] else { return nil }
             return (leftIndex, rightIndex)
         }
         let anchors = longestIncreasingAnchors(candidates)
@@ -427,24 +435,32 @@ enum DocumentDiffBuilder {
 
     nonisolated private static func longestIncreasingAnchors(_ candidates: [(Int, Int)]) -> [(Int, Int)] {
         guard !candidates.isEmpty else { return [] }
-        var lengths = Array(repeating: 1, count: candidates.count)
+        // tails[n] is the candidate that ends the best run of n + 1 anchors, so
+        // each candidate needs one binary search instead of a full rescan.
+        var tails: [Int] = []
         var predecessors = Array(repeating: -1, count: candidates.count)
-        var bestIndex = 0
 
         for index in candidates.indices {
-            for previous in 0..<index where candidates[previous].1 < candidates[index].1 {
-                if lengths[previous] + 1 > lengths[index] {
-                    lengths[index] = lengths[previous] + 1
-                    predecessors[index] = previous
+            var low = 0
+            var high = tails.count
+            while low < high {
+                let middle = (low + high) / 2
+                if candidates[tails[middle]].1 < candidates[index].1 {
+                    low = middle + 1
+                } else {
+                    high = middle
                 }
             }
-            if lengths[index] > lengths[bestIndex] {
-                bestIndex = index
+            if low > 0 { predecessors[index] = tails[low - 1] }
+            if low == tails.count {
+                tails.append(index)
+            } else {
+                tails[low] = index
             }
         }
 
         var result: [(Int, Int)] = []
-        var index = bestIndex
+        var index = tails[tails.count - 1]
         while index >= 0 {
             result.append(candidates[index])
             index = predecessors[index]

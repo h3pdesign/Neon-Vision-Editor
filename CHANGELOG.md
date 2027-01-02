@@ -6,6 +6,38 @@ The format follows *Keep a Changelog*. Versions use semantic versioning with pre
 
 ## [Unreleased]
 
+### Why Upgrade
+
+- Trim Trailing Whitespace on save no longer removes the indentation of your lines.
+- Find in Files can match whole words and regular expressions, and Replace is available on the Mac.
+- Jump straight to a place: 12:5 in Go to Line, or a file name with :12 in Quick Open.
+
+### Highlights
+
+- Find in Files has Whole Words and Use Regex, also for replacing, where $1 inserts a captured group.
+- The Mac's Find in Files has the Replace with field it was missing.
+- Go to Line accepts a line and a column, such as 12:5.
+- Quick Open accepts a place after the name, such as Editor.swift:12 or Editor.swift:12:5, and :12 for the current document.
+- Convert Indentation to Spaces or to Tabs in the Editor > Transform menu and the command palette changes the selected lines or the whole document.
+
+### Fixes
+
+- Saving with Trim Trailing Whitespace on removes spaces and tabs only at the end of each line. It used to remove the indentation too.
+- Replace in Find in Files keeps a file's text encoding and line endings, and skips a file it can't write back exactly.
+- Replace in Find in Files changes the right text in files with accented letters, emoji or Windows line endings, and finds every match in a line.
+- Opening a match from Find in Files on the Mac selects it in the file's own tab, also when the file wasn't open yet.
+- Canceling a replace in Find in Files no longer leaves the Replace button blocked, and the result of a replace stays visible.
+- Return in Find in Files searches again after you change the text or an option, instead of opening an old result.
+- Replace and Replace All handle regular expressions that look at the text around a match, such as (?<=a)b.
+- Comparisons show files with Windows line endings line by line, and files in other text encodings are no longer empty.
+- The Git panel compares a changed file with its staged version or the last commit instead of with an empty file, and handles renamed files and names with accented letters.
+
+### Performance
+
+- Find in Files reads several files at a time, stops a search you replaced with a new one, and checks each folder's .gitignore rules once.
+- Find in Files shortens very long lines in its results, as in minified files.
+- Comparing large files with many changes no longer rescans the whole file for each line.
+
 ### Improved
 
 - iPhone in landscape uses its height better: tabs and toolbar share one row (Markdown preview, Undo, both sidebars, More, and the Aa formatting control), the gap above the tabs is gone, the project sidebar takes about a third of the width with a shorter header, and the status shows line and column until you tap it. Portrait, iPad and the unfolded iPhone Duo are unchanged.

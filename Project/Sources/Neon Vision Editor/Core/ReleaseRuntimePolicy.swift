@@ -209,7 +209,7 @@ enum ReleaseRuntimePolicy {
         return (current + delta + matchCount) % matchCount
     }
 
-    static func replacementForFindMatch(
+    nonisolated static func replacementForFindMatch(
         in source: String,
         range: NSRange,
         query: String,
@@ -220,22 +220,21 @@ enum ReleaseRuntimePolicy {
     ) -> String? {
         let nsSource = source as NSString
         guard range.location >= 0, range.length >= 0, NSMaxRange(range) <= nsSource.length else { return nil }
-        let selectedText = nsSource.substring(with: range)
         if useRegex {
             guard let expression = try? NSRegularExpression(
                 pattern: query,
                 options: caseSensitive ? [] : [.caseInsensitive]
             ) else { return nil }
-            let selectedRange = NSRange(location: 0, length: (selectedText as NSString).length)
-            guard let match = expression.firstMatch(in: selectedText, options: [], range: selectedRange),
-                  match.range == selectedRange else { return nil }
-            return expression.stringByReplacingMatches(
-                in: selectedText,
-                options: [],
-                range: selectedRange,
-                withTemplate: replacement
-            )
+            // Match inside the whole text, so lookaround, ^, $ and \b see the
+            // characters around the match as they did in the search.
+            guard let match = expression.firstMatch(
+                in: source,
+                options: [.anchored, .withTransparentBounds, .withoutAnchoringBounds],
+                range: NSRange(location: range.location, length: nsSource.length - range.location)
+            ), match.range == range else { return nil }
+            return expression.replacementString(for: match, in: source, offset: 0, template: replacement)
         }
+        let selectedText = nsSource.substring(with: range)
         let result = findMatches(
             in: selectedText,
             query: query,

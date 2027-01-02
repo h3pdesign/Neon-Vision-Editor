@@ -1,0 +1,171 @@
+import Foundation
+
+nonisolated struct ProjectSearchOptions: Equatable, Sendable {
+    var caseSensitive = false
+    var wholeWord = false
+    var useRegex = false
+}
+
+/// Searches and replaces text in project files. Positions count UTF-16 units in
+/// the text as the editor shows it: decoded, without a byte-order mark, and with
+/// "\n" line breaks.
+enum ProjectTextSearch {
+    nonisolated struct FileMatch: Equatable, Sendable {
+        let line: Int
+        let column: Int
+        let snippet: String
+        let range: NSRange
+    }
+
+    nonisolated struct Replacement: Sendable {
+        let data: Data
+        let appliedMatches: Int
+        let skippedMatches: Int
+    }
+
+    nonisolated static func isValidPattern(_ query: String, options: ProjectSearchOptions) -> Bool {
+        !options.useRegex || (try? NSRegularExpression(pattern: query)) != nil
+    }
+
+    nonisolated static func matches(
+        in data: Data,
+        fileURL: URL,
+        query: String,
+        options: ProjectSearchOptions,
+        limit: Int
+    ) -> [FileMatch] {
+        guard limit > 0, !isBinary(data) else { return [] }
+        let text = EditorLoadHelper.sanitizeTextForFileLoad(decoded(data, fileURL: fileURL).text, useFastPath: true)
+        let ranges = ReleaseRuntimePolicy.findMatches(
+            in: text,
+            query: query,
+            useRegex: options.useRegex,
+            caseSensitive: options.caseSensitive,
+            wholeWord: options.wholeWord
+        ).ranges.filter { $0.length > 0 }.prefix(limit)
+        guard !ranges.isEmpty else { return [] }
+
+        let nsText = text as NSString
+        var output: [FileMatch] = []
+        output.reserveCapacity(ranges.count)
+        var line = 1
+        var lineStart = 0
+        // The ranges ascend, so one pass over the line breaks is enough.
+        for range in ranges {
+            while lineStart < range.location {
+                let lineBreak = nsText.range(
+                    of: "\n",
+                    options: .literal,
+                    range: NSRange(location: lineStart, length: range.location - lineStart)
+                )
+                guard lineBreak.location != NSNotFound else { break }
+                line += 1
+                lineStart = lineBreak.location + 1
+            }
+            let text = snippet(for: range, in: nsText)
+            output.append(FileMatch(
+                line: line,
+                column: range.location - lineStart + 1,
+                snippet: text.isEmpty ? "(empty line)" : text,
+                range: range
+            ))
+        }
+        return output
+    }
+
+    /// Replaces the given matches and keeps the file's encoding and line
+    /// endings. Returns nil when the file can't be written back unchanged
+    /// apart from the replacements.
+    nonisolated static func replacing(
+        _ ranges: [NSRange],
+        in data: Data,
+        fileURL: URL,
+        query: String,
+        replacement: String,
+        options: ProjectSearchOptions
+    ) -> Replacement? {
+        let file = decoded(data, fileURL: fileURL)
+        guard file.encoding.encodedData(for: file.text) == data else { return nil }
+        let text = EditorLoadHelper.sanitizeTextForFileLoad(file.text, useFastPath: true)
+        let collapsedBreaks = collapsedLineBreaks(in: file.text)
+
+        let output = NSMutableString(string: file.text)
+        var applied = 0
+        var followingStart = Int.max
+        for range in ranges.sorted(by: { $0.location > $1.location }) {
+            guard NSMaxRange(range) <= followingStart,
+                  let replacementText = ReleaseRuntimePolicy.replacementForFindMatch(
+                    in: text,
+                    range: range,
+                    query: query,
+                    replacement: replacement,
+                    useRegex: options.useRegex,
+                    caseSensitive: options.caseSensitive,
+                    wholeWord: options.wholeWord
+                  ) else { continue }
+            let start = range.location + count(of: collapsedBreaks, before: range.location)
+            let end = NSMaxRange(range) + count(of: collapsedBreaks, before: NSMaxRange(range))
+            output.replaceCharacters(in: NSRange(location: start, length: end - start), with: replacementText)
+            followingStart = range.location
+            applied += 1
+        }
+        guard let updated = file.encoding.encodedData(for: output as String) else { return nil }
+        return Replacement(data: updated, appliedMatches: applied, skippedMatches: ranges.count - applied)
+    }
+
+    /// The match's line, shortened around the match when the line is very long,
+    /// as in a minified file.
+    nonisolated private static func snippet(for range: NSRange, in text: NSString) -> String {
+        let line = text.lineRange(for: NSRange(location: range.location, length: 0))
+        guard line.length > 500 else {
+            return text.substring(with: line).trimmingCharacters(in: .newlines)
+        }
+        let start = max(line.location, range.location - 80)
+        let end = min(NSMaxRange(line), start + 400)
+        let window = text.rangeOfComposedCharacterSequences(for: NSRange(location: start, length: end - start))
+        let shown = text.substring(with: window).trimmingCharacters(in: .newlines)
+        return (start > line.location ? "…" : "") + shown + (end < NSMaxRange(line) ? "…" : "")
+    }
+
+    nonisolated private static func decoded(_ data: Data, fileURL: URL) -> DecodedFileText {
+        EditorLoadHelper.decodeFileText(data, fileURL: fileURL, preferredLanguageHint: nil, isLargeCandidate: false)
+    }
+
+    nonisolated private static func isBinary(_ data: Data) -> Bool {
+        guard data.prefix(4096).contains(0) else { return false }
+        // UTF-16 and UTF-32 text has zero bytes too, but starts with a mark.
+        return !(data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF])
+            || data.starts(with: [0x00, 0x00, 0xFE, 0xFF]))
+    }
+
+    /// Offsets, in the editor's text, of the breaks that are "\r\n" in the file.
+    nonisolated private static func collapsedLineBreaks(in text: String) -> [Int] {
+        guard text.utf8.contains(13) else { return [] }
+        var offsets: [Int] = []
+        var offset = 0
+        var previous: UInt16 = 0
+        for unit in text.utf16 {
+            if unit == 10, previous == 13 {
+                offsets.append(offset - 1)
+            } else {
+                offset += 1
+            }
+            previous = unit
+        }
+        return offsets
+    }
+
+    nonisolated private static func count(of sortedOffsets: [Int], before location: Int) -> Int {
+        var low = 0
+        var high = sortedOffsets.count
+        while low < high {
+            let middle = (low + high) / 2
+            if sortedOffsets[middle] < location {
+                low = middle + 1
+            } else {
+                high = middle
+            }
+        }
+        return low
+    }
+}

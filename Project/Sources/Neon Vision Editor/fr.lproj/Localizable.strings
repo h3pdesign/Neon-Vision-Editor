@@ -2583,3 +2583,8 @@
 "Next Line Number" = "Numéro de ligne suivant";
 "Next Visual Row" = "Rangée visible suivante";
 "Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "Numéro de ligne suivant ignore les rangées qu’occupe une ligne renvoyée à l’écran. Rangée visible suivante s’arrête sur chaque rangée. S’applique quand le retour à la ligne est activé.";
+"Line or line:column" = "Ligne ou ligne:colonne";
+"Enter a line number, or a line and a column such as 12:5, and jump to that location in the current document." = "Saisissez un numéro de ligne, ou une ligne et une colonne comme 12:5, pour atteindre cet emplacement dans le document actuel.";
+"Convert Indentation to Spaces" = "Convertir l’indentation en espaces";
+"Convert Indentation to Tabs" = "Convertir l’indentation en tabulations";
+"Invalid regular expression" = "Expression régulière non valide";

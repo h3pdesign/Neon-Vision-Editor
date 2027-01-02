@@ -1195,7 +1195,7 @@ struct ContentView: View {
     @State var codeSnapshotPayload: CodeSnapshotPayload?
     @State var showFindInFiles: Bool = false
     @State var findInFilesQuery: String = ""
-    @State var findInFilesCaseSensitive: Bool = false
+    @State var findInFilesOptions = ProjectSearchOptions()
     @State var findInFilesReplaceQuery: String = ""
     @State var findInFilesResults: [FindInFilesMatch] = []
     @State var findInFilesSelectedMatchIDs: Set<String> = []
@@ -1204,6 +1204,7 @@ struct ContentView: View {
     @State var findInFilesTask: Task<Void, Never>?
     @State var findInFilesReplaceTask: Task<Void, Never>?
     @State var isApplyingFindInFilesReplace: Bool = false
+    @State var fileNavigationTask: Task<Void, Never>?
     @State var projectSidebarFindInFilesRequestToken: Int = 0
     @State var projectSidebarRevealRequestToken: Int = 0
     @State var projectSidebarTerminalRequestToken: Int = 0
@@ -4231,7 +4232,7 @@ struct ContentView: View {
         private var findInFilesSheetContent: some View {
             FindInFilesPanel(
                 query: contentView.$findInFilesQuery,
-                caseSensitive: contentView.$findInFilesCaseSensitive,
+                options: contentView.$findInFilesOptions,
                 replaceQuery: contentView.$findInFilesReplaceQuery,
                 selectedMatchIDs: contentView.$findInFilesSelectedMatchIDs,
                 results: contentView.findInFilesResults,
@@ -4356,7 +4357,7 @@ struct ContentView: View {
                 GoToLinePanel(
                     lineInput: contentView.$goToLineInput,
                     currentLineCount: contentView.currentDocumentLineCount,
-                    onGoToLine: { contentView.submitGoToLine($0) },
+                    onGoToLine: { contentView.submitGoToLine($0.line, column: $0.column) },
                     onClose: { contentView.showGoToLine = false }
                 )
             })
@@ -4550,7 +4551,7 @@ struct ContentView: View {
                                     onDuplicateProjectItem: { contentView.duplicateProjectItem($0) },
                                     onDeleteProjectItem: { contentView.requestDeleteProjectItem($0) },
                                     findInFilesQuery: contentView.$findInFilesQuery,
-                                    findInFilesCaseSensitive: contentView.$findInFilesCaseSensitive,
+                                    findInFilesOptions: contentView.$findInFilesOptions,
                                     findInFilesReplaceQuery: contentView.$findInFilesReplaceQuery,
                                     findInFilesSelectedMatchIDs: contentView.$findInFilesSelectedMatchIDs,
                                     findInFilesResults: contentView.findInFilesResults,

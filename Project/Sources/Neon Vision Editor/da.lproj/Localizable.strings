@@ -2583,3 +2583,8 @@
 "Next Line Number" = "Næste linjenummer";
 "Next Visual Row" = "Næste synlige række";
 "Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "Næste linjenummer springer over de rækker, en ombrudt linje fylder på skærmen. Næste synlige række stopper på hver række. Gælder, når linjeombrydning er slået til.";
+"Line or line:column" = "Linje eller linje:kolonne";
+"Enter a line number, or a line and a column such as 12:5, and jump to that location in the current document." = "Indtast et linjenummer, eller linje og kolonne som 12:5, for at springe dertil i det aktuelle dokument.";
+"Convert Indentation to Spaces" = "Konverter indrykning til mellemrum";
+"Convert Indentation to Tabs" = "Konverter indrykning til tabulatorer";
+"Invalid regular expression" = "Ugyldigt regulært udtryk";

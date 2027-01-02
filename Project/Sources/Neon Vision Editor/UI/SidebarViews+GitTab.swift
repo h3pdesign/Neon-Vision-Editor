@@ -916,18 +916,18 @@ struct GitChangesEditorView: View {
     private func loadAndShowDiff(for entry: GitFileEntry) {
         guard let fileURL = gitViewModel.fileURL(for: entry.path) else { return }
         Task { @MainActor in
-            let content = await Task.detached { () -> String in
-                (try? String(contentsOf: fileURL, encoding: .utf8)) ?? ""
-            }.value
+            guard let contents = await gitViewModel.prepareFileDiff(for: entry) else { return }
+            let leftTitle = entry.status == .untracked || (entry.staged && entry.status == .added)
+                ? "Empty" : (entry.staged ? "Last Commit" : "Staged")
             let language = LanguageDetector.shared.preferredLanguage(for: fileURL)
             let ignoresWhitespace = self.ignoresWhitespace
             inlineDiff = await Task.detached(priority: .userInitiated) {
                 DocumentDiffPresentation.make(
                     title: entry.path,
-                    leftTitle: "Empty",
-                    rightTitle: "Working Copy",
-                    leftContent: "",
-                    rightContent: content,
+                    leftTitle: leftTitle,
+                    rightTitle: entry.staged ? "Staged" : "Working Copy",
+                    leftContent: contents.left,
+                    rightContent: contents.right,
                     language: language,
                     ignoresWhitespace: ignoresWhitespace
                 )

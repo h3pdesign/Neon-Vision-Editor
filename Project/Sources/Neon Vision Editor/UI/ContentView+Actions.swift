@@ -2572,144 +2572,48 @@ extension ContentView {
         query: String,
         caseSensitive: Bool,
         maxResults: Int,
-        ignoredFolderNames: Set<String> = Set(ProjectIgnoredFolders.defaultNames)
+        ignoredFolderNames: Set<String> = Set(ProjectIgnoredFolders.defaultNames),
+        wholeWord: Bool = false,
+        useRegex: Bool = false
     ) async -> [FindInFilesMatch] {
-        await Task.detached(priority: .userInitiated) {
+        let options = ProjectSearchOptions(caseSensitive: caseSensitive, wholeWord: wholeWord, useRegex: useRegex)
+        let search = Task.detached(priority: .userInitiated) { () -> [FindInFilesMatch] in
             guard maxResults > 0, !query.isEmpty else { return [] }
             let rules = ProjectSearchIgnoreRules(root: root, excludedFolders: ignoredFolderNames)
             let searchFiles = searchCandidateFiles(root: root, candidateFiles: candidateFiles, rules: rules)
-            guard !searchFiles.isEmpty else { return [] }
-            #if os(macOS)
-            if let ripgrepMatches = findInFilesWithRipgrep(
-                root: root,
-                candidateFiles: searchFiles,
-                query: query,
-                caseSensitive: caseSensitive,
-                maxResults: maxResults
-            ) {
-                return ripgrepMatches
-            }
-            #endif
 
             var results: [FindInFilesMatch] = []
-            results.reserveCapacity(min(maxResults, 200))
-
-            for file in searchFiles {
+            // Several files at a time; the results keep the order of the files.
+            let batchSize = max(1, ProcessInfo.processInfo.activeProcessorCount) * 4
+            for start in stride(from: 0, to: searchFiles.count, by: batchSize) {
                 if Task.isCancelled || results.count >= maxResults { break }
-                let matches = findMatches(
-                    in: file,
-                    query: query,
-                    caseSensitive: caseSensitive,
-                    maxRemaining: maxResults - results.count
-                )
-                if !matches.isEmpty {
-                    results.append(contentsOf: matches)
+                let batch = Array(searchFiles[start..<min(start + batchSize, searchFiles.count)])
+                let limit = maxResults - results.count
+                let matchesByFile = await withTaskGroup(of: (Int, [FindInFilesMatch]).self) { group in
+                    for (index, file) in batch.enumerated() {
+                        group.addTask {
+                            (index, Task.isCancelled ? [] : findMatches(in: file, query: query, options: options, limit: limit))
+                        }
+                    }
+                    var matches = Array(repeating: [FindInFilesMatch](), count: batch.count)
+                    for await (index, fileMatches) in group {
+                        matches[index] = fileMatches
+                    }
+                    return matches
+                }
+                for matches in matchesByFile {
+                    results.append(contentsOf: matches.prefix(maxResults - results.count))
                 }
             }
             return results
-        }.value
+        }
+        // A detached task doesn't see that the search was superseded.
+        return await withTaskCancellationHandler {
+            await search.value
+        } onCancel: {
+            search.cancel()
+        }
     }
-
-#if os(macOS)
-    private nonisolated static func findInFilesWithRipgrep(
-        root: URL,
-        candidateFiles: [URL],
-        query: String,
-        caseSensitive: Bool,
-        maxResults: Int
-    ) -> [FindInFilesMatch]? {
-        guard maxResults > 0 else { return [] }
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.currentDirectoryURL = root
-        var arguments = [
-            "rg",
-            "--json",
-            "--line-number",
-            "--column",
-            "--max-count",
-            String(maxResults),
-            caseSensitive ? "-s" : "-i",
-            "--fixed-strings",
-            "--",
-            query
-        ]
-        if let ripgrepFileArguments = ripgrepPathArguments(root: root, candidateFiles: candidateFiles) {
-            arguments.append(contentsOf: ripgrepFileArguments)
-        } else {
-            // Never widen the search when the explicit file list exceeds argv limits.
-            return nil
-        }
-        process.arguments = arguments
-
-        let outputPipe = Pipe()
-        process.standardOutput = outputPipe
-        process.standardError = Pipe()
-
-        do {
-            try process.run()
-        } catch {
-            return nil
-        }
-
-        let data = outputPipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        guard process.terminationStatus == 0 || process.terminationStatus == 1 else {
-            return nil
-        }
-        guard !data.isEmpty else { return [] }
-
-        var results: [FindInFilesMatch] = []
-        results.reserveCapacity(min(maxResults, 200))
-        var lineStartsByPath: [String: [Int]] = [:]
-        let lines = String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: true)
-        for line in lines {
-            if results.count >= maxResults { break }
-            guard let eventData = line.data(using: .utf8),
-                  let json = try? JSONSerialization.jsonObject(with: eventData) as? [String: Any],
-                  (json["type"] as? String) == "match",
-                  let payload = json["data"] as? [String: Any],
-                  let path = (payload["path"] as? [String: Any])?["text"] as? String,
-                  let lineNumber = payload["line_number"] as? Int,
-                  let linesDict = payload["lines"] as? [String: Any],
-                  let lineText = linesDict["text"] as? String,
-                  let submatches = payload["submatches"] as? [[String: Any]],
-                  let first = submatches.first,
-                  let start = first["start"] as? Int,
-                  let end = first["end"] as? Int else {
-                continue
-            }
-
-            let column = max(1, start + 1)
-            let length = max(1, end - start)
-            let snippet = lineText.trimmingCharacters(in: .newlines)
-            let fileURL = (path.hasPrefix("/") ? URL(fileURLWithPath: path) : root.appendingPathComponent(path)).standardizedFileURL
-            let lineStarts: [Int] = {
-                if let cached = lineStartsByPath[path] {
-                    return cached
-                }
-                let loaded = String(decoding: (try? Data(contentsOf: fileURL, options: [.mappedIfSafe])) ?? Data(), as: UTF8.self)
-                let starts = lineStartOffsets(for: loaded)
-                lineStartsByPath[path] = starts
-                return starts
-            }()
-            let offset = lineStartOffset(lineOneBased: lineNumber, lineStarts: lineStarts)
-            results.append(
-                FindInFilesMatch(
-                    id: "\(path)#\(offset + start)",
-                    fileURL: fileURL,
-                    line: lineNumber,
-                    column: column,
-                    snippet: snippet.isEmpty ? "(empty line)" : snippet,
-                    rangeLocation: offset + start,
-                    rangeLength: length
-                )
-            )
-        }
-        return results
-    }
-
-#endif
 
     private nonisolated static func searchCandidateFiles(root: URL, candidateFiles: [URL]?, rules: ProjectSearchIgnoreRules) -> [URL] {
         if let candidateFiles {
@@ -2723,35 +2627,6 @@ extension ContentView {
         }
         return searchableProjectFiles(at: root, rules: rules)
     }
-
-#if os(macOS)
-    private nonisolated static func ripgrepPathArguments(root: URL, candidateFiles: [URL]) -> [String]? {
-        guard !candidateFiles.isEmpty else { return [] }
-        var arguments: [String] = []
-        arguments.reserveCapacity(candidateFiles.count)
-        var combinedLength = 0
-
-        for fileURL in candidateFiles {
-            let candidatePath: String
-            let standardizedFileURL = fileURL.standardizedFileURL
-            let standardizedRoot = root.standardizedFileURL
-            if standardizedFileURL.path.hasPrefix(standardizedRoot.path + "/") {
-                candidatePath = String(standardizedFileURL.path.dropFirst(standardizedRoot.path.count + 1))
-            } else if standardizedFileURL == standardizedRoot {
-                candidatePath = standardizedFileURL.lastPathComponent
-            } else {
-                candidatePath = standardizedFileURL.path
-            }
-            combinedLength += candidatePath.utf8.count + 1
-            if candidateFiles.count > 2_000 || combinedLength > 120_000 {
-                return nil
-            }
-            arguments.append(candidatePath)
-        }
-
-        return arguments
-    }
-#endif
 
     private nonisolated static func searchableProjectFiles(at root: URL, rules: ProjectSearchIgnoreRules) -> [URL] {
         let fm = FileManager.default
@@ -2784,89 +2659,21 @@ extension ContentView {
     private nonisolated static func findMatches(
         in fileURL: URL,
         query: String,
-        caseSensitive: Bool,
-        maxRemaining: Int
+        options: ProjectSearchOptions,
+        limit: Int
     ) -> [FindInFilesMatch] {
-        guard maxRemaining > 0 else { return [] }
         guard let data = try? Data(contentsOf: fileURL, options: [.mappedIfSafe]) else { return [] }
-        if data.prefix(4096).contains(0) { return [] }
-        let content = String(decoding: data, as: UTF8.self)
-        let nsContent = content as NSString
-        if nsContent.length == 0 { return [] }
-
-        let options: NSString.CompareOptions = caseSensitive ? [] : [.caseInsensitive]
-        let queryLength = (query as NSString).length
-        if queryLength == 0 { return [] }
-
-        var output: [FindInFilesMatch] = []
-        output.reserveCapacity(min(maxRemaining, 16))
-        var lineStarts: [Int]?
-
-        var searchRange = NSRange(location: 0, length: nsContent.length)
-        while searchRange.length > 0 && output.count < maxRemaining {
-            let found = nsContent.range(of: query, options: options, range: searchRange)
-            if found.location == NSNotFound { break }
-
-            let lineRange = nsContent.lineRange(for: NSRange(location: found.location, length: 0))
-            let lineTextRaw = nsContent.substring(with: lineRange).trimmingCharacters(in: .newlines)
-            if lineStarts == nil {
-                lineStarts = lineStartOffsets(for: content)
-            }
-            let position = lineAndColumn(at: found.location, lineStarts: lineStarts ?? [0])
-            let column = found.location - lineRange.location + 1
-            let safeSnippet = lineTextRaw.isEmpty ? "(empty line)" : lineTextRaw
-
-            output.append(
-                FindInFilesMatch(
-                    id: "\(fileURL.path)#\(found.location)",
-                    fileURL: fileURL,
-                    line: position.line,
-                    column: max(1, column),
-                    snippet: safeSnippet,
-                    rangeLocation: found.location,
-                    rangeLength: found.length
-                )
+        return ProjectTextSearch.matches(in: data, fileURL: fileURL, query: query, options: options, limit: limit).map {
+            FindInFilesMatch(
+                id: "\(fileURL.path)#\($0.range.location)",
+                fileURL: fileURL,
+                line: $0.line,
+                column: $0.column,
+                snippet: $0.snippet,
+                rangeLocation: $0.range.location,
+                rangeLength: $0.range.length
             )
-
-            let nextLocation = found.location + max(1, found.length)
-            if nextLocation >= nsContent.length { break }
-            searchRange = NSRange(location: nextLocation, length: nsContent.length - nextLocation)
         }
-
-        return output
-    }
-
-    private nonisolated static func lineStartOffsets(for content: String) -> [Int] {
-        var starts = [0]
-        starts.reserveCapacity(max(1, content.utf16.count / 80))
-        var offset = 0
-        for codeUnit in content.utf16 {
-            offset += 1
-            if codeUnit == 10 {
-                starts.append(offset)
-            }
-        }
-        return starts
-    }
-
-    private nonisolated static func lineStartOffset(lineOneBased: Int, lineStarts: [Int]) -> Int {
-        let index = max(0, min(lineOneBased - 1, lineStarts.count - 1))
-        return lineStarts[index]
-    }
-
-    private nonisolated static func lineAndColumn(at location: Int, lineStarts: [Int]) -> (line: Int, column: Int) {
-        var low = 0
-        var high = lineStarts.count
-        while low < high {
-            let mid = (low + high) / 2
-            if lineStarts[mid] <= location {
-                low = mid + 1
-            } else {
-                high = mid
-            }
-        }
-        let index = max(0, low - 1)
-        return (index + 1, location - lineStarts[index] + 1)
     }
 }
 

@@ -613,7 +613,7 @@
 "End Input" = "Ende der Eingabe";
 "Enter a command or input line. Press Return to send it to the terminal." = "Geben Sie einen Befehl oder eine Eingabezeile ein. Drücken Sie die Eingabetaste, um sie an das Terminal zu senden.";
 "Enter a line number and jump to that location in the current document." = "Geben Sie eine Zeilentaste ein und springen Sie zu diesem Ort im aktuellen Dokument.";
-"Enter a line number greater than 0." = "Geben Sie eine Zeilentaste größer als 0 ein.";
+"Enter a line number greater than 0." = "Geben Sie eine Zeilennummer größer als 0 ein.";
 "Enter a name for your custom theme." = "Geben Sie einen Namen für Ihr benutzerdefiniertes Thema an.";
 "Enter a new name." = "Gib einen neuen Namen ein.";
 "Enter a question or instruction. Use Command-Return to send." = "Geben Sie eine Frage oder Anweisung ein. Verwenden Sie die Befehlssteuerung-Eingabe, um zu senden.";
@@ -2583,3 +2583,8 @@
 "Next Line Number" = "Nächste Zeilennummer";
 "Next Visual Row" = "Nächste sichtbare Zeile";
 "Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "Nächste Zeilennummer überspringt die Bildschirmzeilen einer umbrochenen Zeile. Nächste sichtbare Zeile hält auf jeder Bildschirmzeile. Gilt, solange der Zeilenumbruch aktiv ist.";
+"Line or line:column" = "Zeile oder Zeile:Spalte";
+"Enter a line number, or a line and a column such as 12:5, and jump to that location in the current document." = "Geben Sie eine Zeilennummer oder Zeile und Spalte wie 12:5 ein, um im aktuellen Dokument dorthin zu springen.";
+"Convert Indentation to Spaces" = "Einrückung in Leerzeichen umwandeln";
+"Convert Indentation to Tabs" = "Einrückung in Tabs umwandeln";
+"Invalid regular expression" = "Ungültiger regulärer Ausdruck";

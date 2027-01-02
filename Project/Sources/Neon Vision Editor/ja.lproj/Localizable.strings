@@ -1706,7 +1706,7 @@
 "Use Preview in the toolbar to show the rendered snapshot." = "トビーローでプレビューを使用して、レンダリングされたスナップショットを表示する。";
 "Use Previous Change and Next Change to move through changed regions." = "変更された領域を移動するには、以前の変更と次の変更を使用する。";
 "Use Quick Look glass in separate preview window" = "別のプレビューウィンドウでクイックルックグラスを使用する";
-"Use Regex" = "レグ exp レックスを使用する";
+"Use Regex" = "正規表現を使用";
 "Use Regular Expression" = "正規表現を使用する";
 "Use Saved Target" = "保存されたターゲットを使用する";
 "Use Selected Language" = "選択された言語を使用する";
@@ -2583,3 +2583,8 @@
 "Next Line Number" = "次の行番号";
 "Next Visual Row" = "次の表示行";
 "Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "「次の行番号」は折り返し行の画面上の行を飛ばします。「次の表示行」は画面上の各行で止まります。行の折り返しがオンのときに適用されます。";
+"Line or line:column" = "行、または行:列";
+"Enter a line number, or a line and a column such as 12:5, and jump to that location in the current document." = "行番号、または12:5のように行と列を入力すると、現在の書類のその位置に移動します。";
+"Convert Indentation to Spaces" = "インデントをスペースに変換";
+"Convert Indentation to Tabs" = "インデントをタブに変換";
+"Invalid regular expression" = "正規表現が無効です";

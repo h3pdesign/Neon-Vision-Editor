@@ -26,7 +26,7 @@ final class ProjectSidebarExpansionStoreTests: XCTestCase {
             onOpenProjectFile: { _ in }, onRefreshTree: {}, onRevealInFinder: { _ in }, onCopyPath: { _ in },
             onCreateProjectFile: { _ in }, onCreateProjectFolder: { _ in }, onCreatePythonProject: {},
             onRenameProjectItem: { _ in }, onDuplicateProjectItem: { _ in }, onDeleteProjectItem: { _ in },
-            findInFilesQuery: .constant(""), findInFilesCaseSensitive: .constant(false),
+            findInFilesQuery: .constant(""), findInFilesOptions: .constant(ProjectSearchOptions()),
             findInFilesReplaceQuery: .constant(""), findInFilesSelectedMatchIDs: .constant([]),
             findInFilesResults: [], findInFilesStatusMessage: "", findInFilesSourceMessage: "",
             isApplyingFindInFilesReplace: false, onFindInFilesSearch: {}, onFindInFilesClear: {},

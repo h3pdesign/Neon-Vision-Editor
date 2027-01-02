@@ -5,7 +5,7 @@ struct FindInFilesReplacementPreview: Identifiable {
     let matches: [FindInFilesMatch]
     let query: String
     let replacement: String
-    let caseSensitive: Bool
+    let options: ProjectSearchOptions
 
     var matchCount: Int { matches.count }
     var fileCount: Int { Set(matches.map { $0.fileURL.standardizedFileURL.path }).count }
@@ -103,6 +103,8 @@ extension ContentView {
             .init(id: "cmd:base64_decode", title: "Base64 Decode", subtitle: "Decode Base64 in the selection or the current line", isPinned: false, canTogglePin: false),
             .init(id: "cmd:url_encode", title: "URL Encode", subtitle: "Percent-encode the selection or the current line", isPinned: false, canTogglePin: false),
             .init(id: "cmd:url_decode", title: "URL Decode", subtitle: "Decode percent-encoding in the selection or the current line", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:indent_spaces", title: "Convert Indentation to Spaces", subtitle: "Replace leading tabs, using the indent width from Settings", isPinned: false, canTogglePin: false),
+            .init(id: "cmd:indent_tabs", title: "Convert Indentation to Tabs", subtitle: "Replace leading spaces, using the indent width from Settings", isPinned: false, canTogglePin: false),
             .init(id: "cmd:trim_whitespace", title: "Trim Trailing Whitespace", subtitle: "Remove trailing whitespace from all lines", isPinned: false, canTogglePin: false),
             .init(id: "cmd:join_lines", title: "Join Lines", subtitle: "Join selected lines into a single line", isPinned: false, canTogglePin: false),
             .init(id: "cmd:folder_compare", title: "Folder Compare…", subtitle: "Compare two folders and review changes", isPinned: false, canTogglePin: false),
@@ -187,7 +189,15 @@ extension ContentView {
             quickSwitcherRecentItemIDs.enumerated().map { ($0.element, max(0, 120 - ($0.offset * 5))) },
             uniquingKeysWith: { first, _ in first }
         )
-        let query = quickSwitcherQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        // "Name.swift:12" finds the file; ":12" is a line in this document.
+        let (query, reference) = EditorLineReference.split(query: quickSwitcherQuery)
+        if let reference {
+            if query.isEmpty {
+                let place = [reference.line, reference.column].compactMap { $0 }.map(String.init).joined(separator: ":")
+                return [.init(id: "goto:\(place)", title: "Go to Line \(place)", subtitle: "Jump to a line in the current document", isPinned: false, canTogglePin: false)]
+            }
+            items.removeAll { $0.id.hasPrefix("cmd:") }
+        }
         if query.isEmpty {
             return Array(
                 items
@@ -273,6 +283,12 @@ extension ContentView {
     // MARK: - Quick Switcher Items and Commands
 
     func selectQuickSwitcherItem(_ item: QuickFileSwitcherPanel.Item) {
+        if item.id.hasPrefix("goto:") {
+            if let reference = EditorLineReference(String(item.id.dropFirst(5))) {
+                submitGoToLine(reference.line, column: reference.column)
+            }
+            return
+        }
         rememberQuickSwitcherSelection(item.id)
         if item.id.hasPrefix("cmd:") {
             performQuickSwitcherCommand(item.id)
@@ -282,13 +298,31 @@ extension ContentView {
             let raw = String(item.id.dropFirst(4))
             if let id = UUID(uuidString: raw) {
                 viewModel.selectTab(id: id)
+                if let reference = EditorLineReference.split(query: quickSwitcherQuery).reference {
+                    if let fileURL = viewModel.selectedTab?.fileURL {
+                        openQuickSwitcherFile(fileURL)
+                    } else {
+                        submitGoToLine(reference.line, column: reference.column)
+                    }
+                }
             }
             return
         }
         if item.id.hasPrefix("file:") {
             let path = String(item.id.dropFirst(5))
-            openProjectFile(url: URL(fileURLWithPath: path))
+            openQuickSwitcherFile(URL(fileURLWithPath: path))
         }
+    }
+
+    /// Opens the file at the place typed after its name, as in "Name.swift:12".
+    private func openQuickSwitcherFile(_ url: URL) {
+        guard let reference = EditorLineReference.split(query: quickSwitcherQuery).reference else {
+            openProjectFile(url: url)
+            return
+        }
+        var userInfo: [String: Any] = [:]
+        userInfo[EditorCommandUserInfo.column] = reference.column
+        openProjectFile(at: url, revealing: .moveCursorToLine, object: reference.line, userInfo: userInfo)
     }
 
     func toggleQuickSwitcherPin(_ item: QuickFileSwitcherPanel.Item) {
@@ -392,6 +426,10 @@ extension ContentView {
             transformSelectedLines(.urlEncode)
         case "cmd:url_decode":
             transformSelectedLines(.urlDecode)
+        case "cmd:indent_spaces":
+            transformSelectedLinesOrDocument(.indentWithSpaces)
+        case "cmd:indent_tabs":
+            transformSelectedLinesOrDocument(.indentWithTabs)
         case "cmd:trim_whitespace":
             trimTrailingWhitespaceInDocument()
         case "cmd:join_lines":
@@ -504,9 +542,10 @@ extension ContentView {
 #endif
     }
 
-    func submitGoToLine(_ line: Int) {
+    func submitGoToLine(_ line: Int, column: Int? = nil) {
         guard line > 0 else { return }
         var userInfo: [String: Any] = [:]
+        userInfo[EditorCommandUserInfo.column] = column
 #if os(macOS)
         if let hostWindowNumber {
             userInfo[EditorCommandUserInfo.windowNumber] = hostWindowNumber
@@ -670,7 +709,9 @@ extension ContentView {
 
     // MARK: - Find in Files
 
-    func startFindInFiles() {
+    /// `keepsStatus` leaves the current messages in place, so the result of a
+    /// replace stays readable while its matches are refreshed.
+    func startFindInFiles(keepsStatus: Bool = false) {
         guard let root = projectRootFolderURL else {
             findInFilesResults = []
             findInFilesSelectedMatchIDs = []
@@ -686,6 +727,15 @@ extension ContentView {
             findInFilesSourceMessage = ""
             return
         }
+        let options = findInFilesOptions
+        guard ProjectTextSearch.isValidPattern(query, options: options) else {
+            findInFilesTask?.cancel()
+            findInFilesResults = []
+            findInFilesSelectedMatchIDs = []
+            findInFilesStatusMessage = NSLocalizedString("Invalid regular expression", comment: "Find in Files status")
+            findInFilesSourceMessage = ""
+            return
+        }
 #if os(iOS) || os(visionOS)
         dismissKeyboard()
 #endif
@@ -695,23 +745,27 @@ extension ContentView {
         // Search the live tree off the main actor with current folder exclusions.
         let candidateFiles: [URL]? = nil
         let searchSourceMessage = NSLocalizedString("Searching the live project tree with .gitignore and Ignored Folders exclusions.", comment: "Find in Files source")
-        findInFilesStatusMessage = NSLocalizedString("Searching…", comment: "Find in Files status")
-        findInFilesSourceMessage = searchSourceMessage
+        if !keepsStatus {
+            findInFilesStatusMessage = NSLocalizedString("Searching…", comment: "Find in Files status")
+            findInFilesSourceMessage = searchSourceMessage
+        }
 
-        let caseSensitive = findInFilesCaseSensitive
         let ignoredFolderNames = ProjectIgnoredFolders.names(from: projectIgnoredFolderNamesRaw)
         findInFilesTask = Task {
             let results = await ContentView.findInFiles(
                 root: root,
                 candidateFiles: candidateFiles,
                 query: query,
-                caseSensitive: caseSensitive,
+                caseSensitive: options.caseSensitive,
                 maxResults: 500,
-                ignoredFolderNames: ignoredFolderNames
+                ignoredFolderNames: ignoredFolderNames,
+                wholeWord: options.wholeWord,
+                useRegex: options.useRegex
             )
             guard !Task.isCancelled else { return }
             findInFilesResults = results
             findInFilesSelectedMatchIDs = []
+            guard !keepsStatus else { return }
             if results.isEmpty {
                 findInFilesStatusMessage = NSLocalizedString("No matches found.", comment: "Find in Files status")
             } else {
@@ -771,9 +825,9 @@ extension ContentView {
         selectedMatches: [FindInFilesMatch],
         query: String,
         replacement: String,
-        caseSensitive: Bool
+        options: ProjectSearchOptions
     ) async -> FindInFilesReplaceOutcome {
-        await Task.detached(priority: .userInitiated) {
+        let replace = Task.detached(priority: .userInitiated) { () -> FindInFilesReplaceOutcome in
             var matchesByFile: [String: [FindInFilesMatch]] = [:]
             for match in selectedMatches {
                 matchesByFile[match.fileURL.standardizedFileURL.path, default: []].append(match)
@@ -784,15 +838,13 @@ extension ContentView {
             var skippedMatches = 0
             var skippedLargeFiles = 0
             var canceled = false
-            let compareOptions: String.CompareOptions = caseSensitive ? [] : [.caseInsensitive]
 
             for (_, fileMatches) in matchesByFile {
                 if Task.isCancelled {
                     canceled = true
                     break
                 }
-                guard let firstMatch = fileMatches.first else { continue }
-                let fileURL = firstMatch.fileURL
+                guard let fileURL = fileMatches.first?.fileURL else { continue }
                 let didStartScopedAccess = fileURL.startAccessingSecurityScopedResource()
                 defer {
                     if didStartScopedAccess {
@@ -800,64 +852,32 @@ extension ContentView {
                     }
                 }
 
-                do {
-                    let fileSize = (try? fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                    if fileSize >= projectReplaceLargeFileByteLimit {
-                        skippedLargeFiles += 1
-                        skippedMatches += fileMatches.count
-                        continue
-                    }
-
-                    var textEncoding: String.Encoding = .utf8
-                    let originalText: String
-                    if let decoded = try? String(contentsOf: fileURL, usedEncoding: &textEncoding) {
-                        originalText = decoded
-                    } else {
-                        let data = try Data(contentsOf: fileURL, options: [.mappedIfSafe])
-                        originalText = String(decoding: data, as: UTF8.self)
-                        textEncoding = .utf8
-                    }
-
-                    var mutableText = originalText
-                    var didChangeFile = false
-                    let descendingMatches = fileMatches.sorted { lhs, rhs in
-                        if lhs.rangeLocation != rhs.rangeLocation {
-                            return lhs.rangeLocation > rhs.rangeLocation
-                        }
-                        return lhs.rangeLength > rhs.rangeLength
-                    }
-
-                    for match in descendingMatches {
-                        if Task.isCancelled {
-                            canceled = true
-                            break
-                        }
-                        let nsMutable = mutableText as NSString
-                        let range = NSRange(location: match.rangeLocation, length: match.rangeLength)
-                        guard range.location >= 0, range.length >= 0, NSMaxRange(range) <= nsMutable.length else {
-                            skippedMatches += 1
-                            continue
-                        }
-                        let currentSegment = nsMutable.substring(with: range)
-                        guard currentSegment.compare(query, options: compareOptions) == .orderedSame else {
-                            skippedMatches += 1
-                            continue
-                        }
-                        mutableText = nsMutable.replacingCharacters(in: range, with: replacement)
-                        appliedMatches += 1
-                        didChangeFile = true
-                    }
-
-                    if didChangeFile {
-                        do {
-                            try mutableText.write(to: fileURL, atomically: true, encoding: textEncoding)
-                        } catch {
-                            try mutableText.write(to: fileURL, atomically: true, encoding: .utf8)
-                        }
-                        changedFiles.append(fileURL)
-                    }
-                } catch {
+                let fileSize = (try? fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                if fileSize >= projectReplaceLargeFileByteLimit {
+                    skippedLargeFiles += 1
                     skippedMatches += fileMatches.count
+                    continue
+                }
+                guard let data = try? Data(contentsOf: fileURL),
+                      let result = ProjectTextSearch.replacing(
+                        fileMatches.map { NSRange(location: $0.rangeLocation, length: $0.rangeLength) },
+                        in: data,
+                        fileURL: fileURL,
+                        query: query,
+                        replacement: replacement,
+                        options: options
+                      ) else {
+                    skippedMatches += fileMatches.count
+                    continue
+                }
+                skippedMatches += result.skippedMatches
+                guard result.appliedMatches > 0 else { continue }
+                do {
+                    try result.data.write(to: fileURL, options: .atomic)
+                    appliedMatches += result.appliedMatches
+                    changedFiles.append(fileURL)
+                } catch {
+                    skippedMatches += result.appliedMatches
                 }
             }
 
@@ -868,31 +888,50 @@ extension ContentView {
                 skippedLargeFiles: skippedLargeFiles,
                 canceled: canceled
             )
-        }.value
+        }
+        return await withTaskCancellationHandler {
+            await replace.value
+        } onCancel: {
+            replace.cancel()
+        }
     }
 
     func refreshOpenTabsAfterProjectReplace(changedFiles: [URL]) {
         guard !changedFiles.isEmpty else { return }
         let changedKeys = Set(changedFiles.map { $0.standardizedFileURL.path })
-        let openTabs = viewModel.tabs
-        for tab in openTabs {
-            guard let fileURL = tab.fileURL else { continue }
-            let key = fileURL.standardizedFileURL.path
-            guard changedKeys.contains(key) else { continue }
-            guard !tab.isReadOnlyPreview else { continue }
-            guard !tab.isDirty else { continue }
+#if os(macOS)
+        // Each native tab is a window with its own model.
+        let models = MacDocumentWindowTabs.shared.models(inGroupOf: viewModel)
+#else
+        let models = [viewModel]
+#endif
+        for model in models {
+            for tab in model.tabs {
+                guard let fileURL = tab.fileURL,
+                      changedKeys.contains(fileURL.standardizedFileURL.path),
+                      !tab.isReadOnlyPreview, !tab.isDirty else { continue }
 
-            let didStartScopedAccess = fileURL.startAccessingSecurityScopedResource()
-            defer {
-                if didStartScopedAccess {
-                    fileURL.stopAccessingSecurityScopedResource()
+                let didStartScopedAccess = fileURL.startAccessingSecurityScopedResource()
+                defer {
+                    if didStartScopedAccess {
+                        fileURL.stopAccessingSecurityScopedResource()
+                    }
                 }
-            }
 
-            guard let data = try? Data(contentsOf: fileURL, options: [.mappedIfSafe]) else { continue }
-            let updatedText = String(decoding: data, as: UTF8.self)
-            viewModel.updateTabContent(tabID: tab.id, content: updatedText)
-            viewModel.markTabSaved(tabID: tab.id, fileURL: fileURL)
+                guard let data = try? Data(contentsOf: fileURL, options: [.mappedIfSafe]) else { continue }
+                let text = EditorLoadHelper.decodeFileText(
+                    data,
+                    fileURL: fileURL,
+                    preferredLanguageHint: nil,
+                    isLargeCandidate: false,
+                    preferredEncoding: tab.fileEncoding
+                ).text
+                model.updateTabContent(
+                    tabID: tab.id,
+                    content: EditorLoadHelper.sanitizeTextForFileLoad(text, useFastPath: true)
+                )
+                model.markTabSaved(tabID: tab.id, fileURL: fileURL)
+            }
         }
     }
 
@@ -914,7 +953,7 @@ extension ContentView {
             matches: selectedMatches,
             query: query,
             replacement: findInFilesReplaceQuery,
-            caseSensitive: findInFilesCaseSensitive
+            options: findInFilesOptions
         )
     }
 
@@ -929,13 +968,14 @@ extension ContentView {
                 selectedMatches: preview.matches,
                 query: preview.query,
                 replacement: preview.replacement,
-                caseSensitive: preview.caseSensitive
+                options: preview.options
             )
-            guard !Task.isCancelled else { return }
-
-            isApplyingFindInFilesReplace = false
+            // Files that changed before a cancel need the refresh as well.
             refreshProjectBrowserState()
             refreshOpenTabsAfterProjectReplace(changedFiles: outcome.changedFiles)
+            // Clear resets the flag; it has nothing left to report.
+            guard isApplyingFindInFilesReplace else { return }
+            isApplyingFindInFilesReplace = false
 
             if outcome.canceled {
                 findInFilesStatusMessage = String.localizedStringWithFormat(
@@ -964,36 +1004,48 @@ extension ContentView {
                 findInFilesSourceMessage = ""
             }
 
-            startFindInFiles()
+            startFindInFiles(keepsStatus: true)
         }
     }
 
     func selectFindInFilesMatch(_ match: FindInFilesMatch) {
-        openProjectFile(url: match.fileURL)
-        let rangeLocation = match.rangeLocation
-        let rangeLength = match.rangeLength
+        openProjectFile(at: match.fileURL, revealing: .moveCursorToRange, userInfo: [
+            EditorCommandUserInfo.rangeLocation: match.rangeLocation,
+            EditorCommandUserInfo.rangeLength: match.rangeLength,
+            EditorCommandUserInfo.focusEditor: true
+        ])
+    }
+
+    /// Opens a file and sends its editor a navigation command once the text is
+    /// loaded. The command names the document, because on the Mac the file can
+    /// open in another window than this one.
+    func openProjectFile(at url: URL, revealing command: Notification.Name, object: Int? = nil, userInfo: [String: Any]) {
+        fileNavigationTask?.cancel()
+        guard openProjectFile(url: url) else { return }
+        let path = url.resolvingSymlinksInPath().path
+        fileNavigationTask = Task { @MainActor in
+            for _ in 0..<200 {
 #if os(macOS)
-        let targetWindowNumber = hostWindowNumber
-#endif
-        let postSelection: @Sendable () -> Void = {
-            var userInfo: [String: Any] = [
-                EditorCommandUserInfo.rangeLocation: rangeLocation,
-                EditorCommandUserInfo.rangeLength: rangeLength,
-                EditorCommandUserInfo.focusEditor: true
-            ]
-#if os(macOS)
-            if let targetWindowNumber {
-                userInfo[EditorCommandUserInfo.windowNumber] = targetWindowNumber
-            }
-#endif
-            NotificationCenter.default.post(name: .moveCursorToRange, object: nil, userInfo: userInfo)
-        }
-#if os(iOS) || os(visionOS)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: postSelection)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: postSelection)
+                let documents = MacDocumentWindowTabs.shared.openDocuments(inGroupOf: viewModel)
 #else
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08, execute: postSelection)
+                let documents = viewModel.tabs
 #endif
+                if let tab = documents.first(where: { $0.fileURL?.resolvingSymlinksInPath().path == path }),
+                   !tab.isLoadingContent {
+                    var targetedInfo = userInfo
+                    targetedInfo[EditorCommandUserInfo.documentID] = tab.id.uuidString
+                    // A new editor may not be on screen yet, so send it twice.
+                    for delay in [80, 350] {
+                        try? await Task.sleep(for: .milliseconds(delay))
+                        guard !Task.isCancelled else { return }
+                        NotificationCenter.default.post(name: command, object: object, userInfo: targetedInfo)
+                    }
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(50))
+                if Task.isCancelled { return }
+            }
+        }
     }
 
     // MARK: - Editor Utility Commands

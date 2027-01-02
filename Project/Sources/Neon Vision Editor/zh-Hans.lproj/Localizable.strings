@@ -2583,3 +2583,8 @@
 "Next Line Number" = "下一个行号";
 "Next Visual Row" = "下一可见行";
 "Next Line Number skips the rows a wrapped line takes on screen. Next Visual Row stops on each row. Applies while Line Wrap is on." = "“下一个行号”会跳过自动换行行在屏幕上占用的各行。“下一可见行”会在每一行停下。仅在开启自动换行时生效。";
+"Line or line:column" = "行或行:列";
+"Enter a line number, or a line and a column such as 12:5, and jump to that location in the current document." = "输入行号，或像 12:5 这样输入行和列，即可跳转到当前文档的该位置。";
+"Convert Indentation to Spaces" = "将缩进转换为空格";
+"Convert Indentation to Tabs" = "将缩进转换为制表符";
+"Invalid regular expression" = "正则表达式无效";

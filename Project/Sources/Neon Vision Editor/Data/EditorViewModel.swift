@@ -151,7 +151,9 @@ enum EditorLoadHelper {
     nonisolated static func sanitizeTextForFileLoad(_ input: String, useFastPath _: Bool) -> String {
         // File contents are not pasted display markers: preserve tabs, ANSI
         // escapes and Unicode formatting. Only normalize the editor's newlines.
-        guard input.contains("\r") else { return input }
+        // Look at the bytes: "\r\n" is one Character, so a Character search for
+        // "\r" can miss it.
+        guard input.utf8.contains(13) else { return input }
         return input.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
     }
@@ -222,6 +224,13 @@ enum EditorLoadHelper {
             text: String(decoding: data, as: UTF8.self),
             encoding: .utf8
         )
+    }
+
+    /// Reads a text file for a read-only view such as a diff, in the encoding
+    /// the editor would open it with.
+    nonisolated static func readText(at url: URL) -> String {
+        guard let data = try? Data(contentsOf: url, options: [.mappedIfSafe]) else { return "" }
+        return decodeFileText(data, fileURL: url, preferredLanguageHint: nil, isLargeCandidate: false).text
     }
 
     nonisolated private static func looksLikeUTF16(_ data: Data) -> Bool {
@@ -3818,9 +3827,16 @@ class EditorViewModel {
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
         guard trimTrailingWhitespace else { return normalized }
+        // Only the end of each line: indentation belongs to the document.
         return normalized
             .components(separatedBy: "\n")
-            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .map { line in
+                var scalars = Substring(line).unicodeScalars
+                while let last = scalars.last, CharacterSet.whitespaces.contains(last) {
+                    scalars.removeLast()
+                }
+                return String(Substring(scalars))
+            }
             .joined(separator: "\n")
     }
 
